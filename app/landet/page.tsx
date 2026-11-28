@@ -1,8 +1,7 @@
 import { eventsSources } from "@/sources/sources";
+import { ignoredFederations } from "@/sources/sourceUtils";
 import { omit } from "next/dist/shared/lib/router/utils/omit";
 import TreeGraphWrapper from "./TreeGraphWrapper";
-
-const ignoredFederations = ["dif", "dai", "dgi", "dkc"];
 
 const clubs = eventsSources
   .filter((source) => source.type === "club")

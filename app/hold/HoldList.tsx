@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import { eventsSources } from "../../sources/sources";
 import { SourcesList } from "../../sources/SourcesList";
-import { getClasses } from "../../sources/sourceUtils";
+import { getClasses, ignoredFederations } from "../../sources/sourceUtils";
 import { dkuRanks } from "../../utils";
 
 const getDkuRanksFromRankRange = (rankRange: {
@@ -265,16 +265,26 @@ export default async function HoldList({
                                           {c.source}
                                         </Link>
                                       </div>
-                                      <Link
-                                        className="font-lighter text-xs text-red-400"
-                                        href={
-                                          federationSlug === c.federation
-                                            ? `/hold`
-                                            : `/${c.federation}/hold`
-                                        }
-                                      >
-                                        {c.federation}
-                                      </Link>
+                                      <div className="flex flex-row gap-2">
+                                        {c.federation
+                                          ?.filter(
+                                            (f) =>
+                                              !ignoredFederations.includes(f),
+                                          )
+                                          .map((f) => (
+                                            <Link
+                                              key={f}
+                                              className="font-lighter text-xs text-red-400"
+                                              href={
+                                                f === federationSlug
+                                                  ? `/hold`
+                                                  : `/${f}/hold`
+                                              }
+                                            >
+                                              {f}
+                                            </Link>
+                                          ))}
+                                      </div>
                                     </div>
                                     <a
                                       href={c.classesUrl}

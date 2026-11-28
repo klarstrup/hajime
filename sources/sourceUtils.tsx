@@ -23,6 +23,8 @@ import type {
   Mentoclub,
 } from "./sourceTypes";
 
+export const ignoredFederations = ["dif", "dai", "dgi", "dkc"];
+
 export const fetch1 = async (url: string | URL) => {
   const res = await fetch(url);
 
