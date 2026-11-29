@@ -373,6 +373,7 @@ export function parseClassesSchedulesTree(
     "timetable",
     "training times",
     "location",
+    "åbningstider",
     // Navigation that ends up above everything
     "skip to content",
     "spring til indhold",
@@ -445,6 +446,22 @@ export function parseClassesSchedulesTree(
     return result;
   };
 
+  // One line per weekday and time: "Mandag 17:00 - 18:30, onsdag 17:00 -
+  // 18:00". A name before the first weekday goes on each:
+  // "Unge 8-12 år: Tirsdag kl 17-18, Torsdag kl 18-19"
+  const splitSchedules = (node: TextTree[]): TextTree[] =>
+    node.flatMap((item): TextTree[] => {
+      if (typeof item !== "string") return [item];
+      // Non-capturing, or split() returns the weekday names too
+      const weekday = danishWeekDayRE.source.replace("(", "(?:");
+      const parts = item.split(new RegExp(`\\s*[,;]\\s*(?=${weekday})`, "i"));
+      if (parts.length < 2 || !parts.every((part) => timeRangeRE.test(part))) {
+        return [item];
+      }
+      const name = parts[0].slice(0, parts[0].search(danishWeekDayRE));
+      return [parts[0], ...parts.slice(1).map((part) => name + part)];
+    });
+
   // A line that can only be a class name: no time, weekday, label,
   // instructors or prose
   const isPlainName = (item: TextTree | undefined) =>
@@ -476,7 +493,7 @@ export function parseClassesSchedulesTree(
     // The heading above this node, until a generic heading cuts it off
     let inheritedName = inherited.className;
 
-    const items = zipColumns(node);
+    const items = splitSchedules(zipColumns(node));
     for (const [index, entry] of items.entries()) {
       const previous = justAdded;
       justAdded = [];
@@ -610,8 +627,10 @@ export function parseClassesSchedulesTree(
         .replace(/\s+/g, " ")
         // Connectors left dangling once weekdays and times are removed:
         // "Voksne træner mandag og torsdag kl. 18-19" -> "Voksne træner og"
-        .replace(/^(?:[\s:,.–-]|(?:og|samt|hver)\b)+/i, "")
-        .replace(/(?:[\s:,.–-]|\b(?:og|samt|hver|træner|på|om|i)\b)+$/i, "")
+        // Brackets emptied by it: "Kamptræning (lørdag 10:00 - 11:30)"
+        .replace(/\(\s*[,/&]?\s*\)/g, "")
+        .replace(/^(?:[\s:,.–/&-]|(?:og|samt|hver)\b)+/i, "")
+        .replace(/(?:[\s:,.–/&-]|\b(?:og|samt|hver|træner|på|om|i)\b)+$/i, "")
         .trim();
       if (isGenericHeading(rest)) {
         // A new section starts: nothing named above it applies

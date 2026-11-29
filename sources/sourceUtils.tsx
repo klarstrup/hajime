@@ -33,8 +33,18 @@ class FetchError extends Error {
     this.status = status;
   }
 }
+// Some club sites' firewalls (e.g. ModSecurity) reject requests that don't
+// look like they come from a browser
+const browserHeaders = {
+  "User-Agent":
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Hajime.dk/6.7",
+  Accept:
+    "text/html,application/xhtml+xml,application/xml;q=0.9,application/json;q=0.8,*/*;q=0.7",
+  "Accept-Language": "da-DK,da;q=0.9,en;q=0.8",
+};
+
 export const fetch1 = async (url: string | URL) => {
-  const res = await fetch(url);
+  const res = await fetch(url, { headers: browserHeaders });
 
   if (!res.ok) {
     throw new FetchError(

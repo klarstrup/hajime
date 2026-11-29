@@ -496,6 +496,12 @@ export const eventsSources = (
       federation: ["dao"],
       websiteUrl: "http://randerskarateskole.dk/",
       classesUrl: "http://randerskarateskole.dk/om-rks/traeningstider/",
+      loadClasses: async function* ({ now }: { now: Date }) {
+        yield* await fetchClasses(
+          "http://randerskarateskole.dk/om-rks/traeningstider/",
+          now,
+        );
+      },
     },
     {
       sourceId: "viborg-kampsport",
