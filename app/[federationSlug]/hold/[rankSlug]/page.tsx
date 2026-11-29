@@ -1,6 +1,6 @@
 import { eventsSources } from "@/sources/sources";
 import { ignoredFederations } from "@/sources/sourceUtils";
-import { dkuRanks } from "@/utils";
+import { dkuRanks, ranksByFederation } from "@/utils";
 import HoldList from "../../../hold/HoldList";
 
 export function generateStaticParams() {
@@ -19,7 +19,7 @@ export function generateStaticParams() {
   const rankSlugs = dkuRanks.map((rank) => rank.slug);
 
   return federationSlugs
-    .filter((f) => f === "dku")
+    .filter((f) => f in ranksByFederation)
     .flatMap((federationSlug) =>
       rankSlugs.map((rankSlug) => ({ federationSlug, rankSlug })),
     );

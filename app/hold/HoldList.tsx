@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 import { eventsSources } from "../../sources/sources";
 import { SourcesList } from "../../sources/SourcesList";
 import { getClasses, ignoredFederations } from "../../sources/sourceUtils";
-import { dkuRanks } from "../../utils";
+import { dkuRanks, ranksByFederation } from "../../utils";
 
 const getDkuRanksFromRankRange = (rankRange: {
   min?: number | null;
@@ -333,7 +333,10 @@ export default async function HoldList({
                                         </div>
                                       )}
                                   </div>
-                                  {c.federation?.includes("dku" as never) &&
+                                  {c.federation &&
+                                  c.federation.some(
+                                    (f) => f in ranksByFederation,
+                                  ) &&
                                   "rankRange" in c &&
                                   c.rankRange &&
                                   typeof c.rankRange === "object" &&
@@ -387,6 +390,30 @@ export default async function HoldList({
           )}
         </div>
       </div>
+      {federationSlug && federationSlug in ranksByFederation && (
+        <>
+          <div className="mt-4 text-gray-500">{federationSlug} grader:</div>
+          <div className="flex flex-row gap-[1%] w-full mt-1 -mx-2 -mb-2 relative max-w-236">
+            {federationSlug in ranksByFederation &&
+            ranksByFederation[federationSlug as keyof typeof ranksByFederation]
+              ? ranksByFederation[
+                  federationSlug as keyof typeof ranksByFederation
+                ].map((r) => (
+                  <Belt
+                    key={r.index}
+                    rank={r}
+                    className="w-[13.44%] relative"
+                    href={
+                      myRank === r
+                        ? `/hold`
+                        : (`/${federationSlug}/hold/${r.slug}` as `/hold`)
+                    }
+                  />
+                ))
+              : null}
+          </div>
+        </>
+      )}
       <div className=" mt-20 font-extralight flex flex-col w-full max-w-240 ">
         <div className="max-w-120 w-full self-center pl-12">
           <span className=" text-xl text-gray-500">holdkilder:</span>
@@ -400,7 +427,9 @@ export default async function HoldList({
 function Belt({
   rank,
   ...htmlProps
-}: { rank: (typeof dkuRanks)[number] } & ComponentProps<typeof Link>) {
+}: {
+  rank: (typeof ranksByFederation)[keyof typeof ranksByFederation][number];
+} & ComponentProps<typeof Link>) {
   return (
     <Link
       {...htmlProps}

@@ -1034,6 +1034,7 @@ export const dkuRanks = [
     name: "9. mon",
     slug: "9-mon",
     colors: ["#fff", "#f60", "#fff"],
+    stripes: ["#333"],
   },
   {
     index: -18,
@@ -1046,6 +1047,7 @@ export const dkuRanks = [
     name: "7. mon",
     slug: "7-mon",
     colors: ["#fff", "#04a", "#fff"],
+    stripes: ["#333"],
   },
   {
     index: -16,
@@ -1058,6 +1060,7 @@ export const dkuRanks = [
     name: "5. mon",
     slug: "5-mon",
     colors: ["#fff", "#fc0", "#fff"],
+    stripes: ["#333"],
   },
   {
     index: -14,
@@ -1070,6 +1073,7 @@ export const dkuRanks = [
     name: "3. mon",
     slug: "3-mon",
     colors: ["#fff", "#217821", "#fff"],
+    stripes: ["#333"],
   },
   {
     index: -12,
@@ -1082,6 +1086,7 @@ export const dkuRanks = [
     name: "1. mon",
     slug: "1-mon",
     colors: ["#fff", "#784421", "#fff"],
+    stripes: ["#333"],
   },
   {
     index: -10.5,
@@ -1100,6 +1105,7 @@ export const dkuRanks = [
     name: "9. kyu",
     slug: "9-kyu",
     colors: ["#f60"],
+    stripes: ["#333"],
   },
   {
     index: -8,
@@ -1112,6 +1118,7 @@ export const dkuRanks = [
     name: "7. kyu",
     slug: "7-kyu",
     colors: ["#04a"],
+    stripes: ["#333"],
   },
   {
     index: -6,
@@ -1124,6 +1131,7 @@ export const dkuRanks = [
     name: "5. kyu",
     slug: "5-kyu",
     colors: ["#fc0"],
+    stripes: ["#333"],
   },
   {
     index: -4,
@@ -1136,6 +1144,7 @@ export const dkuRanks = [
     name: "3. kyu",
     slug: "3-kyu",
     colors: ["#217821"],
+    stripes: ["#333"],
   },
   {
     index: -2,
@@ -1148,6 +1157,7 @@ export const dkuRanks = [
     name: "1. kyu",
     slug: "1-kyu",
     colors: ["#784421"],
+    stripes: ["#333"],
   },
   {
     index: 0,
@@ -1157,3 +1167,90 @@ export const dkuRanks = [
     stripes: ["gold"],
   },
 ] as const;
+
+export const daoRanks = [
+  {
+    index: -10.5,
+    name: "white belt",
+    slug: "white-belt-kyu",
+    colors: ["#fff"],
+  },
+  {
+    index: -10,
+    name: "10. kyu",
+    slug: "10-kyu",
+    colors: ["#f00"],
+  },
+  {
+    index: -9,
+    name: "9. kyu",
+    slug: "9-kyu",
+    colors: ["#f00"],
+    stripes: ["#04a"],
+  },
+  {
+    index: -8,
+    name: "8. kyu",
+    slug: "8-kyu",
+    colors: ["#04a"],
+  },
+  {
+    index: -7,
+    name: "7. kyu",
+    slug: "7-kyu",
+    colors: ["#04a"],
+    stripes: ["#fc0"],
+  },
+  {
+    index: -6,
+    name: "6. kyu",
+    slug: "6-kyu",
+    colors: ["#fc0"],
+  },
+  {
+    index: -5,
+    name: "5. kyu",
+    slug: "5-kyu",
+    colors: ["#fc0"],
+    stripes: ["#217821"],
+  },
+  {
+    index: -4,
+    name: "4. kyu",
+    slug: "4-kyu",
+    colors: ["#217821"],
+  },
+  {
+    index: -3,
+    name: "3. kyu",
+    slug: "3-kyu",
+    colors: ["#217821"],
+    stripes: ["#784421"],
+  },
+  {
+    index: -2,
+    name: "2. kyu",
+    slug: "2-kyu",
+    colors: ["#784421"],
+  },
+  {
+    index: -1,
+    name: "1. kyu",
+    slug: "1-kyu",
+    colors: ["#784421"],
+    stripes: ["#333"],
+  },
+  {
+    index: 0,
+    name: "dan",
+    slug: "dan",
+    colors: ["#333"],
+    stripes: ["gold"],
+  },
+] as const;
+
+export const ranksByFederation = {
+  dku: dkuRanks,
+  wkb: dkuRanks,
+  dao: daoRanks,
+} as const;
