@@ -20,10 +20,12 @@ export default async function HoldList({
   myRank,
   federationSlug,
   clubSlug,
+  only,
 }: {
   myRank?: (typeof dkuRanks)[number];
   federationSlug?: string;
   clubSlug?: string;
+  only?: "kata" | "kamp";
 }) {
   let nextWeekOfClasses = await getClasses();
   const myAge = myRank?.index && myRank.index < -10.5 ? 12 : 24;
@@ -34,6 +36,7 @@ export default async function HoldList({
 
   nextWeekOfClasses = nextWeekOfClasses
     .filter(({ sourceId: slug }) => (clubSlug ? slug === clubSlug : true))
+    .filter(({ type }) => (only ? type === only : true))
     .filter(({ rankRange }) =>
       myRank
         ? myRank.index >= (rankRange?.min ?? -Infinity) &&
@@ -108,14 +111,26 @@ export default async function HoldList({
                 {mySource.name}
               </Link>
             )}
+            {only && (
+              <span className="text-sm leading-none text-red-400 font-semibold">
+                {only === "kata" ? "Kata" : "Kamp"}
+              </span>
+            )}
           </header>
           <div className="text-right flex flex-col font-semibold">
-            {(myRank !== undefined || federationSlug || clubSlug) && (
+            {myRank !== undefined || federationSlug || clubSlug || only ? (
               <Link
                 className="text-xs 2xs:text-sm text-red-400 whitespace-nowrap"
                 href="/hold"
               >
                 Se alle karatehold
+              </Link>
+            ) : (
+              <Link
+                className="text-xs 2xs:text-sm text-red-400 whitespace-nowrap"
+                href="/hold/kamp"
+              >
+                Se alle kamphold
               </Link>
             )}
             <Link

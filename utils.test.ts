@@ -94,6 +94,7 @@ describe("parseClassesSchedulesTree", async () => {
     expect(parsedSchedules).toEqual([
       {
         className: "Børnehold",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T15:30:00.000Z"),
         nextEnd: new Date("2026-11-30T16:30:00.000Z"),
@@ -102,6 +103,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Begynder og øvede",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T16:45:00.000Z"),
         nextEnd: new Date("2026-11-30T18:45:00.000Z"),
@@ -110,6 +112,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Begyndere og øvede",
+        type: null,
         weekday: "WE",
         nextStart: new Date("2026-12-02T16:30:00.000Z"),
         nextEnd: new Date("2026-12-02T18:30:00.000Z"),
@@ -118,6 +121,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Kamptræning",
+        type: "kamp",
         weekday: "TH",
         nextStart: new Date("2026-12-03T17:00:00.000Z"),
         nextEnd: new Date("2026-12-03T19:00:00.000Z"),
@@ -126,6 +130,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Teknisk træning for alle",
+        type: null,
         weekday: "FR",
         nextStart: new Date("2026-12-04T16:00:00.000Z"),
         nextEnd: new Date("2026-12-04T17:15:00.000Z"),
@@ -143,6 +148,7 @@ describe("parseClassesSchedulesTree", async () => {
     expect(parsedSchedules).toEqual([
       {
         className: "Børn",
+        type: null,
         weekday: "TU",
         nextStart: new Date("2026-12-01T16:00:00.000Z"),
         nextEnd: new Date("2026-12-01T17:00:00.000Z"),
@@ -151,6 +157,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Voksne",
+        type: null,
         weekday: "TU",
         nextStart: new Date("2026-12-01T17:00:00.000Z"),
         nextEnd: new Date("2026-12-01T19:00:00.000Z"),
@@ -159,6 +166,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Børn",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T16:00:00.000Z"),
         nextEnd: new Date("2026-12-03T17:00:00.000Z"),
@@ -167,6 +175,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Voksne",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T17:00:00.000Z"),
         nextEnd: new Date("2026-12-03T19:00:00.000Z"),
@@ -175,6 +184,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Kamptræning",
+        type: "kamp",
         weekday: "SU",
         nextStart: new Date("2026-12-06T09:00:00.000Z"),
         nextEnd: new Date("2026-12-06T11:00:00.000Z"),
@@ -192,6 +202,7 @@ describe("parseClassesSchedulesTree", async () => {
     expect(parsedSchedules).toEqual([
       {
         className: "Børn 4 – 10 år",
+        type: null,
         nextStart: new Date("2026-11-29T09:00:00.000Z"),
         nextEnd: new Date("2026-11-29T10:15:00.000Z"),
         rankRange: { min: null, max: -11 },
@@ -200,6 +211,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Begynder – 9. kyu",
+        type: null,
         nextStart: new Date("2026-11-30T17:00:00.000Z"),
         nextEnd: new Date("2026-11-30T18:00:00.000Z"),
         rankRange: { min: -10.5, max: -9 },
@@ -208,6 +220,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Begynder – 9. kyu",
+        type: null,
         nextStart: new Date("2026-12-02T17:00:00.000Z"),
         nextEnd: new Date("2026-12-02T18:00:00.000Z"),
         rankRange: { min: -10.5, max: -9 },
@@ -216,6 +229,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Øvet (8. kyu og op)",
+        type: null,
         nextStart: new Date("2026-11-30T18:00:00.000Z"),
         nextEnd: new Date("2026-11-30T19:30:00.000Z"),
         rankRange: { min: -8, max: null },
@@ -224,6 +238,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Øvet (8. kyu og op)",
+        type: null,
         nextStart: new Date("2026-12-02T18:00:00.000Z"),
         nextEnd: new Date("2026-12-02T19:30:00.000Z"),
         rankRange: { min: -8, max: null },
@@ -232,6 +247,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Kamptræning for alle",
+        type: "kamp",
         nextStart: new Date("2026-11-27T16:30:00.000Z"),
         nextEnd: new Date("2026-11-27T18:00:00.000Z"),
         rankRange: { min: -10.5, max: null },
@@ -252,6 +268,7 @@ describe("parseClassesSchedulesTree", async () => {
     ).toEqual([
       {
         className: "Karate Kids (øvede)",
+        type: null,
         nextStart: new Date("2026-11-28T09:00:00.000Z"),
         nextEnd: new Date("2026-11-28T10:30:00.000Z"),
         rankRange: { min: null, max: -21 },
@@ -260,6 +277,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Minimum 10. kyu (til og med 14 år og min. 10. kyu)",
+        type: null,
         weekday: "SA",
         nextStart: new Date("2026-11-28T10:30:00.000Z"),
         nextEnd: new Date("2026-11-28T12:00:00.000Z"),
@@ -268,6 +286,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Mini Bushi",
+        type: null,
         weekday: "SU",
         nextStart: new Date("2026-11-29T08:00:00.000Z"),
         nextEnd: new Date("2026-11-29T09:00:00.000Z"),
@@ -276,6 +295,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Åbent katahold (fra 15 år og op, alle grader)",
+        type: "kata",
         weekday: "SU",
         nextStart: new Date("2026-11-29T09:00:00.000Z"),
         nextEnd: new Date("2026-11-29T10:00:00.000Z"),
@@ -284,6 +304,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Kamptræning (min. 10. kyu)",
+        type: "kamp",
         weekday: "SU",
         nextStart: new Date("2026-11-29T10:00:00.000Z"),
         nextEnd: new Date("2026-11-29T11:30:00.000Z"),
@@ -292,6 +313,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "SSS-træning (styrke, Stamina og Stræk)",
+        type: null,
         weekday: "SU",
         nextStart: new Date("2026-11-29T11:30:00.000Z"),
         nextEnd: new Date("2026-11-29T12:00:00.000Z"),
@@ -300,6 +322,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "9. kyu (fra 15 år) samt 8. og 7. kyu (alle aldre)",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T16:00:00.000Z"),
         nextEnd: new Date("2026-11-30T17:30:00.000Z"),
@@ -308,6 +331,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "6., 5., 4. og 3. kyu (alle aldre)",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T17:30:00.000Z"),
         nextEnd: new Date("2026-11-30T19:00:00.000Z"),
@@ -316,6 +340,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Begyndere og letøvede",
+        type: null,
         weekday: "TU",
         nextStart: new Date("2026-12-01T16:00:00.000Z"),
         nextEnd: new Date("2026-12-01T17:15:00.000Z"),
@@ -324,6 +349,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "2. kyu og højere (fra 15 år og op)",
+        type: null,
         weekday: "TU",
         nextStart: new Date("2026-12-01T17:15:00.000Z"),
         nextEnd: new Date("2026-12-01T18:45:00.000Z"),
@@ -332,6 +358,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Kobudo (minimum 15 år og 6. kyu)",
+        type: null,
         weekday: "TU",
         nextStart: new Date("2026-12-01T19:00:00.000Z"),
         nextEnd: new Date("2026-12-01T20:15:00.000Z"),
@@ -340,6 +367,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Børn og unge (til og med 14 år og min. 10. kyu)",
+        type: null,
         weekday: "WE",
         nextStart: new Date("2026-12-02T15:30:00.000Z"),
         nextEnd: new Date("2026-12-02T16:45:00.000Z"),
@@ -348,6 +376,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Begyndere og letøvede",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T16:00:00.000Z"),
         nextEnd: new Date("2026-12-03T17:15:00.000Z"),
@@ -356,6 +385,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Fællestræning (fra 15 år og op, alle grader)",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T17:15:00.000Z"),
         nextEnd: new Date("2026-12-03T18:45:00.000Z"),
@@ -377,6 +407,7 @@ describe("parseClassesSchedulesTree", async () => {
       [
         {
           className: "Børnehold",
+          type: null,
           weekday: "MO",
           nextStart: new Date("2026-11-30T16:00:00.000Z"),
           nextEnd: new Date("2026-11-30T17:00:00.000Z"),
@@ -385,6 +416,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "For alle",
+          type: null,
           weekday: "MO",
           nextStart: new Date("2026-11-30T17:30:00.000Z"),
           nextEnd: new Date("2026-11-30T19:00:00.000Z"),
@@ -393,6 +425,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "For alle",
+          type: null,
           weekday: "WE",
           nextStart: new Date("2026-12-02T17:30:00.000Z"),
           nextEnd: new Date("2026-12-02T19:00:00.000Z"),
@@ -401,6 +434,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Øvede",
+          type: null,
           weekday: "SA",
           nextStart: new Date("2026-11-28T09:00:00.000Z"),
           nextEnd: new Date("2026-11-28T11:00:00.000Z"),
@@ -423,6 +457,7 @@ describe("parseClassesSchedulesTree", async () => {
       [
         {
           className: "Kidzz, 3-5 år",
+          type: null,
           weekday: "TH",
           nextStart: new Date("2026-12-03T15:30:00.000Z"),
           nextEnd: new Date("2026-12-03T16:30:00.000Z"),
@@ -431,6 +466,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Kidzz, 5-7 år",
+          type: null,
           weekday: "TH",
           nextStart: new Date("2026-12-03T16:30:00.000Z"),
           nextEnd: new Date("2026-12-03T17:30:00.000Z"),
@@ -439,6 +475,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Børn, 8-14 år, Begyndere, 10.-9. mon",
+          type: null,
           weekday: "MO",
           nextStart: new Date("2026-11-30T16:00:00.000Z"),
           nextEnd: new Date("2026-11-30T17:00:00.000Z"),
@@ -447,6 +484,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Børn, 8-14 år, Begyndere, 10.-9. mon",
+          type: null,
           weekday: "TH",
           nextStart: new Date("2026-12-03T17:30:00.000Z"),
           nextEnd: new Date("2026-12-03T18:30:00.000Z"),
@@ -455,6 +493,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Børn, 8-14 år, Øvede, 8. mon +",
+          type: null,
           weekday: "MO",
           nextStart: new Date("2026-11-30T17:00:00.000Z"),
           nextEnd: new Date("2026-11-30T18:15:00.000Z"),
@@ -463,6 +502,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Børn, 8-14 år, Øvede, 8. mon +",
+          type: null,
           weekday: "TH",
           nextStart: new Date("2026-12-03T17:00:00.000Z"),
           nextEnd: new Date("2026-12-03T18:30:00.000Z"),
@@ -471,6 +511,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Voksne, +14 år, Begyndere, 10.-9. kyu",
+          type: null,
           weekday: "MO",
           nextStart: new Date("2026-11-30T16:00:00.000Z"),
           nextEnd: new Date("2026-11-30T17:00:00.000Z"),
@@ -479,6 +520,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Voksne, +14 år, Begyndere, 10.-9. kyu",
+          type: null,
           weekday: "WE",
           nextStart: new Date("2026-12-02T18:00:00.000Z"),
           nextEnd: new Date("2026-12-02T19:30:00.000Z"),
@@ -487,6 +529,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Voksne, +14 år, Let øvede, 8.-5. kyu",
+          type: null,
           weekday: "MO",
           nextStart: new Date("2026-11-30T17:00:00.000Z"),
           nextEnd: new Date("2026-11-30T18:15:00.000Z"),
@@ -495,6 +538,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Voksne, +14 år, Let øvede, 8.-5. kyu",
+          type: null,
           weekday: "WE",
           nextStart: new Date("2026-12-02T18:00:00.000Z"),
           nextEnd: new Date("2026-12-02T19:30:00.000Z"),
@@ -503,6 +547,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Voksne, +14 år, Øvede, 4. kyu +",
+          type: null,
           weekday: "MO",
           nextStart: new Date("2026-11-30T18:15:00.000Z"),
           nextEnd: new Date("2026-11-30T19:30:00.000Z"),
@@ -511,6 +556,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Voksne, +14 år, Øvede, 4. kyu +",
+          type: null,
           weekday: "WE",
           nextStart: new Date("2026-12-02T16:30:00.000Z"),
           nextEnd: new Date("2026-12-02T18:00:00.000Z"),
@@ -519,6 +565,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Kamphold, For Alle",
+          type: "kamp",
           weekday: "TH",
           nextStart: new Date("2026-12-03T18:30:00.000Z"),
           nextEnd: new Date("2026-12-03T20:00:00.000Z"),
@@ -527,6 +574,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Katatræning, For øvede",
+          type: "kata",
           weekday: "SU",
           nextStart: new Date("2026-11-29T08:30:00.000Z"),
           nextEnd: new Date("2026-11-29T10:30:00.000Z"),
@@ -535,6 +583,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Kihontræning, For Alle",
+          type: null,
           weekday: "SU",
           nextStart: new Date("2026-11-29T10:30:00.000Z"),
           nextEnd: new Date("2026-11-29T11:30:00.000Z"),
@@ -557,6 +606,7 @@ describe("parseClassesSchedulesTree", async () => {
       [
         {
           className: "Børn - Fra blåt bælte (8. mon) og op",
+        type: null,
           weekday: "MO",
           nextStart: new Date("2026-11-30T15:45:00.000Z"),
           nextEnd: new Date("2026-11-30T16:45:00.000Z"),
@@ -566,6 +616,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Voksenhold 10.-5. kyu og begyndere",
+          type: null,
           weekday: "MO",
           nextStart: new Date("2026-11-30T16:55:00.000Z"),
           nextEnd: new Date("2026-11-30T18:05:00.000Z"),
@@ -575,6 +626,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Voksenhold fra 4. kyu",
+          type: null,
           weekday: "MO",
           nextStart: new Date("2026-11-30T18:05:00.000Z"),
           nextEnd: new Date("2026-11-30T19:30:00.000Z"),
@@ -584,6 +636,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Kamphold",
+          type: "kamp",
           weekday: "TU",
           nextStart: new Date("2026-12-01T16:00:00.000Z"),
           nextEnd: new Date("2026-12-01T17:30:00.000Z"),
@@ -593,6 +646,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Gradueringstræning 10.-5. kyu",
+          type: null,
           weekday: "TU",
           nextStart: new Date("2026-12-01T17:30:00.000Z"),
           nextEnd: new Date("2026-12-01T19:00:00.000Z"),
@@ -602,6 +656,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Børn - Fra blåt bælte (8. mon) og op",
+          type: null,
           weekday: "WE",
           nextStart: new Date("2026-12-02T15:00:00.000Z"),
           nextEnd: new Date("2026-12-02T15:55:00.000Z"),
@@ -614,6 +669,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Børn - Begynder til orange med streg (9. mon)",
+          type: null,
           weekday: "WE",
           nextStart: new Date("2026-12-02T16:00:00.000Z"),
           nextEnd: new Date("2026-12-02T17:00:00.000Z"),
@@ -623,6 +679,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Træning voksne - Begyndere + øvede",
+          type: null,
           weekday: "WE",
           nextStart: new Date("2026-12-02T17:15:00.000Z"),
           nextEnd: new Date("2026-12-02T19:00:00.000Z"),
@@ -632,6 +689,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Forældre/børn",
+          type: null,
           weekday: "TH",
           nextStart: new Date("2026-12-03T15:00:00.000Z"),
           nextEnd: new Date("2026-12-03T15:45:00.000Z"),
@@ -641,6 +699,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Kamphold",
+          type: "kamp",
           weekday: "TH",
           nextStart: new Date("2026-12-03T16:00:00.000Z"),
           nextEnd: new Date("2026-12-03T17:15:00.000Z"),
@@ -650,6 +709,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Gradueringstræning 10.-5. kyu",
+          type: null,
           weekday: "TH",
           nextStart: new Date("2026-12-03T17:30:00.000Z"),
           nextEnd: new Date("2026-12-03T19:00:00.000Z"),
@@ -663,6 +723,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Åben dojo",
+          type: null,
           weekday: "FR",
           nextStart: new Date("2026-12-04T07:00:00.000Z"),
           nextEnd: new Date("2026-12-04T08:00:00.000Z"),
@@ -672,6 +733,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Fællestræning",
+          type: null,
           weekday: "SA",
           nextStart: new Date("2026-11-28T09:00:00.000Z"),
           nextEnd: new Date("2026-11-28T10:30:00.000Z"),
@@ -681,6 +743,7 @@ describe("parseClassesSchedulesTree", async () => {
         },
         {
           className: "Kata",
+          type: "kata",
           weekday: "SU",
           nextStart: new Date("2026-11-29T09:00:00.000Z"),
           nextEnd: new Date("2026-11-29T10:30:00.000Z"),
@@ -707,6 +770,7 @@ describe("parseClassesSchedulesTree", async () => {
     ).toEqual([
       {
         className: "Børn og juniorer (til og med 16 år)",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T16:00:00.000Z"),
         nextEnd: new Date("2026-11-30T17:00:00.000Z"),
@@ -715,6 +779,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Voksne (fra 17 år)",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T17:00:00.000Z"),
         nextEnd: new Date("2026-11-30T18:30:00.000Z"),
@@ -723,6 +788,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Børn og juniorer (til og med 16 år)",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T16:00:00.000Z"),
         nextEnd: new Date("2026-12-03T17:00:00.000Z"),
@@ -731,6 +797,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Voksne (fra 17 år)",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T17:00:00.000Z"),
         nextEnd: new Date("2026-12-03T18:30:00.000Z"),
@@ -751,6 +818,7 @@ describe("parseClassesSchedulesTree", async () => {
     ).toEqual([
       {
         className: "Kamptræning",
+        type: "kamp",
         weekday: "SA",
         nextStart: new Date("2026-11-28T09:00:00.000Z"),
         nextEnd: new Date("2026-11-28T10:30:00.000Z"),
@@ -759,6 +827,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Børnehold",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T16:00:00.000Z"),
         nextEnd: new Date("2026-11-30T17:15:00.000Z"),
@@ -767,6 +836,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Viderekommende",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T17:30:00.000Z"),
         nextEnd: new Date("2026-11-30T19:00:00.000Z"),
@@ -775,6 +845,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Begynderhold",
+        type: null,
         weekday: "TU",
         nextStart: new Date("2026-12-01T16:00:00.000Z"),
         nextEnd: new Date("2026-12-01T17:30:00.000Z"),
@@ -783,6 +854,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Øvede",
+        type: null,
         weekday: "TU",
         nextStart: new Date("2026-12-01T16:00:00.000Z"),
         nextEnd: new Date("2026-12-01T17:30:00.000Z"),
@@ -791,6 +863,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Juniorhold",
+        type: null,
         weekday: "WE",
         nextStart: new Date("2026-12-02T16:00:00.000Z"),
         nextEnd: new Date("2026-12-02T17:30:00.000Z"),
@@ -799,6 +872,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Onsdagstræning",
+        type: null,
         weekday: "WE",
         nextStart: new Date("2026-12-02T17:30:00.000Z"),
         nextEnd: new Date("2026-12-02T19:00:00.000Z"),
@@ -807,6 +881,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Begynderhold",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T16:00:00.000Z"),
         nextEnd: new Date("2026-12-03T17:30:00.000Z"),
@@ -815,6 +890,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Øvede",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T16:00:00.000Z"),
         nextEnd: new Date("2026-12-03T17:30:00.000Z"),
@@ -823,6 +899,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Viderekommende",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T16:00:00.000Z"),
         nextEnd: new Date("2026-12-03T17:30:00.000Z"),
@@ -843,6 +920,7 @@ describe("parseClassesSchedulesTree", async () => {
     ).toEqual([
       {
         className: "VOKSNE - Begyndere til og med 7. kyu",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T17:30:00.000Z"),
         nextEnd: new Date("2026-11-30T19:00:00.000Z"),
@@ -852,6 +930,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "BØRN (inkl. begyndere)",
+        type: null,
         weekday: "TU",
         nextStart: new Date("2026-12-01T16:15:00.000Z"),
         nextEnd: new Date("2026-12-01T17:15:00.000Z"),
@@ -861,6 +940,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "VOKSNE - Øvede 6. kyu etc",
+        type: null,
         weekday: "TU",
         nextStart: new Date("2026-12-01T17:30:00.000Z"),
         nextEnd: new Date("2026-12-01T19:00:00.000Z"),
@@ -870,6 +950,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "KAMPTRÆNING",
+        type: "kamp",
         weekday: "WE",
         nextStart: new Date("2026-12-02T16:30:00.000Z"),
         nextEnd: new Date("2026-12-02T18:00:00.000Z"),
@@ -879,6 +960,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "BØRN (inkl. begyndere)",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T16:15:00.000Z"),
         nextEnd: new Date("2026-12-03T17:15:00.000Z"),
@@ -888,6 +970,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "VOKSNE - Fælleshold (inkl. begyndere)",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T17:30:00.000Z"),
         nextEnd: new Date("2026-12-03T19:00:00.000Z"),
@@ -909,6 +992,7 @@ describe("parseClassesSchedulesTree", async () => {
     ).toEqual([
       {
         className: "Sunday Fight",
+        type: null,
         weekday: "SU",
         nextStart: new Date("2026-11-29T12:30:00.000Z"),
         nextEnd: new Date("2026-11-29T13:30:00.000Z"),
@@ -918,6 +1002,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "All round karate",
+        type: null,
         weekday: "TU",
         nextStart: new Date("2026-12-01T18:30:00.000Z"),
         nextEnd: new Date("2026-12-01T20:00:00.000Z"),
@@ -927,6 +1012,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Fight class",
+        type: "kamp",
         weekday: "TH",
         nextStart: new Date("2026-12-03T18:30:00.000Z"),
         nextEnd: new Date("2026-12-03T20:00:00.000Z"),
@@ -936,6 +1022,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Friday Fight",
+        type: null,
         weekday: "FR",
         nextStart: new Date("2026-12-04T15:15:00.000Z"),
         nextEnd: new Date("2026-12-04T17:45:00.000Z"),
@@ -957,6 +1044,7 @@ describe("parseClassesSchedulesTree", async () => {
     ).toEqual([
       {
         className: "Kidzz",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T16:00:00.000Z"),
         nextEnd: new Date("2026-11-30T17:00:00.000Z"),
@@ -965,6 +1053,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Nybegynder Kidzz 6-10 år",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T16:00:00.000Z"),
         nextEnd: new Date("2026-11-30T17:00:00.000Z"),
@@ -973,6 +1062,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Juniormix",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T17:00:00.000Z"),
         nextEnd: new Date("2026-11-30T18:00:00.000Z"),
@@ -981,6 +1071,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Nybegynder børn og voksen",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T17:00:00.000Z"),
         nextEnd: new Date("2026-11-30T18:00:00.000Z"),
@@ -989,6 +1080,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Øvede voksenhold",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T18:15:00.000Z"),
         nextEnd: new Date("2026-11-30T19:30:00.000Z"),
@@ -997,6 +1089,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Juniormix",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T17:00:00.000Z"),
         nextEnd: new Date("2026-12-03T18:00:00.000Z"),
@@ -1005,6 +1098,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Nybegynder børn og voksen",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T17:00:00.000Z"),
         nextEnd: new Date("2026-12-03T18:00:00.000Z"),
@@ -1013,6 +1107,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Øvede voksenhold",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T18:15:00.000Z"),
         nextEnd: new Date("2026-12-03T19:30:00.000Z"),
@@ -1033,6 +1128,7 @@ describe("parseClassesSchedulesTree", async () => {
     ).toEqual([
       {
         className: "Diverse træning (annonceres på Facebook)",
+        type: null,
         weekday: "SA",
         nextStart: new Date("2026-11-28T07:00:00.000Z"),
         nextEnd: new Date("2026-11-28T09:00:00.000Z"),
@@ -1041,6 +1137,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Mon hold",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T17:00:00.000Z"),
         nextEnd: new Date("2026-11-30T18:00:00.000Z"),
@@ -1049,6 +1146,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Kyu-grader",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T18:00:00.000Z"),
         nextEnd: new Date("2026-11-30T19:30:00.000Z"),
@@ -1057,6 +1155,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Kids Hold 1",
+        type: null,
         weekday: "WE",
         nextStart: new Date("2026-12-02T16:00:00.000Z"),
         nextEnd: new Date("2026-12-02T17:00:00.000Z"),
@@ -1065,6 +1164,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Mon hold",
+        type: null,
         weekday: "WE",
         nextStart: new Date("2026-12-02T17:00:00.000Z"),
         nextEnd: new Date("2026-12-02T18:00:00.000Z"),
@@ -1073,6 +1173,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Kyu-grader",
+        type: null,
         weekday: "WE",
         nextStart: new Date("2026-12-02T18:00:00.000Z"),
         nextEnd: new Date("2026-12-02T19:30:00.000Z"),
@@ -1081,6 +1182,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Kids Hold 2",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T16:00:00.000Z"),
         nextEnd: new Date("2026-12-03T17:00:00.000Z"),
@@ -1089,6 +1191,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Nybegynder hold",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T17:00:00.000Z"),
         nextEnd: new Date("2026-12-03T18:00:00.000Z"),
@@ -1097,6 +1200,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Senpai hold",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T18:00:00.000Z"),
         nextEnd: new Date("2026-12-03T19:30:00.000Z"),
@@ -1117,6 +1221,7 @@ describe("parseClassesSchedulesTree", async () => {
     ).toEqual([
       {
         className: "Kidz 5-10 år",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T16:00:00.000Z"),
         nextEnd: new Date("2026-11-30T17:00:00.000Z"),
@@ -1125,6 +1230,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Børn (10-15 år)",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T17:00:00.000Z"),
         nextEnd: new Date("2026-11-30T18:30:00.000Z"),
@@ -1133,6 +1239,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Voksne (15 år og op efter)",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T17:00:00.000Z"),
         nextEnd: new Date("2026-11-30T18:30:00.000Z"),
@@ -1141,6 +1248,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Børn (10-15 år)",
+        type: null,
         weekday: "WE",
         nextStart: new Date("2026-12-02T17:00:00.000Z"),
         nextEnd: new Date("2026-12-02T18:30:00.000Z"),
@@ -1149,6 +1257,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Voksne (15 år og op efter)",
+        type: null,
         weekday: "WE",
         nextStart: new Date("2026-12-02T17:00:00.000Z"),
         nextEnd: new Date("2026-12-02T18:30:00.000Z"),
@@ -1157,6 +1266,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Børn (10-15 år)",
+        type: null,
         weekday: "FR",
         nextStart: new Date("2026-12-04T17:00:00.000Z"),
         nextEnd: new Date("2026-12-04T18:30:00.000Z"),
@@ -1165,6 +1275,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Voksne (15 år og op efter)",
+        type: null,
         weekday: "FR",
         nextStart: new Date("2026-12-04T17:00:00.000Z"),
         nextEnd: new Date("2026-12-04T18:30:00.000Z"),
@@ -1185,6 +1296,7 @@ describe("parseClassesSchedulesTree", async () => {
     ).toEqual([
       {
         className: "Begyndere",
+        type: null,
         weekday: "TU",
         nextStart: new Date("2026-12-01T16:30:00.000Z"),
         nextEnd: new Date("2026-12-01T17:30:00.000Z"),
@@ -1193,6 +1305,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Øvede",
+        type: null,
         weekday: "TU",
         nextStart: new Date("2026-12-01T16:30:00.000Z"),
         nextEnd: new Date("2026-12-01T18:00:00.000Z"),
@@ -1201,6 +1314,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Begyndere",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T16:30:00.000Z"),
         nextEnd: new Date("2026-12-03T17:30:00.000Z"),
@@ -1209,6 +1323,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Øvede",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T16:30:00.000Z"),
         nextEnd: new Date("2026-12-03T18:00:00.000Z"),
@@ -1229,6 +1344,7 @@ describe("parseClassesSchedulesTree", async () => {
     ).toEqual([
       {
         className: "Children (6-16 year old)",
+        type: null,
         weekday: "TU",
         nextStart: new Date("2026-12-01T16:30:00.000Z"),
         nextEnd: new Date("2026-12-01T18:00:00.000Z"),
@@ -1237,6 +1353,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Adults (16+ years old)",
+        type: null,
         weekday: "TU",
         nextStart: new Date("2026-12-01T16:30:00.000Z"),
         nextEnd: new Date("2026-12-01T18:00:00.000Z"),
@@ -1245,6 +1362,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Children (6-16 year old)",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T16:00:00.000Z"),
         nextEnd: new Date("2026-12-03T17:30:00.000Z"),
@@ -1253,6 +1371,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Adults (16+ years old)",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T16:00:00.000Z"),
         nextEnd: new Date("2026-12-03T17:30:00.000Z"),
@@ -1274,6 +1393,7 @@ describe("parseClassesSchedulesTree", async () => {
     ).toEqual([
       {
         className: "Træning",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T17:00:00.000Z"),
         nextEnd: new Date("2026-11-30T18:30:00.000Z"),
@@ -1281,6 +1401,7 @@ describe("parseClassesSchedulesTree", async () => {
         rankRange: { min: -10.5, max: null },
       },
       {
+        type: null,
         className: "Træning",
         weekday: "TU",
         nextStart: new Date("2026-12-01T19:00:00.000Z"),
@@ -1289,6 +1410,7 @@ describe("parseClassesSchedulesTree", async () => {
         rankRange: { min: -10.5, max: null },
       },
       {
+        type: null,
         className: "Træning",
         weekday: "TH",
         nextStart: new Date("2026-12-03T17:30:00.000Z"),
@@ -1310,6 +1432,7 @@ describe("parseClassesSchedulesTree", async () => {
     ).toEqual([
       {
         className: "Karate Kids I (6-7år)",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T16:00:00.000Z"),
         nextEnd: new Date("2026-11-30T17:00:00.000Z"),
@@ -1318,6 +1441,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Karate Kids II (8-10år)",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T16:00:00.000Z"),
         nextEnd: new Date("2026-11-30T17:00:00.000Z"),
@@ -1326,6 +1450,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Juniorer I (11-14år)",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T17:00:00.000Z"),
         nextEnd: new Date("2026-11-30T18:30:00.000Z"),
@@ -1334,6 +1459,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Juniorer II (15-17år)",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T17:00:00.000Z"),
         nextEnd: new Date("2026-11-30T18:30:00.000Z"),
@@ -1342,6 +1468,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Voksne begyndere (18+ år)",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T17:00:00.000Z"),
         nextEnd: new Date("2026-11-30T18:30:00.000Z"),
@@ -1350,6 +1477,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Voksne øvede (18+ år)",
+        type: null,
         weekday: "MO",
         nextStart: new Date("2026-11-30T17:00:00.000Z"),
         nextEnd: new Date("2026-11-30T18:30:00.000Z"),
@@ -1358,6 +1486,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Kamphold",
+        type: "kamp",
         weekday: "TU",
         nextStart: new Date("2026-12-01T17:00:00.000Z"),
         nextEnd: new Date("2026-12-01T18:30:00.000Z"),
@@ -1366,6 +1495,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Juniorer I (11-14år)",
+        type: null,
         weekday: "TU",
         nextStart: new Date("2026-12-01T17:00:00.000Z"),
         nextEnd: new Date("2026-12-01T18:30:00.000Z"),
@@ -1374,6 +1504,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Juniorer II (15-17år)",
+        type: null,
         weekday: "TU",
         nextStart: new Date("2026-12-01T17:00:00.000Z"),
         nextEnd: new Date("2026-12-01T18:30:00.000Z"),
@@ -1382,6 +1513,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Voksne øvede (18+ år)",
+        type: null,
         weekday: "TU",
         nextStart: new Date("2026-12-01T17:00:00.000Z"),
         nextEnd: new Date("2026-12-01T18:30:00.000Z"),
@@ -1390,6 +1522,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Karate Kids I (6-7år)",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T16:00:00.000Z"),
         nextEnd: new Date("2026-12-03T17:00:00.000Z"),
@@ -1398,6 +1531,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Karate Kids II (8-10år)",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T16:00:00.000Z"),
         nextEnd: new Date("2026-12-03T17:00:00.000Z"),
@@ -1406,6 +1540,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Juniorer I (11-14år)",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T17:00:00.000Z"),
         nextEnd: new Date("2026-12-03T18:30:00.000Z"),
@@ -1414,6 +1549,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Juniorer II (15-17år)",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T17:00:00.000Z"),
         nextEnd: new Date("2026-12-03T18:30:00.000Z"),
@@ -1422,6 +1558,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Voksne begyndere (18+ år)",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T17:00:00.000Z"),
         nextEnd: new Date("2026-12-03T18:30:00.000Z"),
@@ -1430,6 +1567,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Voksne øvede (18+ år)",
+        type: null,
         weekday: "TH",
         nextStart: new Date("2026-12-03T17:00:00.000Z"),
         nextEnd: new Date("2026-12-03T18:30:00.000Z"),
@@ -1438,6 +1576,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Kamphold",
+        type: "kamp",
         weekday: "FR",
         nextStart: new Date("2026-12-04T17:00:00.000Z"),
         nextEnd: new Date("2026-12-04T18:30:00.000Z"),
@@ -1458,6 +1597,7 @@ describe("parseClassesSchedulesTree", async () => {
     ).toEqual([
       {
         className: "JUNIOR HOLD",
+        type: null,
         instructors: ["Senpai Jesper"],
         weekday: "MO",
         nextStart: new Date("2026-11-30T16:30:00.000Z"),
@@ -1467,6 +1607,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "SENIOR HOLD",
+        type: null,
         instructors: ["Senpai Per G.", "Senpai Per A."],
         weekday: "MO",
         nextStart: new Date("2026-11-30T17:00:00.000Z"),
@@ -1476,6 +1617,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "JUNIOR HOLD",
+        type: null,
         instructors: ["Senpai Jesper"],
         weekday: "TH",
         nextStart: new Date("2026-12-03T16:30:00.000Z"),
@@ -1485,6 +1627,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "SENIOR HOLD",
+        type: null,
         instructors: ["Senpai Per G.", "Senpai Per A."],
         weekday: "TH",
         nextStart: new Date("2026-12-03T17:00:00.000Z"),
@@ -1494,6 +1637,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
       {
         className: "Alle kan deltage fra",
+        type: null,
         weekday: "FR",
         nextStart: new Date("2026-12-04T16:00:00.000Z"),
         nextEnd: new Date("2026-12-04T17:30:00.000Z"),

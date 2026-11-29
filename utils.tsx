@@ -327,6 +327,7 @@ interface ParsedClass {
   weekday: string;
   className: string;
   instructors?: string[];
+  type: "kata" | "kamp" | null;
 }
 
 export interface ParseClassesOptions {
@@ -351,6 +352,7 @@ export function parseClassesSchedulesTree(
     // weekday came between a heading and a nested name
     classNameWeekdays?: Weekday[];
     instructors?: string[];
+    type?: "kata" | "kamp" | null;
   }
 
   // Headings that introduce a schedule rather than name a class
@@ -656,12 +658,20 @@ export function parseClassesSchedulesTree(
       const { ageRange, rankRange } = getAgeAndRankFromClassName(className);
       const nameHasAge = ageRange.min !== null || ageRange.max !== null;
 
+      let type: "kata" | "kamp" | null = null;
+      if (/kata/i.test(className)) {
+        type = "kata";
+      } else if (/kamp/i.test(className) || /fight class/i.test(className)) {
+        type = "kamp";
+      }
+
       for (const weekday of days) {
         justAdded.push({
           className,
           weekday: weekday.toString(),
           ...getNextStartAndEnd(range, weekday, now),
           ageRange: nameHasAge ? ageRange : (data.ageRange ?? ageRange),
+          type,
           rankRange,
           ...((lineInstructors ?? data.instructors) && {
             instructors: lineInstructors ?? data.instructors,
