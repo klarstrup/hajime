@@ -402,7 +402,10 @@ export function parseClassesSchedulesTree(
         line,
       )?.[1];
     const isTitled = !!initial && initial !== initial.toLowerCase();
-    if (!labeled && !isTitled && !/\binstruktører$/i.test(line)) {
+    // "Forskellige instruktører", but not a heading like "Vores andre
+    // instruktører"
+    const isVarious = /^(?:forskellige|skiftende)\s+instruktører$/i.test(line);
+    if (!labeled && !isTitled && !isVarious) {
       return null;
     }
     return splitInstructors(labeled ?? line);
@@ -926,6 +929,8 @@ export function getAgeAndRankFromClassName(className: string): {
   if (
     lClassName.includes("øvede") &&
     !mentionsBeginners &&
+    // Not kids' grades: "Børn - øvede" are øvede mon grades
+    rankRange.max === null &&
     (!rankRange.min || rankRange.min === -10.5) &&
     (!ageRange.max || ageRange.max > 13)
   ) {

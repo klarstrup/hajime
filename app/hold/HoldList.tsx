@@ -257,6 +257,11 @@ export default async function HoldList({
                                 );
                               }
 
+                              if (className === className.toUpperCase()) {
+                                // Avoid all uppercase class names by converting them to title case, supporting danish characters like æ, ø, å
+                                className = toDanishTitleCase(className);
+                              }
+
                               return (
                                 <div
                                   key={
@@ -416,4 +421,40 @@ function Belt({
       ) : null}
     </Link>
   );
+}
+
+const SMALL_WORDS_DA = new Set([
+  "og",
+  "i",
+  "på",
+  "af",
+  "til",
+  "for",
+  "med",
+  "en",
+  "et",
+  "den",
+  "det",
+  "de",
+  "som",
+  "at",
+]);
+
+function toDanishTitleCase(str: string) {
+  if (!str) return "";
+
+  const words = str.toLocaleLowerCase("da-DK").split(/\s+/);
+
+  return words
+    .map((word, index) => {
+      const clean = word.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "");
+      const isFirstOrLast = index === 0 || index === words.length - 1;
+
+      if (!isFirstOrLast && SMALL_WORDS_DA.has(clean)) {
+        return word;
+      }
+
+      return word.replace(/\p{L}/u, (char) => char.toLocaleUpperCase("da-DK"));
+    })
+    .join(" ");
 }

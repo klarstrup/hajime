@@ -479,6 +479,12 @@ export const eventsSources = (
       calendarUrl:
         "https://ashiharafrederiksberg.klub-modul.dk/cms/Activity.aspx",
       classesUrl: "https://www.ashihara-frederiksberg.dk/tr%C3%A6ning",
+      loadClasses: async function* ({ now }: { now: Date }) {
+        yield* await fetchClasses(
+          "https://www.ashihara-frederiksberg.dk/tr%C3%A6ning",
+          now,
+        );
+      },
     },
     {
       sourceId: "ashihara-karate-grenaa",
