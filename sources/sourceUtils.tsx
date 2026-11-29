@@ -13,8 +13,8 @@ import {
   startOfYesterday,
 } from "date-fns";
 import { convertIcsCalendar } from "ts-ics";
-import { fuseCompare, renderClasses } from "../utils";
 import type { ParseClassesOptions } from "../utils";
+import { fuseCompare, renderClasses } from "../utils";
 import { eventsSources } from "./sources";
 import type {
   HoldsportActivity,
@@ -25,11 +25,22 @@ import type {
 
 export const ignoredFederations = ["dif", "dai", "dgi", "dkc"];
 
+class FetchError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "FetchError";
+    this.status = status;
+  }
+}
 export const fetch1 = async (url: string | URL) => {
   const res = await fetch(url);
 
   if (!res.ok) {
-    throw new Error(`Failed to fetch ${url}: ${res.status} ${res.statusText}`);
+    throw new FetchError(
+      `Failed to fetch ${url}: ${res.status} ${res.statusText}`,
+      res.status,
+    );
   }
 
   return res;
@@ -137,11 +148,12 @@ export const fetchKlubModul = (
   );
 };
 
+let bannedFromMentoclub = false;
 export const fetchMentoclub = async (
   baseUrl: string,
   { cotemporality, now }: LoadParams,
 ) => {
-  if (!process.env.VERCEL) return [];
+  if (bannedFromMentoclub) return [];
 
   const from = cotemporality === "future" ? now : new Date(2019, 0);
   const to = cotemporality === "past" ? now : addYears(now, 1);
@@ -163,7 +175,14 @@ export const fetchMentoclub = async (
         gettrainingsUrl.searchParams.set("start", start.toISOString());
         gettrainingsUrl.searchParams.set("end", end.toISOString());
 
-        return fetchJson<Mentoclub.GettrainingsTraining[]>(gettrainingsUrl);
+        try {
+          return fetchJson<Mentoclub.GettrainingsTraining[]>(gettrainingsUrl);
+        } catch (err) {
+          if (err instanceof FetchError && err.status === 403) {
+            bannedFromMentoclub = true;
+          }
+          throw err;
+        }
       }),
     )
   )
