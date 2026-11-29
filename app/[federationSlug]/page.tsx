@@ -1,6 +1,6 @@
-import { EventList } from "../EventList";
 import { eventsSources } from "../../sources/sources";
-import { getSortedEvents } from "../../sources/sourceUtils";
+import { getSortedEvents, ignoredFederations } from "../../sources/sourceUtils";
+import { EventList } from "../EventList";
 
 export function generateStaticParams() {
   return eventsSources
@@ -11,7 +11,8 @@ export function generateStaticParams() {
         source.federation.length,
       ),
     )
-    .flatMap((source) => source.federation)
+    .flatMap<string>((source) => source.federation)
+    .filter((f) => !ignoredFederations.includes(f))
     .filter((s, i, l) => i === l.findIndex((t) => t === s))
     .map((federationSlug) => ({ federationSlug }));
 }
