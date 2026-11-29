@@ -494,11 +494,15 @@ export function parseClassesSchedulesTree(
         continue;
       }
 
-      // "fra 18.00 til 19.30" -> "18.00-19.30"
-      const item = entry.replace(
-        /\b(?:fra\s+)?(\d{1,2}[:.]\d{2})\s+til\s+(\d{1,2}[:.]\d{2})\b/gi,
-        "$1-$2",
-      );
+      const item = entry
+        // Booking-system team codes: "Kamphold tirsdag | 20", "Elite | E1",
+        // "Prøvetræning | 6-15" (not a time)
+        .replace(/\s+\|\s+[^|\s]{1,6}$/, "")
+        // "fra 18.00 til 19.30" -> "18.00-19.30"
+        .replace(
+          /\b(?:fra\s+)?(\d{1,2}[:.]\d{2})\s+til\s+(\d{1,2}[:.]\d{2})\b/gi,
+          "$1-$2",
+        );
 
       const instructors = parseInstructors(item);
       if (instructors) {
@@ -603,8 +607,6 @@ export function parseClassesSchedulesTree(
         (scheduleFirst ? afterTime : afterTime.replace(danishWeekDayREG, ""))
       )
         .replace(/\bkl\.?(?=\s|$)/gi, "")
-        // Team numbers: "Kamphold tirsdag | 20"
-        .replace(/\s*\|\s*\d+\s*$/, "")
         .replace(/\s+/g, " ")
         // Connectors left dangling once weekdays and times are removed:
         // "Voksne træner mandag og torsdag kl. 18-19" -> "Voksne træner og"

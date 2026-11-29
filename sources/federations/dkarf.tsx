@@ -3,6 +3,7 @@ import { endOfDay } from "date-fns";
 import type { LoadParams } from "../../sources/sourceTypes";
 import {
   fetch$,
+  fetchClasses,
   fetchHoldsportEvents,
   fetchIcsEvents,
   fetchKlubModul,
@@ -213,6 +214,15 @@ export const dkarfSources = [
     zip: "9000",
     type: "club",
     federation: ["dkarf"],
+    classesUrl: "https://sportskarate.dk/cms/TeamOverviewplan.aspx#schematic",
+    async *loadClasses({ now }: { now: Date }) {
+      const classes = await fetchClasses(
+        "https://sportskarate.dk/cms/TeamOverviewplan.aspx",
+        now,
+      );
+      // Trial bookings ("Prøvetræning") run alongside the regular classes
+      yield* classes.filter((c) => c.className !== "Prøvetræning");
+    },
     calendarUrl: "https://sportskarate.dk/cms/Activity.aspx",
     loadEvents: (loadParams: LoadParams) =>
       fetchKlubModul("https://sportskarate.dk/cms/", loadParams).then(
