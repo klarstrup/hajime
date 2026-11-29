@@ -38,6 +38,9 @@ export const wkbSources = [
     type: "club",
     federation: ["wkb"],
     classesUrl: "https://odensekarate.dk/traeningstider/",
+    async *loadClasses({ now }: { now: Date }) {
+      yield* await fetchClasses("https://odensekarate.dk/traeningstider/", now);
+    },
   },
   {
     sourceId: "roskilde-karate-og-selvforsvar",
