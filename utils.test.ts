@@ -606,7 +606,7 @@ describe("parseClassesSchedulesTree", async () => {
       [
         {
           className: "Børn - Fra blåt bælte (8. mon) og op",
-        type: null,
+          type: null,
           weekday: "MO",
           nextStart: new Date("2026-11-30T15:45:00.000Z"),
           nextEnd: new Date("2026-11-30T16:45:00.000Z"),
@@ -1490,7 +1490,7 @@ describe("parseClassesSchedulesTree", async () => {
         weekday: "TU",
         nextStart: new Date("2026-12-01T17:00:00.000Z"),
         nextEnd: new Date("2026-12-01T18:30:00.000Z"),
-        ageRange: { min: null, max: null },
+        ageRange: { min: 11, max: null },
         rankRange: { min: -10.5, max: null },
       },
       {
@@ -1580,7 +1580,7 @@ describe("parseClassesSchedulesTree", async () => {
         weekday: "FR",
         nextStart: new Date("2026-12-04T17:00:00.000Z"),
         nextEnd: new Date("2026-12-04T18:30:00.000Z"),
-        ageRange: { min: null, max: null },
+        ageRange: { min: 11, max: null },
         rankRange: { min: -10.5, max: null },
       },
     ]);
@@ -1643,6 +1643,99 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-04T17:30:00.000Z"),
         ageRange: { min: null, max: null },
         rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
+  it("should handle saxkarate.dk-teamoverviewplan HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("saxkarate.dk-teamoverviewplan.html"),
+      new Date("2026-11-28T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Boksefitness",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T16:30:00.000Z"),
+        nextEnd: new Date("2026-11-30T18:00:00.000Z"),
+        ageRange: { min: 12, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Pandaerne",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T17:00:00.000Z"),
+        ageRange: { min: 6, max: 13 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Nye Voksne",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T17:00:00.000Z"),
+        ageRange: { min: 15, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Øvede Voksne",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T18:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T19:00:00.000Z"),
+        ageRange: { min: 15, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+      },
+      {
+        className: "Boksefitness",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:00:00.000Z"),
+        ageRange: { min: 12, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Maribo Karateklub",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:30:00.000Z"),
+        ageRange: { min: 6, max: 15 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Karate Tigere",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:00:00.000Z"),
+        ageRange: { min: 12, max: 16 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Nye Voksne",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:00:00.000Z"),
+        ageRange: { min: 15, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Øvede Voksne",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T18:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T19:00:00.000Z"),
+        ageRange: { min: 15, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
       },
     ]);
   });
@@ -1808,7 +1901,7 @@ describe("getAgeAndRankFromClassName", () => {
     },
     "Hattasu 13-99 år 5-4 kyu": {
       rankRange: { min: -5, max: -4 },
-      ageRange: { min: 13, max: 99 },
+      ageRange: { min: 13, max: null },
     },
     "Panter 4-6 år(nye+let øvede)": {
       rankRange: { min: null, max: null },

@@ -1,0 +1,2985 @@
+<!-- ASP.NET -->
+
+
+<!--  DOCTYPE  -->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html id="html" xmlns="http://www.w3.org/1999/xhtml">
+	<!--  HEAD  -->
+	
+	
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset="utf-8" />
+		<link href="../cms/Clubsaxkarate/style.css" rel="stylesheet" type="text/css" />
+		<script language="javascript" type="text/javascript" src="../ToolTip.js"></script>
+		<title>Klubmodul.dk -  Nem klubadministration</title>
+	
+	
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+	<!-- FAVICON -->
+	<link rel="shortcut icon" href="/favicon.png" type="image/png">
+	<link rel="icon" href="../cms/Clubsaxkarate/images/favicon.png" type="image/png">
+
+	<!--  LINKS  -->
+	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css">
+	<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100;0,300;0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+	<script defer data-domain="klubmodul.dk" src="https://plausible.io/js/plausible.js"></script>
+
+
+	<!--  TRANSLATIONS  -->
+	<script type="text/javascript" charset="UTF-8">
+/*
+* KLUBMODUL DESIGN VARIABLES
+*/
+window.km = (window.km != undefined) ? window.km : {};
+window.km = {
+	translations: {
+		months: {
+			1: 'januar',
+			2: 'februar',
+			3: 'marts',
+			4: 'april',
+			5: 'maj',
+			6: 'juni',
+			7: 'juli',
+			8: 'august',
+			9: 'september',
+			10: 'oktober',
+			11: 'november',
+			12: 'december'
+		},
+		text: {
+			top: 'Top',
+			welcome: 'Velkommen',
+			news: 'Nyheder',
+			events: 'Events',
+			calendar: 'Kalender',
+			social: 'Følg os',
+			contact: 'Kontakt',
+			readmore: 'Læs mere',
+			openhint: 'Klik her for at åbne.',
+			enrollhint: 'Tilmeld',
+			mere: 'Mere',
+			readless: 'Læs mindre',
+			fblink: 'Se på Facebook',
+			fblikes: 'synes godt om',
+			share: 'Del',
+			gallery: 'Klik for at se galleri',
+			galtxt: 'Galleri',
+			otherLinks: 'Andre links',
+			written: 'Skrevet',
+			timeShort: 'kl.',
+		}
+	}
+};
+</script>
+
+
+
+
+
+	<!--  DEFAULT ASSETS  -->
+	<link rel="stylesheet" href="../cms/include/designs/magni/css/slick.min.css">
+	<script type="text/javascript" src="../cms/include/designs/magni/js/jquery.min.js"></script>
+	<script type="text/javascript" src="../cms/include/designs/magni/js/jquery.fittext.js"></script>
+	<script type="text/javascript" src="../cms/include/designs/magni/js/slick.min.js"></script>
+	<script type="text/javascript" src="../cms/include/designs/magni/js/lazy-load.min.js"></script>
+	<script type="text/javascript" src="../cms/include/designs/magni/js/jquery.fullPage.js"></script>
+	<link rel="stylesheet" href="../cms/css/kmresponsive.css">
+	<script src="../cms/js/kmresponsive.js"></script>
+
+	<!--  MAIN ASSETS  -->
+	<script type="text/javascript" src="../cms/include/designs/magni/js/main.js"></script>
+	<link rel="stylesheet" href="../cms/include/designs/magni/css/main.css">
+
+
+
+	<script type="text/javascript">
+		$(function() {
+			if (localStorage.getItem("customDesign") == null) {
+				localStorage.setItem("customDesign" , "Active");
+				window.location.reload(true);
+			}
+		});
+	</script>
+			<!--  HEAD INCLUDE  -->
+	<script type="text/javascript" src="js/cookie/jquery.cookiebar.js"></script>
+<script type="text/javascript" src="js/cookie/js.cookie.js"></script>
+	</head>
+	<!--  BODY  -->
+	<body comply="true" id="body">
+		<div id="fb-root"></div>
+		<script>
+			(function(d, s, id) {
+			  var js, fjs = d.getElementsByTagName(s)[0];
+			  if (d.getElementById(id)) return;
+			  js = d.createElement(s); js.id = id;
+			  js.src = 'https://connect.facebook.net/da_DK/sdk.js#xfbml=1&version=v3.0&appId=381956435569066';
+			  fjs.parentNode.insertBefore(js, fjs);
+			}(document, 'script', 'facebook-jssdk'));
+		</script>
+		<!--  LANGUAGE  -->
+		<div id="DK">
+		<div id="TipBox"></div>
+
+		<!--  FORM  -->
+		<form name="aspnetForm" method="post" action="./teamoverviewplan.aspx" id="aspnetForm">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="kpkcLRkqghoUF36cnhXKZ+dvsFco4sqqjFLBf2vcACiJU2VM+vns5Ovhh8I0WKcrTQe6PXucFPEoP5OZxvz5u5/Gi3hPU4NG5Cq826OX9RbcYWVgyo5LpaHDOfYVsjRqcl+8qUv+/bdM5dZOh0tFInWHnJgxrt6Nefz9tGfLL+s=" />
+
+<script language='javascript' type='text/javascript' src='js/totop.js?v=1.14'></script><link href='css/design.css?v=1.14' rel='stylesheet' type='text/css' /><link href='../assets/fa/css/all.min.css?v=1.01' rel='stylesheet' type='text/css' />
+<script src="/WebResource.axd?d=fqV81KWLWhVg-lLAb4IT6-vC5rWlN5XVgbXxhtGJeSGGheYSml97ZrwdVD-lS2xxooJiJExAnjPlJh2WchwBFYELrF8qT_8E6APJi0E90pQ1&amp;t=639190905332169432" type="text/javascript"></script>
+<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="5B0E70B0" />
+<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="5xtqXFdFmpayI/OrcQyZgTe/+WDd9j5b++im8GvQ4Bzr0mgtQVRqKUUXqonYvRseRn5qvNYBTOapgLWarSWmrFrtgqFjd3aDK4l76UTOgLfPMFK85Ofu/7jk2yea9G+667OXxlm5RJYJdPXxslb5vy9/AvMCJvSLHdx+DC/6XOatmbudH237UFmiT45aUk55zyBZ52wQ3Ht4lz/x3ejiE/Yh4/R5hGenvp1xZrObY6mxHJv9Y0F6gFwyym+ZchqxasipmVxt3bLUgw79GqZqg9m9TCYkKkkUyTFtOUliCshka+u+h6NUs22G/Ge7Rrp9TFs5y9mykiBTtfBrdkvDoC2U7OKzANmRsLyOKI+AQ+1mTYPPrLIHO89zM7NkPlGdAYXsMkrHkOEOQH0bIazgjQLJxA2ncnIoO0UdqEBOpMowL83ek1fWnBApshGrD9j9" />
+		<input type="hidden" name="ctl00$hdnKlubBackgroundColor" id="hdnKlubBackgroundColor" value="#ff0000" />
+			<script src="../cms/include/color/colors.js"></script>
+			<div id="screen-wrap">
+				<div id="screen-content">
+					<div id="fullpage" class="km-border-blue">
+						<div style="display:none;" id="lang_control">DK</div>
+						<!--  TOPMENU  -->
+						<div id="menuBar" class="km-bg-blue no-bg">
+							<div class="container">
+								<div id="menu-mobile" class="km-bg-blue">
+								<div id="mobileLogo" class="hidden-lg hidden-md hidden-sm">
+									<span id="menuHeaderClubName"></span>
+								</div>
+									<div id="nav-icon3">
+										<span></span>
+										<span></span>
+										<span></span>
+										<span></span>
+									</div>
+								</div>
+								<div id="topmenu">
+									<div id="topmenu-responsive" class="km-bg-blue">
+										<ul id="menu">
+											<a href="default.aspx" class="home_link_responsive undefined" role="menuitem" style="position: relative;"><i class="fa fa-home" aria-hidden="true"></i></a>
+											
+<script>
+
+    $(window).load(function () {
+        if (window.fancy != undefined && window.fancy == true) {
+            $('head').append("<scr" + "ipt type=\"text/javascript\" src=\"js/fancy.menu.js\"></scr" + "ipt>");
+            $('head').append("<link href='css/fancy.menu.css' rel='stylesheet' />");
+        }
+        var isiPad = navigator.userAgent.toLowerCase().indexOf("ipad");
+        if (isiPad > -1) {
+            $('#menu a.popout').attr("href", "#");
+            $('#menu a.popout').removeAttr("onclick");
+        }
+    });
+</script>
+<link href="css/TopMenu.css?v=1.03" rel="stylesheet" />
+<a href="#menu_SkipLink"><img alt="Skip Navigation Links" src="/WebResource.axd?d=rKN1opQVoh180LaGjXZZkIvm49U3Oqo5wFPwD1-FxyDjQ6BOeRV-O86Ij6wE2NH-vcncG6K9-VDCJKh7ugn3QQ2&amp;t=639190905332169432" width="0" height="0" border="0" /></a><div class="topmn" id="menu">
+	<ul class="level1">
+		<li><a class="level1 menu" href="/cms/TeamOverviewList.aspx"><span class='hasIcon'><i class='fa-solid fa-uniform-martial-arts'></i></span><span>Tilmelding</span></a></li><li><a class="popout level1 menu" href="#" onclick="__doPostBack(&#39;ctl00$topMenuSelection$menu&#39;,&#39;17&#39;)"><span class='hasIcon'><i class='fa-light fa-uniform-martial-arts'></i></span><span>Karate</span></a><ul class="level2">
+			<li><a class="popout level2 menu" href="#" onclick="__doPostBack(&#39;ctl00$topMenuSelection$menu&#39;,&#39;17\\36&#39;)"><span class='hasIcon'><i class='fa-regular fa-uniform-martial-arts'></i></span><span>Karate Hold</span></a><ul class="level3">
+				<li><a class="level3 menu" href="/pandaer"><span class='hasIcon'><i class='fa-light fa-uniform-martial-arts'></i></span><span>Pandaer</span></a></li><li><a class="level3 menu" href="/tigerene"><span class='hasIcon'><i class='fa-light fa-uniform-martial-arts'></i></span><span>Tigere</span></a></li><li><a class="level3 menu" href="/nye-voksne"><span class='hasIcon'><i class='fa-light fa-uniform-martial-arts'></i></span><span>Nye Voksne</span></a></li>
+			</ul></li><li><a class="popout level2 menu" href="#" onclick="__doPostBack(&#39;ctl00$topMenuSelection$menu&#39;,&#39;17\\34&#39;)"><span class='hasIcon'><i class='fa-light fa-uniform-martial-arts'></i></span><span>Graduering</span></a><ul class="level3">
+				<li><a class="level3 menu" href="https://www.iogkf.dk/kyu-graduering/" target="_blank"><span class='hasIcon'><i class='fa-regular fa-uniform-martial-arts'></i></span><span>Kyu-Graduering</span></a></li><li><a class="level3 menu" href="https://www.iogkf.dk/dan-graduering/" target="_blank"><span class='hasIcon'><i class='fa-regular fa-uniform-martial-arts'></i></span><span>Dan-Graduering</span></a></li><li><a class="level3 menu" href="https://www.iogkf.dk/oplev-kataerne-som-video/" target="_blank"><span class='hasIcon'><i class='fa-regular fa-uniform-martial-arts'></i></span><span>Kata oversigt</span></a></li><li><a class="level3 menu" href="https://www.iogkf.dk/bunkai/" target="_blank"><span class='hasIcon'><i class='fa-regular fa-uniform-martial-arts'></i></span><span>Bunkai</span></a></li>
+			</ul></li><li><a class="popout level2 menu" href="#" onclick="__doPostBack(&#39;ctl00$topMenuSelection$menu&#39;,&#39;17\\40&#39;)"><span class='hasIcon'><i class='fa-regular fa-uniform-martial-arts'></i></span><span>Info</span></a><ul class="level3">
+				<li><a class="level3 menu" href="/etikette-i-dojoen"><span class='hasIcon'><i class='fa-regular fa-uniform-martial-arts'></i></span><span>Etikette i Dojo'en</span></a></li><li><a class="level3 menu" href="/aktive-sortbaelter"><span class='hasIcon'><i class='fa-light fa-uniform-martial-arts'></i></span><span>Aktive sortbælter</span></a></li><li><a class="level3 menu" href="https://karatedragt.dk/gier/" target="_blank"><span class='hasIcon'><i class='fa-regular fa-uniform-martial-arts'></i></span><span>Ny Gi?</span></a></li><li><a class="level3 menu" href="/baeltegrader"><span class='hasIcon'><i class='fa-regular fa-uniform-martial-arts'></i></span><span>Bæltegrader</span></a></li>
+			</ul></li><li><a class="popout level2 menu" href="#" onclick="__doPostBack(&#39;ctl00$topMenuSelection$menu&#39;,&#39;17\\41&#39;)"><span>Om Goju-Ryu</span></a><ul class="level3">
+				<li><a class="level3 menu" href="https://www.iogkf.dk/om-iogkf/" target="_blank"><span class='hasIcon'><i class='fa-regular fa-uniform-martial-arts'></i></span><span>Om Goju-Ryu</span></a></li><li><a class="level3 menu" href="https://www.iogkf.dk/goju-ryu/" target="_blank"><span class='hasIcon'><i class='fa-regular fa-uniform-martial-arts'></i></span><span>Okinawa Goju-Ryu Historie</span></a></li><li><a class="level3 menu" href="https://www.iogkf.dk/terminologi/" target="_blank"><span class='hasIcon'><i class='fa-regular fa-uniform-martial-arts'></i></span><span>Terminologi</span></a></li>
+			</ul></li>
+		</ul></li><li><a class="popout level1 menu" href="#" onclick="__doPostBack(&#39;ctl00$topMenuSelection$menu&#39;,&#39;29&#39;)"><span class='hasIcon'><i class='fa-regular fa-boxing-glove'></i></span><span>Boksefitness</span></a><ul class="level2">
+			<li><a class="level2 menu" href="/boksefitness"><span class='hasIcon'><i class='fa-regular fa-boxing-glove'></i></span><span>Boksefitness</span></a></li>
+		</ul></li><li><a class="popout level1 menu" href="#" onclick="__doPostBack(&#39;ctl00$topMenuSelection$menu&#39;,&#39;25&#39;)"><span class='hasIcon'><i class='fa-solid fa-dumbbell'></i></span><span>Styrketræning</span></a><ul class="level2">
+			<li><a class="level2 menu" href="/styrketraening"><span class='hasIcon'><i class='fa-regular fa-dumbbell'></i></span><span>Styrketræning</span></a></li><li><a class="level2 menu" href="/traeningsvejledere"><span class='hasIcon'><i class='fa-regular fa-dumbbell'></i></span><span>Træningsvejledere</span></a></li><li><a class="level2 menu" href="/ordensreglement-i-saxkaratecenters-fitnessafdeling"><span class='hasIcon'><i class='fa-regular fa-dumbbell'></i></span><span>Ordensreglement i Sax-Karatece</span></a></li>
+		</ul></li><li><a class="popout level1 menu" href="#" onclick="__doPostBack(&#39;ctl00$topMenuSelection$menu&#39;,&#39;7&#39;)"><span class='hasIcon'><i class='fa-solid fa-users'></i></span><span>Sax-Karatecenter</span></a><ul class="level2">
+			<li><a class="level2 menu" href="/cms/visbestyrsmall.aspx"><span>Bestyrelsen</span></a></li><li><a class="level2 menu" href="/cms/visinstruksmall.aspx"><span>Trænere</span></a></li><li><a class="level2 menu" href="/vedtaegter"><span>Vedtægter</span></a></li><li><a class="level2 menu" href="/betingelser"><span>Betingelser</span></a></li><li><a class="level2 menu" href="/cms/gdpr.aspx"><span>Privatlivspolitik</span></a></li>
+		</ul></li><li><a class="level1 menu" href="/cms/Gallery.aspx"><span class='hasIcon'><i class='fa-solid fa-camera'></i></span><span>Galleri</span></a></li>
+	</ul>
+</div><a id="menu_SkipLink"></a>
+
+<div id="topMenuSearchInput" style="display: none">
+    <label for="txtTopMenuSearch"></label>
+    <input type="text" id="txtTopMenuSearch" style="width: 100px; margin: 0 10px;" placeholder="Søg" /><input id="btnTopMenuSearch" type="button" value="Søg" />
+</div>
+<div id="topMenuSearchBtn" style="display: none">
+    <div id="topMenuSearchHover">
+        <li><i style="width: 100%;" class="fa-solid fa-search menu level1"></i></li>
+    </div>
+    <div class="km-bg-blue" id="topMenuSearchInput2">
+        <input type="text" id="txtTopMenuSearch2" placeholder="Søg" />
+        <input id="btnTopMenuSearch2" type="button" value="Søg" />
+    </div>
+</div>
+<script>
+    'use strict';
+
+    (function (km) {
+        var $topMenuSearchInput = $('#topMenuSearchInput'),
+            $topMenuSearchBtn = $('#topMenuSearchBtn'),
+            $txtTopMenuSearch = $('#txtTopMenuSearch'),
+            $txtTopMenuSearch2 = $('#txtTopMenuSearch2'),
+            $btnTopMenuSearch = $('#btnTopMenuSearch'),
+            $btnTopMenuSearch2 = $('#btnTopMenuSearch2'),
+            enableSearchInput = false,
+            enableSearchBtn = false,
+            $menuItemSearchBtnLi = null,
+            $menuItemSearchInputLi = null;
+
+        function search(input) {
+            if (input.length > 0) {
+                location.href = '/cms/search.aspx?term=' + encodeURIComponent(input);
+            }
+        }
+
+        if (enableSearchBtn === true) {
+            $menuItemSearchBtnLi = $('#menu li a[href=\'/cms/searchbutton.aspx\']').eq(0).parent();
+
+            if (location.pathname.toLowerCase() !== '/cms/search.aspx') {
+                $menuItemSearchBtnLi.html('');
+                $topMenuSearchBtn.detach();
+                $menuItemSearchBtnLi.append($topMenuSearchBtn);
+                $topMenuSearchBtn.css('display', 'block');
+
+                $txtTopMenuSearch2.on('keypress',
+                    function (e) {
+                        if (e.keyCode === 13) { //Enter
+                            e.preventDefault();
+
+                            search($txtTopMenuSearch2.val().trim());
+                        }
+                    }
+                );
+                $btnTopMenuSearch2.on('click',
+                    function (e) {
+                        e.preventDefault();
+
+                        search($txtTopMenuSearch2.val().trim());
+                    }
+                );
+            } else {
+                $menuItemSearchBtnLi.css('display', 'none');
+            }
+        }
+
+        if (enableSearchInput === true) {
+            $menuItemSearchInputLi = $('#menu li a[href=\'/cms/searchinput.aspx\']').eq(0).parent();
+
+            if (location.pathname.toLowerCase() !== '/cms/search.aspx') {
+                $menuItemSearchInputLi.html('');
+                $topMenuSearchInput.detach();
+                $menuItemSearchInputLi.append($topMenuSearchInput);
+                $topMenuSearchInput.css('display', 'block');
+
+                $txtTopMenuSearch.on('keypress',
+                    function (e) {
+                        if (e.keyCode === 13) { //Enter
+                            e.preventDefault();
+
+                            search($txtTopMenuSearch.val().trim());
+                        }
+                    }
+                );
+            } else {
+                $menuItemSearchInputLi.css('display', 'none');
+            }
+
+            $btnTopMenuSearch.on('click',
+                function (e) {
+                    e.preventDefault();
+
+                    search($txtTopMenuSearch.val().trim());
+                }
+            );
+        }
+    })(window.km = window.km || {});    
+</script>
+
+										</ul>
+									</div>
+									<div id="shadow-box">
+									</div>
+									<div id="usermenu">
+										
+<link href="include/usermenu.css?v=1.1" rel="stylesheet" type="text/css" />
+
+<div id="ctl00_panelAnonymousTemplate">
+	
+<a id="ctl00_ImgLogin" href="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;ctl00$ImgLogin&quot;, &quot;&quot;, true, &quot;Login&quot;, &quot;&quot;, false, true))"></a>
+	<div id="km-log-in">
+    	<div id="kmlogin">
+        	<a href="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;ctl00$ctl00&quot;, &quot;&quot;, true, &quot;Login&quot;, &quot;&quot;, false, true))"><i class="fa fa-sign-in km-blue" aria-hidden="true"></i><i class="fa fa-chevron-right km-blue" aria-hidden="true"></i></a>
+        </div>
+      	&nbsp;	
+        
+        <div id="km-login-input">
+        	<div class="btnwrapwrap">
+            	<div class="btnwrap">
+                	<span>
+						<div>&nbsp;<i class="far fa-user km-blue"></i><input name="ctl00$txtUsername" id="ctl00_txtUsername" type="email" class="searchbox" /></div>
+			
+						<div>&nbsp;<i class="far fa-unlock km-blue"></i><input name="ctl00$txtPassword" type="password" id="ctl00_txtPassword" class="searchbox" /></div>
+                    </span>
+                    <div id="km-login-options">
+                    	<div><a id="ctl00_lnkFacebookLogin" class="fbLogin" href="javascript:__doPostBack(&#39;ctl00$lnkFacebookLogin&#39;,&#39;&#39;)"><i class="fab fa-facebook" aria-hidden="true"></i>Facebook login</a></div>             
+                    	<div><label class="km-blue"><i class="fas fa-save"></i> Husk mig <input id="ctl00_chkKeepmeSignIN" type="checkbox" name="ctl00$chkKeepmeSignIN" checked="checked" /></label></div>                               	
+						<div><a class="km-blue" href="GlemtLogin.aspx" title='Klik her for at f&aring; tilsendt dine login oplysninger'><i class="fas fa-key"></i>Glemt password</a></div>
+                        <div><a id="ctl00_lnkCreateprofile" class="km-login-createprofile km-blue" href="ProfileMaintenance.aspx"><i class="fas fa-user-plus km-blue" aria-hidden="true"></i>Opret profil</a></div>
+                        <a class="km-login-btn" href="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;ctl00$ctl01&quot;, &quot;&quot;, true, &quot;Login&quot;, &quot;&quot;, false, true))">Log ind <i class="fas fa-chevron-right"></i></a>	
+                    </div>
+          		</div>
+          	</div>          
+        </div>
+        
+        </div>                                 
+
+</div>
+
+<script>
+
+ 
+   $(window).scroll(function(){
+		var scrollTop = $(window).scrollTop();
+	if(scrollTop == 0){
+		$("#usermenu").removeClass("scrolled");
+	} else {
+		$("#usermenu").addClass("scrolled");
+	
+   $(".loggedin").click(function() {
+	   	if ($(window).width() < 769 && $("#usermenu").hasClass("scrolled")) {
+  $("#usermenu").removeClass("scrolled");
+   $("#usermenu").addClass("scrolledclick");
+    }
+	else if ($(window).width() < 769 && $("#usermenu").hasClass("scrolledclick")) {
+		 $("#usermenu").addClass("scrolled");
+   $("#usermenu").removeClass("scrolledclick");
+	}
+});
+	}	
+
+	});
+
+if ($(window).width() < 769) {
+	$("#ctl00_panelAnonymousTemplate").prepend('<div id="loginclose"></div>')
+	$("#km-login-input").prepend('<div class="usermenutopicon"><i class="fad fa-user km-blue"></i></div>');
+	$("#ctl00_panelAnonymousTemplate .btnwrapwrap").removeClass("btnwrapwrap");
+	$("#ctl00_panelAnonymousTemplate .btnwrap").removeClass("btnwrap");
+	$("#km-login-options").attr("id", "");
+	$(".km-login-btn").addClass("km-bg-blue");
+	$("#ctl00_lnkCreateprofile i").removeClass("km-blue");
+	$("#kmlogin").click(function(e) {
+		e.preventDefault();
+		$("#ctl00_panelAnonymousTemplate").toggleClass("showlogin");	
+	});
+	$("#loginclose").click(function(e) {
+		e.preventDefault();
+		$("#ctl00_panelAnonymousTemplate").toggleClass("showlogin");	
+	});
+}
+	
+</script>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<!--  CONTENT  -->
+						<script type="text/javascript" src="../cms/include/designs/magni/js/magnimain.js?v=1.11"></script>
+
+<link rel="stylesheet" href="../cms/include/designs/magni/css/magnimain.css?v=1.06">
+<!--  BANNER  -->
+<div id="banner" class="section" data-anchor="top">
+	<div class="container">
+		<div class="row">
+			<div class="col-sm-12 col-xs-12">
+				<div class="heroSlider-fixed">
+                    <div class="slider" id="banner-slider"> </div>
+                    <div class="prev"> <span class="fa fa-chevron-left" aria-hidden="true"></span> </div>
+                    <div class="next"> <span class="fa fa-chevron-right" aria-hidden="true"></span> </div>
+                </div>
+                <div id="banner-overlay">
+                	<div>
+                		<img src="Clubsaxkarate/images/" />
+                		<h2 id="banner-logo">
+                			
+                		</h2>
+                	</div>
+                </div>
+			</div>
+		</div>
+	</div>
+</div>
+<!--  CONTENT  -->
+<div id="main-content" class="section km-pattern-blue-gradient-light" data-anchor="velkommen">
+	<div class="container">
+		<div class="row">
+			<div class="col-sm-12 col-xs-12">
+				<div id="indhold">
+					
+  <link href="css/kmstyle.css" rel="stylesheet" type="text/css" />
+  <script type="text/javascript" src="js/pages/chosen/chosen.jquery.min.js"></script>
+  <link rel="stylesheet" href="js/pages/chosen/chosen.css">
+  <link rel="stylesheet" href="js/jquery-ui.css">
+<style>
+	.team-item-wrapper .trialhour {
+		background-color: #1AB0A5;
+	}
+	#km-teamoverviewplanwrapper .team-item-wrapper .km-few-places + .trialhour {
+		margin-top: 0;
+		border-radius: 0;
+	}
+	.team-item .km-teamimg {
+    height: 75px;
+    background-size: cover;
+    background-position: center center;
+    margin: -5px -5px 0px -5px;
+    z-index: 0;
+    position: relative;
+    border-radius: 5px;
+		overflow: hidden;
+		display: none;
+}
+.km-few-places + .km-teamimg {
+	margin-top: 0px;
+    border-radius: 0 0 5px 5px;
+	}
+	.km-teamimg > span {
+		display: inline-block;
+		width: 100%;
+		height: 100%;
+		 display: flex;
+    	align-items: center;
+    	justify-content: center;
+	background-color: rgba(0,0,0,0.15);
+	}
+	.km-teamimg i {
+		font-size: 5em;
+		width: auto
+	}
+</style>
+
+  <div id="km-teamoverviewplanwrapper">   
+	  <div style="display: none;" id="km-teamoverviewplandecs" class="km-fullcard">
+            <div class="km-card-inner km-card-bg">
+	  			<span id="ctl00_ContentPlaceHolderBody_lblTeamEnrollmentInfo"></span>
+		  </div>
+	  </div>
+      <div class="km-fullcard">
+            <div class="km-card-inner km-card-bg">
+                <div id="km-teamoverviewplantop">
+  <div id="mfiltersw">
+    <div id="mfilters">
+      <div style="display: none;" id="mfilterclose"><i class="fas fa-times km-red"></i></div>
+      <div style="clear: both;"></div>
+    <div id="ctl00_ContentPlaceHolderBody_panelTag">
+	
+  
+  <span class="ks_allalt tagalt km-bg-blue"><span class="tagtxt">Vis alle</span> <i class="fa fa-check"></i></span>
+  <span class="ks_few tagalt km-bg-purple"><span class="tagtxt"><i class="fas fa-exclamation"></i> Få pladser</span><span class="amount km-bg-blue"></span></span>
+    <span class="ks_free tagalt km-bg-green"><span class="tagtxt">Ledige</span><span class="amount km-bg-blue"></span></span>
+    <span class="ks_wait tagalt km-bg-yellow"><span class="tagtxt">Venteliste</span><span class="amount km-bg-blue"></span></span>
+    <span class="ks_closed tagalt km-bg-red"><span class="tagtxt">Udsolgt</span><span class="amount km-bg-blue"></span></span>
+      
+    
+</div>
+<div style="clear:both;"></div> 
+    
+    <div id="km-filters">
+      
+      
+    <div class="km-filter" id="team-age-search">    
+  <div class="filter">
+    <div class="filtertop km-bg-blue-fade">
+      <span class="filterheader">Alder</span>
+        <span class="chosen all km-bg-blue"><input placeholder='Tast alder' type="text" id="team-age-search-input" name="age" maxlength="2"></span>
+      </div>
+    <div class="filterchoices">
+  <div class="choice" age="-1"><span class="km-bg-blue"><span class="km-check-overlay"></span><i class="far fa-check"></i></span><span class="txt">Brug fra profil</span></div></div>
+  </div>
+  </div>
+    
+    
+  <div id="ctl00_ContentPlaceHolderBody_panelTimes" class="km-filter">
+	
+    <div class="filter">
+  <div class="filtertop filtertoggle km-bg-blue-fade">
+    <span class="filterheader">Starttid</span>
+  <span class="chosen all km-bg-blue"><span class="txt">Vis alle</span><i class="far fa-chevron-down"></i></span>
+    </div>
+<div class="filterchoices">
+  <div class="choice choiceall" hour="all"><span class="km-bg-blue"><span class="km-check-overlay"></span><i class="far fa-check"></i></span><span class="txt">Vis alle</span></div> 
+        
+                      <div class="choice km-bg-blue-fade" hour='17'>
+                    <span class="amount km-bg-blue"></span><span class="txt">Fra kl. 17</span>
+            </div>                                 
+                    
+                      <div class="choice km-bg-blue-fade" hour='18'>
+                    <span class="amount km-bg-blue"></span><span class="txt">Fra kl. 18</span>
+            </div>                                 
+                    
+                      <div class="choice km-bg-blue-fade" hour='19'>
+                    <span class="amount km-bg-blue"></span><span class="txt">Fra kl. 19</span>
+            </div>                                 
+                    
+                 
+        </div></div>
+
+        
+</div>  
+       
+  
+    
+    <div id="ctl00_ContentPlaceHolderBody_panelGroups" class="km-filter">
+	   
+<div class="filter km-not-ready" id="groups-filter">
+  <div class="filtertop filtertoggle km-bg-blue-fade">
+    <span class="filterheader groupheader"></span>
+  <span class="chosen all km-bg-blue"><span class="txt">Vis alle</span><i class="far fa-chevron-down"></i><i class="fas fa-sync fa-spin"></i></span>
+    </div>
+<div class="filterchoices">
+  <div class="choice choiceall" group="all"><span class="km-bg-blue"><span class="km-check-overlay"></span><i class="far fa-check"></i></span><span class="txt">Vis alle</span></div>
+      
+  </div>
+    </div>
+    
+</div>
+    
+  <div id="ctl00_ContentPlaceHolderBody_panelLocations" class="km-filter">
+	
+    <div class="filter km-not-ready" id="locations-filter">
+  <div class="filtertop filtertoggle km-bg-blue-fade">
+    <span class="filterheader stedheader"></span>
+  <span class="chosen all km-bg-blue"><span class="txt">Vis alle</span><i class="far fa-chevron-down"></i><i class="fas fa-sync fa-spin"></i></span>
+    </div>
+<div class="filterchoices">
+  <div class="choice choiceall" pool="all"><span class="km-bg-blue"><span class="km-check-overlay"></span><i class="far fa-check"></i></span><span class="txt">Vis alle</span></div>
+      
+      </div>
+    </div>
+    
+</div>
+
+  
+    <div id="ctl00_ContentPlaceHolderBody_panelInstructors" class="km-filter">
+	
+    <div class="filter km-not-ready" id="instructors-filter">
+  <div class="filtertop filtertoggle km-bg-blue-fade">
+    <span class="filterheader">Instruktør</span>
+  <span class="chosen all km-bg-blue"><span class="txt">Vis alle</span><i class="far fa-chevron-down"></i><i class="fas fa-sync fa-spin"></i></span>
+    </div>
+<div class="filterchoices">
+  <div class="choice choiceall" instructors="all"><span class="km-bg-blue"><span class="km-check-overlay"></span><i class="far fa-check"></i></span><span class="txt">Vis alle</span></div>
+      
+      </div></div>
+    
+</div>
+      <div style="clear: both;"></div>
+</div>
+    </div>
+    
+</div>		
+		<div style="clear: both;"></div>
+    
+    <div id="filtersearch" style="display: none;">
+            <div class="filtertop km-bg-blue-fade">
+      <span class="filterheader"><i class="fas fa-filter"></i> Filtrer</span>      
+      </div>
+          </div>
+    <div id="filterscope">
+            <div class="filtertop km-bg-blue-fade">
+      <span class="filterheader"><span class="samount"></span> resultater for</span><span id="sresult" class="km-bg-blue"></span>        
+      </div>
+          </div>
+        </div>
+            <div style="clear: both;"></div>
+		<div class="km_design">
+			<div id="design_top" style="padding: 0;">
+            <div id="item_search_wrapper">
+        <div id="item_search" class="km-bg-blue-fade">
+          <div id="item_search_inner"> <i class="fa-regular fa-magnifying-glass"></i>
+            <input placeholder='' id="searchInput" class="item_search_input" type="text" data-gtm-form-interact-field-id="0">
+            <i id="resetButton" class="fa-solid fa-times-circle km-red"></i> </div>
+          <div id="item-tag-container" class="hide" style="display: none;">
+            <div id="item_tag_inner"> <i class="fa-regular fa-filter"></i>
+              <div id="item-tag-filter"></div>
+            </div>
+          </div>
+        </div>
+      </div></div></div>
+ <div style="clear: both;"></div>
+    
+    <div id="ctl00_ContentPlaceHolderBody_panelTeamsTable">
+	
+      
+        <!-- SUBSCRIPTION -->
+       <div id="ctl00_ContentPlaceHolderBody_panelSubscriptions">
+		
+          
+        <div class="kontingent-title"><span class="kontingent-title-txt">Kontingenter<i class="far fa-divide km-red"></i></span><i class="far fa-plus km-green" title='Vis Mandag'></i></div>
+              <div id="km-teamoverviewsubscriptions" >
+          
+                
+                      <!-- TEAM ITEM START -->
+            <div class="team-item-wrapper" hour='' agefrom='15' ageto='100' tag='' groupname='Fitness_og_styrketræning' group='13' instructors='' pool='' teamnr='7' style="background-color: #000000; ">
+				
+                <div class="team-item">
+                              
+								  
+								  <div class="km-teamimg hasimg" style="background-image: url(../cms/Clubsaxkarate/TeamNameImages/billede_%20styrke.jpg)">
+					
+				</div>
+                        <div class="team-header">
+                <span class="bold"><span>Styrketræning</span></span> <span class="team-nr">| 7</span>
+                        </div>
+
+            <div class="team-age">
+              <i class="fas fa-user"></i><span class="agecheckfrom">15</span><span class="agesep"> - </span><span class="agecheckto">100</span><span> år</span> </div>    
+              <div style="display: none;" class="team-instruk"> <i class="fa-solid fa-id-badge"></i><span></span></div>                              
+                              
+               <div class="team-text">
+                          <i class="fas fa-info-circle"></i><span></span>
+                        </div>                
+                        </div>
+                    <div class="team-signup">
+                          <a class="tilmeldalt km-bg-green" title="Klik her for at tilmelde dig" href="ProfileMaintainEnrollment.aspx?TeamID=2"><span class="open">Tilmeld</span>							  
+                  <i class="far fa-chevron-right"></i>
+                          </a>
+                        </div>
+              <div style="clear: both;"></div>  
+            
+                </div>
+                      <!-- TEAM ITEM END -->
+                    
+                
+          <div style="clear:both;"></div>
+              </div>
+
+        
+	</div>
+
+
+
+
+
+        <!-- NON SUBSCRIPTION -->
+        <div id="ctl00_ContentPlaceHolderBody_panelNonSubscriptions">
+		
+      
+      <div id="km-teamoverviewplan" class="km-cardrow">
+		  
+		  <div class="clock km-cardcol" style="display: none; flex: 0;">
+			  <div class="team-day"><i class="fa-thin fa-clock"></i></div>
+		  		<div timeslot="00" class="kl00 timeslot">00.00</div>
+                <div timeslot="01" class="kl01 timeslot">01.00</div>
+                <div timeslot="02" class="kl02 timeslot">02.00</div>
+                <div timeslot="03" class="kl03 timeslot">03.00</div>
+                <div timeslot="04" class="kl04 timeslot">04.00</div>
+                <div timeslot="05" class="kl05 timeslot">05.00</div>
+                <div timeslot="06" class="kl06 timeslot">06.00</div>
+                <div timeslot="07" class="kl07 timeslot">07.00</div>
+                <div timeslot="08" class="kl08 timeslot">08.00</div>
+                <div timeslot="09" class="kl09 timeslot">09.00</div>
+                <div timeslot="10" class="kl10 timeslot">10.00</div>
+                <div timeslot="11" class="kl11 timeslot">11.00</div>
+                <div timeslot="12" class="kl12 timeslot">12.00</div>
+                <div timeslot="13" class="kl13 timeslot">13.00</div>
+                <div timeslot="14" class="kl14 timeslot">14.00</div>
+                <div timeslot="15" class="kl15 timeslot">15.00</div>
+                <div timeslot="16" class="kl16 timeslot">16.00</div>
+                <div timeslot="17" class="kl17 timeslot">17.00</div>
+                <div timeslot="18" class="kl18 timeslot">18.00</div>
+                <div timeslot="19" class="kl19 timeslot">19.00</div>
+                <div timeslot="20" class="kl20 timeslot">20.00</div>
+                <div timeslot="21" class="kl21 timeslot">21.00</div>
+                <div timeslot="22" class="kl22 timeslot">22.00</div>
+                <div timeslot="23" class="kl23 timeslot">23.00</div>
+		  </div>
+		  
+           
+            <!-- MONDAY -->
+            <div id="monday" class="weekday km-cardcol">
+              <div class="team-day"><span class="team-day-title" title='Skjul Mandag'>Mandag<i class="far fa-divide km-red"></i></span><i class="far fa-plus km-green" title='Vis Mandag'></i></div>
+              <div class="weekday-content">
+                <div id="ctl00_ContentPlaceHolderBody_panelMonday">
+			
+                  
+                      <!-- TEAM ITEM START -->
+                      <div class="team-item-wrapper" hour='17' agefrom='12' ageto='99' tag='' groupname='Bokse_og_fitness' group='14' instructors='' pool='6' style="background-color: #000000; " teamnr='6'>
+                          
+                <div class="team-item">
+					
+						
+					 <div class="km-teamimg hasimg" style="background-image: url(../cms/Clubsaxkarate/TeamNameImages/billede_%20fitness.jpg)">
+					
+				</div>                            
+                        <div class="team-header">			 
+               <span class="bold"><span>Boksefitness</span></span> <span class="team-nr">| 6</span>
+                        </div>
+						
+                                <div class="team-time">
+                              <i class="fas fa-clock"></i><span class="bold">Kl.</span>
+                            <span class="bold">17:30</span>
+                            <span class="bold"> - </span>
+                            <span class="bold">19:00</span>
+                          </div>      
+                <div class="team-more-times"><i class="fas fa-eye"></i><span class="bold">Flere tider</span></div>
+                                 
+                                <div class="team-sted">
+                                    <i class="fas fa-map-marker-alt"></i><span>Boksefitness</span>
+                                </div>
+                        
+            <div class="team-age">
+              <i class="fas fa-user"></i><span class="agecheckfrom">12</span><span class="agesep"> - </span><span class="agecheckto">99</span><span> år</span> </div>    
+               <div style="display: none;" class="team-instruk"> <i class="fa-solid fa-id-badge"></i><span>Brian Nyborg</span></div>                                
+                              
+               <div class="team-text">
+                          <i class="fas fa-info-circle"></i><span></span>
+                        </div>                
+                        </div>
+                    <div class="team-signup">
+                          <a class="tilmeldalt km-bg-green" title="Klik her for at tilmelde dig" href="ProfileMaintainEnrollment.aspx?TeamID=6"><span class="open">Tilmeld</span>
+							  
+                  <i class="far fa-chevron-right"></i>
+                          </a>
+                        </div>
+              <div style="clear: both;"></div>  
+            
+                </div>
+                      <!-- TEAM ITEM END -->
+                    
+                
+		</div>
+                <div timeslot="00" class="kl00 timeslot"></div>
+                <div timeslot="01" class="kl01 timeslot"></div>
+                <div timeslot="02" class="kl02 timeslot"></div>
+                <div timeslot="03" class="kl03 timeslot"></div>
+                <div timeslot="04" class="kl04 timeslot"></div>
+                <div timeslot="05" class="kl05 timeslot"></div>
+                <div timeslot="06" class="kl06 timeslot"></div>
+                <div timeslot="07" class="kl07 timeslot"></div>
+                <div timeslot="08" class="kl08 timeslot"></div>
+                <div timeslot="09" class="kl09 timeslot"></div>
+                <div timeslot="10" class="kl10 timeslot"></div>
+                <div timeslot="11" class="kl11 timeslot"></div>
+                <div timeslot="12" class="kl12 timeslot"></div>
+                <div timeslot="13" class="kl13 timeslot"></div>
+                <div timeslot="14" class="kl14 timeslot"></div>
+                <div timeslot="15" class="kl15 timeslot"></div>
+                <div timeslot="16" class="kl16 timeslot"></div>
+                <div timeslot="17" class="kl17 timeslot"></div>
+                <div timeslot="18" class="kl18 timeslot"></div>
+                <div timeslot="19" class="kl19 timeslot"></div>
+                <div timeslot="20" class="kl20 timeslot"></div>
+                <div timeslot="21" class="kl21 timeslot"></div>
+                <div timeslot="22" class="kl22 timeslot"></div>
+                <div timeslot="23" class="kl23 timeslot"></div>
+                
+              </div>
+            </div>
+          
+            <!-- TUESDAY -->
+            <div id="tuesday" class="weekday km-cardcol">
+              <div class="team-day"><span class="team-day-title" title='Skjul Tirsdag'>Tirsdag<i class="far fa-divide km-red"></i></span><i class="far fa-plus km-green" title='Vis Tirsdag'></i></div>
+              <div class="weekday-content">
+                <div id="ctl00_ContentPlaceHolderBody_panelTuesday">
+			
+                  
+                         <!-- TEAM ITEM START -->
+                      <div class="team-item-wrapper" hour='17' agefrom='6' ageto='13' tag='' groupname='Karate_Pandaerne' group='9' instructors='' pool='4' style="background-color: #5fb404; " teamnr='1'>
+                          
+                <div class="team-item">
+					  
+						<div class="trialhour team-few km-white"><i class="fa-solid fa-hourglass-start"></i> Prøvetime mulig</div>
+                             <div class="km-teamimg hasimg" style="background-image: url(../cms/Clubsaxkarate/TeamNameImages/billede_panda.jpg)">
+					
+				</div>
+                              
+                        <div class="team-header">
+                 <span class="bold"><span>Pandaerne</span></span> <span class="team-nr">| 1</span>
+                        </div>
+
+                                <div class="team-time">
+                              <i class="fas fa-clock"></i><span class="bold">Kl.</span>
+                            <span class="bold">17:00</span>
+                            <span class="bold"> - </span>
+                            <span class="bold">18:00</span>
+                          </div>      
+                <div class="team-more-times"><i class="fas fa-eye"></i><span class="bold">Flere tider</span></div>
+                                 
+                                <div class="team-sted">
+                                    <i class="fas fa-map-marker-alt"></i><span>Karate</span>
+                                </div>
+                        
+            <div class="team-age">
+              <i class="fas fa-user"></i><span class="agecheckfrom">6</span><span class="agesep"> - </span><span class="agecheckto">13</span><span> år</span> </div>    
+                                      <div style="display: none;" class="team-instruk"> <i class="fa-solid fa-id-badge"></i><span>Britta Olsen</span></div>         
+                              
+               <div class="team-text">
+                          <i class="fas fa-info-circle"></i><span></span>
+                        </div>                
+                        </div>
+                    <div class="team-signup">
+                          <a class="tilmeldalt km-bg-green" title="Klik her for at tilmelde dig" href="ProfileMaintainEnrollment.aspx?TeamID=1"><span class="open">Tilmeld</span>
+							  
+                  <i class="far fa-chevron-right"></i>
+                          </a>
+                        </div>
+              <div style="clear: both;"></div>  
+            
+                </div>
+                      <!-- TEAM ITEM END -->
+                    
+                         <!-- TEAM ITEM START -->
+                      <div class="team-item-wrapper" hour='17' agefrom='15' ageto='109' tag='' groupname='Voksne_-_nye_og_let_øvede' group='12' instructors='' pool='4' style="background-color: #ffffff; " teamnr='3'>
+                          
+                <div class="team-item">
+					  
+						
+                             <div class="km-teamimg hasimg" style="background-image: url(../cms/Clubsaxkarate/TeamNameImages/billede3.jpg)">
+					
+				</div>
+                              
+                        <div class="team-header">
+                 <span class="bold"><span>Nye Voksne</span></span> <span class="team-nr">| 3</span>
+                        </div>
+
+                                <div class="team-time">
+                              <i class="fas fa-clock"></i><span class="bold">Kl.</span>
+                            <span class="bold">17:00</span>
+                            <span class="bold"> - </span>
+                            <span class="bold">18:00</span>
+                          </div>      
+                <div class="team-more-times"><i class="fas fa-eye"></i><span class="bold">Flere tider</span></div>
+                                 
+                                <div class="team-sted">
+                                    <i class="fas fa-map-marker-alt"></i><span>Karate</span>
+                                </div>
+                        
+            <div class="team-age">
+              <i class="fas fa-user"></i><span class="agecheckfrom">15</span><span class="agesep"> - </span><span class="agecheckto">109</span><span> år</span> </div>    
+                                      <div style="display: none;" class="team-instruk"> <i class="fa-solid fa-id-badge"></i><span>Ib Korczak</span></div>         
+                              
+               <div class="team-text">
+                          <i class="fas fa-info-circle"></i><span></span>
+                        </div>                
+                        </div>
+                    <div class="team-signup">
+                          <a class="tilmeldalt km-bg-green" title="Klik her for at tilmelde dig" href="ProfileMaintainEnrollment.aspx?TeamID=4"><span class="open">Tilmeld</span>
+							  
+                  <i class="far fa-chevron-right"></i>
+                          </a>
+                        </div>
+              <div style="clear: both;"></div>  
+            
+                </div>
+                      <!-- TEAM ITEM END -->
+                    
+                         <!-- TEAM ITEM START -->
+                      <div class="team-item-wrapper" hour='19' agefrom='15' ageto='102' tag='' groupname='Voksne_-_øvede' group='16' instructors='' pool='4' style="background-color: #ffff00; " teamnr='4'>
+                          
+                <div class="team-item">
+					  
+						<div class="trialhour team-few km-white"><i class="fa-solid fa-hourglass-start"></i> Prøvetime mulig</div>
+                             <div class="km-teamimg hasimg" style="background-image: url(../cms/Clubsaxkarate/TeamNameImages/billede2.jpg)">
+					
+				</div>
+                              
+                        <div class="team-header">
+                 <span class="bold"><span>Øvede Voksne</span></span> <span class="team-nr">| 4</span>
+                        </div>
+
+                                <div class="team-time">
+                              <i class="fas fa-clock"></i><span class="bold">Kl.</span>
+                            <span class="bold">19:00</span>
+                            <span class="bold"> - </span>
+                            <span class="bold">20:00</span>
+                          </div>      
+                <div class="team-more-times"><i class="fas fa-eye"></i><span class="bold">Flere tider</span></div>
+                                 
+                                <div class="team-sted">
+                                    <i class="fas fa-map-marker-alt"></i><span>Karate</span>
+                                </div>
+                        
+            <div class="team-age">
+              <i class="fas fa-user"></i><span class="agecheckfrom">15</span><span class="agesep"> - </span><span class="agecheckto">102</span><span> år</span> </div>    
+                                      <div style="display: none;" class="team-instruk"> <i class="fa-solid fa-id-badge"></i><span>Ib Korczak</span></div>         
+                              
+               <div class="team-text">
+                          <i class="fas fa-info-circle"></i><span></span>
+                        </div>                
+                        </div>
+                    <div class="team-signup">
+                          <a class="tilmeldalt km-bg-green" title="Klik her for at tilmelde dig" href="ProfileMaintainEnrollment.aspx?TeamID=5"><span class="open">Tilmeld</span>
+							  
+                  <i class="far fa-chevron-right"></i>
+                          </a>
+                        </div>
+              <div style="clear: both;"></div>  
+            
+                </div>
+                      <!-- TEAM ITEM END -->
+                    
+                
+		</div>
+                <div timeslot="00" class="kl00 timeslot"></div>
+                <div timeslot="01" class="kl01 timeslot"></div>
+                <div timeslot="02" class="kl02 timeslot"></div>
+                <div timeslot="03" class="kl03 timeslot"></div>
+                <div timeslot="04" class="kl04 timeslot"></div>
+                <div timeslot="05" class="kl05 timeslot"></div>
+                <div timeslot="06" class="kl06 timeslot"></div>
+                <div timeslot="07" class="kl07 timeslot"></div>
+                <div timeslot="08" class="kl08 timeslot"></div>
+                <div timeslot="09" class="kl09 timeslot"></div>
+                <div timeslot="10" class="kl10 timeslot"></div>
+                <div timeslot="11" class="kl11 timeslot"></div>
+                <div timeslot="12" class="kl12 timeslot"></div>
+                <div timeslot="13" class="kl13 timeslot"></div>
+                <div timeslot="14" class="kl14 timeslot"></div>
+                <div timeslot="15" class="kl15 timeslot"></div>
+                <div timeslot="16" class="kl16 timeslot"></div>
+                <div timeslot="17" class="kl17 timeslot"></div>
+                <div timeslot="18" class="kl18 timeslot"></div>
+                <div timeslot="19" class="kl19 timeslot"></div>
+                <div timeslot="20" class="kl20 timeslot"></div>
+                <div timeslot="21" class="kl21 timeslot"></div>
+                <div timeslot="22" class="kl22 timeslot"></div>
+                <div timeslot="23" class="kl23 timeslot"></div>
+              </div>
+            </div>
+          
+            <!-- WEDNESDAY -->
+            <div id="wednesday" class="weekday km-cardcol">
+              <div class="team-day"><span class="team-day-title" title='Skjul Onsdag'>Onsdag<i class="far fa-divide km-red"></i></span><i class="far fa-plus km-green" title='Vis Onsdag'></i></div>
+              <div class="weekday-content">
+                <div id="ctl00_ContentPlaceHolderBody_panelWednesday">
+			
+                  
+                         <!-- TEAM ITEM START -->
+                      <div class="team-item-wrapper" hour='17' agefrom='12' ageto='99' tag='' groupname='Bokse_og_fitness' group='14' instructors='' pool='6' style="background-color: #000000; " teamnr='6'>
+                          
+                <div class="team-item">
+					
+					
+					<div class="km-teamimg hasimg" style="background-image: url(../cms/Clubsaxkarate/TeamNameImages/billede_%20fitness.jpg)">
+					
+				</div>
+                              
+                              
+                        <div class="team-header">
+                 <span class="bold"><span>Boksefitness</span></span> <span class="team-nr">| 6</span>
+                        </div>
+
+                                <div class="team-time">
+                              <i class="fas fa-clock"></i><span class="bold">Kl.</span>
+                            <span class="bold">17:30</span>
+                            <span class="bold"> - </span>
+                            <span class="bold">19:00</span>
+                          </div>      
+                <div class="team-more-times"><i class="fas fa-eye"></i><span class="bold">Flere tider</span></div>
+                                 
+                                <div class="team-sted">
+                                    <i class="fas fa-map-marker-alt"></i><span>Boksefitness</span>
+                                </div>
+                        
+            <div class="team-age">
+              <i class="fas fa-user"></i><span class="agecheckfrom">12</span><span class="agesep"> - </span><span class="agecheckto">99</span><span> år</span> </div>    
+                                    <div style="display: none;" class="team-instruk"> <i class="fa-solid fa-id-badge"></i><span>Brian Nyborg</span></div>           
+                              
+               <div class="team-text">
+                          <i class="fas fa-info-circle"></i><span></span>
+                        </div>                
+                        </div>
+                    <div class="team-signup">
+                          <a class="tilmeldalt km-bg-green" title="Klik her for at tilmelde dig" href="ProfileMaintainEnrollment.aspx?TeamID=6"><span class="open">Tilmeld</span>
+							  
+                  <i class="far fa-chevron-right"></i>
+                          </a>
+                        </div>
+              <div style="clear: both;"></div>  
+            
+                </div>
+                      <!-- TEAM ITEM END -->
+                    
+                         <!-- TEAM ITEM START -->
+                      <div class="team-item-wrapper" hour='17' agefrom='6' ageto='15' tag='' groupname='Maribo-Nyebørn' group='17' instructors='' pool='7' style="background-color: #f3f781; " teamnr='20'>
+                          
+                <div class="team-item">
+					
+					
+					<div class="km-teamimg" style="">
+					<span><i class="km-blue fa-duotone fa-image-landscape"></i></span>
+				</div>
+                              
+                              
+                        <div class="team-header">
+                 <span class="bold"><span>Maribo Karateklub</span></span> <span class="team-nr">| 20</span>
+                        </div>
+
+                                <div class="team-time">
+                              <i class="fas fa-clock"></i><span class="bold">Kl.</span>
+                            <span class="bold">17:30</span>
+                            <span class="bold"> - </span>
+                            <span class="bold">18:30</span>
+                          </div>      
+                <div class="team-more-times"><i class="fas fa-eye"></i><span class="bold">Flere tider</span></div>
+                                 
+                                <div class="team-sted">
+                                    <i class="fas fa-map-marker-alt"></i><span>Maribo</span>
+                                </div>
+                        
+            <div class="team-age">
+              <i class="fas fa-user"></i><span class="agecheckfrom">6</span><span class="agesep"> - </span><span class="agecheckto">15</span><span> år</span> </div>    
+                                    <div style="display: none;" class="team-instruk"> <i class="fa-solid fa-id-badge"></i><span>Ib Korczak</span></div>           
+                              
+               <div class="team-text">
+                          <i class="fas fa-info-circle"></i><span></span>
+                        </div>                
+                        </div>
+                    <div class="team-signup">
+                          <a class="tilmeldalt km-bg-green" title="Klik her for at tilmelde dig" href="ProfileMaintainEnrollment.aspx?TeamID=8"><span class="open">Tilmeld</span>
+							  
+                  <i class="far fa-chevron-right"></i>
+                          </a>
+                        </div>
+              <div style="clear: both;"></div>  
+            
+                </div>
+                      <!-- TEAM ITEM END -->
+                    
+                
+		</div>
+                <div timeslot="00" class="kl00 timeslot"></div>
+                <div timeslot="01" class="kl01 timeslot"></div>
+                <div timeslot="02" class="kl02 timeslot"></div>
+                <div timeslot="03" class="kl03 timeslot"></div>
+                <div timeslot="04" class="kl04 timeslot"></div>
+                <div timeslot="05" class="kl05 timeslot"></div>
+                <div timeslot="06" class="kl06 timeslot"></div>
+                <div timeslot="07" class="kl07 timeslot"></div>
+                <div timeslot="08" class="kl08 timeslot"></div>
+                <div timeslot="09" class="kl09 timeslot"></div>
+                <div timeslot="10" class="kl10 timeslot"></div>
+                <div timeslot="11" class="kl11 timeslot"></div>
+                <div timeslot="12" class="kl12 timeslot"></div>
+                <div timeslot="13" class="kl13 timeslot"></div>
+                <div timeslot="14" class="kl14 timeslot"></div>
+                <div timeslot="15" class="kl15 timeslot"></div>
+                <div timeslot="16" class="kl16 timeslot"></div>
+                <div timeslot="17" class="kl17 timeslot"></div>
+                <div timeslot="18" class="kl18 timeslot"></div>
+                <div timeslot="19" class="kl19 timeslot"></div>
+                <div timeslot="20" class="kl20 timeslot"></div>
+                <div timeslot="21" class="kl21 timeslot"></div>
+                <div timeslot="22" class="kl22 timeslot"></div>
+                <div timeslot="23" class="kl23 timeslot"></div>
+              </div>
+            </div>
+          
+            <!-- THURSDAY -->
+            <div id="thursday" class="weekday km-cardcol">
+              <div class="team-day"><span class="team-day-title" title='Skjul Torsdag'>Torsdag<i class="far fa-divide km-red"></i></span><i class="far fa-plus km-green" title='Vis Torsdag'></i></div>
+              <div class="weekday-content">
+                <div id="ctl00_ContentPlaceHolderBody_panelThursday">
+			
+                  
+                         <!-- TEAM ITEM START -->
+                      <div class="team-item-wrapper" hour='17' agefrom='12' ageto='16' tag='' groupname='Karate_Tigerne' group='10' instructors='' pool='4' style="background-color: #ff8000; " teamnr='2'>
+                          
+                <div class="team-item">
+					  
+						  
+					<div class="km-teamimg hasimg" style="background-image: url(../cms/Clubsaxkarate/TeamNameImages/billede_Tiger.jpg)">
+					
+				</div>
+                            
+                              
+                        <div class="team-header">
+                 <span class="bold"><span>Karate Tigere</span></span> <span class="team-nr">| 2</span>
+                        </div>
+
+                                <div class="team-time">
+                              <i class="fas fa-clock"></i><span class="bold">Kl.</span>
+                            <span class="bold">17:00</span>
+                            <span class="bold"> - </span>
+                            <span class="bold">18:00</span>
+                          </div>      
+                <div class="team-more-times"><i class="fas fa-eye"></i><span class="bold">Flere tider</span></div>
+                                 
+                                <div class="team-sted">
+                                    <i class="fas fa-map-marker-alt"></i><span>Karate</span>
+                                </div>
+                        
+            <div class="team-age">
+              <i class="fas fa-user"></i><span class="agecheckfrom">12</span><span class="agesep"> - </span><span class="agecheckto">16</span><span> år</span> </div>    
+                                          <div style="display: none;" class="team-instruk"> <i class="fa-solid fa-id-badge"></i><span>Peter Stahlschmidt / Peter Stahlschmidt</span></div>     
+                              
+               <div class="team-text">
+                          <i class="fas fa-info-circle"></i><span></span>
+                        </div>                
+                        </div>
+                    <div class="team-signup">
+                          <a class="tilmeldalt km-bg-green" title="Klik her for at tilmelde dig" href="ProfileMaintainEnrollment.aspx?TeamID=3"><span class="open">Tilmeld</span>
+							  
+                  <i class="far fa-chevron-right"></i>
+                          </a>
+                        </div>
+              <div style="clear: both;"></div>  
+            
+                </div>
+                      <!-- TEAM ITEM END -->
+                    
+                         <!-- TEAM ITEM START -->
+                      <div class="team-item-wrapper" hour='18' agefrom='15' ageto='109' tag='' groupname='Voksne_-_nye_og_let_øvede' group='12' instructors='' pool='4' style="background-color: #ffffff; " teamnr='3'>
+                          
+                <div class="team-item">
+					  
+						  
+					<div class="km-teamimg hasimg" style="background-image: url(../cms/Clubsaxkarate/TeamNameImages/billede3.jpg)">
+					
+				</div>
+                            
+                              
+                        <div class="team-header">
+                 <span class="bold"><span>Nye Voksne</span></span> <span class="team-nr">| 3</span>
+                        </div>
+
+                                <div class="team-time">
+                              <i class="fas fa-clock"></i><span class="bold">Kl.</span>
+                            <span class="bold">18:00</span>
+                            <span class="bold"> - </span>
+                            <span class="bold">19:00</span>
+                          </div>      
+                <div class="team-more-times"><i class="fas fa-eye"></i><span class="bold">Flere tider</span></div>
+                                 
+                                <div class="team-sted">
+                                    <i class="fas fa-map-marker-alt"></i><span>Karate</span>
+                                </div>
+                        
+            <div class="team-age">
+              <i class="fas fa-user"></i><span class="agecheckfrom">15</span><span class="agesep"> - </span><span class="agecheckto">109</span><span> år</span> </div>    
+                                          <div style="display: none;" class="team-instruk"> <i class="fa-solid fa-id-badge"></i><span>Ib Korczak</span></div>     
+                              
+               <div class="team-text">
+                          <i class="fas fa-info-circle"></i><span></span>
+                        </div>                
+                        </div>
+                    <div class="team-signup">
+                          <a class="tilmeldalt km-bg-green" title="Klik her for at tilmelde dig" href="ProfileMaintainEnrollment.aspx?TeamID=4"><span class="open">Tilmeld</span>
+							  
+                  <i class="far fa-chevron-right"></i>
+                          </a>
+                        </div>
+              <div style="clear: both;"></div>  
+            
+                </div>
+                      <!-- TEAM ITEM END -->
+                    
+                         <!-- TEAM ITEM START -->
+                      <div class="team-item-wrapper" hour='19' agefrom='15' ageto='102' tag='' groupname='Voksne_-_øvede' group='16' instructors='' pool='4' style="background-color: #ffff00; " teamnr='4'>
+                          
+                <div class="team-item">
+					  
+						  <div class="trialhour team-few km-white"><i class="fa-solid fa-hourglass-start"></i> Prøvetime mulig</div>
+					<div class="km-teamimg hasimg" style="background-image: url(../cms/Clubsaxkarate/TeamNameImages/billede2.jpg)">
+					
+				</div>
+                            
+                              
+                        <div class="team-header">
+                 <span class="bold"><span>Øvede Voksne</span></span> <span class="team-nr">| 4</span>
+                        </div>
+
+                                <div class="team-time">
+                              <i class="fas fa-clock"></i><span class="bold">Kl.</span>
+                            <span class="bold">19:00</span>
+                            <span class="bold"> - </span>
+                            <span class="bold">20:00</span>
+                          </div>      
+                <div class="team-more-times"><i class="fas fa-eye"></i><span class="bold">Flere tider</span></div>
+                                 
+                                <div class="team-sted">
+                                    <i class="fas fa-map-marker-alt"></i><span>Karate</span>
+                                </div>
+                        
+            <div class="team-age">
+              <i class="fas fa-user"></i><span class="agecheckfrom">15</span><span class="agesep"> - </span><span class="agecheckto">102</span><span> år</span> </div>    
+                                          <div style="display: none;" class="team-instruk"> <i class="fa-solid fa-id-badge"></i><span>Ib Korczak</span></div>     
+                              
+               <div class="team-text">
+                          <i class="fas fa-info-circle"></i><span></span>
+                        </div>                
+                        </div>
+                    <div class="team-signup">
+                          <a class="tilmeldalt km-bg-green" title="Klik her for at tilmelde dig" href="ProfileMaintainEnrollment.aspx?TeamID=5"><span class="open">Tilmeld</span>
+							  
+                  <i class="far fa-chevron-right"></i>
+                          </a>
+                        </div>
+              <div style="clear: both;"></div>  
+            
+                </div>
+                      <!-- TEAM ITEM END -->
+                    
+                
+		</div>
+                <div timeslot="00" class="kl00 timeslot"></div>
+                <div timeslot="01" class="kl01 timeslot"></div>
+                <div timeslot="02" class="kl02 timeslot"></div>
+                <div timeslot="03" class="kl03 timeslot"></div>
+                <div timeslot="04" class="kl04 timeslot"></div>
+                <div timeslot="05" class="kl05 timeslot"></div>
+                <div timeslot="06" class="kl06 timeslot"></div>
+                <div timeslot="07" class="kl07 timeslot"></div>
+                <div timeslot="08" class="kl08 timeslot"></div>
+                <div timeslot="09" class="kl09 timeslot"></div>
+                <div timeslot="10" class="kl10 timeslot"></div>
+                <div timeslot="11" class="kl11 timeslot"></div>
+                <div timeslot="12" class="kl12 timeslot"></div>
+                <div timeslot="13" class="kl13 timeslot"></div>
+                <div timeslot="14" class="kl14 timeslot"></div>
+                <div timeslot="15" class="kl15 timeslot"></div>
+                <div timeslot="16" class="kl16 timeslot"></div>
+                <div timeslot="17" class="kl17 timeslot"></div>
+                <div timeslot="18" class="kl18 timeslot"></div>
+                <div timeslot="19" class="kl19 timeslot"></div>
+                <div timeslot="20" class="kl20 timeslot"></div>
+                <div timeslot="21" class="kl21 timeslot"></div>
+                <div timeslot="22" class="kl22 timeslot"></div>
+                <div timeslot="23" class="kl23 timeslot"></div>
+              </div>
+            </div>
+          
+	</div>
+      </div>
+  </div>
+  </div>
+    
+</div>
+  </div>
+
+<script type="text/javascript" src="../cms/js/pages/jquery.nicescroll.js"></script>
+  <script type="text/javascript">
+    (function(){
+		if (document.location.href.toLowerCase().indexOf('?tag=') > -1) { 
+	$("#km-teamoverviewplantop").hide();
+	$(".team-item-wrapper").hide();
+	var getUrlParameter = function getUrlParameter(sParam) {
+    	var sPageURL = window.location.search.substring(1),
+    	sURLVariables = sPageURL.split('?'),
+    	sParameterName,
+    	i;
+    	for (i = 0; i < sURLVariables.length; i++) {
+        	sParameterName = sURLVariables[i].split('=');
+			if (sParameterName[0] === sParam) { 
+				return sParameterName[1] === undefined ? true : decodeURIComponent(sParameterName[1]);
+        	}
+		}
+	};
+	
+	var tag = getUrlParameter('tag');		
+	var arr = tag.split('+');
+	$.each( arr, function( index, value ) {
+
+		$('.team-item-wrapper').each(function() {
+			if ($(this).attr("tag").indexOf(value) > -1) {
+				$(this).show();
+			} 				
+		}); 		
+	});
+}
+        if (document.location.href.toLowerCase().indexOf('?team=') > -1) {
+        $('#ctl00_ContentPlaceHolderBody_panelGroups').remove();
+    }
+		if (document.location.href.toLowerCase().indexOf('?location=') > -1) {
+        $('#ctl00_ContentPlaceHolderBody_panelLocations').remove();
+    }
+      var home = location.protocol + "//" + location.host;
+      window.groups = new Array();
+      window.locations = new Array();
+      window.instruct = new Array();
+      // GROUPS
+    if (document.location.href.toLowerCase().indexOf('?team=') == -1) {
+      $.ajax({
+        url: home + "/cms/include/api/groups.aspx",  
+        success:function(data) {
+          groups = JSON.parse(data);
+
+          var html = "";
+          for(var i = 0; i < groups.length; i++) {
+            html += '<div class="choice km-bg-blue-fade" group="' + groups[i].id + '">';
+              html += '<span class="amount km-bg-blue"></span><span class="txt">' + groups[i].name + '</span>';
+            html += '</div>';
+          }
+
+          $("#groups-filter .filterchoices").append(html);
+          addFilters();
+        $("#groups-filter").removeClass("km-not-ready");
+        }
+      });
+    }
+
+      // LOCATIONS
+      $.ajax({
+        url: home + "/cms/include/api/locations.aspx",  
+        success:function(data) {
+          locations = JSON.parse(data);
+
+          var html = "";
+          for(var i = 0; i < locations.length; i++) {
+            html += '<div class="choice km-bg-blue-fade" pool="' + locations[i].id + '">';
+              html += '<span class="amount km-bg-blue"></span><span class="txt">' + locations[i].name + '</span>';
+            html += '</div>';
+          }
+
+          $("#locations-filter .filterchoices").append(html);
+          addFilters();
+          $("#locations-filter").removeClass("km-not-ready"); 
+        }
+      });
+
+
+
+      // INSTRUCTORS
+      $.ajax({
+        url: home + "/cms/include/api/instructors.aspx",  
+        success:function(data) {
+          instruct = JSON.parse(data);
+
+          
+          var html = "";
+          for(var i = 0; i < instruct.length; i++) {
+            for(var x = 0; x < instruct[i].teams.length; x++) {
+              $('.team-item-wrapper[teamnr="' + instruct[i].teams[x] + '"]').each(function() {
+                var attr = $(this).attr("instructors") + "-" + instruct[i].id + "-";
+                $(this).attr("instructors", attr);
+              });
+            }
+            
+            html += '<div class="choice km-bg-blue-fade" instructors="' + instruct[i].id + '">';
+              html += '<span class="amount km-bg-blue"></span><span class="txt">' + instruct[i].name + '</span>';
+            html += '</div>';
+          }
+
+          $("#instructors-filter .filterchoices").append(html);
+          addFilters();
+        $("#instructors-filter").removeClass("km-not-ready");    
+        }
+      });
+    })();
+
+
+
+function addFilters() {
+  $('.filter .choice').click(function() {
+      $(".filterchoices").removeClass("activef");
+  $(".filter").removeClass("filteractive");
+      var txt = $(this).find(".txt").text();
+      $(this).parent().parent().find(".filtertop .txt").text(txt);
+      if ($(this)[0].hasAttribute("group")) {
+          group = $(this).attr("group");
+    groupt = " " + $(this).find(".txt").text() + " /";
+      }
+      if ($(this)[0].hasAttribute("instructors")) {
+          instructors = $(this).attr("instructors");
+    instructorst = " " + $(this).find(".txt").text() + " /";
+      }
+      if ($(this)[0].hasAttribute("pool")) {
+          pool = $(this).attr("pool");
+    poolt = " " + $(this).find(".txt").text() + " /";
+      }
+  if ($(this)[0].hasAttribute("age")) {
+          age = $(this).attr("age");
+          $("#team-age-search-input").val(age);     
+      }
+  if ($(this)[0].hasAttribute("hour")) {
+          hour = $(this).attr("hour");
+    if ( hour < 10 ) {
+            hour = "0" + hour;
+        } 
+    hourt = " " + $(this).find(".txt").text() + " /";
+      }
+      team_filter();
+  });
+}
+
+
+
+
+
+(function($) {
+  $.fn.inputFilter = function(inputFilter) {
+    return this.on("input keydown keyup mousedown mouseup select contextmenu drop", function() {
+      if (inputFilter(this.value)) {
+        this.oldValue = this.value;
+        this.oldSelectionStart = this.selectionStart;
+        this.oldSelectionEnd = this.selectionEnd;
+      } else if (this.hasOwnProperty("oldValue")) {
+        this.value = this.oldValue;
+        this.setSelectionRange(this.oldSelectionStart, this.oldSelectionEnd);
+      }
+    }); 
+  };
+}(jQuery));
+$(window).on("load", function() {
+	
+	
+	if ($(".km-teamimg.hasimg").length) {
+		$(".km-teamimg").show();
+	}
+	else {
+		$(".km-teamimg").remove();
+	}
+	
+	
+	
+if($("#km-teamoverviewplantop").outerWidth() > 1400) {
+    $("#km-teamoverviewplantop").addClass("largerfilter");
+}
+  
+  
+  
+  if(typeof window.gtitle == 'undefined') {
+    window.gtitle = 'Gruppe';      
+  }
+  $(".groupheader").text(window.gtitle);  
+  if(typeof window.stitle == 'undefined') {
+    window.stitle = 'Sted';     
+  }
+  $(".stedheader").text(window.stitle);
+  
+  
+    
+
+  if ($("#ctl00_panelAnonymousTemplate").length ) {
+    $("#team-age-search .filterchoices").remove();  
+  }
+  var tnr = "";
+    $(".team-item-wrapper").each(function() {
+		if ($(this).find(".agecheckfrom").text() == $(this).find(".agecheckto").text()) {
+			$(this).find(".agecheckfrom, .agesep").remove();
+		}
+    tnr = $(this).attr("teamnr");
+    if ($(".team-item-wrapper[teamnr=" + tnr + "]").length > 1) {
+      $(this).find(".team-more-times").show();
+    }
+      
+        var tc = $.trim($(this).find(".team-text span").text());
+		var tl = tc.length;
+		if (tl > 80) {
+			var shortText = tc.substring(0, 80) + "...";
+    	$(this).find(".team-text span").text(shortText);
+			}
+        if ($(this).attr("left") == "true") {
+            $(this).find(".team-few").show();
+        }
+    
+        if ($(this).find(".team-text span").is(':empty') || tc == '') {
+            $(this).find(".team-text").remove();
+        };
+
+        if ($(this).find(".tilmeldalt").text().toLowerCase().indexOf("tilmeld") >= 0) {
+            $(this).attr("status", "1");
+        }
+
+        if ($(this).find(".tilmeldalt").text().toLowerCase().indexOf("venteliste") >= 0) {
+            $(this).find(".tilmeldalt").removeClass("km-bg-green");
+            $(this).find(".tilmeldalt").addClass("km-bg-yellow");
+            $(this).attr("status", "2");
+        }
+
+        if ($(this).find(".tilmeldalt").text().toLowerCase().indexOf("udsolgt") >= 0) {
+            $(this).find(".tilmeldalt").removeClass("km-bg-green");
+            $(this).find(".tilmeldalt").addClass("km-bg-red");
+            $(this).attr("status", "3");
+        } 
+  
+    });
+ 
+  $('.team-more-times').click(function() {
+    tnr = $(this).parent().parent().attr("teamnr");
+    $(".team-item-wrapper").hide();
+    $(".team-item-wrapper[teamnr=" + tnr + "]").show();
+  });
+  
+  $("#team-age-search-input").inputFilter(function(value) {
+  return /^\d*$/.test(value);
+});
+
+    /* OPEN/CLOSE*/
+    const $menu = $('.filter');
+
+    $(document).mouseup(function(e) {
+        if (!$menu.is(e.target) // if the target of the click isn't the container...
+            &&
+            $menu.has(e.target).length === 0 && $menu.find(".filterchoices").is(":visible")) // ... nor a descendant of the container
+        {
+            $menu.find(".filterchoices").removeClass("activef");
+      $menu.removeClass("filteractive");
+        }
+    });
+
+    $('.filtertoggle').click(function() {   
+     $('.filtertoggle').not(this).parent().find(".filterchoices").removeClass("activef");
+     $('.filtertoggle').not(this).parent().removeClass("filteractive"); 
+
+
+        $(this).parent().find(".filterchoices").toggleClass("activef");
+         $(".activef").niceScroll({
+        cursorcolor: "#8d8d8d",
+        cursoropacitymax: "0.5",
+        nativeparentscrolling: "false",
+        autohidemode: true
+    });
+    $(this).parent().toggleClass("filteractive");
+    var filterID = "";
+    var finstructors= "";
+    var fpool = ""; 
+    var fgroup = "";  
+    if (instructors != "all") {
+          finstructors = '[instructors*=-' + instructors + '-]';
+        }
+    if (pool != "all") {
+          fpool = '[pool=' + pool + ']';
+        }
+    if (group != "all") {
+          fgroup = '[group=' + group + ']';
+        }
+    hour = parseInt(hour);
+    var findamount = "";            
+    var amount = 0;
+    var tstatus = "";
+    $('#ctl00_ContentPlaceHolderBody_panelTag > span').each(function() {          
+            if ($(this).hasClass("active")) {                  
+                if ($(this).hasClass("ks_free")) {
+          tstatus = "free";                                     
+                }
+        else if ($(this).hasClass("ks_few")) {
+          tstatus = "few";                   
+                }
+                else if ($(this).hasClass("ks_wait")) {
+          tstatus = "wait";                   
+                }
+                else if ($(this).hasClass("ks_closed")) {
+          tstatus = "closed";                  
+                }        
+             else {         
+        if (filterID == "") {           
+          filterID = $(this).attr("class").split(' ')[0];
+        }
+        else {
+          filterID = filterID + "|" + $(this).attr("class").split(' ')[0];
+        } 
+              }
+            }
+        });
+        
+    
+
+        
+    $(this).parent().find(".choice").each(function() {  
+            var teamid = "";
+            var teamidlist = [];
+            
+    /*GROUP START*/
+        if ($(this)[0].hasAttribute("group")) {
+      findamount = $(this).attr("group"); 
+    if (tstatus == "free") {
+      amount = $('.team-item-wrapper[group=' + findamount + ']' + finstructors + fpool + ' .team-signup .km-bg-green').length;
+      $('.team-item-wrapper[group=' + findamount + ']' + finstructors + fpool + ' .team-signup .km-bg-green').each(function() {
+              teamid = $(this).parent().parent().find(".team-nr").text();
+                if($.inArray(teamid, teamidlist) == -1) {
+                    teamidlist.push(teamid);  
+          if ($(this).parent().parent().attr("tag").indexOf(filterID) == -1 || age < parseInt($(this).parent().parent().attr("agefrom")) || age > parseInt($(this).parent().parent().attr("ageto")) || hour > parseInt($(this).parent().parent().attr("hour"))) {
+                  amount = amount -1;
+              }  
+                }
+                else {
+                    amount = amount - 1;
+                }                
+                    
+          });
+      amount - $('.team-item-wrapper[group=' + findamount + '] .team-signup .km-bg-yellow').length;
+      amount - $('.team-item-wrapper[group=' + findamount + '] .team-signup .km-bg-red').length;
+    } 
+    else if (tstatus == "few") {
+      amount = $('.team-item-wrapper[group=' + findamount + ']' + finstructors + fpool + ' .km-few-places').length;
+      $('.team-item-wrapper[group=' + findamount + ']' + finstructors + fpool + ' .km-few-places').each(function() {
+        teamid = $(this).parent().parent().find(".team-nr").text();
+                if($.inArray(teamid, teamidlist) == -1) {
+                    teamidlist.push(teamid);  
+          if ($(this).parent().parent().attr("tag").indexOf(filterID) == -1 || age < parseInt($(this).parent().parent().attr("agefrom")) || age > parseInt($(this).parent().parent().attr("ageto")) || hour > parseInt($(this).parent().parent().attr("hour"))) {
+                    amount = amount -1;
+                  } 
+                }
+                else {
+                    amount = amount - 1;
+                }                
+                              
+          });     
+    } 
+    else if (tstatus == "wait") {
+      amount = $('.team-item-wrapper[group=' + findamount + ']' + finstructors + fpool + ' .team-signup .km-bg-yellow').length;
+      $('.team-item-wrapper[group=' + findamount + ']' + finstructors + fpool + ' .team-signup .km-bg-yellow').each(function() {
+        teamid = $(this).parent().parent().find(".team-nr").text();
+                if($.inArray(teamid, teamidlist) == -1) {
+                    teamidlist.push(teamid);    
+          if ($(this).parent().parent().attr("tag").indexOf(filterID) == -1 || age < parseInt($(this).parent().parent().attr("agefrom")) || age > parseInt($(this).parent().parent().attr("ageto")) || hour > parseInt($(this).parent().parent().attr("hour"))) {
+                    amount = amount -1;
+                  } 
+                }
+                else {
+                    amount = amount - 1;
+                }                
+                              
+          });
+      amount - $('.team-item-wrapper[group=' + findamount + '] .team-signup .km-bg-green').length;
+      amount - $('.team-item-wrapper[group=' + findamount + '] .team-signup .km-bg-red').length;
+    }
+    else if (tstatus == "closed") {
+      amount = $('.team-item-wrapper[group=' + findamount + ']' + finstructors + fpool + ' .team-signup .km-bg-red').length;
+      $('.team-item-wrapper[group=' + findamount + ']' + finstructors + fpool + ' .team-signup .km-bg-red').each(function() {
+        teamid = $(this).parent().parent().find(".team-nr").text();
+                if($.inArray(teamid, teamidlist) == -1) {
+                    teamidlist.push(teamid);   
+          if ($(this).parent().parent().attr("tag").indexOf(filterID) == -1 || age < parseInt($(this).parent().parent().attr("agefrom")) || age > parseInt($(this).parent().parent().attr("ageto")) || hour > parseInt($(this).parent().parent().attr("hour"))) {
+                    amount = amount -1;
+                } 
+                }
+                else {
+                    amount = amount - 1;
+                }                
+                              
+            });
+      amount - $('.team-item-wrapper[group=' + findamount + '] .team-signup .km-bg-yellow').length;
+      amount - $('.team-item-wrapper[group=' + findamount + '] .team-signup .km-bg-green').length;
+    }
+    else {
+      amount = $('.team-item-wrapper[group=' + findamount + ']' + finstructors + fpool).length;     
+      $('.team-item-wrapper[group=' + findamount + ']' + finstructors + fpool).each(function() {
+        teamid = $(this).find(".team-nr").text();       
+                if($.inArray(teamid, teamidlist) == -1) {
+                    teamidlist.push(teamid);        
+          if ($(this).attr("tag").indexOf(filterID) == -1 || age < parseInt($(this).attr("agefrom")) || age > parseInt($(this).attr("ageto")) || hour > parseInt($(this).attr("hour"))) {         
+                    amount = amount -1;
+                  } 
+                }
+                else {
+                    amount = amount - 1;
+                }                
+                              
+            });
+    }
+  }
+    /*GROUP END*/ 
+      
+      
+    /*INSTRUCTORS START*/
+        if ($(this)[0].hasAttribute("instructors")) {     
+            findamount = "-" + $(this).attr("instructors") + "-";   
+    if (tstatus == "free") {
+      amount = $('#km-teamoverviewplan .team-item-wrapper[instructors*=' + findamount + ']' + fgroup + fpool + ' .team-signup .km-bg-green').length;
+      $('#km-teamoverviewplan .team-item-wrapper[instructors*=' + findamount + ']' + fgroup + fpool + ' .team-signup .km-bg-green').each(function() {
+        teamid = $(this).parent().parent().find(".team-nr").text();
+                if($.inArray(teamid, teamidlist) == -1) {
+                    teamidlist.push(teamid);  
+          if ($(this).parent().parent().attr("tag").indexOf(filterID) == -1 || age < parseInt($(this).parent().parent().attr("agefrom")) || age > parseInt($(this).parent().parent().attr("ageto")) || hour > parseInt($(this).parent().parent().attr("hour"))) {
+                  amount = amount -1;
+              }
+                }
+                else {
+                    amount = amount - 1;
+                }                
+                                
+          });
+      amount - $('#km-teamoverviewplan .team-item-wrapper[instructors*=' + findamount + '] .team-signup .km-bg-yellow').length;
+      amount - $('#km-teamoverviewplan .team-item-wrapper[instructors*=' + findamount + '] .team-signup .km-bg-red').length;
+    }
+    else if (tstatus == "few") {
+      amount = $('#km-teamoverviewplan .team-item-wrapper[instructors*=' + findamount + ']' + fgroup + fpool + ' .km-few-places').length;
+      $('#km-teamoverviewplan .team-item-wrapper[instructors*=' + findamount + ']' + fgroup + fpool + ' .km-few-places').each(function() {
+        teamid = $(this).parent().parent().find(".team-nr").text();
+                if($.inArray(teamid, teamidlist) == -1) {
+                    teamidlist.push(teamid);  
+          if ($(this).parent().parent().attr("tag").indexOf(filterID) == -1 || age < parseInt($(this).parent().parent().attr("agefrom")) || age > parseInt($(this).parent().parent().attr("ageto")) || hour > parseInt($(this).parent().parent().attr("hour"))) {
+            amount = amount -1;
+                  } 
+                }
+                else {
+                    amount = amount - 1;
+                }                
+                              
+          });     
+    } 
+    else if (tstatus == "wait") {
+      amount = $('#km-teamoverviewplan .team-item-wrapper[instructors*=' + findamount + ']' + fgroup + fpool + ' .team-signup .km-bg-yellow').length;
+      $('#km-teamoverviewplan .team-item-wrapper[instructors*=' + findamount + ']' + fgroup + fpool + ' .team-signup .km-bg-yellow').each(function() {
+        teamid = $(this).parent().parent().find(".team-nr").text();
+                if($.inArray(teamid, teamidlist) == -1) {
+                    teamidlist.push(teamid);  
+          if ($(this).parent().parent().attr("tag").indexOf(filterID) == -1 || age < parseInt($(this).parent().parent().attr("agefrom")) || age > parseInt($(this).parent().parent().attr("ageto")) || hour > parseInt($(this).parent().parent().attr("hour"))) {
+                    amount = amount -1;
+                  } 
+                }
+                else {
+                    amount = amount - 1;
+                }                
+                              
+          });
+      amount - $('#km-teamoverviewplan .team-item-wrapper[instructors*=' + findamount + '] .team-signup .km-bg-green').length;
+      amount - $('#km-teamoverviewplan .team-item-wrapper[instructors*=' + findamount + '] .team-signup .km-bg-red').length;
+    }
+    else if (tstatus == "closed") {
+      amount = $('#km-teamoverviewplan .team-item-wrapper[instructors*=' + findamount + ']' + fgroup + fpool + ' .team-signup .km-bg-red').length;
+      $('#km-teamoverviewplan .team-item-wrapper[instructors*=' + findamount + ']' + fgroup + fpool + ' .team-signup .km-bg-red').each(function() {
+        teamid = $(this).parent().parent().find(".team-nr").text();
+                if($.inArray(teamid, teamidlist) == -1) {
+                    teamidlist.push(teamid); 
+          if ($(this).parent().parent().attr("tag").indexOf(filterID) == -1 || age < parseInt($(this).parent().parent().attr("agefrom")) || age > parseInt($(this).parent().parent().attr("ageto")) || hour > parseInt($(this).parent().parent().attr("hour"))) {
+                    amount = amount -1;
+                } 
+                }
+                else {
+                    amount = amount - 1;
+                }                
+                              
+            });
+      amount - $('#km-teamoverviewplan .team-item-wrapper[instructors*=' + findamount + '] .team-signup .km-bg-yellow').length;
+      amount - $('#km-teamoverviewplan .team-item-wrapper[instructors*=' + findamount + '] .team-signup .km-bg-green').length;
+    }
+    else {
+      amount = $('#km-teamoverviewplan .team-item-wrapper[instructors*=' + findamount + ']' + fgroup + fpool).length;
+      $('#km-teamoverviewplan .team-item-wrapper[instructors*=' + findamount + ']' + fgroup + fpool).each(function() {
+        teamid = $(this).find(".team-nr").text();
+                if($.inArray(teamid, teamidlist) == -1) {
+                    teamidlist.push(teamid);  
+          if ($(this).attr("tag").indexOf(filterID) == -1 || age < parseInt($(this).attr("agefrom")) || age > parseInt($(this).attr("ageto")) || hour > parseInt($(this).attr("hour"))) {
+                    amount = amount -1;
+          } 
+                }
+                else {
+                    amount = amount - 1;
+                }                
+                              
+            });
+    }
+  }
+    /*INSTRUCTORS END*/
+      
+  /*POOL START*/
+        if ($(this)[0].hasAttribute("pool")) {      
+            findamount = $(this).attr("pool");
+    if (tstatus == "free") {
+      amount = $('#km-teamoverviewplan .team-item-wrapper[pool=' + findamount + ']' + fgroup + finstructors + ' .team-signup .km-bg-green').length;
+      $('#km-teamoverviewplan .team-item-wrapper[pool*=' + findamount + ']' + fgroup + finstructors + ' .team-signup .km-bg-green').each(function() {
+        teamid = $(this).parent().parent().find(".team-nr").text();
+                if($.inArray(teamid, teamidlist) == -1) {
+                    teamidlist.push(teamid);     
+          if ($(this).parent().parent().attr("tag").indexOf(filterID) == -1 || age < parseInt($(this).parent().parent().attr("agefrom")) || age > parseInt($(this).parent().parent().attr("ageto")) || hour > parseInt($(this).parent().parent().attr("hour"))) {
+            amount = amount -1;
+              } 
+                }
+                else {
+                    amount = amount - 1;
+                }                
+                              
+          });
+      amount - $('#km-teamoverviewplan .team-item-wrapper[pool=' + findamount + '] .team-signup .km-bg-yellow').length;
+      amount - $('#km-teamoverviewplan .team-item-wrapper[pool=' + findamount + '] .team-signup .km-bg-red').length;
+    }
+    else if (tstatus == "few") {
+      amount = $('#km-teamoverviewplan .team-item-wrapper[pool=' + findamount + ']' + fgroup + finstructors + ' .km-few-places').length;
+      $('#km-teamoverviewplan .team-item-wrapper[pool*=' + findamount + ']' + fgroup + finstructors + ' .km-few-places').each(function() {
+        teamid = $(this).parent().parent().find(".team-nr").text();
+                if($.inArray(teamid, teamidlist) == -1) {
+                    teamidlist.push(teamid);   
+          if ($(this).parent().parent().attr("tag").indexOf(filterID) == -1 || age < parseInt($(this).parent().parent().attr("agefrom")) || age > parseInt($(this).parent().parent().attr("ageto")) || hour > parseInt($(this).parent().parent().attr("hour"))) {
+            amount = amount -1;
+                  } 
+                }
+                else {
+                    amount = amount - 1;
+                }                
+                              
+          });     
+    } 
+    else if (tstatus == "wait") {
+      amount = $('#km-teamoverviewplan .team-item-wrapper[pool=' + findamount + ']' + fgroup + finstructors + ' .team-signup .km-bg-yellow').length;
+      $('#km-teamoverviewplan .team-item-wrapper[pool*=' + findamount + ']' + fgroup + finstructors + ' .team-signup .km-bg-yellow').each(function() {
+        teamid = $(this).parent().parent().find(".team-nr").text();
+                if($.inArray(teamid, teamidlist) == -1) {
+                    teamidlist.push(teamid);  
+          if ($(this).parent().parent().attr("tag").indexOf(filterID) == -1 || age < parseInt($(this).parent().parent().attr("agefrom")) || age > parseInt($(this).parent().parent().attr("ageto")) || hour > parseInt($(this).parent().parent().attr("hour"))) {
+            amount = amount -1;
+                  } 
+                }
+                else {
+                    amount = amount - 1;
+                }                
+                              
+          });
+      amount - $('#km-teamoverviewplan .team-item-wrapper[pool=' + findamount + '] .team-signup .km-bg-green').length;
+      amount - $('#km-teamoverviewplan .team-item-wrapper[pool=' + findamount + '] .team-signup .km-bg-red').length;
+    }
+    else if (tstatus == "closed") {
+      amount = $('#km-teamoverviewplan .team-item-wrapper[pool=' + findamount + ']' + fgroup + finstructors + ' .team-signup .km-bg-red').length;
+      $('#km-teamoverviewplan .team-item-wrapper[pool*=' + findamount + ']' + fgroup + finstructors + ' .team-signup .km-bg-red').each(function() {
+        teamid = $(this).parent().parent().find(".team-nr").text();
+                if($.inArray(teamid, teamidlist) == -1) {
+                    teamidlist.push(teamid);                          
+                if ($(this).parent().parent().attr("tag").indexOf(filterID) == -1 || age < parseInt($(this).parent().parent().attr("agefrom")) || age > parseInt($(this).parent().parent().attr("ageto")) || hour > parseInt($(this).parent().parent().attr("hour"))) {
+                    amount = amount -1;
+                } 
+                }
+                else {
+                    amount = amount - 1;
+        }
+                                
+            });
+      amount - $('#km-teamoverviewplan .team-item-wrapper[pool=' + findamount + '] .team-signup .km-bg-yellow').length;
+      amount - $('#km-teamoverviewplan .team-item-wrapper[pool=' + findamount + '] .team-signup .km-bg-green').length;
+    }
+    else {
+      amount = $('#km-teamoverviewplan .team-item-wrapper[pool=' + findamount + ']' + fgroup + finstructors).length;
+      $('#km-teamoverviewplan .team-item-wrapper[pool*=' + findamount + ']' + fgroup + finstructors).each(function() {
+        teamid = $(this).find(".team-nr").text();
+                if($.inArray(teamid, teamidlist) == -1) {
+                    teamidlist.push(teamid);   
+          if ($(this).attr("tag").indexOf(filterID) == -1 || age < parseInt($(this).attr("agefrom")) || age > parseInt($(this).attr("ageto")) || hour > parseInt($(this).attr("hour"))) {
+            amount = amount -1;
+                  } 
+                }
+                else {
+                    amount = amount - 1;
+                }                
+                              
+            });
+    }
+  }
+    /*POOL END*/
+       
+      
+  /*TIME START*/
+        if ($(this)[0].hasAttribute("hour")) {
+      amount = 0;
+            findamount =  parseInt($(this).attr("hour"));
+    if (tstatus == "free") {
+    
+      $('#km-teamoverviewplan .team-item-wrapper' + fpool + fgroup + finstructors + ' .team-signup .km-bg-green').each(function() {
+        
+          if ($(this).parent().parent().attr("tag").indexOf(filterID) == -1 || age < parseInt($(this).parent().parent().attr("agefrom")) || age > parseInt($(this).parent().parent().attr("ageto")) || findamount > parseInt($(this).parent().parent().attr("hour"))) {               
+              }
+          else {
+            amount = amount +1;
+          }
+               
+              
+          });     
+    }
+    else if (tstatus == "few") {      
+      $('#km-teamoverviewplan .team-item-wrapper' + fpool + fgroup + finstructors + ' .km-few-places').each(function() {
+        teamid = $(this).parent().parent().find(".team-nr").text();
+                
+          if ($(this).parent().parent().attr("tag").indexOf(filterID) == -1 || age < parseInt($(this).parent().parent().attr("agefrom")) || age > parseInt($(this).parent().parent().attr("ageto")) || findamount > parseInt($(this).parent().parent().attr("hour"))) {
+                
+                  } 
+          else {
+            amount = amount +1;
+          }
+                     
+              
+          });
+      
+    }
+    else if (tstatus == "wait") {     
+      $('#km-teamoverviewplan .team-item-wrapper' + fpool + fgroup + finstructors + ' .team-signup .km-bg-yellow').each(function() {
+        teamid = $(this).parent().parent().find(".team-nr").text();
+              
+          if ($(this).parent().parent().attr("tag").indexOf(filterID) == -1 || age < parseInt($(this).parent().parent().attr("agefrom")) || age > parseInt($(this).parent().parent().attr("ageto")) || findamount > parseInt($(this).parent().parent().attr("hour"))) {
+                
+                  } 
+          else {
+            amount = amount +1;
+          }
+                
+                       
+              
+          });
+      
+    }
+    else if (tstatus == "closed") {
+      
+      $('#km-teamoverviewplan .team-item-wrapper' + fpool + fgroup + finstructors + ' .team-signup .km-bg-red').each(function() {
+        teamid = $(this).parent().parent().find(".team-nr").text();
+               
+          if ($(this).parent().parent().attr("tag").indexOf(filterID) == -1 || age < parseInt($(this).parent().parent().attr("agefrom")) || age > parseInt($(this).parent().parent().attr("ageto")) || findamount > parseInt($(this).parent().parent().attr("hour"))) {
+                  
+                }
+          else {
+            amount = amount +1;
+          }
+                
+              
+            });
+      
+    }
+    else {
+
+      $('#km-teamoverviewplan .team-item-wrapper' + fpool + fgroup + finstructors).each(function() {
+        teamid = $(this).find(".team-nr").text();
+               
+          if ($(this).attr("tag").indexOf(filterID) == -1 || age < parseInt($(this).attr("agefrom")) || age > parseInt($(this).attr("ageto")) || findamount > parseInt($(this).attr("hour"))) {
+                  
+                  }
+          else {
+            amount = amount +1;
+          }
+                
+               
+            });
+    }
+  }
+    /*TIME END*/    
+    
+  $(this).find(".amount").text(amount);            
+});
+    if ($(this).parent().parent().attr("id") != "ctl00_ContentPlaceHolderBody_panelTimes") {
+    var mylist = $(this);
+var listitems = mylist.parent().parent().find('.choice').get();
+listitems.sort(function(a, b) {
+  var a = $(a).find(".amount").text();
+  var b = $(b).find(".amount").text();
+   return a.localeCompare(b, false, {numeric: true})
+  
+});
+    if (!$(this).find(".groupheader").length) {
+
+    
+$.each(listitems, function(index, item) {
+   mylist.parent().parent().find(".filterchoices").prepend(item);    
+});
+    }
+$(this).parent().parent().find(".choiceall").prependTo($(this).parent().parent().find(".filterchoices"));
+    }
+    });
+    /* OPEN/CLOSE*/
+    window.group = "all";
+    window.instructors = "all";
+    window.pool = "all";
+  window.age = "all";
+  window.hour = "all";
+  window.groupt = "";
+    window.instructorst = "";
+    window.poolt = "";
+  window.aget = "";
+  window.hourt = "";
+  
+    team_filter = function() {  
+    var teamtotal = 0;
+    var sresult = "";   
+    sresult = sresult + aget + hourt + groupt + poolt + instructorst;
+    
+    
+        if ($("#ctl00_ContentPlaceHolderBody_panelSubscriptions").length) {
+            $("#ctl00_ContentPlaceHolderBody_panelSubscriptions").show();
+        }
+        $(".team-item-wrapper").show();        
+        $('#ctl00_ContentPlaceHolderBody_panelTag .tagalt').each(function() {            
+            if ($(this).hasClass("active")) { 
+        sresult = sresult + " " + $(this).find(".tagtxt").text() + " /";
+                if ($(this).hasClass("ks_free")) {
+                    $('.team-item-wrapper:visible').each(function() {
+                        if (!$(this).find(".team-signup .km-bg-green").length) {
+                            $(this).hide();
+                        }
+                    });
+                           
+                }
+        else if ($(this).hasClass("ks_few")) {
+        
+                    $('.team-item-wrapper:visible').each(function() {
+                        if (!$(this).find(".km-few-places").length) {
+                            $(this).hide();
+                        }
+                    });
+                }
+                else if ($(this).hasClass("ks_wait")) {
+  
+                    $('.team-item-wrapper:visible').each(function() {
+                        if (!$(this).find(".team-signup .km-bg-yellow").length) {
+                            $(this).hide();
+                        }
+                    });
+                }
+                else if ($(this).hasClass("ks_closed")) {
+        
+                    $('.team-item-wrapper:visible').each(function() {
+                        if (!$(this).find(".team-signup .km-bg-red").length) {
+                            $(this).hide();
+                        }
+                    });    
+                }
+        
+                else {        
+                
+                    var filterID = $(this).attr("class").split(' ')[0];
+                    $('.team-item-wrapper:visible').each(function() {
+                        if ($(this).attr("tag").indexOf(filterID) == -1) {
+                            $(this).hide();
+                        }
+                    });
+                }
+            }
+        });
+        if (hour != "all") {
+            $("#ctl00_ContentPlaceHolderBody_panelSubscriptions .team-item-wrapper").hide();      
+        }        
+        $('.team-item-wrapper:visible').each(function() {
+            if (group != "all") {
+                if ($(this).attr("group") !== group) {
+
+                    $(this).hide();
+                }
+            }
+            if (instructors != "all") {
+                if ($(this).attr("instructors").indexOf("-" + instructors + "-") == -1) {
+                    $(this).hide();
+                }
+            }
+            if (pool != "all") {
+                if ($(this).attr("pool") !== pool) {
+                    $(this).hide();
+                }
+            }     
+      if (age != "all") {
+        if (age < parseInt($(this).attr("agefrom")) || age > parseInt($(this).attr("ageto"))) {                   
+                    $(this).hide();
+                }
+            }
+      if (hour != "all") {
+        if (hour > parseInt($(this).attr("hour"))) {                   
+                    $(this).hide();
+                }
+            } 
+        });
+    
+        
+    
+    $("#ctl00_ContentPlaceHolderBody_panelTag .tagalt").each(function() {
+      var teamid = "";
+            var teamidlist = [];
+        if ($(this).hasClass("ks_free")) {      
+      var amount = $('.team-item-wrapper:visible .team-signup .km-bg-green').length;  
+      $('.team-item-wrapper:visible .team-signup .km-bg-green').each(function() {
+        teamid = $(this).parent().parent().find(".team-nr").text();       
+                if($.inArray(teamid, teamidlist) == -1) {
+                teamidlist.push(teamid);            
+        }
+              else {
+          amount = amount - 1;
+        }           
+            });   
+      teamtotal = teamtotal + amount;
+  
+    }
+    else if ($(this).hasClass("ks_few")) {
+            var amount = $('.team-item-wrapper:visible .km-few-places').length;
+      $('.team-item-wrapper:visible .km-few-places').each(function() {
+        teamid = $(this).parent().parent().find(".team-nr").text();       
+                if($.inArray(teamid, teamidlist) == -1) {
+                teamidlist.push(teamid);            
+        }
+              else {
+          amount = amount - 1;
+        }           
+            });        
+        }   
+    
+        else if ($(this).hasClass("ks_wait")) {
+            var amount = $('.team-item-wrapper:visible .team-signup .km-bg-yellow').length;
+      $('.team-item-wrapper:visible .team-signup .km-bg-yellow').each(function() {
+        teamid = $(this).parent().parent().find(".team-nr").text();       
+                if($.inArray(teamid, teamidlist) == -1) {
+                teamidlist.push(teamid);            
+        }
+              else {
+          amount = amount - 1;
+        }           
+            });        
+      teamtotal = teamtotal + amount;
+        }
+        else if ($(this).hasClass("ks_closed")) {
+            var amount = $('.team-item-wrapper:visible .team-signup .km-bg-red').length; 
+      $('.team-item-wrapper:visible .team-signup .km-bg-red').each(function() {
+        teamid = $(this).parent().parent().find(".team-nr").text();       
+                if($.inArray(teamid, teamidlist) == -1) {
+                teamidlist.push(teamid);            
+        }
+              else {
+          amount = amount - 1;
+        }           
+            }); 
+      teamtotal = teamtotal + amount;
+        }
+        
+        else {
+        var findamount = $(this).attr("class").split(' ')[0];
+        var amount = $('.team-item-wrapper:visible[tag*="' + findamount + '"]').length; 
+    $('.team-item-wrapper:visible[tag*="' + findamount + '"]').each(function() {      
+        teamid = $(this).find(".team-nr").text();       
+                if($.inArray(teamid, teamidlist) == -1) {         
+                teamidlist.push(teamid);  
+        }
+              else {  
+          amount = amount - 1;
+        }           
+        });   
+     }         
+     $(this).find(".amount").text(amount);          
+        
+    });
+        if ($("#ctl00_ContentPlaceHolderBody_panelSubscriptions").length && $("#ctl00_ContentPlaceHolderBody_panelSubscriptions").find(".team-item-wrapper:visible").length == 0) {
+            $("#ctl00_ContentPlaceHolderBody_panelSubscriptions").hide();
+        }
+    if (document.location.href.toLowerCase().indexOf('schematic') > -1) {
+    for(var i = 0; i < 25; i++)
+    {
+    var hourx = i;
+        if ( hourx < 10 ) {
+            hourx = "0" + hourx;
+        } else {
+            hourx = hourx;
+        }
+    $('.timeslot[timeslot*=' + hourx + ']').attr("style", "");
+    var timeheight = Math.max.apply(null, $('.timeslot[timeslot*=' + hourx + ']').map(function() {
+          return $(this).outerHeight(true);
+      }).get());
+    if (timeheight != 0) {
+
+      timeheight = timeheight + 5;
+    }   
+    $('.timeslot[timeslot*=' + hourx + ']').css("height", timeheight + "px");
+    } 
+    
+    
+    
+  }
+    if (sresult != "") {
+      $("#filterscope").css("display", "inline-block");
+      $("#sresult").text(sresult.slice(0,-1));    
+      $(".samount").text(teamtotal);
+    }
+    else {
+      $("#filterscope").attr("style", "");
+    }
+    }
+
+    $('.filter .choice').click(function() {
+        $(".filterchoices").removeClass("activef");
+    $(".filter").removeClass("filteractive");
+        var txt = $(this).find(".txt").text();
+        $(this).parent().parent().find(".filtertop .txt").text(txt);
+        if ($(this)[0].hasAttribute("group")) {
+            group = $(this).attr("group");
+      groupt = " " + $(this).find(".txt").text() + " /";
+        }
+        if ($(this)[0].hasAttribute("instructors")) {
+            instructors = $(this).attr("instructors");
+      instructorst = " " + $(this).find(".txt").text() + " /";
+        }
+        if ($(this)[0].hasAttribute("pool")) {
+            pool = $(this).attr("pool");
+      poolt = " " + $(this).find(".txt").text() + " /";
+        }
+    if ($(this)[0].hasAttribute("age")) {
+            age = $(this).attr("age");
+            $("#team-age-search-input").val(age);     
+        }
+    if ($(this)[0].hasAttribute("hour")) {
+            hour = $(this).attr("hour");
+      if ( hour < 10 ) {
+              hour = "0" + hour;
+          } 
+      hourt = " " + $(this).find(".txt").text() + " /";
+        }
+        team_filter();
+    });
+
+    $( "#team-age-search-input" ).keyup(function(e) {
+    $(".filterchoices").removeClass("activef");
+    $(".filter").removeClass("filteractive");
+        if( !$(this).val() ) {
+            age = "all"
+    }
+        else {
+            age = parseInt($(this).val());            
+        }
+    aget = ' ' + 'Alder' + ' ' + parseInt($(this).val()) + ' /'; 
+        team_filter();
+    });
+
+    
+    
+
+    $("#ctl00_ContentPlaceHolderBody_panelTag .tagalt").click(function() {
+        if ($(this).hasClass("ks_allalt")) {
+      $("#ctl00_ContentPlaceHolderBody_panelTag .active").removeClass("active km-bg-blue").addClass("km-bg-blue-fade");
+      $("#ctl00_ContentPlaceHolderBody_panelTag .ks_free").removeClass("km-bg-blue-fade").addClass("km-bg-green");
+      $("#ctl00_ContentPlaceHolderBody_panelTag .ks_few").removeClass("km-bg-blue-fade").addClass("km-bg-purple");
+      $("#ctl00_ContentPlaceHolderBody_panelTag .ks_wait").removeClass("km-bg-blue-fade").addClass("km-bg-yellow");
+      $("#ctl00_ContentPlaceHolderBody_panelTag .ks_closed").removeClass("km-bg-blue-fade").addClass("km-bg-red");
+      group = "all";
+        instructors = "all";
+      pool = "all";
+      age = "all";
+      hour = "all";
+      groupt = "";
+        instructorst = "";
+      poolt = "";
+      aget = "";
+      hourt = "";
+      $("#team-age-search-input").val("")
+      $("#km-filters .chosen .txt").text('Vis alle');
+      
+        }
+        else if ($(this).hasClass("ks_free")) {
+            $(this).toggleClass("active km-bg-blue km-bg-green");
+      $("#ctl00_ContentPlaceHolderBody_panelTag .ks_few").removeClass("active km-bg-blue").addClass("km-bg-purple");  
+      $("#ctl00_ContentPlaceHolderBody_panelTag .ks_wait").removeClass("active km-bg-blue").addClass("km-bg-yellow"); 
+      $("#ctl00_ContentPlaceHolderBody_panelTag .ks_closed").removeClass("active km-bg-blue").addClass("km-bg-red");  
+        }
+    else if ($(this).hasClass("ks_few")) {
+            $(this).toggleClass("active km-bg-blue km-bg-purple");
+      $("#ctl00_ContentPlaceHolderBody_panelTag .ks_free").removeClass("active km-bg-blue").addClass("km-bg-green");  
+      $("#ctl00_ContentPlaceHolderBody_panelTag .ks_wait").removeClass("active km-bg-blue").addClass("km-bg-yellow"); 
+      $("#ctl00_ContentPlaceHolderBody_panelTag .ks_closed").removeClass("active km-bg-blue").addClass("km-bg-red");  
+        }
+        else if ($(this).hasClass("ks_wait")) {
+            $(this).toggleClass("active km-bg-blue km-bg-yellow");
+      $("#ctl00_ContentPlaceHolderBody_panelTag .ks_free").removeClass("active km-bg-blue").addClass("km-bg-green");  
+      $("#ctl00_ContentPlaceHolderBody_panelTag .ks_few").removeClass("active km-bg-blue").addClass("km-bg-purple");  
+      $("#ctl00_ContentPlaceHolderBody_panelTag .ks_closed").removeClass("active km-bg-blue").addClass("km-bg-red");  
+        }
+        else if ($(this).hasClass("ks_closed")) {
+            $(this).toggleClass("active km-bg-blue km-bg-red");
+      $("#ctl00_ContentPlaceHolderBody_panelTag .ks_wait").removeClass("active km-bg-blue").addClass("km-bg-yellow"); 
+      $("#ctl00_ContentPlaceHolderBody_panelTag .ks_few").removeClass("active km-bg-blue").addClass("km-bg-purple");  
+      $("#ctl00_ContentPlaceHolderBody_panelTag .ks_free").removeClass("active km-bg-blue").addClass("km-bg-green");  
+        }
+        
+        else {
+            $(this).toggleClass("active km-bg-blue km-bg-blue-fade");
+        }
+        team_filter();
+    });
+
+    var teamheight = Math.max.apply(null, $('#km-teamoverviewplan .team-item').map(function() {
+        return $(this).outerHeight(true);
+    }).get());
+    $("#km-teamoverviewplan .team-item").outerHeight(teamheight);
+  var konheight = Math.max.apply(null, $('#km-teamoverviewsubscriptions .team-item').map(function() {
+        return $(this).outerHeight(true);
+    }).get());
+  if ($(window).width() < 768) { 
+   $("#km-teamoverviewsubscriptions").outerHeight(konheight + 31);
+  }
+    $("#km-teamoverviewsubscriptions .team-item").outerHeight(konheight);
+  
+   $("#ctl00_ContentPlaceHolderBody_panelTag  .km-bg-blue-fade").each(function() { 
+    var teamid = "";
+        var teamidlist = [];
+        var findamount = $(this).attr("class").split(' ')[0];
+        var amount = $('.team-item-wrapper[tag*="' + findamount + '"]').length;
+        if (amount == '0') {
+            $(this).remove();
+        } else {
+      $('.team-item-wrapper[tag*="' + findamount + '"]').each(function() {    
+        teamid = $(this).find(".team-nr").text();       
+                if($.inArray(teamid, teamidlist) == -1) {         
+                teamidlist.push(teamid);  
+        }
+              else {  
+          amount = amount - 1;
+        }           
+        });     
+            $(this).find(".amount").text(amount);
+            $(this).show();
+        }    
+    });
+    
+     
+        var famount = $('.team-item-wrapper .team-signup .km-bg-green').length; 
+    var teamid = "";
+    var teamidlist = [];
+    $('.team-item-wrapper .team-signup .km-bg-green').each(function() {
+      teamid = $(this).parent().parent().find(".team-nr").text();       
+          if($.inArray(teamid, teamidlist) == -1) {
+              teamidlist.push(teamid);            
+      }
+            else {
+        famount = famount - 1;
+      }           
+        });        
+        $("#ctl00_ContentPlaceHolderBody_panelTag > .ks_free .amount").text(famount);
+  
+    var fewamount = $('.team-item-wrapper .km-few-places').length;          
+        if (fewamount == 0) {
+
+            $("#ctl00_ContentPlaceHolderBody_panelTag > .ks_few").remove();
+        }
+        else {
+      var teamid = "";
+      var teamidlist = [];
+      $('.team-item-wrapper .km-few-places').each(function() {
+        teamid = $(this).parent().parent().find(".team-nr").text();       
+                if($.inArray(teamid, teamidlist) == -1) {
+                teamidlist.push(teamid);            
+        }
+              else {
+          fewamount = fewamount - 1;
+        }           
+            });        
+            $("#ctl00_ContentPlaceHolderBody_panelTag > .ks_few .amount").text(fewamount);
+        }
+  
+        var wamount = $('.team-item-wrapper .team-signup .km-bg-yellow').length;      
+        if (wamount == 0) {
+            $("#ctl00_ContentPlaceHolderBody_panelTag > .ks_wait").remove();
+        }
+        else {
+      var teamid = "";
+      var teamidlist = [];
+      $('.team-item-wrapper .team-signup .km-bg-yellow').each(function() {
+        teamid = $(this).parent().parent().find(".team-nr").text();       
+            if($.inArray(teamid, teamidlist) == -1) {
+                teamidlist.push(teamid);            
+        }
+              else {
+          wamount = wamount - 1;
+        }           
+          });        
+            $("#ctl00_ContentPlaceHolderBody_panelTag > .ks_wait .amount").text(wamount);
+        }
+  
+        var camount = $('.team-item-wrapper .team-signup .km-bg-red').length;
+        if (camount == 0) {
+            $("#ctl00_ContentPlaceHolderBody_panelTag > .ks_closed").remove();
+        }
+        else {
+      var teamid = "";
+      var teamidlist = [];
+      $('.team-item-wrapper .team-signup .km-bg-red').each(function() {
+        teamid = $(this).parent().parent().find(".team-nr").text();       
+            if($.inArray(teamid, teamidlist) == -1) {
+                teamidlist.push(teamid);            
+        }
+              else {
+          camount = camount - 1;
+        }           
+          });        
+            $("#ctl00_ContentPlaceHolderBody_panelTag > .ks_closed .amount").text(camount);
+        }
+   
+    
+    $(".ks_allalt, .ks_free, .ks_wait, .ks_closed, .ks_few").show();
+  $('.team-day').click(function() {
+      if ($(this).find(".fa-plus").is(":visible")) {
+          $(this).parent().css("flex", "1");
+          }
+        else {
+             $(this).parent().css("flex", "0");
+        }
+      
+        
+        $(this).parent().find(".weekday-content").fadeToggle();
+        $(this).parent().find(".team-day .team-day-title").fadeToggle(function() {
+            $(this).parent().find(".fa-plus").fadeToggle();
+        });
+        
+    });
+    $('.kontingent-title').click(function() {
+      if ($(this).find(".fa-plus").is(":visible")) {
+          $("#km-teamoverviewsubscriptions, .kontingent-title-txt").fadeIn();
+          $(this).find(".fa-plus").fadeToggle();
+          }
+        else {
+            $("#km-teamoverviewsubscriptions, .kontingent-title-txt").fadeOut();
+            $(this).find(".fa-plus").fadeToggle();
+        }
+      
+        
+            
+        });
+        
+  
+    if (document.location.href.toLowerCase().indexOf('schematic') > -1) {
+    $('#km-teamoverviewplan .team-item-wrapper').each(function() {
+      var timeslot = $(this).attr("hour");
+      $(this).appendTo($(this).parent().parent().find('.timeslot[timeslot*=' + timeslot + ']'));
+    });
+    
+    
+    for(var i = 0; i < 25; i++)
+    {
+    var hourx = i;
+        if ( hourx < 10 ) {
+            hourx = "0" + hourx;
+        } else {
+            hourx = hourx;
+        }
+    var timeheight = Math.max.apply(null, $('.timeslot[timeslot*=' + hourx + ']').map(function() {
+          return $(this).outerHeight(true);
+      }).get());
+    if (timeheight != 0) {
+      timeheight = timeheight + 5;
+    }
+    $('.timeslot[timeslot*=' + hourx + ']').css("height", timeheight + "px");
+	$('.clock .timeslot[timeslot*=' + hourx + ']').attr("vis", timeheight);
+    } 
+    
+    $('.clock .timeslot[vis="0"]').remove();
+	if ($(window).width() > 768) {
+		$('.clock').show();
+	}
+  }
+    
+    
+
+   
+    if ($(window).width() < 768) {
+        var colheight = Math.max.apply(null, $('.km-cardcol').map(function() {
+          return $(this).outerHeight(true);
+      }).get());    
+        $("#km-teamoverviewplan, #km-teamoverviewplan .km-cardcol").css("height", colheight + "px")
+    }
+    $(".team-item-wrapper").css("opacity", "1");
+  $(".km-card-inner").css("visibility", "visible");
+$('#mfilterclose').click(function() {
+  $("#mfiltersw").fadeOut();
+});
+  $('#filtersearch').click(function() {
+  $("#mfiltersw").fadeIn();
+});
+	
+	
+	   var typingTimer;
+        var typingDelay = 300; // 0.5 seconds delay
+        var visibleItems = [];
+
+        $('#searchInput').on('keyup', function() {
+            clearTimeout(typingTimer); // Reset the timer on every keyup
+            var searchTerm = $(this).val().toLowerCase();
+
+            typingTimer = setTimeout(function() {
+                // Capture the currently visible team-item-wrapper elements at the start of the search
+                if (visibleItems.length === 0) {
+                    visibleItems = $('.team-item-wrapper:visible').toArray();
+                }
+
+                $(visibleItems).each(function() {
+                    var wrapperText = $(this).text().toLowerCase();
+
+                    // If the text within the wrapper contains the search term, show it; otherwise, hide it.
+                    if (wrapperText.indexOf(searchTerm) !== -1) {
+                        $(this).show();
+                    } else {
+                        $(this).hide();
+                    }
+                });
+            }, typingDelay);
+        });
+		$('#resetButton').on('click', function() {
+       $('#searchInput').val(''); // Empty the search input field
+        
+        // Show only the elements in visibleItems
+        $(visibleItems).show();
+        
+        // Clear the array after showing the visible items
+        visibleItems = [];
+    });
+        // Optional: Clear visibleItems array when the input is cleared
+        $('#searchInput').on('input, change', function() {
+            if ($(this).val() === '') {
+                visibleItems = []; // Reset the array when input is cleared
+                $('.team-item-wrapper').show(); // Show all items
+            }
+        });
+	
+	
+	
+	
+	
+	
+
+	
+	
+	
+	
+	
+	
+	function fitTrialHours() {
+
+    var $trialHours = $('.trialhour');
+
+    if (!$trialHours.length) {
+        return;
+    }
+
+    var $first = $trialHours.eq(0);
+    var firstEl = $first[0];
+
+    var maxFontSize = 12;
+    var minFontSize = 6;
+
+    var targetWidth = firstEl.getBoundingClientRect().width;
+    var currentFontSize = parseFloat($first.css('font-size'));
+
+    if (!targetWidth || !currentFontSize) {
+        return;
+    }
+
+    var originalStyle = $first.attr('style') || '';
+
+    $first.css({
+        position: 'absolute',
+        visibility: 'hidden',
+        width: 'auto',
+        maxWidth: 'none',
+        minWidth: '0',
+        whiteSpace: 'nowrap',
+        display: 'inline-block'
+    });
+
+    var nowrapWidth = firstEl.getBoundingClientRect().width;
+
+    var finalFontSize = Math.min(currentFontSize, maxFontSize);
+
+    if (nowrapWidth > targetWidth) {
+        finalFontSize = Math.floor(finalFontSize * (targetWidth / nowrapWidth));
+    }
+
+    if (finalFontSize < minFontSize) {
+        finalFontSize = minFontSize;
+    }
+
+    $first.attr('style', originalStyle);
+
+    $trialHours.css({
+        fontSize: finalFontSize + 'px',
+        whiteSpace: 'nowrap'
+    });
+
+}
+
+fitTrialHours();
+$(window).on('resize', fitTrialHours);
+	
+	
+	
+	
+	
+	
+	
+	
+	
+});
+  </script>
+  <script src="js/jquery-ui.js"></script>
+  <script type="text/javascript" src="js/pages/CMS/datepicker.js"></script>
+
+
+				</div>
+			</div>
+		</div>
+	</div>
+	<div id="sponsors" class="hideOnSub">
+		<div class="heroSlider-fixed">
+            <div class="slider" id="sponsor-slider"> </div>
+            <div class="prev"> <span class="fa fa-chevron-left" aria-hidden="true"></span> </div>
+            <div class="next"> <span class="fa fa-chevron-right" aria-hidden="true"></span> </div>
+        </div>
+	</div>
+</div>
+<div id="add-section"></div>
+<div id="news" class="section km-pattern-blue-gradient-light hideOnSub" data-anchor="nyheder">
+	<div class="container">
+		<div class="row">
+			<div class="col-sm-6 col-xs-12">
+				<h2 class="km-txt-blue-dark km-border-blue-dark">
+					<span>Nyheder</span>
+				</h2>
+				<div class="heroSlider-fixed">
+                    <div class="slider" id="news-slider-text"> </div>
+                    <div class="prev"> <span class="fa fa-chevron-left" aria-hidden="true"></span> </div>
+                    <div class="next"> <span class="fa fa-chevron-right" aria-hidden="true"></span> </div>
+                </div>
+			</div>
+			<div class="col-sm-6 col-xs-12">
+				<div class="heroSlider-fixed km-bg-blue shadow">
+                    <div class="slider" id="news-slider-images"> </div>
+                </div>
+			</div>
+		</div>
+	</div>
+</div>
+<div id="event" class="section km-pattern-blue-gradient-light hideOnSub" data-anchor="events">
+	<div class="container km-pattern-blue">
+		<div class="row">
+			<div class="col-sm-6 col-xs-12">
+				<div id="event-content">
+					<a id="events-button" class="km-bg-blue-dark km-hover-blue" href="eventoverview.aspx">
+						Se alle events
+					</a>
+				</div>
+			</div>
+			<div class="col-sm-6 col-xs-12">
+				<h2 class="km-txt-blue-dark km-border-blue-dark">
+					<span>Events</span>
+				</h2>
+				<div class="heroSlider-fixed">
+                    <div class="slider" id="event-slider"> </div>
+                    <div class="prev"> <span class="fa fa-chevron-left" aria-hidden="true"></span> </div>
+                    <div class="next"> <span class="fa fa-chevron-right" aria-hidden="true"></span> </div>
+                </div>
+			</div>
+		</div>
+	</div>
+</div>
+<div id="calendar" class="section hideOnSub" data-anchor="kalender">
+	<div class="container km-pattern-blue">
+		<div class="row">
+			<!--
+			<div class="col-sm-6 col-xs-12">
+				<h2>
+					Kalender
+				</h2>
+			</div>
+			-->
+			<div class="col-sm-6 col-xs-12">
+				<div id="calendar-cards"></div>
+			</div>
+			<div class="col-sm-6 col-xs-12">
+				<h2 class="km-txt-blue-dark km-border-blue-dark">
+					<span>Kalender</span>
+				</h2>
+				<div id="calendar-content">
+					<a id="calendar-button" class="km-bg-blue-dark km-hover-blue" href="activity.aspx">
+						Se alle begivenheder
+					</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<div id="social-media" class="section hideOnSub" data-anchor="social">
+	<div class="container km-pattern-blue">
+		<div class="row">
+			<div class="col-sm-12 col-xs-12">
+				<div id="fbembed"><div id="fbembedtop"></div><div style="clear:both;"></div><div id="fbembedcontent"></div></div>
+				<div id="facebook-feed" class="shadow"></div>
+			</div>
+		</div>
+	</div>
+</div>
+<div id="igembed" class="section km-pattern-blue-gradient-light hideOnSub" data-anchor="instagram">
+	<div class="container km-pattern-blue">
+		<div class="row">
+			<div class="col-sm-12 col-xs-12">
+				<h2 class="km-txt-blue-dark km-border-blue-dark">
+					<span><i class="fa-brands fa-instagram"></i> Instagram</span>
+				</h2>
+			</div>
+			<div class="col-sm-12 col-xs-12">				
+				<div class="heroSlider-fixed">
+                    <div class="slider" id="ig-slider"> </div>                
+					<div class="prev"> <span class="fa fa-chevron-left" aria-hidden="true"></span> </div>
+                    <div class="next"> <span class="fa fa-chevron-right" aria-hidden="true"></span> </div>
+                </div>
+			</div>
+		</div>
+	</div>
+</div>
+<div id="gallery" class="section hideOnSub" data-anchor="gallery"><div class="container"><div class="row"><div class="col-sm-12 col-xs-12"><div id="galembed"></div></div></div></div></div>
+<!--  FOOTER  -->
+<footer id="footer" class="section km-bg-blue-dark" data-anchor="kontakt">
+	<div class="container">
+		<div class="row">
+			<div class="col-sm-4 col-xs-12" id="footer-info">
+				<div class="footer-center">
+					<div class="footer-box">
+						<h2 class='footer-header'><span id='footerClubName'>Sax-Karatecenter</span></h2>
+						<h2>
+							Find os her
+						</h2>
+						<p><i class='fa fa-map-marker'></i><span>Fabriksvej 7, 4990   - Sakskøbing</span></p><p style='display:none;' id='footer-cvrwrap'><span>CVR: </span><span id='footer-cvr'>29589585</span></p><p><i class='fa fa-phone'></i><span>23328084</span></p><p id='footer-email'><i class='fa fa-envelope'></i><span><a href='mailto:saxkarate@gmail.com'>saxkarate@gmail.com</a></span></p>
+						
+					</div>
+					<div class="footer-box">
+						<h2>
+							<span>Nyttige links</span><!--<a href=""> - Opret profil</a>-->
+						</h2>
+                        <div class="footer-box" id="footer-links">
+	                    	<div class="footer-link" style="display: none;">	
+	                        	<a href="/cms/TeamOverviewAlt.aspx">
+	                        		<i class="fas fa-credit-card"></i>
+	                            	<span>Medlemskab</span>
+	                        	</a>
+	                        </div>
+	                        <div class="footer-link" style="display: none;">	
+	                        	<a href="/cms/EventOverview.aspx">
+	                        		<i class="fas fa-calendar-plus"></i>
+	                            	<span>Events</span>
+	                        	</a>
+	                        </div>
+	                        <div class="footer-link" style="display: none;">	
+	                        	<a href="/cms/newsarchiveoverview.aspx">
+	                        		<i class="fas fa-newspaper"></i>
+	                            	<span>Nyheder</span>
+	                        	</a>
+	                        </div>
+			            	<div class="footer-link" style="display: none;">	
+			                	<a href="/cms/Activity.aspx">
+			                		<i class="far fa-calendar-alt"></i>
+			                    	<span>Kalender</span>
+			                	</a>
+			                </div>
+			                <div class="footer-link" style="display: none;">	
+			                	<a href="/cms/visbestyr.aspx">
+			                		<i class="far fa-users"></i>
+			                    	<span>Bestyrelse</span>
+			                	</a>
+			                </div>
+			                <div class="footer-link" style="display: none;">	
+			                	<a href="/cms/visinstruk.aspx">
+			                		<i class="far fa-whistle"></i>
+			                        <span style="display:none;">Instrukører</span>
+			                    	<span>Trænere</span>
+			                	</a>
+			                </div>
+			            	<div class="footer-link" style="display: none;">	
+			                	<a href="/cms/Terms.aspx">
+			                		<i class="far fa-file-alt"></i>
+			                    	<span>Betingelser</span>
+			                	</a>
+			                </div>
+			                <div class="footer-link" style="display: none;">	
+			                	<a href="/cms/gdpr.aspx">
+			                		<i class="far fa-handshake"></i>
+			                    	<span>Privatlivspolitik</span>
+			                	</a>
+			                </div>
+			                <div class="footer-link" style="display: none;">	
+			                	<a href="/cms/Gallery.aspx">
+			                		<i class="far fa-images"></i>
+			                    	<span>Galleri</span>
+			                	</a>
+			                </div>
+			                <div class="footer-link" style="display: none;">	
+			                	<a href="/cms/Forum.aspx">
+			                		<i class="far fa-comments"></i>
+			                    	<span>Forum</span>
+			                	</a>
+			                </div>
+			                <div class="footer-link" style="display: none;">	
+			                	<a href="/cms/ProfileMaintainBooking.aspx">
+			                		<i class="far fa-sign-in-alt"></i>
+			                    	<span>Booking</span>
+			                	</a>
+			                </div>
+			                <div class="footer-link" style="display: none;">	
+			                	<a href="/cms/ShopOverview.aspx">
+			                		<i class="far fa-cart-arrow-down"></i>
+			                    	<span>Shop</span>
+			                	</a>
+			                </div>
+			                <div class="footer-link" style="display: none;">	
+			                	<a href="/cms/activity.aspx?CalendarType=Agenda">
+			                		<i class="far fa-calendar-alt"></i>
+			                    	<span>Agenda</span>
+			                	</a>
+			                </div>
+			                <div class="footer-link" style="display: none;">	
+			                	<a href="/cms/EventOverviewList.aspx">
+			                		<i class="far fa-calendar-plus"></i>
+			                    	<span>Event - Tabelvisning</span>
+			                	</a>
+			                </div>
+			                <div class="footer-link" style="display: none;">	
+			                	<a href="/cms/HallPlanShow.aspx">
+			                		<i class="far fa-map-marked-alt"></i>
+			                    	<span>Halplan</span>
+			                	</a>
+			                </div>
+			                <div class="footer-link" style="display: none;">	
+			                	<a href="/cms/RentalOverview.aspx">
+			                		<i class="far fa-racquet"></i>
+			                    	<span>Baneleje</span>
+			                	</a>
+			                </div>
+			                <div class="footer-link" style="display: none;">	
+			                	<a href="/cms/visluk.aspx">
+			                		<i class="far fa-calendar-minus"></i>
+			                    	<span>Lukkedage</span>
+			                	</a>
+			                </div>
+			                <div class="footer-link" style="display: none;">	
+			                	<a href="/cms/TeamOverviewProgramList.aspx">
+			                		<i class="fas fa-arrow-right"></i>
+			                    	<span>Holdtilmelding - Tabelvisning</span>
+			                	</a>
+			                </div>
+			                <div class="footer-link" style="display: none;">	
+			                	<a href="/cms/ProfilePlaygroundBooking.aspx">
+			                		<i class="far fa-tennis-ball"></i>
+			                    	<span>Banebooking</span>
+			                	</a>
+			                </div>
+			            </div>
+                    </div>
+				</div>
+			</div>
+			<div class="col-sm-8 col-xs-12 hide" id="google-maps">
+				<div class="footer-box shadow">
+					<iframe src="" width="100%" height="100%" frameborder="0" style="border:0" allowfullscreen=""></iframe>
+                </div>
+            </div>
+		</div>
+	</div>
+	<div id="klubmodul" class="km-bg-blue">
+		<a href="https://klubmodul.dk" target="_blank" title=''><img src="Clubsaxkarate/images/kmw.png" border="0" /></a>
+	</div>
+</footer>
+					</div>
+                </div>
+                <!--  LOADER  -->
+				<div id="loader">
+	<div class="km-border-blue">
+		<span class="km-txt-blue">
+			Loading
+		</span>
+		<h2 id="loader-name" class="km-txt-blue"></h2>
+	</div>
+</div>
+			</div>
+			<!--  JAVASCRIPT START  -->
+			<script type="text/javascript">
+				(function() {
+					var home = location.protocol + "//" + location.host;
+					/*
+					* KLUBMODUL DESIGN VARIABLES
+					*/
+					window.km = {
+						urls: {
+							banners: home + "/cms/cmsbannerandsponsoriframe.aspx?isbanner=true",
+							news: home + "/cms/NewsTenMostRecentIframeOverview.aspx",
+							events: home + "/cms/EventIframeOverviewImg.aspx",
+							calendar: home + "/cms/CalendarEventFiveMostRecentIframeOverview.aspx",
+							facebook: "https://www.facebook.com/saxkarate",
+							//instagram: "",
+							//youtube: "",
+							sponsors: home + "/cms/cmsbannerandsponsoriframe.aspx?issponsor=true",
+
+
+							/* GOOGLE */
+							maps: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2830.326105177766!2d11.625916577118188!3d54.79400146542993!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47ad49b658a38b4d%3A0xbc2050cf372180d6!2sSax-Karatecenter!5e1!3m2!1sda!2sdk!4v1755585990137!5m2!1sda!2sdk"
+						},
+						info: {
+							email: "saxkarate@gmail.com"
+						},
+						anchors: [
+							/*
+							{
+								title: "test1",
+								tooltip: "Test Anchor 1",
+								html: function() {
+									$(this).html("<div>Test 1!</div>");
+								}
+							},
+							{
+								title: "test2",
+								tooltip: "Test Anchor 2",
+								html: function() {
+									$(this).html("<div>Test 2!</div>");
+								}
+							},
+							*/
+						],
+						callbacks: {
+							/*
+							banners: function() {
+								console.log("banners");
+							},
+							news: function() {
+								console.log("news");
+							},
+							events: function() {
+								console.log("events");
+							},
+							calendar: function() {
+								console.log("calendar");
+							},
+							sponsors: function() {
+								console.log("sponsors");
+							},
+							facebook: function() {
+								console.log("facebook");
+							}
+							*/
+						},
+						menu: true,
+						translations: (window.km.translations != undefined) ? window.km.translations : {}
+					};
+				})();
+
+				/* WINDOW LOAD */
+				$(window).ready(function() {
+					/* GET THE CLUBNAME */
+					$("#loader-name").html($("#footerClubName").html());
+					$("#menuHeaderClubName").html($("#footerClubName").html());
+
+					$("#banner-logo").html($("#footerClubName").html());
+					var size = ($("#banner-logo").width() / ($("#banner-logo").text().length - 5));
+					size = (size >= 150) ? 150 : size;
+					$("#banner-logo").css({
+						"font-size": "" + size + "px"
+					});
+
+
+					/* CLUBNAME ON MOBILE DEVICES */
+					if($("#menuHeaderClubName") && $("#menuHeaderClubName").html().length >= 15) {
+						$("#menuHeaderClubName").css({
+							"font-size": "14px",
+							"line-height": "16px"
+						});
+					}
+
+					/* SHOW/HIDE PAGES */
+					if (document.location.href.toLowerCase().indexOf('default.aspx') > -1) {
+						$(".hideOnSub").show();
+						$(".hideOnFront").remove();
+					}else {
+						$("#loader").remove();
+						$("#banner").hide();
+						$("#menuBar").removeClass("no-bg");
+						$("#fullpage-buttons").remove();
+						$("#fullpage").css({
+							"overflow-y": "auto"
+						});
+						$("#body").css({
+							"padding-top": "60px"
+						});
+					}
+				});
+
+			</script>
+			<script type="text/javascript">
+				function getUrlParameter(sParam) {
+				    var sPageURL = window.location.search.substring(1);
+				    var sURLVariables = sPageURL.split('&');
+				    for (var i = 0; i < sURLVariables.length; i++) {
+				        var sParameterName = sURLVariables[i].split('=');
+				        if (sParameterName[0] == sParam) {
+				            return sParameterName[1];
+				        }
+				    }
+				}
+			</script>
+		
+<script type='text/javascript'>new Sys.WebForms.Menu({ element: 'menu', disappearAfter: 500, orientation: 'horizontal', tabIndex: 0, disabled: false });</script></form>
+	</body>
+</html>

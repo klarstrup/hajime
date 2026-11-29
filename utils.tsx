@@ -378,6 +378,11 @@ export function parseClassesSchedulesTree(
     "spring til indhold",
     "gå til indhold",
   ]);
+  // Booking-system badges and buttons around a class (Klubmodul)
+  const isBadge = (line: string) =>
+    /^(?:prøvetime mulig|få pladser|ledige(?: pladser)?|venteliste|udsolgt|tilmeld|flere tider)$/i.test(
+      line,
+    );
   // Also headings made of several: "Tider og priser", "Schedule/ Location"
   const isGenericHeading = (text: string) =>
     text
@@ -466,6 +471,8 @@ export function parseClassesSchedulesTree(
     // "Alder: …" and instructor lines in this node also apply beside it
     const beside: Beside = {};
     let previousWasInstructors = false;
+    // The classes most recently added in this node
+    let lastAdded: ParsedClass[] = [];
     // The heading above this node, until a generic heading cuts it off
     let inheritedName = inherited.className;
 
@@ -508,15 +515,19 @@ export function parseClassesSchedulesTree(
         continue;
       }
       previousWasInstructors = false;
+      if (isBadge(item)) continue;
 
       // First time range in the line that isn't an age range ("4 – 10 år")
       const timeMatch = Array.from(
-        item.matchAll(new RegExp(timeRangeRE, "g")),
+        // Not running into another digit: "15 - 109 år" isn't 15-10
+        item.matchAll(new RegExp(`${timeRangeRE.source}(?!\\d)`, "g")),
       ).find(
         (m) =>
           !/^\s*(?:år|years?|yrs?)\b/i.test(item.slice(m.index + m[0].length)),
       );
-      const timeRange = timeMatch && safeParseTimeRange(timeMatch[0], now);
+      const parsedTime = timeMatch && safeParseTimeRange(timeMatch[0], now);
+      const timeRange =
+        parsedTime && parsedTime.end > parsedTime.start ? parsedTime : null;
 
       // Text after the time as its own sentence names the instructors:
       // "kl. 18.30 - 20.00. Senpai Leif / Ulrik"
@@ -639,6 +650,12 @@ export function parseClassesSchedulesTree(
         if (lineAge.min !== null || lineAge.max !== null) {
           data.ageRange = lineAge;
           if (/^alder\b/i.test(item)) beside.ageRange = lineAge;
+          // After its class, as in Klubmodul's cards: name, time, "6 - 13 år"
+          for (const parsed of lastAdded) {
+            if (parsed.ageRange.min === null && parsed.ageRange.max === null) {
+              parsed.ageRange = lineAge;
+            }
+          }
         }
       }
 
@@ -683,6 +700,7 @@ export function parseClassesSchedulesTree(
       if (lastSet !== "timeRange") data.className = undefined;
       nameUnused = false;
       classes.push(...justAdded);
+      lastAdded = justAdded;
     }
 
     return beside;
@@ -891,6 +909,8 @@ export function getAgeAndRankFromClassName(className: string): {
   ) {
     rankRange.min = -10;
   }
+  // "15 - 109 år": booking systems' way of saying no upper limit
+  if (ageRange.max !== null && ageRange.max >= 99) ageRange.max = null;
   return { rankRange, ageRange };
 }
 

@@ -23,6 +23,15 @@ export const iogkfSources = [
     type: "club",
     name: "Sax-Karatecenter",
     federation: ["iogkf", "dif"],
+    classesUrl: "https://saxkarate.dk/cms/TeamOverviewList.aspx",
+    async *loadClasses({ now }: { now: Date }) {
+      const classes = await fetchClasses(
+        "https://saxkarate.dk/cms/teamoverviewplan.aspx",
+        now,
+      );
+      // The center also runs boxing fitness, which isn't karate
+      yield* classes.filter((c) => c.className !== "Boksefitness");
+    },
     calendarUrl: "https://saxkarate.dk/cms/Activity.aspx",
     loadEvents: (loadParams: LoadParams) =>
       fetchKlubModul("https://saxkarate.dk/cms/", loadParams),
