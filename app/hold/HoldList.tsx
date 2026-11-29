@@ -393,16 +393,17 @@ export default async function HoldList({
       {federationSlug && federationSlug in ranksByFederation && (
         <>
           <div className="mt-4 text-gray-500">{federationSlug} grader:</div>
-          <div className="flex flex-row gap-[1%] w-full mt-1 -mx-2 -mb-2 relative max-w-236">
+          <div className="flex flex-row justify-center gap-[1%] w-full mt-1 -mx-2 -mb-2 relative max-w-236">
             {federationSlug in ranksByFederation &&
             ranksByFederation[federationSlug as keyof typeof ranksByFederation]
               ? ranksByFederation[
                   federationSlug as keyof typeof ranksByFederation
                 ].map((r) => (
                   <Belt
+                    vertical
                     key={r.index}
                     rank={r}
-                    className="w-[13.44%] relative"
+                    className="relative"
                     href={
                       myRank === r
                         ? `/hold`
@@ -418,7 +419,15 @@ export default async function HoldList({
         <div className="max-w-120 w-full self-center pl-12">
           <span className=" text-xl text-gray-500">holdkilder:</span>
         </div>
-        <SourcesList eventsSources={eventsSources} type="classes" />
+        <SourcesList
+          eventsSources={eventsSources.filter((e) =>
+            "federation" in e && e.federation && federationSlug
+              ? // @ts-expect-error Array#includes type is stupid
+                e.federation?.includes(federationSlug)
+              : true,
+          )}
+          type="classes"
+        />
       </div>
     </>
   );
@@ -426,25 +435,41 @@ export default async function HoldList({
 
 function Belt({
   rank,
+  vertical,
   ...htmlProps
 }: {
+  vertical?: boolean;
   rank: (typeof ranksByFederation)[keyof typeof ranksByFederation][number];
 } & ComponentProps<typeof Link>) {
   return (
     <Link
       {...htmlProps}
-      className={(htmlProps.className || "") + " inline-block h-3"}
+      className={
+        (htmlProps.className || "") +
+        " inline-block " +
+        (vertical ? "w-3 h-12" : "h-3")
+      }
     >
       {rank.colors.map((background, i) => (
         <div
           key={i}
-          style={{ background, height: 100 / rank.colors.length + "%" }}
+          className="absolute inset-0"
+          style={{
+            background,
+            [vertical ? "width" : "height"]: 100 / rank.colors.length + "%",
+            position: "absolute",
+            [vertical ? "left" : "top"]: (100 / rank.colors.length) * i + "%",
+          }}
         />
       ))}
       {"stripes" in rank && rank.stripes?.length ? (
         <div className="absolute inset-0 flex flex-row">
           {rank.stripes?.map((background, i) => (
-            <div style={{ background }} key={i} className="h-full w-1 ml-2" />
+            <div
+              style={{ background }}
+              key={i}
+              className={vertical ? "h-1 w-full mt-2" : "h-full w-1 ml-2"}
+            />
           ))}
         </div>
       ) : null}
