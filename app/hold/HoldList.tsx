@@ -6,11 +6,11 @@ import { SourcesList } from "../../sources/SourcesList";
 import { getClasses, ignoredFederations } from "../../sources/sourceUtils";
 import { dkuRanks, ranksByFederation } from "../../utils";
 
-const getDkuRanksFromRankRange = (rankRange: {
-  min?: number | null;
-  max?: number | null;
-}) =>
-  dkuRanks.filter(
+const getRanksFromRankRange = (
+  ranks: (typeof ranksByFederation)[keyof typeof ranksByFederation],
+  rankRange: { min?: number | null; max?: number | null },
+) =>
+  ranks.filter(
     (rank) =>
       rank.index >= (rankRange.min ?? -Infinity) &&
       rank.index <= (rankRange.max ?? Infinity),
@@ -348,7 +348,13 @@ export default async function HoldList({
                                         background: "var(--color-background)",
                                       }}
                                     >
-                                      {getDkuRanksFromRankRange(c.rankRange)
+                                      {getRanksFromRankRange(
+                                        ranksByFederation[
+                                          c
+                                            .federation[0] as keyof typeof ranksByFederation
+                                        ],
+                                        c.rankRange,
+                                      )
                                         .filter(
                                           (r, i, l) =>
                                             l.findIndex(
@@ -463,12 +469,18 @@ function Belt({
         />
       ))}
       {"stripes" in rank && rank.stripes?.length ? (
-        <div className="absolute inset-0 flex flex-row">
+        <div
+          className={
+            vertical
+              ? "absolute inset-0 flex flex-col"
+              : "absolute inset-0 flex flex-row"
+          }
+        >
           {rank.stripes?.map((background, i) => (
             <div
               style={{ background }}
               key={i}
-              className={vertical ? "h-1 w-full mt-2" : "h-full w-1 ml-2"}
+              className={vertical ? "h-1 w-full mt-1" : "h-full w-1 ml-1"}
             />
           ))}
         </div>

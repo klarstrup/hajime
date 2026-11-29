@@ -307,6 +307,12 @@ export const eventsSources = (
       loadEvents: (loadParams: LoadParams) =>
         fetchKlubModul("https://xn--hillerdkarate-gnb.dk/cms", loadParams),
       classesUrl: "https://xn--hillerdkarate-gnb.dk/cms/TeamOverviewplan.aspx",
+      async *loadClasses({ now }: { now: Date }) {
+        yield* await fetchClasses(
+          "https://xn--hillerdkarate-gnb.dk/cms/TeamOverviewplan.aspx",
+          now,
+        );
+      },
     },
     {
       sourceId: "odense-karate-do-ichiro-jka",

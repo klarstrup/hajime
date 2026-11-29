@@ -976,7 +976,10 @@ export function getAgeAndRankFromClassName(className: string): {
     lClassName,
   )?.[1];
   if (minSuffixedKyuMatch) rankRange.min = -parseInt(minSuffixedKyuMatch, 10);
-  const maxKyuMatch = /til og med (\d+)\. kyu/i.exec(lClassName)?.[1];
+  // "til og med 7. kyu", "til og med graduerede 4. kyu"
+  const maxKyuMatch = /til og med (?:\p{L}+ )?(\d+)\. kyu/iu.exec(
+    lClassName,
+  )?.[1];
   if (maxKyuMatch) rankRange.max = -parseInt(maxKyuMatch, 10);
   // "Begynder – 9. kyu", "Nye-5kyu"
   const maxKyuMatch2 = /[-–] ?(\d+)\.? ?kyu/i.exec(lClassName)?.[1];
@@ -1007,6 +1010,10 @@ export function getAgeAndRankFromClassName(className: string): {
 
   // Beginners, which includes white belts: "begyndere", "Nybegynder", "Nye"
   const mentionsBeginners = /begynd|\bnye\b/.test(lClassName);
+  // "Brun/sortbælter": brown belts are 3. to 1. kyu
+  if (/\bbrun/.test(lClassName) && rankRange.min === -10.5) {
+    rankRange.min = -3;
+  }
   if (
     lClassName.includes("øvede") &&
     !mentionsBeginners &&
@@ -1330,8 +1337,88 @@ export const daoRanks = [
   },
 ] as const;
 
+export const jkaRanks = [
+  {
+    index: -10.5,
+    name: "white belt",
+    slug: "white-belt-kyu",
+    colors: ["#fff"],
+  },
+  {
+    index: -10,
+    name: "10. kyu",
+    slug: "10-kyu",
+    colors: ["#fff"],
+  },
+  {
+    index: -9,
+    name: "9. kyu",
+    slug: "9-kyu",
+    colors: ["#ff0"],
+  },
+  {
+    index: -8,
+    name: "8. kyu",
+    slug: "8-kyu",
+    colors: ["#f60"],
+  },
+  {
+    index: -7,
+    name: "7. kyu",
+    slug: "7-kyu",
+    colors: ["#217821"],
+  },
+  {
+    index: -6,
+    name: "6. kyu",
+    slug: "6-kyu",
+    colors: ["#217821"],
+    stripes: ["#333"],
+  },
+  {
+    index: -5,
+    name: "5. kyu",
+    slug: "5-kyu",
+    colors: ["purple"],
+  },
+  {
+    index: -4,
+    name: "4. kyu",
+    slug: "4-kyu",
+    colors: ["purple"],
+    stripes: ["#333"],
+  },
+  {
+    index: -3,
+    name: "3. kyu",
+    slug: "3-kyu",
+    colors: ["#784421"],
+  },
+  {
+    index: -2,
+    name: "2. kyu",
+    slug: "2-kyu",
+    colors: ["#784421"],
+    stripes: ["#333"],
+  },
+  {
+    index: -1,
+    name: "1. kyu",
+    slug: "1-kyu",
+    colors: ["#784421"],
+    stripes: ["#333", "#333"],
+  },
+  {
+    index: 0,
+    name: "dan",
+    slug: "dan",
+    colors: ["#333"],
+  },
+];
+
 export const ranksByFederation = {
   dku: dkuRanks,
   wkb: dkuRanks,
   dao: daoRanks,
+  jka: jkaRanks,
 } as const;
