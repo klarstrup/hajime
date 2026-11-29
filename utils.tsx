@@ -542,6 +542,16 @@ export function parseClassesSchedulesTree(
       line = line.replace(/(?:^|\s)@\S.*$/, "").trim();
       if (!line) continue;
 
+      // A sentence after a class's time and name is a note about it:
+      // "11:00 – 12.00 Karate, Voksen – alle grader Der er et voksenhold …."
+      if (timeRange) {
+        line =
+          line.slice(0, timeEnd) +
+          line
+            .slice(timeEnd)
+            .replace(/([a-zæøå0-9)])\s+[A-ZÆØÅ][^.]*\.$/, "$1");
+      }
+
       // "Fight class with Senpai Kristoffer"
       const withMatch = /\s+(?:with|med)\s+(.+)$/i.exec(line);
       const withInstructors = withMatch && parseInstructors(withMatch[1]);
@@ -890,20 +900,22 @@ export function getAgeAndRankFromClassName(className: string): {
     rankRange.min = null;
   }
 
+  // Beginners, which includes white belts: "begyndere", "Nybegynder", "Nye"
+  const mentionsBeginners = /begynd|\bnye\b/.test(lClassName);
   if (
     lClassName.includes("øvede") &&
-    !lClassName.includes("begyndere") &&
+    !mentionsBeginners &&
     (!rankRange.min || rankRange.min === -10.5) &&
     (!ageRange.max || ageRange.max > 13)
   ) {
     rankRange.min = -10;
   }
   // "Kyu-grader": a class for kyu grades excludes white belts, unless
-  // beginners are mentioned too ("10.-5. kyu og begyndere"), or it's open to
+  // beginners are mentioned too ("Nye og Kyu grader"), or it's open to
   // everyone up to a grade ("til og med 7. kyu")
   if (
     /\bkyu\b/.test(lClassName) &&
-    !lClassName.includes("begynd") &&
+    !mentionsBeginners &&
     rankRange.min === -10.5 &&
     rankRange.max === null
   ) {

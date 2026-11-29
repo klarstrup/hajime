@@ -1,4 +1,5 @@
 import { TZDate } from "@date-fns/tz";
+import { renderClasses } from "../../utils";
 import type { LoadParams } from "../sourceTypes";
 import {
   fetch$,
@@ -41,6 +42,20 @@ export const iogkfSources = [
     type: "club",
     name: "Hvidovre Karateskole",
     federation: ["iogkf"],
+    website: "https://jutsu.dk/",
+    classesUrl: "https://jutsu.dk/tider",
+    async *loadClasses({ now }: { now: Date }) {
+      const $ = await fetch$("https://jutsu.dk/tider");
+      // The full schedule; the newcomers' summary above it repeats parts of
+      // it under other names
+      const schedule = $("p")
+        .filter((_, el) => $(el).text().includes("ØVRIGE TRÆNINGSTIDER"))
+        .nextAll();
+      // Closed teams ("lukket hold") aren't open to join
+      yield* renderClasses(schedule, now).filter(
+        (c) => !/lukket hold/i.test(c.className) && !/kobudo/i.test(c.className),
+      );
+    },
     calendarUrl:
       "https://www.holdsport.net/klub/hvidovre-karateskole/sider/kalender",
     loadEvents: (loadParams: LoadParams) =>

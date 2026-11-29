@@ -242,7 +242,12 @@ export default async function HoldList({
                             .map((c) => {
                               let className = c.className
                                 .replace("(alle aldre)", "")
-                                .replace(", alle grader", "");
+                                .replace(/[-–,] alle grader/, "")
+
+                                .replace(/^Karate, /, "");
+
+                              className =
+                                className[0].toUpperCase() + className.slice(1);
 
                               // if there are more than two words, prevent orphaned words by replacing the last space with a non-breaking space
                               if (className.split(" ").length > 2) {
