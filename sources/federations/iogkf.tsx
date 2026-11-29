@@ -44,6 +44,8 @@ export const iogkfSources = [
     federation: ["iogkf"],
     website: "https://jutsu.dk/",
     classesUrl: "https://jutsu.dk/tider",
+    calendarUrl:
+      "https://www.holdsport.net/klub/hvidovre-karateskole/sider/kalender",
     async *loadClasses({ now }: { now: Date }) {
       const $ = await fetch$("https://jutsu.dk/tider");
       // The full schedule; the newcomers' summary above it repeats parts of
@@ -56,8 +58,6 @@ export const iogkfSources = [
         (c) => !/lukket hold/i.test(c.className) && !/kobudo/i.test(c.className),
       );
     },
-    calendarUrl:
-      "https://www.holdsport.net/klub/hvidovre-karateskole/sider/kalender",
     loadEvents: (loadParams: LoadParams) =>
       fetchHoldsportEvents(
         { clubId: 20708, contentId: 468935 },
