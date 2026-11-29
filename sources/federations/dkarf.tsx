@@ -235,6 +235,7 @@ export const dkarfSources = [
     zip: "2900",
     type: "club",
     federation: ["dkarf", "ijka"],
+    classesUrl: "https://karate-do-gentofte.dk/traeningstider",
     calendarUrl: "https://karate-do-gentofte.dk/cms/Activity.aspx",
     loadEvents: (loadParams: LoadParams) =>
       fetchKlubModul("https://karate-do-gentofte.dk/cms/", loadParams),
@@ -416,6 +417,14 @@ export const dkarfSources = [
     name: "Gladsaxe Karate Klub",
     type: "club",
     federation: ["dkarf"],
+    classesUrl:
+      "https://gladsaxekarateklub.dk/cms/TeamOverviewpreview.aspx#schematic",
+    async *loadClasses({ now }: { now: Date }) {
+      yield* await fetchClasses(
+        "https://gladsaxekarateklub.dk/cms/teamoverviewplan.aspx",
+        now,
+      );
+    },
     calendarUrl: "https://gladsaxekarateklub.dk/cms/Activity.aspx",
     loadEvents: (loadParams: LoadParams) =>
       fetchKlubModul("https://gladsaxekarateklub.dk/cms/", loadParams).then(
@@ -477,6 +486,7 @@ export const dkarfSources = [
     type: "club",
     federation: ["gkif", "dkarf"],
     calendarUrl: "https://www.egedalkarate.dk/calendar.asp",
+    classesUrl: "https://www.egedalkarate.dk/side.asp?ID=34201",
     // TODO: loadEvents: build KlubNet support  https://www.intra-kom.dk/klubnet/klubnetinfo.asp
   },
 ] as const;

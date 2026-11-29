@@ -585,6 +585,24 @@ export function parseClassesSchedulesTree(
         ? (parseInstructors(trailing) ?? splitInstructors(trailing))
         : (withInstructors ?? undefined);
 
+      // Grades in a description after a class apply to it, as in Klubmodul's
+      // cards: "RIKAI +13 år 3-2-1kyu", "Min. 3 kyu for at deltage. …"
+      if (
+        !timeRange &&
+        /(?:\d|\b)(?:kyu|mon|dan)\b|\bnye\b|øvede/i.test(line)
+      ) {
+        const lineRank = getAgeAndRankFromClassName(line).rankRange;
+        for (const parsed of lastAdded) {
+          // Unless the class's own name gives its grades
+          const nameRank = getAgeAndRankFromClassName(
+            parsed.className,
+          ).rankRange;
+          if (nameRank.min === -10.5 && nameRank.max === null) {
+            parsed.rankRange = lineRank;
+          }
+        }
+      }
+
       // Prose (several sentences, or very long) is a note, not schedule data
       if (line.length > 120 || /[.!?]\s+[A-ZÆØÅ]/.test(line)) continue;
 
@@ -712,7 +730,7 @@ export function parseClassesSchedulesTree(
       let type: "kata" | "kamp" | null = null;
       if (/kata/i.test(className)) {
         type = "kata";
-      } else if (/kamp/i.test(className) || /fight class/i.test(className)) {
+      } else if (/kamp|kumite|fight class/i.test(className)) {
         type = "kamp";
       }
 
@@ -893,7 +911,8 @@ export function getAgeAndRankFromClassName(className: string): {
   const minKyuMatch = /^(\d+)\. kyu/i.exec(lClassName)?.[1];
   if (minKyuMatch) rankRange.min = -parseInt(minKyuMatch, 10);
 
-  const minPrefixedKyuMatch = /(minimum|min\.|fra).*(10|[1-9])\. kyu/i.exec(
+  // "Min. 6. kyu", "Min. 6 Kyu"
+  const minPrefixedKyuMatch = /(minimum|min\.|fra).*(10|[1-9])\.? kyu/i.exec(
     lClassName,
   )?.[2];
   if (minPrefixedKyuMatch) rankRange.min = -parseInt(minPrefixedKyuMatch, 10);
