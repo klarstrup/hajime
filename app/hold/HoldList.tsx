@@ -130,7 +130,7 @@ export default async function HoldList({
                 className="text-xs 2xs:text-sm text-red-400 whitespace-nowrap"
                 href="/hold/kamp"
               >
-                Se alle kamphold
+                Se kamphold
               </Link>
             )}
             <Link
