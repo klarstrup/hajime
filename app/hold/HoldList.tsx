@@ -328,7 +328,8 @@ export default async function HoldList({
                                         </div>
                                       )}
                                   </div>
-                                  {"rankRange" in c &&
+                                  {c.federation?.includes("dku" as never) &&
+                                  "rankRange" in c &&
                                   c.rankRange &&
                                   typeof c.rankRange === "object" &&
                                   ("min" in c.rankRange ||

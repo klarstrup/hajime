@@ -18,9 +18,11 @@ export function generateStaticParams() {
 
   const rankSlugs = dkuRanks.map((rank) => rank.slug);
 
-  return federationSlugs.flatMap((federationSlug) =>
-    rankSlugs.map((rankSlug) => ({ federationSlug, rankSlug })),
-  );
+  return federationSlugs
+    .filter((f) => f === "dku")
+    .flatMap((federationSlug) =>
+      rankSlugs.map((rankSlug) => ({ federationSlug, rankSlug })),
+    );
 }
 
 export const instant = false;
