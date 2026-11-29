@@ -487,6 +487,12 @@ export const dkarfSources = [
     federation: ["gkif", "dkarf"],
     calendarUrl: "https://www.egedalkarate.dk/calendar.asp",
     classesUrl: "https://www.egedalkarate.dk/side.asp?ID=34201",
+    async *loadClasses({ now }: { now: Date }) {
+      yield* await fetchClasses(
+        "https://www.egedalkarate.dk/side.asp?ID=34201",
+        now,
+      );
+    },
     // TODO: loadEvents: build KlubNet support  https://www.intra-kom.dk/klubnet/klubnetinfo.asp
   },
 ] as const;

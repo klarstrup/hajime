@@ -342,6 +342,10 @@ export function parseClassesSchedulesTree(
   options: ParseClassesOptions = {},
 ): ParsedClass[] {
   const classes: ParsedClass[] = [];
+  // A key describing teams the schedule names: "Børn 4 - 11-15år",
+  // "Voksen/unge 1 - Nye-5kyu"
+  const teamKey = new Map<string, { name: string; description: string }>();
+  const keyName = (name: string) => name.toLowerCase().replace(/\s+/g, "");
 
   interface Context {
     weekdays?: Weekday[];
@@ -523,6 +527,15 @@ export function parseClassesSchedulesTree(
           /\b(?:fra\s+)?(\d{1,2}[:.]\d{2})\s+til\s+(\d{1,2}[:.]\d{2})\b/gi,
           "$1-$2",
         );
+
+      // "Børn 1 - 5+6år" (where "1 - 5" isn't a time)
+      const keyMatch = /^(\p{L}[^:]*?)\s+[-–]\s+(\S.*)$/u.exec(item);
+      if (keyMatch && !danishWeekDayRE.test(item)) {
+        teamKey.set(keyName(keyMatch[1]), {
+          name: keyMatch[1],
+          description: keyMatch[2],
+        });
+      }
 
       const instructors = parseInstructors(item);
       if (instructors) {
@@ -760,6 +773,40 @@ export function parseClassesSchedulesTree(
 
   visit(tree, {});
 
+  if (teamKey.size) {
+    const union = (ranges: { min: number | null; max: number | null }[]) => ({
+      min: ranges.some((r) => r.min === null)
+        ? null
+        : Math.min(...ranges.map((r) => r.min!)),
+      max: ranges.some((r) => r.max === null)
+        ? null
+        : Math.max(...ranges.map((r) => r.max!)),
+    });
+
+    for (const parsed of classes) {
+      // "Børn 5+6" is Børn 5 and Børn 6 together
+      const combined = /^(.*?)(\d+)\s*\+\s*(\d+)$/.exec(parsed.className);
+      const keys = (
+        teamKey.has(keyName(parsed.className)) || !combined
+          ? [parsed.className]
+          : [combined[1] + combined[2], combined[1] + combined[3]]
+      ).map((name) => teamKey.get(keyName(name)));
+      if (!keys.every((key) => key !== undefined)) continue;
+
+      // The team's number isn't a grade: "Voksen/unge 1 - Nye-5kyu"
+      const described = keys.map((key) =>
+        getAgeAndRankFromClassName(
+          `${key!.name.replace(/\d+/g, "")} ${key!.description}`,
+        ),
+      );
+      parsed.rankRange = union(described.map((d) => d.rankRange));
+      const ages = described.map((d) => d.ageRange);
+      if (ages.every((a) => a.min !== null || a.max !== null)) {
+        parsed.ageRange = union(ages);
+      }
+    }
+  }
+
   return classes;
 }
 export const renderClasses = (
@@ -788,6 +835,10 @@ export function getAgeAndRankFromClassName(className: string): {
     .replace("kyu junior", "mon")
     // "6-16 year old", "16+ years old"
     .replace(/\b(?:years?|yrs?)(?: old)?\b/gi, "år");
+  // Kids' kyu grades are mon grades: "Børn 5 - 4kyu-2kyu"
+  if (/børn/i.test(className) && !/unge/i.test(className)) {
+    className = className.replace(/kyu/gi, "mon");
+  }
   const lClassName = className.toLowerCase();
 
   const ageIndices: number[] = [];
@@ -885,7 +936,12 @@ export function getAgeAndRankFromClassName(className: string): {
     max: null,
   };
 
-  if (lClassName.includes("børn") && !lClassName.includes("unge")) {
+  if (
+    lClassName.includes("børn") &&
+    !lClassName.includes("unge") &&
+    // "Børn 6 - 1kyu-Dan": up to junior dan
+    !/dan/.test(lClassName)
+  ) {
     rankRange.min = null;
     rankRange.max = -11;
   }
@@ -916,11 +972,14 @@ export function getAgeAndRankFromClassName(className: string): {
     lClassName,
   )?.[2];
   if (minPrefixedKyuMatch) rankRange.min = -parseInt(minPrefixedKyuMatch, 10);
-  const minSuffixedKyuMatch = /(\d+)\.? kyu ?[-+|og op]/i.exec(lClassName)?.[1];
+  const minSuffixedKyuMatch = /(\d+)\.? ?kyu ?[-+|og op]/i.exec(
+    lClassName,
+  )?.[1];
   if (minSuffixedKyuMatch) rankRange.min = -parseInt(minSuffixedKyuMatch, 10);
   const maxKyuMatch = /til og med (\d+)\. kyu/i.exec(lClassName)?.[1];
   if (maxKyuMatch) rankRange.max = -parseInt(maxKyuMatch, 10);
-  const maxKyuMatch2 = /[-–] (\d+)\. kyu/i.exec(lClassName)?.[1];
+  // "Begynder – 9. kyu", "Nye-5kyu"
+  const maxKyuMatch2 = /[-–] ?(\d+)\.? ?kyu/i.exec(lClassName)?.[1];
   if (maxKyuMatch2) rankRange.max = -parseInt(maxKyuMatch2, 10);
   if (cleanRankMentions.length > 1) {
     rankRange.min = Math.min(...cleanRankMentions);
@@ -929,7 +988,10 @@ export function getAgeAndRankFromClassName(className: string): {
 
   const monMax = /til.*(10|[1-9])\. mon/i.exec(lClassName)?.[1];
   if (monMax) rankRange.max = -parseInt(monMax, 10) - 10;
-  const monMin = /(10|[1-9])\. mon(.+)(og op|\+)/i.exec(lClassName)?.[1];
+  const monMin =
+    /(10|[1-9])\. mon(.+)(og op|\+)/i.exec(lClassName)?.[1] ??
+    // "1mon-dan"
+    /(10|[1-9])\.? ?mon ?[-+]\s*dan/i.exec(lClassName)?.[1];
   if (monMin) rankRange.min = -parseInt(monMin, 10) - 10;
 
   if (lClassName.includes("voksne") && lClassName.includes("begyndere")) {
