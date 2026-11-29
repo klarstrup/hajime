@@ -112,9 +112,12 @@ export default async function HoldList({
               </Link>
             )}
             {only && (
-              <span className="text-sm leading-none text-red-400 font-semibold">
+              <Link
+                className="text-sm leading-none text-red-400 font-semibold"
+                href={"/hold"}
+              >
                 {only === "kata" ? "Kata" : "Kamp"}
-              </span>
+              </Link>
             )}
           </header>
           <div className="text-right flex flex-col font-semibold">
