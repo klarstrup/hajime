@@ -4,10 +4,10 @@ import type { LoadParams } from "../../sources/sourceTypes";
 import {
   fetch$,
   fetchClasses,
-  fetchKlubmodulClasses,
   fetchHoldsportEvents,
   fetchIcsEvents,
   fetchKlubModul,
+  fetchKlubmodulClasses,
   fetchMentoclub,
 } from "../../sources/sourceUtils";
 import { getRankRangeFromBeltColors, skifRanks } from "../../utils";
@@ -67,6 +67,8 @@ export const dkarfSources = [
     type: "club",
     federation: ["dkarf", "dif"],
     classesUrl: "https://itosukaidragoer.dk/hold-traenerplan-og-kontingent",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchKlubmodulClasses("https://itosukaidragoer.dk/cms/", now),
     calendarUrl: "https://itosukaidragoer.dk/cms/activity.aspx",
     loadEvents: (loadParams: LoadParams) =>
       fetchKlubModul("https://itosukaidragoer.dk/cms/", loadParams),
