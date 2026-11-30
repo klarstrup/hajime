@@ -4528,6 +4528,55 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle roedovrekarateskole.dk HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("roedovrekarateskole.dk.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { monGrades: false },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Børn og juniorer (8 - 13 år)",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T15:45:00.000Z"),
+        nextEnd: new Date("2026-12-01T17:15:00.000Z"),
+        ageRange: { min: 8, max: 13 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksne (14-)",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T17:30:00.000Z"),
+        nextEnd: new Date("2026-12-01T19:30:00.000Z"),
+        ageRange: { min: 14, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børn og juniorer (8 - 13 år)",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T15:45:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:15:00.000Z"),
+        ageRange: { min: 8, max: 13 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksne (14-)",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T17:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T19:30:00.000Z"),
+        ageRange: { min: 14, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),
@@ -5402,6 +5451,10 @@ describe("getAgeAndRankFromClassName", () => {
     "Hold 10, Begyndere 6–7 år": {
       rankRange: { min: null, max: null },
       ageRange: { min: 6, max: 7 },
+    },
+    "Voksne (14-)": {
+      rankRange: { min: -10.5, max: null },
+      ageRange: { min: 14, max: null },
     },
     "Sortbælter, 2. dan og op": {
       rankRange: { min: 1, max: null },

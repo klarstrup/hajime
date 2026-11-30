@@ -1196,6 +1196,9 @@ export function getAgeAndRankFromClassName(
   // "15 år og op", "15 år og opefter"
   const minSuffixWordAge = /([1-9][0-9]?) år og op/i.exec(lClassName)?.[1];
   if (minSuffixWordAge) ageRange.min = parseInt(minSuffixWordAge, 10);
+  // "Voksne (14-)": 14 and up
+  const minOpenAge = /\b([1-9][0-9]?)\s*-\s*(?:\)|$)/.exec(lClassName)?.[1];
+  if (minOpenAge) ageRange.min = parseInt(minOpenAge, 10);
   const maxAgeMatch = /til og med ([1-9][0-9]) år/i.exec(lClassName)?.[1];
   if (maxAgeMatch) ageRange.max = parseInt(maxAgeMatch, 10);
 
