@@ -510,7 +510,12 @@ export function EventList({
         <div className="max-w-120 w-full self-center pl-12">
           <span className=" text-xl text-gray-500">træfkilder:</span>
         </div>
-        <SourcesList eventsSources={eventsSources} type="events" />
+        <SourcesList
+          eventsSources={eventsSources.filter(
+            (source) => "loadEvents" in source,
+          )}
+          type="events"
+        />
       </div>
     </>
   );
