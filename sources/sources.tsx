@@ -284,6 +284,13 @@ export const eventsSources = (
       websiteUrl: "https://www.aarhus-karate-skole.dk/",
       classesUrl:
         "https://www.aarhus-karate-skole.dk/tr%C3%A6ning/hold%20og%20tider.html",
+      // DWK's kids grade in kyu, not mon
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses(
+          "https://www.aarhus-karate-skole.dk/tr%C3%A6ning/hold%20og%20tider.html",
+          now,
+          { monGrades: false },
+        ),
       calendarUrl: "https://www.aarhus-karate-skole.dk/Om%20os/kalender.html",
     },
     {

@@ -4577,6 +4577,47 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle aarhus-karate-skole.dk HTML structure", async () => {
+    // "Lørdag: 10:00 - 11:00 (kamptræning)" names its own class
+    const parsedSchedules = renderClasses(
+      fixture("aarhus-karate-skole.dk.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { monGrades: false },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Voksne",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksne",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Kamptræning",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T10:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kamp",
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),

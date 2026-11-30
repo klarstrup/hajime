@@ -387,6 +387,8 @@ const genericHeadings = new Set([
   "priser",
   "sted",
   "tid og sted",
+  "hold og tider",
+  "tider og priser",
   "schedule",
   "timetable",
   "training times",
@@ -588,7 +590,12 @@ function readLine(entry: string, now: Date) {
     .replace(/^(?:[\s:,.–/&-]|(?:og|samt|hver)\b)+/i, "")
     // "Børn fra 17.15 -18.15" -> "Børn fra"
     .replace(/(?:[\s:,.–/&-]|\b(?:og|samt|hver|træner|på|om|i|fra)\b)+$/i, "")
-    .trim();
+    .trim()
+    // A name in brackets after a time: "Lørdag: 10:00 - 11:00 (kamptræning)"
+    .replace(
+      /^\((\p{L}+)\)$/u,
+      (_, name: string) => name.charAt(0).toUpperCase() + name.slice(1),
+    );
   const heading = isGenericHeading(rest);
 
   // A line without a time can give its class's age: "Alder: Fra 13 år", but
