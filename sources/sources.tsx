@@ -9,7 +9,12 @@ import type {
   KumiteTechnologyEventsResponse,
   LoadParams,
 } from "./sourceTypes";
-import { getRankRangeFromBeltColors, ogkkRanks, renderClasses } from "../utils";
+import {
+  getAgeAndRankFromClassName,
+  getRankRangeFromBeltColors,
+  ogkkRanks,
+  renderClasses,
+} from "../utils";
 import {
   fetch$,
   fetchClasses,
@@ -61,6 +66,21 @@ export const eventsSources = (
       type: "club",
       federation: ["ogkk"],
       classesUrl: "https://skovbokarate.dk/#hold",
+      // Each card has the team's name as a heading, a label above it giving its
+      // age or level ("Fra 8 år", "Øvede"), and its days and times
+      loadClasses: ({ now }: { now: Date }) =>
+        fetch$("https://skovbokarate.dk/").then(($) =>
+          $(".schedule-row")
+            .toArray()
+            .flatMap((row) => {
+              const name = $(row).find("h3").text().trim();
+              const label = $(row).find(".schedule-name > p").text().trim();
+              const { ageRange, rankRange } = getAgeAndRankFromClassName(label);
+              return renderClasses($(row).find(".schedule-times"), now, {
+                className: name,
+              }).map((c) => ({ ...c, ageRange, rankRange }));
+            }),
+        ),
     },
     {
       sourceId: "stevns-karate-klub",

@@ -267,6 +267,8 @@ export function renderTextTree(
   function toTree(block: AnyNode): TextTree | null {
     const items: TextTree[] = [];
     let line = "";
+    // Whether an inline element started or ended since the last text
+    let atElementBoundary = false;
 
     const flush = () => {
       const text = line
@@ -280,6 +282,16 @@ export function renderTextTree(
     const visit = (node: AnyNode) => {
       if (hidden.has(node)) return;
       if (node.type === "text") {
+        // Elements laid out side by side without whitespace between them:
+        // <span>Onsdag</span><span>18.00—20.00</span>
+        if (
+          atElementBoundary &&
+          ((/\p{L}$/u.test(line) && /^\d/.test(node.data)) ||
+            (/\d$/.test(line) && /^\p{L}/u.test(node.data)))
+        ) {
+          line += " ";
+        }
+        atElementBoundary = false;
         line += node.data;
       } else if (node.type === "tag") {
         if (node.tagName === "br") {
@@ -289,7 +301,9 @@ export function renderTextTree(
           const child = toTree(node);
           if (child !== null) items.push(child);
         } else {
+          atElementBoundary = true;
           for (const c of node.children) visit(c);
+          atElementBoundary = true;
         }
       }
     };
@@ -468,7 +482,13 @@ export function parseClassesSchedulesTree(
       if (typeof item !== "string") return [item];
       // Non-capturing, or split() returns the weekday names too
       const weekday = danishWeekDayRE.source.replace("(", "(?:");
-      const parts = item.split(new RegExp(`\\s*[,;]\\s*(?=${weekday})`, "i"));
+      // "Mandag 18-19, onsdag 17-18", or "Mandag 18.45—20.30 Onsdag 18.00—20.00"
+      const parts = item.split(
+        new RegExp(
+          `\\s*[,;]\\s*(?=${weekday})|(?<=\\d)\\s+(?=${weekday})`,
+          "i",
+        ),
+      );
       if (parts.length < 2 || !parts.every((part) => timeRangeRE.test(part))) {
         return [item];
       }
@@ -730,6 +750,8 @@ export function parseClassesSchedulesTree(
         !isPrice &&
         !isContact &&
         !isVenue &&
+        // A card's number: "01"
+        !/^\d+$/.test(rest) &&
         // Names start with a capital or a digit; "mødes Junior holdet" is
         // what's left of a sentence
         !/^[a-zæøå]/.test(rest) &&
@@ -961,7 +983,7 @@ export function getAgeAndRankFromClassName(className: string): {
   const minSuffixAge = /([1-9][0-9])\+/i.exec(lClassName)?.[1];
   if (minSuffixAge) ageRange.min = parseInt(minSuffixAge, 10);
   // "+13 år", "fra 15 år", "+12år"
-  const minPrefixAge = /(\+|minimum|fra) ?([1-9][0-9]) ?år/i.exec(
+  const minPrefixAge = /(\+|minimum|fra) ?([1-9][0-9]?) ?år/i.exec(
     lClassName,
   )?.[2];
   if (minPrefixAge) ageRange.min = parseInt(minPrefixAge, 10);
@@ -1115,11 +1137,12 @@ export function getAgeAndRankFromClassName(className: string): {
   return { rankRange, ageRange };
 }
 
+// Hyphens, en dashes and em dashes: "18-19", "18.00 – 20.00", "18.00—20.00"
 export const timeRangeRE =
-  /(\d{1,2})([:\.]\d{2})? ?[–-] ?(\d{1,2})([:\.]\d{2})?/;
+  /(\d{1,2})([:\.]\d{2})? ?[–—-] ?(\d{1,2})([:\.]\d{2})?/;
 export const timeRangeRE2 =
-  /(\d{1,2}(?:[:\.]\d{2})? ?[–-] ?\d{1,2}(?:[:\.]\d{2})?)/;
-export const timeSeparatorRE = / ?[–-] ?/;
+  /(\d{1,2}(?:[:\.]\d{2})? ?[–—-] ?\d{1,2}(?:[:\.]\d{2})?)/;
+export const timeSeparatorRE = / ?[–—-] ?/;
 export const hoursMinutesSeparatorRE = /[:\.]/;
 
 export interface TimeRange {

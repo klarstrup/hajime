@@ -3050,6 +3050,73 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle skovbokarate.dk schedule cards", async () => {
+    // As Skovbo's loadClasses reads them: the heading names the team, and the
+    // label above it gives the age or level
+    const $ = cheerio.load(fixture("skovbokarate.dk.html"));
+    const now = new Date("2026-11-30T00:30:00.000Z");
+    const parsedSchedules = $(".schedule-row")
+      .toArray()
+      .flatMap((row) => {
+        const name = $(row).find("h3").text().trim();
+        const label = $(row).find(".schedule-name > p").text().trim();
+        const { ageRange, rankRange } = getAgeAndRankFromClassName(label);
+        return renderClasses($(row).find(".schedule-times"), now, {
+          className: name,
+        }).map((c) => ({ ...c, ageRange, rankRange }));
+      });
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Ung / voksen",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T17:45:00.000Z"),
+        nextEnd: new Date("2026-11-30T19:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Ichiban",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T17:45:00.000Z"),
+        nextEnd: new Date("2026-11-30T19:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+      },
+      {
+        className: "Børnehold",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T19:00:00.000Z"),
+        ageRange: { min: 8, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Ung / voksen",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Ichiban",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("sportskarate.dk-teamoverviewplan.html"),
