@@ -12,6 +12,7 @@ import type {
 import {
   getAgeAndRankFromClassName,
   getRankRangeFromBeltColors,
+  jkaRanks,
   ogkkRanks,
   renderClasses,
 } from "../utils";
@@ -342,6 +343,18 @@ export const eventsSources = (
       federation: ["jka"],
       websiteUrl: "https://www.ringstedshotokan-jka.dk/",
       classesUrl: "https://www.ringstedshotokan-jka.dk/traeningstider/",
+      // "Farvede bælter …", "Sortbælte træning"
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses(
+          "https://www.ringstedshotokan-jka.dk/traeningstider/",
+          now,
+        ).then((classes) =>
+          classes.map((c) => ({
+            ...c,
+            rankRange:
+              getRankRangeFromBeltColors(c.className, jkaRanks) ?? c.rankRange,
+          })),
+        ),
     },
     {
       sourceId: "hillerod-karate-do-kai",

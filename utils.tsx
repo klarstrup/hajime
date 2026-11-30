@@ -581,7 +581,8 @@ function readLine(entry: string, now: Date) {
     // individuelt for modenhed"
     .replace(/:\s+[a-zæøå].*$/, "")
     .replace(/^(?:[\s:,.–/&-]|(?:og|samt|hver)\b)+/i, "")
-    .replace(/(?:[\s:,.–/&-]|\b(?:og|samt|hver|træner|på|om|i)\b)+$/i, "")
+    // "Børn fra 17.15 -18.15" -> "Børn fra"
+    .replace(/(?:[\s:,.–/&-]|\b(?:og|samt|hver|træner|på|om|i|fra)\b)+$/i, "")
     .trim();
   const heading = isGenericHeading(rest);
 
@@ -1902,14 +1903,23 @@ export function getRankRangeFromBeltColors(
   className: string,
   ranks: readonly { index: number; colors: readonly string[] }[],
 ): { min: number; max: number } | null {
-  const indices = Array.from(
-    className.toLowerCase().matchAll(/\p{L}+/gu),
-    ([word]) => beltColors[beltColorWordRE.exec(word)?.[1] ?? ""],
-  )
+  const words = className.toLowerCase().match(/\p{L}+/gu) ?? [];
+  const indices = words
+    .map((word) => beltColors[beltColorWordRE.exec(word)?.[1] ?? ""])
     .filter(Boolean)
     .flatMap((color) =>
       ranks.filter((rank) => rank.colors[0] === color).map((r) => r.index),
     );
+  // "Farvede bælter": every grade but the white belts, and with them too when
+  // beginners come along: "Farvede bælter unge og begynder voksne"
+  if (words.some((word) => /^farve(?:de|t)$/.test(word))) {
+    const withBeginners = words.some((word) => /^(?:begynd|nye$)/.test(word));
+    indices.push(
+      ...ranks
+        .filter((rank) => withBeginners || rank.colors[0] !== beltColors.hvid)
+        .map((rank) => rank.index),
+    );
+  }
   if (!indices.length) return null;
   return { min: Math.min(...indices), max: Math.max(...indices) };
 }

@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   getAgeAndRankFromClassName,
   getRankRangeFromBeltColors,
+  jkaRanks,
   getRRuleWeekdaysByFullDanishName,
   ogkkRanks,
   parseClassesSchedulesTree,
@@ -101,6 +102,18 @@ describe("getRankRangeFromBeltColors", () => {
     ["Rødovre", null],
   ])("%s", (className, expected) => {
     expect(getRankRangeFromBeltColors(className, ogkkRanks)).toEqual(expected);
+  });
+});
+
+describe("getRankRangeFromBeltColors with JKA belts", () => {
+  it.each([
+    // Every grade but the white belts
+    ["Farvede bælter", { min: -9, max: 0 }],
+    // …and the white belts too, with beginners
+    ["Farvede bælter unge og begynder voksne", { min: -10.5, max: 0 }],
+    ["Sortbælte træning", { min: 0, max: 0 }],
+  ])("%s", (className, expected) => {
+    expect(getRankRangeFromBeltColors(className, jkaRanks)).toEqual(expected);
   });
 });
 
@@ -1743,7 +1756,7 @@ describe("parseClassesSchedulesTree", async () => {
         rankRange: { min: -10.5, max: null },
       },
       {
-        className: "Alle kan deltage fra",
+        className: "Alle kan deltage",
         type: null,
         weekday: "FR",
         nextStart: new Date("2026-12-04T16:00:00.000Z"),
@@ -3952,6 +3965,72 @@ describe("parseClassesSchedulesTree", async () => {
         type: null,
         rankRange: { min: -10, max: null },
         instructors: ["Claus Senpai"],
+      },
+    ]);
+  });
+  it("should handle ringstedshotokan-jka.dk HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("ringstedshotokan-jka.dk.html"),
+      new Date("2026-11-30T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Børn",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T16:15:00.000Z"),
+        nextEnd: new Date("2026-11-30T17:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Farvede bælter unge og begynder voksne",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T17:15:00.000Z"),
+        nextEnd: new Date("2026-11-30T18:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Sortbælte træning",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T18:15:00.000Z"),
+        nextEnd: new Date("2026-11-30T19:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børn",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:15:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Farvede bælter unge og begynder voksne",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T17:15:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Sortbælte træning",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T18:15:00.000Z"),
+        nextEnd: new Date("2026-12-03T19:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
       },
     ]);
   });
