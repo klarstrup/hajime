@@ -439,6 +439,8 @@ export const eventsSources = (
       federation: ["jka"],
       websiteUrl: "https://www.mujin-kai.dk/",
       classesUrl: "https://mujin-kai.dk/traening/",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://mujin-kai.dk/traening/", now),
     },
     {
       sourceId: "shinken-karate-do-kai",

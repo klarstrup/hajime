@@ -601,7 +601,8 @@ function readLine(entry: string, now: Date) {
     .replace(/(?:[\s:,.–/&-]|\b(?:og|samt|hver|træner|på|om|i|fra)\b)+$/i, "")
     .trim()
     // The room: "Begynder (Dojo 2)"
-    .replace(/\s*\((?:dojo|sal|hal(?:len)?)\s*\d*\)/gi, "")
+    // …or "Børnehold (lille sal i stueetagen)"
+    .replace(/\s*\([^)]*\b(?:dojo|sal|hal(?:len)?)\b[^)]*\)/gi, "")
     .trim()
     // A name in brackets after a time: "Lørdag: 10:00 - 11:00 (kamptræning)"
     .replace(/^\((\p{L}+)\)$/u, "$1");
@@ -761,7 +762,11 @@ export function parseClassesSchedulesTree(
     let namedHere = false;
     // A team named on its own line, which times naming their level qualify:
     // "Mini karate 5 – 7 år" > "Kl. 16.00 – 16.45. Begynder (Dojo 2)"
-    let team: { name: string; weekdays?: Weekday[] } | undefined;
+    // Also a team introducing its times: "Børnehold (lille sal i
+    // stueetagen):" > "Mandag: 17:30 – 19:00 Fællestræning begge hold"
+    let team:
+      { name: string; weekdays?: Weekday[]; introduces?: boolean } | undefined;
+    let combined = false;
     // A name set in this node that no class has used yet
     let nameUnused = false;
     // "Alder: …" and instructor lines in this node also apply beside it
@@ -831,14 +836,20 @@ export function parseClassesSchedulesTree(
           inherited.className && inherited.classNameWeekdays === data.weekdays
             ? `${inherited.className}, ${line.name}`
             : line.name;
+        combined = false;
         if (!line.timeRange) {
-          team = { name: data.className!, weekdays: data.weekdays };
+          team = {
+            name: data.className!,
+            weekdays: data.weekdays,
+            introduces: line.introduces && !line.weekdays,
+          };
         } else if (
-          line.levelAfterTime &&
           team &&
-          team.weekdays === data.weekdays
+          (team.introduces ||
+            (line.levelAfterTime && team.weekdays === data.weekdays))
         ) {
           data.className = `${team.name}, ${line.name}`;
+          combined = true;
         }
         data.classNameWeekdays = data.weekdays;
         namedHere = true;
@@ -889,10 +900,11 @@ export function parseClassesSchedulesTree(
       }
 
       if (line.timeRange) data.timeRange = undefined;
-      if (named) data.className = undefined;
+      // The team stays for its next times
+      if (named) data.className = combined ? team?.name : undefined;
       // A team whose own times came without a level isn't one to qualify:
       // ["Børnehold", "16-17", "Voksne 17-18"]
-      if (!named) team = undefined;
+      if (!named && !team?.introduces) team = undefined;
       nameUnused = false;
       classes.push(...justAdded);
     }

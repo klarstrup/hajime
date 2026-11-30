@@ -2634,7 +2634,7 @@ describe("parseClassesSchedulesTree", async () => {
         rankRange: { min: -4, max: -2 },
       },
       {
-        className: "Fri træning (lille sal)",
+        className: "Fri træning",
         weekday: "WE",
         nextStart: new Date("2026-12-02T18:00:00.000Z"),
         nextEnd: new Date("2026-12-02T19:30:00.000Z"),
@@ -4608,7 +4608,7 @@ describe("parseClassesSchedulesTree", async () => {
         rankRange: { min: -10.5, max: null },
       },
       {
-        className: "Kamptræning",
+        className: "Voksne, Kamptræning",
         weekday: "SA",
         nextStart: new Date("2026-12-05T09:00:00.000Z"),
         nextEnd: new Date("2026-12-05T10:00:00.000Z"),
@@ -4932,6 +4932,85 @@ describe("parseClassesSchedulesTree", async () => {
         nextStart: new Date("2026-12-05T09:30:00.000Z"),
         nextEnd: new Date("2026-12-05T10:30:00.000Z"),
         ageRange: { min: 15, max: 24 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
+  it("should handle mujin-kai.dk HTML structure", async () => {
+    // A team introducing its times: "Børnehold (lille sal i stueetagen):" >
+    // "Mandag: 17:30 – 19:00 Fællestræning begge hold", "Onsdag: 17:30 – 18:30"
+    const parsedSchedules = renderClasses(
+      fixture("mujin-kai.dk.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) =>
+          a.nextStart.getTime() - b.nextStart.getTime() ||
+          a.className.localeCompare(b.className),
+      ),
+    ).toEqual([
+      {
+        className: "Børnehold",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Voksenhold",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børnehold, Fællestræning begge hold",
+        weekday: "FR",
+        nextStart: new Date("2026-12-04T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-04T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Voksenhold, Fællestræning begge hold",
+        weekday: "FR",
+        nextStart: new Date("2026-12-04T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-04T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksenhold, Mulighed for selvtræning",
+        weekday: "FR",
+        nextStart: new Date("2026-12-04T18:00:00.000Z"),
+        nextEnd: new Date("2026-12-04T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børnehold, Fællestræning begge hold",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-07T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Voksenhold, Fællestræning begge hold",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-07T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
       },
