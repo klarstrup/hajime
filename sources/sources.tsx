@@ -9,7 +9,9 @@ import type {
   KumiteTechnologyEventsResponse,
   LoadParams,
 } from "./sourceTypes";
+import { renderClasses } from "../utils";
 import {
+  fetch$,
   fetchClasses,
   fetchHoldsportEvents,
   fetchIcsEvents,
@@ -323,6 +325,14 @@ export const eventsSources = (
       websiteUrl: "https://www.odensesportscentrum.dk/klubber/karate",
       classesUrl:
         "https://www.odensesportscentrum.dk/klubber/karate#prov-gratis",
+      async *loadClasses({ now }: { now: Date }) {
+        const $ = await fetch$(
+          "https://www.odensesportscentrum.dk/klubber/karate",
+        );
+        // The rest of the page is the sports centre's opening hours; the
+        // timetable is repeated for each breakpoint
+        yield* renderClasses($(".traeningstider-section").first(), now);
+      },
     },
     {
       sourceId: "mujin-kai-shotokan-karate-do-kai",

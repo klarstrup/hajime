@@ -836,7 +836,7 @@ export function getAgeAndRankFromClassName(className: string): {
     // "6-16 year old", "16+ years old"
     .replace(/\b(?:years?|yrs?)(?: old)?\b/gi, "år");
   // Kids' kyu grades are mon grades: "Børn 5 - 4kyu-2kyu"
-  if (/børn/i.test(className) && !/unge/i.test(className)) {
+  if (/børn/i.test(className) && !/\bung(?:e|dom)\b/i.test(className)) {
     className = className.replace(/kyu/gi, "mon");
   }
   const lClassName = className.toLowerCase();
@@ -872,10 +872,7 @@ export function getAgeAndRankFromClassName(className: string): {
 
   const cleanRankTier = lClassName.match(tierRegex)?.[0]?.toLowerCase();
   const cleanAgeMentions = ageMentions
-    .flatMap((m) => [
-      m.match(/\d+/g)?.map(Number) || [],
-      m.match(/begyndere?/gi)?.map(() => 10.5) || [],
-    ])
+    .flatMap((m) => m.match(/\d+/g)?.map(Number) || [])
     .flat();
   const cleanRankMentions = rankMentions
     .flatMap((m) => m.match(/\d+/g)?.map(Number) || [])
@@ -938,7 +935,7 @@ export function getAgeAndRankFromClassName(className: string): {
 
   if (
     lClassName.includes("børn") &&
-    !lClassName.includes("unge") &&
+    !/\bung(?:e|dom)\b/.test(lClassName) &&
     // "Børn 6 - 1kyu-Dan": up to junior dan
     !/dan/.test(lClassName)
   ) {
@@ -1014,15 +1011,22 @@ export function getAgeAndRankFromClassName(className: string): {
   if (/\bbrun/.test(lClassName) && rankRange.min === -10.5) {
     rankRange.min = -3;
   }
+  // "Øvede", "let øvet": not white belts ("Prøvetræning" isn't one)
   if (
-    lClassName.includes("øvede") &&
+    /øve(?:de|t)\b/.test(lClassName) &&
     !mentionsBeginners &&
-    // Not kids' grades: "Børn - øvede" are øvede mon grades
-    rankRange.max === null &&
-    (!rankRange.min || rankRange.min === -10.5) &&
-    (!ageRange.max || ageRange.max > 13)
+    (rankRange.min === null || rankRange.min === -10.5)
   ) {
-    rankRange.min = -10;
+    if (rankRange.max === null && (!ageRange.max || ageRange.max > 13)) {
+      rankRange.min = -10;
+    } else if (
+      rankRange.max !== null &&
+      rankRange.max <= -11 &&
+      rankRange.max > -21
+    ) {
+      // Kids' grades: "Børn - øvede" starts at 10. mon
+      rankRange.min = -20;
+    }
   }
   // "Kyu-grader": a class for kyu grades excludes white belts, unless
   // beginners are mentioned too ("Nye og Kyu grader"), or it's open to

@@ -1057,7 +1057,7 @@ describe("parseClassesSchedulesTree", async () => {
         weekday: "MO",
         nextStart: new Date("2026-11-30T16:00:00.000Z"),
         nextEnd: new Date("2026-11-30T17:00:00.000Z"),
-        ageRange: { min: 6, max: 10.5 },
+        ageRange: { min: 6, max: 10 },
         rankRange: { min: null, max: -21 },
       },
       {
@@ -1472,7 +1472,7 @@ describe("parseClassesSchedulesTree", async () => {
         weekday: "MO",
         nextStart: new Date("2026-11-30T17:00:00.000Z"),
         nextEnd: new Date("2026-11-30T18:30:00.000Z"),
-        ageRange: { min: 10.5, max: 18 },
+        ageRange: { min: 18, max: null },
         rankRange: { min: -10.5, max: null },
       },
       {
@@ -1562,7 +1562,7 @@ describe("parseClassesSchedulesTree", async () => {
         weekday: "TH",
         nextStart: new Date("2026-12-03T17:00:00.000Z"),
         nextEnd: new Date("2026-12-03T18:30:00.000Z"),
-        ageRange: { min: 10.5, max: 18 },
+        ageRange: { min: 18, max: null },
         rankRange: { min: -10.5, max: null },
       },
       {
@@ -2437,7 +2437,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-11-30T18:00:00.000Z"),
         ageRange: { min: 8, max: 17 },
         type: null,
-        rankRange: { min: null, max: -11 },
+        rankRange: { min: -20, max: -11 },
       },
       {
         className: "Nye voksne",
@@ -2527,7 +2527,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T18:00:00.000Z"),
         ageRange: { min: 8, max: 17 },
         type: null,
-        rankRange: { min: null, max: -11 },
+        rankRange: { min: -20, max: -11 },
       },
       {
         className: "Nye voksne",
@@ -2643,6 +2643,73 @@ describe("parseClassesSchedulesTree", async () => {
         nextStart: new Date("2026-12-05T09:00:00.000Z"),
         nextEnd: new Date("2026-12-05T10:00:00.000Z"),
         ageRange: { min: 14, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
+  it("should handle odensesportscentrum.dk-karate HTML structure", async () => {
+    const $ = cheerio.load(fixture("odensesportscentrum.dk-karate.html"));
+    const parsedSchedules = renderClasses(
+      $(".traeningstider-section").first(),
+      new Date("2026-11-30T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Børn (7-14 år) + Ungdom (15-17 år)",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T16:15:00.000Z"),
+        nextEnd: new Date("2026-11-30T17:30:00.000Z"),
+        ageRange: { min: 7, max: 17 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksne begyndere (18+ år)",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T16:15:00.000Z"),
+        nextEnd: new Date("2026-11-30T17:30:00.000Z"),
+        ageRange: { min: 18, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksne øvede (18+ år)",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T16:15:00.000Z"),
+        nextEnd: new Date("2026-11-30T17:30:00.000Z"),
+        ageRange: { min: 18, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+      },
+      {
+        className: "Viderekomne brun/sortbælte (18+ år)",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T17:30:00.000Z"),
+        nextEnd: new Date("2026-11-30T19:00:00.000Z"),
+        ageRange: { min: 18, max: null },
+        type: null,
+        rankRange: { min: -3, max: null },
+      },
+      {
+        className: "Minikarate (5-7 år)",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:15:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:30:00.000Z"),
+        ageRange: { min: 5, max: 7 },
+        type: null,
+        rankRange: { min: null, max: null },
+      },
+      {
+        className: "Fritræning/konkurrencetræning",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:15:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
       },
@@ -3058,7 +3125,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-11-30T17:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: null, max: -11 },
+        rankRange: { min: -20, max: -11 },
       },
       {
         className: "Børn/junior mellem",
@@ -3130,7 +3197,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T17:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: null, max: -11 },
+        rankRange: { min: -20, max: -11 },
       },
       {
         className: "Børn/junior mellem",
@@ -3259,7 +3326,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-01T17:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: null, max: -11 },
+        rankRange: { min: -20, max: -11 },
       },
       {
         className: "VOKSNE -ØVEDE",
