@@ -509,6 +509,14 @@ export const eventsSources = (
       federation: ["jks"],
       calendarUrl:
         "https://www.gilleleje-karate.dk/klub/gilleleje-karate-klub/sider/h1-style-text-align-center-kalender-h1",
+      classesUrl:
+        "https://www.gilleleje-karate.dk/klub/gilleleje-karate-klub/sider/h1-style-text-align-center-kalender-h1",
+      // Training is the club's own activity type, 148927
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchHoldsportClasses({ clubId: 34372, contentId: 2921593 }, now, {
+          trainingTypes: [2, 148927],
+          monGrades: false,
+        }),
       loadEvents: (loadParams: LoadParams) =>
         fetchHoldsportEvents(
           { clubId: 34372, contentId: 2921593 },

@@ -5,11 +5,11 @@ import { describe, expect, it } from "vitest";
 import {
   getAgeAndRankFromClassName,
   getRankRangeFromBeltColors,
-  parseHoldsportActivities,
-  jkaRanks,
   getRRuleWeekdaysByFullDanishName,
+  jkaRanks,
   ogkkRanks,
   parseClassesSchedulesTree,
+  parseHoldsportActivities,
   parseKlubmodulTeamPlan,
   renderClasses,
   renderTextTree,
@@ -1121,7 +1121,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextStart: new Date("2026-11-30T17:00:00.000Z"),
         nextEnd: new Date("2026-11-30T18:00:00.000Z"),
         ageRange: { min: null, max: null },
-        rankRange: { min: null, max: -11 },
+        rankRange: { min: -10.5, max: null },
       },
       {
         className: "Øvede voksenhold",
@@ -1148,7 +1148,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextStart: new Date("2026-12-03T17:00:00.000Z"),
         nextEnd: new Date("2026-12-03T18:00:00.000Z"),
         ageRange: { min: null, max: null },
-        rankRange: { min: null, max: -11 },
+        rankRange: { min: -10.5, max: null },
       },
       {
         className: "Øvede voksenhold",
@@ -4187,6 +4187,65 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: null, max: null },
         type: null,
         rankRange: { min: -3, max: null },
+      },
+    ]);
+  });
+  it("should handle gilleleje-karate.dk Holdsport activities", async () => {
+    // The club's own training type, and sessions shared by two teams
+    const parsedSchedules = parseHoldsportActivities(
+      JSON.parse(fixture("gilleleje-karate.dk-activities.json")),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { trainingTypes: [2, 148927], monGrades: false },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Alle",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:30:00.000Z"),
+        ageRange: { min: 9, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Øvede",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T19:00:00.000Z"),
+        ageRange: { min: 15, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+      },
+      {
+        className: "Tiger holdet",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T15:45:00.000Z"),
+        nextEnd: new Date("2026-12-07T16:30:00.000Z"),
+        ageRange: { min: 6, max: 8 },
+        type: null,
+        rankRange: { min: null, max: null },
+      },
+      {
+        className: "Alle",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:30:00.000Z"),
+        ageRange: { min: 9, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Øvede",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T17:30:00.000Z"),
+        nextEnd: new Date("2026-12-07T19:00:00.000Z"),
+        ageRange: { min: 15, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
       },
     ]);
   });

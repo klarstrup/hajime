@@ -131,7 +131,7 @@ const holdsportActivitiesUrl = (
 export const fetchHoldsportClasses = async (
   club: { clubId: number; contentId: number },
   now: Date,
-  options?: ParseClassesOptions,
+  options?: ParseClassesOptions & { trainingTypes?: number[] },
 ) =>
   parseHoldsportActivities(
     await fetchJson<HoldsportActivity[]>(

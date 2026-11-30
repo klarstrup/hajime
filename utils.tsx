@@ -999,7 +999,11 @@ export function parseHoldsportActivities(
     event_type: number;
   }[],
   now: Date,
-  options: ParseClassesOptions = {},
+  {
+    // Holdsport's training type is 2, but clubs can define their own
+    trainingTypes = [2],
+    ...options
+  }: ParseClassesOptions & { trainingTypes?: number[] } = {},
 ): ParsedClass[] {
   const local = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Copenhagen",
@@ -1020,6 +1024,7 @@ export function parseHoldsportActivities(
     string,
     {
       className: string;
+      teams: string[];
       weekday: Weekday;
       start: Date;
       end: Date;
@@ -1028,15 +1033,26 @@ export function parseHoldsportActivities(
   >();
   for (const activity of activities) {
     // Training, not events
-    if (activity.event_type !== 2 || !activity.end) continue;
-    const className = cheerio
-      .load(activity.title)(".team_names")
-      .text()
-      .replace(/\s+/g, " ")
+    if (!trainingTypes.includes(activity.event_type) || !activity.end) continue;
+    const $ = cheerio.load(activity.title);
+    const text = (selector: string) =>
+      $(selector).first().text().replace(/\s+/g, " ").trim();
+    // A session can be for several teams, in any order: "GKK Børnehold 9-15
+    // år, GKK Voksenhold 15+ år"
+    const teams = text(".team_names")
+      .split(/\s*,\s*/)
+      .filter(Boolean)
+      .sort();
+    // What the session is, besides training: "Øvede - Træning"
+    const label = text(".inner_event_wrapper > div")
+      .replace(text(".event_time"), "")
+      .replace(/\s*-?\s*træning\s*$/i, "")
       .trim();
+    // Named by what the session is, or else by its teams
+    const className = label || teams.join(" + ");
     const start = new Date(activity.start);
     const end = new Date(activity.end);
-    if (!className || start < now) continue;
+    if (!teams.length || start < now) continue;
     const [day, startTime] = local.format(start).split(" ");
     const key = [className, day, startTime, local.format(end)].join("|");
     const known = sessions.get(key);
@@ -1046,6 +1062,7 @@ export function parseHoldsportActivities(
     } else {
       sessions.set(key, {
         className,
+        teams,
         weekday: weekdays[day.replace(",", "")],
         start,
         end,
@@ -1055,10 +1072,15 @@ export function parseHoldsportActivities(
   }
   return [...sessions.values()]
     .filter((session) => session.count > 1 && session.weekday)
-    .map(({ className, weekday, start, end }) => {
-      const { ageRange, rankRange } = getAgeAndRankFromClassName(
-        className,
+    .map(({ className, teams, weekday, start, end }) => {
+      // Grades from both: "Øvede" for "GKK Voksenhold 15+ år"
+      const { rankRange } = getAgeAndRankFromClassName(
+        [...teams, className].join(", "),
         options,
+      );
+      // Each team's ages: "9-15 år" with "15+ år" is 9 and up
+      const ageRange = union(
+        teams.map((team) => getAgeAndRankFromClassName(team, options).ageRange),
       );
       return {
         className,
@@ -1194,8 +1216,8 @@ export function getAgeAndRankFromClassName(
     monGrades &&
     lClassName.includes("børn") &&
     !/\bung(?:e|dom)\b/.test(lClassName) &&
-    // "Voksne/Børn": adults and kids together
-    !/voksn/.test(lClassName) &&
+    // "Voksne/Børn", "Børnehold + Voksenhold": adults and kids together
+    !/voks(?:e)?n/.test(lClassName) &&
     // "Børn 6 - 1kyu-Dan": up to junior dan
     !/dan/.test(lClassName)
   ) {
