@@ -407,10 +407,7 @@ function readLine(entry: string, now: Date) {
   if (onlyInstructors) return { team, onlyInstructors };
 
   // First time range in the line that isn't an age range ("4 – 10 år")
-  const rangeMatch = Array.from(
-    // Not running into another digit: "15 - 109 år" isn't 15-10
-    item.matchAll(new RegExp(`${timeRangeRE.source}(?!\\d)`, "g")),
-  ).find(
+  const rangeMatch = Array.from(item.matchAll(timeRangesRE)).find(
     (m) => !/^\s*(?:år|years?|yrs?)\b/i.test(item.slice(m.index + m[0].length)),
   );
   // Only a start time, beside a weekday: "onsdag kl 19:00 i VUC Hallen". It
@@ -545,24 +542,72 @@ const zipColumns = (node: TextTree[]): TextTree[] => {
   return result;
 };
 
+// Between schedules on one line: "Mandag 18-19, onsdag 17-18", "Mandag
+// 18.45—20.30 Onsdag 18.00—20.00". Non-capturing, or split() returns the
+// weekday names too
+const scheduleSeparatorRE = (() => {
+  const weekday = danishWeekDayRE.source.replace("(", "(?:");
+  return new RegExp(
+    `\\s*[,;]\\s*(?=${weekday})|(?<=\\d)\\s+(?=${weekday})`,
+    "i",
+  );
+})();
+
 // One line per weekday and time: "Mandag 17:00 - 18:30, onsdag 17:00 -
 // 18:00". A name before the first weekday goes on each:
 // "Unge 8-12 år: Tirsdag kl 17-18, Torsdag kl 18-19"
 const splitSchedules = (node: TextTree[]): TextTree[] =>
   node.flatMap((item): TextTree[] => {
     if (typeof item !== "string") return [item];
-    // Non-capturing, or split() returns the weekday names too
-    const weekday = danishWeekDayRE.source.replace("(", "(?:");
-    // "Mandag 18-19, onsdag 17-18", or "Mandag 18.45—20.30 Onsdag 18.00—20.00"
-    const parts = item.split(
-      new RegExp(`\\s*[,;]\\s*(?=${weekday})|(?<=\\d)\\s+(?=${weekday})`, "i"),
-    );
+    const parts = item.split(scheduleSeparatorRE);
     if (parts.length < 2 || !parts.every((part) => timeRangeRE.test(part))) {
       return [item];
     }
     const name = parts[0].slice(0, parts[0].search(danishWeekDayRE));
     return [parts[0], ...parts.slice(1).map((part) => name + part)];
   });
+
+interface Context {
+  weekdays?: Weekday[];
+  timeRange?: TimeRange;
+  className?: string;
+  ageRange?: { min: number | null; max: number | null };
+  // The weekdays in effect when className was set, to tell whether a
+  // weekday came between a heading and a nested name
+  classNameWeekdays?: Weekday[];
+  instructors?: string[];
+}
+
+// Details a node gives for the classes beside it, not just inside it
+type Beside = Pick<Context, "ageRange" | "instructors">;
+
+// A line that only names a class, with no time or weekday of its own
+const isPlainName = (item: TextTree | undefined, now: Date) => {
+  if (typeof item !== "string") return false;
+  const next = readLine(item, now);
+  return !!next.name && !next.timeRange && !next.weekdays;
+};
+
+const keyName = (name: string) => name.toLowerCase().replace(/\s+/g, "");
+
+const length = (parsed: ParsedClass) =>
+  parsed.nextEnd.getTime() - parsed.nextStart.getTime();
+
+const union = (ranges: { min: number | null; max: number | null }[]) => ({
+  min: ranges.some((r) => r.min === null)
+    ? null
+    : Math.min(...ranges.map((r) => r.min!)),
+  max: ranges.some((r) => r.max === null)
+    ? null
+    : Math.max(...ranges.map((r) => r.max!)),
+});
+
+const classType = (className: string) =>
+  /kata/i.test(className)
+    ? "kata"
+    : /kamp|kumite|fight class/i.test(className)
+      ? "kamp"
+      : null;
 
 export function parseClassesSchedulesTree(
   tree: TextTree[],
@@ -573,28 +618,6 @@ export function parseClassesSchedulesTree(
   // A key describing teams the schedule names: "Børn 4 - 11-15år",
   // "Voksen/unge 1 - Nye-5kyu"
   const teamKey = new Map<string, { name: string; description: string }>();
-  const keyName = (name: string) => name.toLowerCase().replace(/\s+/g, "");
-
-  interface Context {
-    weekdays?: Weekday[];
-    timeRange?: TimeRange;
-    className?: string;
-    ageRange?: { min: number | null; max: number | null };
-    // The weekdays in effect when className was set, to tell whether a
-    // weekday came between a heading and a nested name
-    classNameWeekdays?: Weekday[];
-    instructors?: string[];
-  }
-
-  // A line that only names a class, with no time or weekday of its own
-  const isPlainName = (item: TextTree | undefined) => {
-    if (typeof item !== "string") return false;
-    const next = readLine(item, now);
-    return !!next.name && !next.timeRange && !next.weekdays;
-  };
-
-  // Details a node gives for the classes beside it, not just inside it
-  type Beside = Pick<Context, "ageRange" | "instructors">;
 
   // Context flows from a node down into its nested arrays; within a node,
   // lines are read in order, and a class is added as soon as a line
@@ -694,7 +717,7 @@ export function parseClassesSchedulesTree(
         !named &&
         !namedHere &&
         !options.className &&
-        isPlainName(items[index + 1])
+        isPlainName(items[index + 1], now)
       ) {
         continue;
       }
@@ -702,12 +725,7 @@ export function parseClassesSchedulesTree(
       const { ageRange, rankRange } = getAgeAndRankFromClassName(className);
       const nameHasAge = ageRange.min !== null || ageRange.max !== null;
 
-      let type: "kata" | "kamp" | null = null;
-      if (/kata/i.test(className)) {
-        type = "kata";
-      } else if (/kamp|kumite|fight class/i.test(className)) {
-        type = "kamp";
-      }
+      const type = classType(className);
 
       for (const weekday of days) {
         const parsed: ParsedClass = {
@@ -736,8 +754,6 @@ export function parseClassesSchedulesTree(
   visit(tree, {});
 
   // Classes given only a start time last as long as most others on the page
-  const length = (parsed: ParsedClass) =>
-    parsed.nextEnd.getTime() - parsed.nextStart.getTime();
   const durations = classes.map(length).filter(Boolean);
   const count = (duration: number) =>
     durations.filter((d) => d === duration).length;
@@ -750,15 +766,6 @@ export function parseClassesSchedulesTree(
       parsed.nextEnd = new Date(parsed.nextStart.getTime() + usual);
     }
   }
-
-  const union = (ranges: { min: number | null; max: number | null }[]) => ({
-    min: ranges.some((r) => r.min === null)
-      ? null
-      : Math.min(...ranges.map((r) => r.min!)),
-    max: ranges.some((r) => r.max === null)
-      ? null
-      : Math.max(...ranges.map((r) => r.max!)),
-  });
 
   for (const parsed of classes) {
     // "Børn 5+6" is Børn 5 and Børn 6 together
@@ -849,11 +856,7 @@ export function parseKlubmodulTeamPlan(
               weekday: weekday.toString(),
               ...getNextStartAndEnd(timeRange, weekday, now),
               ageRange: nameHasAge ? named.ageRange : cardAge,
-              type: /kata/i.test(className)
-                ? "kata"
-                : /kamp|kumite|fight class/i.test(className)
-                  ? "kamp"
-                  : null,
+              type: classType(className),
               rankRange: descriptionGrades ?? named.rankRange,
               ...(instructors.length && { instructors }),
             },
@@ -1116,6 +1119,9 @@ export function getAgeAndRankFromClassName(className: string): {
 // Hyphens, en dashes and em dashes: "18-19", "18.00 – 20.00", "18.00—20.00"
 export const timeRangeRE =
   /(\d{1,2})([:\.]\d{2})? ?[–—-] ?(\d{1,2})([:\.]\d{2})?/;
+// Every time range in a line, not running into another digit: "15 - 109 år"
+// isn't 15-10
+const timeRangesRE = new RegExp(`${timeRangeRE.source}(?!\\d)`, "g");
 
 export interface TimeRange {
   start: Date;
@@ -1759,6 +1765,11 @@ const beltColors: Record<string, string> = {
   sort: "#333",
 };
 
+// A colour word: "gult", "brune", "sortbælter", but not "Rødovre"
+const beltColorWordRE = new RegExp(
+  `^(${Object.keys(beltColors).join("|")})(?:t|e|ne)?(?:bælter?|bæltet)?$`,
+);
+
 /**
  * Grades for a class named by belt colours, using a federation's scale:
  * "Gul" -> 9.-8. kyu, "GRØN- BLÅ – BRUN" -> 7.-1. kyu
@@ -1769,11 +1780,7 @@ export function getRankRangeFromBeltColors(
 ): { min: number; max: number } | null {
   const indices = Array.from(
     className.toLowerCase().matchAll(/\p{L}+/gu),
-    // "gult", "brune", "sortbælter", but not "Rødovre"
-    ([word]) =>
-      Object.entries(beltColors).find(([name]) =>
-        new RegExp(`^${name}(?:t|e|ne)?(?:bælter?|bæltet)?$`).test(word),
-      )?.[1],
+    ([word]) => beltColors[beltColorWordRE.exec(word)?.[1] ?? ""],
   )
     .filter(Boolean)
     .flatMap((color) =>
