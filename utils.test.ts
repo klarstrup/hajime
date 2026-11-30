@@ -4249,6 +4249,83 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle keikokan.dk Holdsport activities", async () => {
+    // Sessions for several teams, whose grades come from the team names:
+    // "Nye - øvede 9-25år (ingen grad - 6kyu)"
+    const parsedSchedules = parseHoldsportActivities(
+      JSON.parse(fixture("keikokan.dk-activities.json")),
+      new Date("2026-12-01T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Begynder, øvede",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:45:00.000Z"),
+        ageRange: { min: 9, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: -6 },
+      },
+      {
+        className: "Kobudo - Selvforsvar - kamptræning",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kamp",
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Øvede",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:45:00.000Z"),
+        nextEnd: new Date("2026-12-02T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -5, max: null },
+      },
+      {
+        className: "Tumlekids",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T16:45:00.000Z"),
+        ageRange: { min: 5, max: 8 },
+        type: null,
+        rankRange: { min: null, max: -21 },
+      },
+      {
+        className: "Begynder, øvede",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:45:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:30:00.000Z"),
+        ageRange: { min: 9, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: -6 },
+      },
+      {
+        className: "Kobudo ALLE",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T17:30:00.000Z"),
+        nextEnd: new Date("2026-12-07T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -5, max: null },
+      },
+      {
+        className: "Øvede",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T18:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -5, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),

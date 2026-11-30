@@ -1046,7 +1046,8 @@ export function parseHoldsportActivities(
     // What the session is, besides training: "Øvede - Træning"
     const label = text(".inner_event_wrapper > div")
       .replace(text(".event_time"), "")
-      .replace(/\s*-?\s*træning\s*$/i, "")
+      // …but not from a word: "Kobudo - Selvforsvar - kamptræning"
+      .replace(/(?:^|\s*-\s*|\s+)træning\s*$/i, "")
       .trim();
     // Named by what the session is, or else by its teams
     const className = label || teams.join(" + ");
@@ -1054,7 +1055,13 @@ export function parseHoldsportActivities(
     const end = new Date(activity.end);
     if (!teams.length || start < now) continue;
     const [day, startTime] = local.format(start).split(" ");
-    const key = [className, day, startTime, local.format(end)].join("|");
+    // "Kobudo ALLE" and "Kobudo Alle" are one class
+    const key = [
+      className.toLowerCase(),
+      day,
+      startTime,
+      local.format(end),
+    ].join("|");
     const known = sessions.get(key);
     if (known) {
       known.count++;
@@ -1073,15 +1080,19 @@ export function parseHoldsportActivities(
   return [...sessions.values()]
     .filter((session) => session.count > 1 && session.weekday)
     .map(({ className, teams, weekday, start, end }) => {
-      // Grades from both: "Øvede" for "GKK Voksenhold 15+ år"
-      const { rankRange } = getAgeAndRankFromClassName(
-        [...teams, className].join(", "),
-        options,
+      const byTeam = teams.map((team) =>
+        getAgeAndRankFromClassName(team, options),
       );
       // Each team's ages: "9-15 år" with "15+ år" is 9 and up
-      const ageRange = union(
-        teams.map((team) => getAgeAndRankFromClassName(team, options).ageRange),
-      );
+      const ageRange = union(byTeam.map((team) => team.ageRange));
+      // The grades of the teams that give any, or else of what the session
+      // is: "Øvede" for "GKK Voksenhold 15+ år"
+      const teamGrades = byTeam
+        .map((team) => team.rankRange)
+        .filter((range) => range.min !== -10.5 || range.max !== null);
+      const rankRange = teamGrades.length
+        ? union(teamGrades)
+        : getAgeAndRankFromClassName(className, options).rankRange;
       return {
         className,
         weekday: weekday.toString(),

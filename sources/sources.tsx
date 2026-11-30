@@ -280,10 +280,15 @@ export const eventsSources = (
       sourceId: "keikokan-karate-kobudo-ryu",
       name: "Keikokan Karate Kobudo Ryu",
       zip: "2770",
-      federation: ["dgi"],
+      // okinawa shorin-ryu shorin-kan
+      federation: ["osk", "dgi"],
       type: "club",
       calendarUrl:
         "https://www.keikokan.dk/klub/keikokan-karate-kobudo-ryu/sider/h1-style-text-align-center-kalender-h1",
+      classesUrl:
+        "https://www.keikokan.dk/klub/keikokan-karate-kobudo-ryu/sider/h1-style-text-align-center-kalender-h1",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchHoldsportClasses({ clubId: 11214, contentId: 706501 }, now),
       loadEvents: (loadParams: LoadParams) =>
         fetchHoldsportEvents(
           { clubId: 11214, contentId: 706501 },
