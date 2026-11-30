@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 import { eventsSources } from "../../sources/sources";
 import { SourcesList } from "../../sources/SourcesList";
 import { getClasses, ignoredFederations } from "../../sources/sourceUtils";
-import { dkuRanks, ranksByFederation } from "../../utils";
+import { ranksByFederation } from "../../utils";
 
 const getRanksFromRankRange = (
   ranks: (typeof ranksByFederation)[keyof typeof ranksByFederation],
@@ -22,7 +22,7 @@ export default async function HoldList({
   clubSlug,
   only,
 }: {
-  myRank?: (typeof dkuRanks)[number];
+  myRank?: (typeof ranksByFederation)[keyof typeof ranksByFederation][number];
   federationSlug?: string;
   clubSlug?: string;
   only?: "kata" | "kamp";
