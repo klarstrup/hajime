@@ -80,7 +80,11 @@ export default async function HoldList({
               🥋
             </Link>
             <span className="text-2xl xs:text-4xl font-extrabold">
-              Karatehold
+              {only
+                ? only === "kata"
+                  ? "Katahold"
+                  : "Kamphold"
+                : "Karatehold"}
             </span>
             {myRank !== undefined && (
               <span className="text-sm min-w-15 flex flex-col relative">
@@ -109,14 +113,6 @@ export default async function HoldList({
                 href={"/hold"}
               >
                 {mySource.name}
-              </Link>
-            )}
-            {only && (
-              <Link
-                className="text-sm leading-none text-red-400 font-semibold"
-                href={"/hold"}
-              >
-                {only === "kata" ? "Kata" : "Kamp"}
               </Link>
             )}
           </header>
