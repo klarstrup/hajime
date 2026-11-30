@@ -1046,8 +1046,11 @@ export function parseHoldsportActivities(
     // What the session is, besides training: "Øvede - Træning"
     const label = text(".inner_event_wrapper > div")
       .replace(text(".event_time"), "")
-      // …but not from a word: "Kobudo - Selvforsvar - kamptræning"
-      .replace(/(?:^|\s*-\s*|\s+)træning\s*$/i, "")
+      .trim()
+      // A reminder after it: "Fri træning - tilmelding pårkævet!"
+      .replace(/\s+-\s+[^-]*!$/, "")
+      // …but not from a name: "Fri træning", "Kobudo - Selvforsvar - kamptræning"
+      .replace(/(?:^|\s*-\s*)træning\s*$/i, "")
       .trim();
     // Named by what the session is, or else by its teams
     const className = label || teams.join(" + ");
@@ -2043,7 +2046,14 @@ export function getRankRangeFromBeltColors(
     );
   }
   if (!indices.length) return null;
-  return { min: Math.min(...indices), max: Math.max(...indices) };
+  // "Fra gult bælte og opefter": and every grade above
+  const andUp = /\bog\s+op(?:efter)?\b/i.test(className);
+  return {
+    min: Math.min(...indices),
+    max: andUp
+      ? Math.max(...ranks.map((rank) => rank.index))
+      : Math.max(...indices),
+  };
 }
 
 // JKS Danmark's adult belts, from its grading syllabus (2024): beginners
@@ -2119,6 +2129,82 @@ export const jksRanks = [
   },
 ];
 
+// Dansk Wado Karate's belts, from Rødovre Karateskole's syllabus:
+// https://www.roedovrekarateskole.dk/aktiviteter/pensum/ 9. and 8. kyu are
+// white with one and two yellow tips
+export const dwkRanks = [
+  {
+    index: -10.5,
+    name: "white belt",
+    slug: "white-belt-kyu",
+    colors: ["#fff"],
+  },
+  {
+    index: -9,
+    name: "9. kyu",
+    slug: "9-kyu",
+    colors: ["#fff"],
+    stripes: ["#ff0"],
+  },
+  {
+    index: -8,
+    name: "8. kyu",
+    slug: "8-kyu",
+    colors: ["#fff"],
+    stripes: ["#ff0", "#ff0"],
+  },
+  {
+    index: -7,
+    name: "7. kyu",
+    slug: "7-kyu",
+    colors: ["#ff0"],
+  },
+  {
+    index: -6,
+    name: "6. kyu",
+    slug: "6-kyu",
+    colors: ["#f60"],
+  },
+  {
+    index: -5,
+    name: "5. kyu",
+    slug: "5-kyu",
+    colors: ["#217821"],
+  },
+  {
+    index: -4,
+    name: "4. kyu",
+    slug: "4-kyu",
+    colors: ["#04a"],
+  },
+  {
+    index: -3,
+    name: "3. kyu",
+    slug: "3-kyu",
+    colors: ["#784421"],
+  },
+  {
+    index: -2,
+    name: "2. kyu",
+    slug: "2-kyu",
+    colors: ["#784421"],
+    stripes: ["#333"],
+  },
+  {
+    index: -1,
+    name: "1. kyu",
+    slug: "1-kyu",
+    colors: ["#784421"],
+    stripes: ["#333", "#333"],
+  },
+  {
+    index: 0,
+    name: "dan",
+    slug: "dan",
+    colors: ["#333"],
+  },
+];
+
 export const ranksByFederation = {
   dku: dkuRanks,
   wkb: dkuRanks,
@@ -2128,5 +2214,6 @@ export const ranksByFederation = {
   hdki: hdkiRanks,
   ogkk: ogkkRanks,
   jks: jksRanks,
+  dwk: dwkRanks,
   skif: skifRanks,
 } as const;

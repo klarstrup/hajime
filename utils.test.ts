@@ -3,6 +3,7 @@ import { readFileSync } from "fs";
 import { RRule } from "rrule";
 import { describe, expect, it } from "vitest";
 import {
+  dwkRanks,
   getAgeAndRankFromClassName,
   getRankRangeFromBeltColors,
   getRRuleWeekdaysByFullDanishName,
@@ -103,6 +104,17 @@ describe("getRankRangeFromBeltColors", () => {
     ["Rødovre", null],
   ])("%s", (className, expected) => {
     expect(getRankRangeFromBeltColors(className, ogkkRanks)).toEqual(expected);
+  });
+});
+
+describe("getRankRangeFromBeltColors with DWK belts", () => {
+  it.each([
+    // "And up" runs to the top of the scale
+    ["Stævnetræning KUN fra gult bælte og opefter", { min: -7, max: 0 }],
+    // 9. and 8. kyu are white belts with yellow tips
+    ["Hvidt bælte", { min: -10.5, max: -8 }],
+  ])("%s", (className, expected) => {
+    expect(getRankRangeFromBeltColors(className, dwkRanks)).toEqual(expected);
   });
 });
 
@@ -4442,6 +4454,74 @@ describe("parseClassesSchedulesTree", async () => {
         weekday: "MO",
         nextStart: new Date("2026-12-07T18:00:00.000Z"),
         nextEnd: new Date("2026-12-07T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
+  it("should handle tstkarateskole.dk Holdsport activities", async () => {
+    // Reminders after a session's name are dropped: "Fri træning -
+    // tilmelding pårkævet!"
+    const parsedSchedules = parseHoldsportActivities(
+      JSON.parse(fixture("tstkarateskole.dk-activities.json")),
+      new Date("2026-12-01T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Junior/Senior",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børnehold",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Fri træning",
+        weekday: "SU",
+        nextStart: new Date("2026-12-06T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-06T10:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Junior/Senior",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børnehold",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Stævnetræning KUN fra gult bælte og opefter",
+        weekday: "FR",
+        nextStart: new Date("2026-12-11T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-11T17:30:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },

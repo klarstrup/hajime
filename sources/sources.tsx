@@ -2,6 +2,7 @@ import { TZDate } from "@date-fns/tz";
 import * as cheerio from "cheerio";
 import {
   getAgeAndRankFromClassName,
+  dwkRanks,
   getRankRangeFromBeltColors,
   jkaRanks,
   ogkkRanks,
@@ -227,6 +228,19 @@ export const eventsSources = (
       federation: ["dwk", "dkarf"],
       calendarUrl:
         "https://www.tstkarateskole.dk/klub/tst-karate-skole/sider/h1-style-text-align-center-kalender-h1",
+      classesUrl:
+        "https://www.tstkarateskole.dk/klub/tst-karate-skole/sider/h1-style-text-align-center-kalender-h1",
+      // "Stævnetræning KUN fra gult bælte og opefter"
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchHoldsportClasses({ clubId: 19717, contentId: 709571 }, now).then(
+          (classes) =>
+            classes.map((c) => ({
+              ...c,
+              rankRange:
+                getRankRangeFromBeltColors(c.className, dwkRanks) ??
+                c.rankRange,
+            })),
+        ),
       loadEvents: (loadParams: LoadParams) =>
         fetchHoldsportEvents(
           { clubId: 19717, contentId: 709571 },
