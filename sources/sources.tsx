@@ -454,6 +454,12 @@ export const eventsSources = (
         fetchKlubModul("https://undloese-sport.dk", loadParams),
       classesUrl:
         "https://undloesekickboxing.klub-modul.dk/cms/TeamEnrollmentalt.aspx?TeamNameID=41",
+      // A club with other sports too
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchKlubmodulClasses(
+          "https://undloesekickboxing.klub-modul.dk/cms/",
+          now,
+        ).then((classes) => classes.filter((c) => /karate/i.test(c.className))),
     },
     {
       sourceId: "karate-do-kyohan",

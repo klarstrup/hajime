@@ -257,6 +257,15 @@ export default async function HoldList({
                                 // Avoid all uppercase class names by converting them to title case, supporting danish characters like æ, ø, å
                                 className = toDanishTitleCase(className);
                               }
+                              // reduce Karate (X) to just X
+                              if (/^Karate \([^)]+\)$/.test(className)) {
+                                className = toDanishTitleCase(
+                                  className.replace(
+                                    /^Karate \(([^)]+)\)$/,
+                                    "$1",
+                                  ),
+                                );
+                              }
 
                               return (
                                 <div

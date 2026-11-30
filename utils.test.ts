@@ -4092,6 +4092,36 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle undloesekickboxing.klub-modul.dk-teamoverviewplan HTML structure", async () => {
+    const parsedSchedules = parseKlubmodulTeamPlan(
+      fixture("undloesekickboxing.klub-modul.dk-teamoverviewplan.html"),
+      new Date("2026-11-30T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Karate (børn & unge)",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-01T17:30:00.000Z"),
+        ageRange: { min: 4, max: 15 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Karate (voksne)",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:00:00.000Z"),
+        ageRange: { min: 16, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),
