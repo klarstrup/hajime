@@ -3117,6 +3117,90 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle gentoftekarate.dk-teamoverviewplan HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("gentoftekarate.dk-teamoverviewplan.html"),
+      new Date("2026-11-30T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Børn & Ungdom",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T18:30:00.000Z"),
+        ageRange: { min: 8, max: 24 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksne",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T18:30:00.000Z"),
+        ageRange: { min: 25, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børn & Ungdom",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:30:00.000Z"),
+        ageRange: { min: 8, max: 24 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksne",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:30:00.000Z"),
+        ageRange: { min: 25, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Ninja-Kids",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T10:00:00.000Z"),
+        ageRange: { min: 0, max: 10 },
+        type: null,
+        rankRange: { min: null, max: -21 },
+      },
+      {
+        className: "Ninja-Kids (forældre)",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T10:00:00.000Z"),
+        ageRange: { min: 6, max: null },
+        type: null,
+        rankRange: { min: null, max: -21 },
+      },
+      {
+        className: "Børn & Ungdom",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T10:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T11:00:00.000Z"),
+        ageRange: { min: 8, max: 24 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksne",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T10:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T11:00:00.000Z"),
+        ageRange: { min: 25, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("sportskarate.dk-teamoverviewplan.html"),

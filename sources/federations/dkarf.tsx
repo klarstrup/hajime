@@ -266,6 +266,9 @@ export const dkarfSources = [
     zip: "2920",
     type: "club",
     federation: ["hdki", "dkarf"],
+    classesUrl: "https://gentoftekarate.dk/cms/TeamOverviewplan.aspx",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://gentoftekarate.dk/cms/teamoverviewplan.aspx", now),
     calendarUrl: "https://gentoftekarate.dk/cms/Activity.aspx",
     /* // They don't do public events, no reason to fetch them
     loadEvents: (loadParams: LoadParams) =>
