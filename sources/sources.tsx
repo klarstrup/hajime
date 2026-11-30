@@ -1,5 +1,12 @@
 import { TZDate } from "@date-fns/tz";
 import * as cheerio from "cheerio";
+import {
+  getAgeAndRankFromClassName,
+  getRankRangeFromBeltColors,
+  jkaRanks,
+  ogkkRanks,
+  renderClasses,
+} from "../utils";
 import { dkarfSources } from "./federations/dkarf";
 import { dkuSources } from "./federations/dku";
 import { iogkfSources } from "./federations/iogkf";
@@ -10,20 +17,14 @@ import type {
   LoadParams,
 } from "./sourceTypes";
 import {
-  getAgeAndRankFromClassName,
-  getRankRangeFromBeltColors,
-  jkaRanks,
-  ogkkRanks,
-  renderClasses,
-} from "../utils";
-import {
   fetch$,
   fetchClasses,
-  fetchKlubmodulClasses,
+  fetchHoldsportClasses,
   fetchHoldsportEvents,
   fetchIcsEvents,
   fetchJson,
   fetchKlubModul,
+  fetchKlubmodulClasses,
 } from "./sourceUtils";
 
 export const eventsSources = (
@@ -425,6 +426,18 @@ export const eventsSources = (
       type: "club",
       federation: ["jks", "dkarf"],
       websiteUrl: "https://www.skanderborgkarateakademi.dk/",
+      classesUrl:
+        "https://www.skanderborgkarateakademi.dk/klub/skanderborg-karate-akademi/holdtilmelding",
+      // NinjaKidz is for 5-7 year olds, which its name doesn't say
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchHoldsportClasses({ clubId: 51478, contentId: 5129561 }, now).then(
+          (classes) =>
+            classes.map((c) =>
+              c.className === "NinjaKidz"
+                ? { ...c, ...getAgeAndRankFromClassName("NinjaKidz 5-7 år") }
+                : c,
+            ),
+        ),
       calendarUrl: "https://www.skanderborgkarateakademi.dk/",
       loadEvents: (loadParams: LoadParams) =>
         fetchHoldsportEvents(

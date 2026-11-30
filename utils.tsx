@@ -987,6 +987,91 @@ export function parseKlubmodulTeamPlan(
   return classes;
 }
 
+// Weekly classes from Holdsport's activities (/activities?club_id=…): each
+// training session is an activity naming its team, and a team's sessions
+// recurring on a weekday at the same times make a class. A session that
+// doesn't recur is a one-off, not a class
+export function parseHoldsportActivities(
+  activities: {
+    start: string | Date;
+    end: string | Date | null;
+    title: string;
+    event_type: number;
+  }[],
+  now: Date,
+  options: ParseClassesOptions = {},
+): ParsedClass[] {
+  const local = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Copenhagen",
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  const weekdays: Record<string, Weekday> = {
+    Mon: RRule.MO,
+    Tue: RRule.TU,
+    Wed: RRule.WE,
+    Thu: RRule.TH,
+    Fri: RRule.FR,
+    Sat: RRule.SA,
+    Sun: RRule.SU,
+  };
+  const sessions = new Map<
+    string,
+    {
+      className: string;
+      weekday: Weekday;
+      start: Date;
+      end: Date;
+      count: number;
+    }
+  >();
+  for (const activity of activities) {
+    // Training, not events
+    if (activity.event_type !== 2 || !activity.end) continue;
+    const className = cheerio
+      .load(activity.title)(".team_names")
+      .text()
+      .replace(/\s+/g, " ")
+      .trim();
+    const start = new Date(activity.start);
+    const end = new Date(activity.end);
+    if (!className || start < now) continue;
+    const [day, startTime] = local.format(start).split(" ");
+    const key = [className, day, startTime, local.format(end)].join("|");
+    const known = sessions.get(key);
+    if (known) {
+      known.count++;
+      if (start < known.start) Object.assign(known, { start, end });
+    } else {
+      sessions.set(key, {
+        className,
+        weekday: weekdays[day.replace(",", "")],
+        start,
+        end,
+        count: 1,
+      });
+    }
+  }
+  return [...sessions.values()]
+    .filter((session) => session.count > 1 && session.weekday)
+    .map(({ className, weekday, start, end }) => {
+      const { ageRange, rankRange } = getAgeAndRankFromClassName(
+        className,
+        options,
+      );
+      return {
+        className,
+        weekday: weekday.toString(),
+        nextStart: start,
+        nextEnd: end,
+        ageRange,
+        type: classType(className),
+        rankRange,
+      };
+    });
+}
+
 export function getAgeAndRankFromClassName(
   className: string,
   { monGrades = true }: { monGrades?: boolean } = {},
@@ -1929,6 +2014,79 @@ export function getRankRangeFromBeltColors(
   return { min: Math.min(...indices), max: Math.max(...indices) };
 }
 
+// JKS Danmark's adult belts, from its grading syllabus (2024): beginners
+// start in white, then 9. kyu yellow
+export const jksRanks = [
+  {
+    index: -10.5,
+    name: "white belt",
+    slug: "white-belt-kyu",
+    colors: ["#fff"],
+  },
+  {
+    index: -9,
+    name: "9. kyu",
+    slug: "9-kyu",
+    colors: ["#ff0"],
+  },
+  {
+    index: -8,
+    name: "8. kyu",
+    slug: "8-kyu",
+    colors: ["#f60"],
+  },
+  {
+    index: -7,
+    name: "7. kyu",
+    slug: "7-kyu",
+    colors: ["#d00"],
+  },
+  {
+    index: -6,
+    name: "6. kyu",
+    slug: "6-kyu",
+    colors: ["#217821"],
+  },
+  {
+    index: -5,
+    name: "5. kyu",
+    slug: "5-kyu",
+    colors: ["#04a"],
+  },
+  {
+    index: -4,
+    name: "4. kyu",
+    slug: "4-kyu",
+    colors: ["purple"],
+  },
+  {
+    index: -3,
+    name: "3. kyu",
+    slug: "3-kyu",
+    colors: ["#784421"],
+  },
+  {
+    index: -2,
+    name: "2. kyu",
+    slug: "2-kyu",
+    colors: ["#784421"],
+    stripes: ["#333"],
+  },
+  {
+    index: -1,
+    name: "1. kyu",
+    slug: "1-kyu",
+    colors: ["#784421"],
+    stripes: ["#333", "#333"],
+  },
+  {
+    index: 0,
+    name: "dan",
+    slug: "dan",
+    colors: ["#333"],
+  },
+];
+
 export const ranksByFederation = {
   dku: dkuRanks,
   wkb: dkuRanks,
@@ -1937,5 +2095,6 @@ export const ranksByFederation = {
   gkif: gkifRanks,
   hdki: hdkiRanks,
   ogkk: ogkkRanks,
+  jks: jksRanks,
   skif: skifRanks,
 } as const;

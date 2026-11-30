@@ -1,6 +1,7 @@
 import { tz } from "@date-fns/tz";
 import * as cheerio from "cheerio";
 import {
+  addDays,
   addMonths,
   addYears,
   areIntervalsOverlapping,
@@ -14,7 +15,12 @@ import {
 } from "date-fns";
 import { convertIcsCalendar } from "ts-ics";
 import type { ParseClassesOptions } from "../utils";
-import { fuseCompare, parseKlubmodulTeamPlan, renderClasses } from "../utils";
+import {
+  fuseCompare,
+  parseHoldsportActivities,
+  parseKlubmodulTeamPlan,
+  renderClasses,
+} from "../utils";
 import { eventsSources } from "./sources";
 import type {
   HoldsportActivity,
@@ -102,6 +108,39 @@ export const fetchKlubmodulClasses = async (baseUrl: string, now: Date) =>
     now,
   );
 
+// Holdsport's activities between two dates, for a club's calendar
+const holdsportActivitiesUrl = (
+  { clubId, contentId }: { clubId: number; contentId: number },
+  start: Date,
+  end: Date,
+) => {
+  const url = new URL(
+    "https://www.holdsport.net/klub/hvidovre-karateskole/activities",
+  );
+  url.searchParams.set("club_id", String(clubId));
+  url.searchParams.set("content_id", String(contentId));
+  url.searchParams.set("activity_types", "null");
+  url.searchParams.set("start", start.toISOString());
+  url.searchParams.set("end", end.toISOString());
+  url.searchParams.set("timeZone", "Europe/Copenhagen");
+  return url;
+};
+
+// Weekly classes from the training sessions in a Holdsport club's calendar
+// over the next five weeks
+export const fetchHoldsportClasses = async (
+  club: { clubId: number; contentId: number },
+  now: Date,
+  options?: ParseClassesOptions,
+) =>
+  parseHoldsportActivities(
+    await fetchJson<HoldsportActivity[]>(
+      holdsportActivitiesUrl(club, now, addDays(now, 35)),
+    ),
+    now,
+    options,
+  );
+
 export const fetchHoldsportEvents = async (
   {
     clubId,
@@ -114,17 +153,9 @@ export const fetchHoldsportEvents = async (
 ) => {
   const start = cotemporality === "past" ? farPast : now;
   const end = cotemporality === "future" ? farFuture : now;
-  const eventsUrl = new URL(
-    "https://www.holdsport.net/klub/hvidovre-karateskole/activities",
+  const events = await fetchJson<HoldsportActivity[]>(
+    holdsportActivitiesUrl({ clubId, contentId }, start, end),
   );
-  eventsUrl.searchParams.set("club_id", String(clubId));
-  eventsUrl.searchParams.set("content_id", String(contentId));
-  eventsUrl.searchParams.set("activity_types", "null");
-  eventsUrl.searchParams.set("start", start.toISOString());
-  eventsUrl.searchParams.set("end", end.toISOString());
-  eventsUrl.searchParams.set("timeZone", "Europe/Copenhagen");
-
-  const events = await fetchJson<HoldsportActivity[]>(eventsUrl);
   return events.map((e) => ({
     ...e,
     title: cheerio

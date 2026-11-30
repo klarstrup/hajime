@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   getAgeAndRankFromClassName,
   getRankRangeFromBeltColors,
+  parseHoldsportActivities,
   jkaRanks,
   getRRuleWeekdaysByFullDanishName,
   ogkkRanks,
@@ -4119,6 +4120,73 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 16, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
+  it("should handle skanderborgkarateakademi.dk Holdsport activities", async () => {
+    // Six weeks of training sessions, recurring weekly per team
+    const parsedSchedules = parseHoldsportActivities(
+      JSON.parse(fixture("skanderborgkarateakademi.dk-activities.json")),
+      new Date("2026-11-30T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Begynder",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T16:15:00.000Z"),
+        nextEnd: new Date("2026-11-30T17:10:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Øvet",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T17:15:00.000Z"),
+        nextEnd: new Date("2026-11-30T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+      },
+      {
+        className: "NinjaKidz",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T16:45:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Begynder",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:15:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:10:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Øvet",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:15:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+      },
+      {
+        className: "Brun/Sortbælte",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -3, max: null },
       },
     ]);
   });
