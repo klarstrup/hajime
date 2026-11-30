@@ -4,6 +4,7 @@ import type { LoadParams } from "../../sources/sourceTypes";
 import {
   fetch$,
   fetchClasses,
+  fetchHoldsportClasses,
   fetchHoldsportEvents,
   fetchIcsEvents,
   fetchKlubModul,
@@ -504,6 +505,9 @@ export const dkarfSources = [
     calendarUrl:
       "https://www.taifu.dk/klub/taifu-karate-dojo/sider/aktiviteter",
     federation: ["dkarf"],
+    classesUrl: "https://www.taifu.dk/klub/taifu-karate-dojo/sider/aktiviteter",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchHoldsportClasses({ clubId: 26219, contentId: 3697598 }, now),
     loadEvents: (loadParams: LoadParams) =>
       fetchHoldsportEvents(
         { clubId: 26219, contentId: 3697598 },

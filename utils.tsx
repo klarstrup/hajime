@@ -1085,14 +1085,13 @@ export function parseHoldsportActivities(
       );
       // Each team's ages: "9-15 år" with "15+ år" is 9 and up
       const ageRange = union(byTeam.map((team) => team.ageRange));
-      // The grades of the teams that give any, or else of what the session
-      // is: "Øvede" for "GKK Voksenhold 15+ år"
-      const teamGrades = byTeam
-        .map((team) => team.rankRange)
-        .filter((range) => range.min !== -10.5 || range.max !== null);
-      const rankRange = teamGrades.length
-        ? union(teamGrades)
-        : getAgeAndRankFromClassName(className, options).rankRange;
+      // Open to all its teams' grades, or if that's every grade, to what the
+      // session is: "Øvede" for "GKK Voksenhold 15+ år"
+      const teamGrades = union(byTeam.map((team) => team.rankRange));
+      const rankRange =
+        teamGrades.min === -10.5 && teamGrades.max === null
+          ? getAgeAndRankFromClassName(className, options).rankRange
+          : teamGrades;
       return {
         className,
         weekday: weekday.toString(),

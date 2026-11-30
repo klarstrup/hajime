@@ -4286,7 +4286,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T19:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -5, max: null },
+        rankRange: { min: -10, max: null },
       },
       {
         className: "Tumlekids",
@@ -4313,7 +4313,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-07T18:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -5, max: null },
+        rankRange: { min: -10.5, max: null },
       },
       {
         className: "Øvede",
@@ -4322,7 +4322,129 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-07T19:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -5, max: null },
+        rankRange: { min: -10, max: null },
+      },
+    ]);
+  });
+  it("should handle taifu.dk Holdsport activities", async () => {
+    // One-off seminars and the New Year's training don't recur, so they're
+    // left out
+    const parsedSchedules = parseHoldsportActivities(
+      JSON.parse(fixture("taifu.dk-activities.json")),
+      new Date("2026-12-01T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Motorikholdet",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Fritræning",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Basis børn",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Øvet hold",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+      },
+      {
+        className: "Basis voksne",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Avanceret hold",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T18:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Fællesholdet",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: null, max: null },
+      },
+      {
+        className: "Katatræning",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T08:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T09:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kata",
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Minikarate",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T09:45:00.000Z"),
+        nextEnd: new Date("2026-12-05T10:45:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Basis børn",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Øvet hold",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+      },
+      {
+        className: "Avanceret hold",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T18:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
       },
     ]);
   });
