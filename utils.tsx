@@ -311,11 +311,6 @@ const genericHeadings = new Set([
   "gå til indhold",
   "videre til indhold",
 ]);
-// Booking-system badges and buttons around a class (Klubmodul)
-const isBadge = (line: string) =>
-  /^(?:prøvetime mulig|få pladser|ledige(?: pladser)?|venteliste|udsolgt|tilmeld|flere tider)$/i.test(
-    line,
-  );
 // Also with a date: "Træningstider gældende fra 2/9-2019"
 const isGenericHeading = (text: string) =>
   genericHeadings.has(
@@ -396,15 +391,11 @@ const notNames: ((rest: string, line: string) => boolean)[] = [
 // What one line of a schedule says on its own. How lines combine, with the
 // headings above them and the classes around them, is up to visit
 function readLine(entry: string, now: Date) {
-  const item = entry
-    // Booking-system team codes: "Kamphold tirsdag | 20", "Elite | E1",
-    // "Prøvetræning | 6-15" (not a time)
-    .replace(/\s+\|\s+[^|\s]{1,6}$/, "")
-    // "fra 18.00 til 19.30" -> "18.00-19.30"
-    .replace(
-      /\b(?:fra\s+)?(\d{1,2}[:.]\d{2})\s+til\s+(\d{1,2}[:.]\d{2})\b/gi,
-      "$1-$2",
-    );
+  // "fra 18.00 til 19.30" -> "18.00-19.30"
+  const item = entry.replace(
+    /\b(?:fra\s+)?(\d{1,2}[:.]\d{2})\s+til\s+(\d{1,2}[:.]\d{2})\b/gi,
+    "$1-$2",
+  );
 
   // "Børn 1 - 5+6år" (where "1 - 5" isn't a time)
   const keyMatch = /^(\p{L}[^:]*?)\s+[-–]\s+(\S.*)$/u.exec(item);
@@ -414,7 +405,6 @@ function readLine(entry: string, now: Date) {
 
   const onlyInstructors = parseInstructors(item);
   if (onlyInstructors) return { team, onlyInstructors };
-  if (isBadge(item)) return { team, ignored: true };
 
   // First time range in the line that isn't an age range ("4 – 10 år")
   const rangeMatch = Array.from(
@@ -469,14 +459,7 @@ function readLine(entry: string, now: Date) {
     ? (parseInstructors(trailing) ?? splitInstructors(trailing))
     : (withInstructors ?? undefined);
 
-  // Grades in a description after a class, as in Klubmodul's cards:
-  // "RIKAI +13 år 3-2-1kyu", "Min. 3 kyu for at deltage. …"
-  const grades =
-    !timeRange && /(?:\d|\b)(?:kyu|mon|dan)\b|\bnye\b|øvede/i.test(line)
-      ? getAgeAndRankFromClassName(line).rankRange
-      : undefined;
-
-  if (isProse(line)) return { team, grades, prose: true };
+  if (isProse(line)) return { team, prose: true };
 
   const weekdays = getRRuleWeekdaysByFullDanishName(line) ?? undefined;
 
@@ -517,7 +500,6 @@ function readLine(entry: string, now: Date) {
 
   return {
     team,
-    grades,
     weekdays,
     timeRange,
     instructors,
@@ -628,8 +610,6 @@ export function parseClassesSchedulesTree(
     // "Alder: …" and instructor lines in this node also apply beside it
     const beside: Beside = {};
     let previousWasInstructors = false;
-    // The classes most recently added in this node
-    let lastAdded: ParsedClass[] = [];
 
     const items = splitSchedules(zipColumns(node));
     for (const [index, entry] of items.entries()) {
@@ -670,18 +650,6 @@ export function parseClassesSchedulesTree(
       previousWasInstructors = false;
       if (line.ignored) continue;
 
-      // A description's grades apply to the class before it, unless the
-      // class's own name gives its grades
-      if (line.grades) {
-        for (const parsed of lastAdded) {
-          const nameRank = getAgeAndRankFromClassName(
-            parsed.className,
-          ).rankRange;
-          if (nameRank.min === -10.5 && nameRank.max === null) {
-            parsed.rankRange = line.grades;
-          }
-        }
-      }
       if (line.prose) continue;
 
       if (line.weekdays) data.weekdays = line.weekdays;
@@ -713,12 +681,6 @@ export function parseClassesSchedulesTree(
         // A standalone age line ("Alder: Fra 13 år") applies to its class
         data.ageRange = line.age;
         if (line.labeledAge) beside.ageRange = line.age;
-        // After its class, as in Klubmodul's cards: name, time, "6 - 13 år"
-        for (const parsed of lastAdded) {
-          if (parsed.ageRange.min === null && parsed.ageRange.max === null) {
-            parsed.ageRange = line.age;
-          }
-        }
       }
 
       const { weekdays: days, timeRange: range } = data;
@@ -766,7 +728,6 @@ export function parseClassesSchedulesTree(
       if (named) data.className = undefined;
       nameUnused = false;
       classes.push(...justAdded);
-      lastAdded = justAdded;
     }
 
     return beside;
@@ -829,6 +790,92 @@ export const renderClasses = (
   now: Date,
   options?: ParseClassesOptions,
 ) => parseClassesSchedulesTree(renderTextTree(node), now, options);
+
+// Klubmodul's team plan (/cms/teamoverviewplan.aspx): a column per weekday
+// (id="monday" …) of team cards, each with a name, a time, an age range and
+// a description
+export function parseKlubmodulTeamPlan(
+  page: string | CheerioAPI,
+  now: Date,
+): ParsedClass[] {
+  const $ = typeof page === "string" ? cheerio.load(page) : page;
+  const classes = $(".weekday[id]")
+    .toArray()
+    .flatMap((day) => {
+      const weekday = rruleWeekdaysByFullDanishName[$(day).attr("id")!];
+      if (!weekday) return [];
+      return $(day)
+        .find(".team-item-wrapper")
+        .toArray()
+        .flatMap((card): ParsedClass[] => {
+          const text = (selector: string) =>
+            $(card).find(selector).first().text().replace(/\s+/g, " ").trim();
+          // "Tiger | TIG": the team code isn't part of the name, nor is the
+          // column's weekday: "Kamphold tirsdag"
+          const className = text(".team-header > span.bold")
+            .replace(danishWeekDayREG, "")
+            .replace(/\s+/g, " ")
+            .trim();
+          const time = timeRangeRE.exec(text(".team-time"));
+          const timeRange = time && safeParseTimeRange(time[0], now);
+          if (!className || !timeRange || timeRange.end <= timeRange.start) {
+            return [];
+          }
+
+          const named = getAgeAndRankFromClassName(className);
+          const description = text(".team-text");
+          // Listed even when the club hides them: "Per Hansen / Lars Nielsen"
+          const instructors = splitInstructors(text(".team-instruk"));
+          const ageFrom = Number($(card).attr("agefrom"));
+          const ageTo = Number($(card).attr("ageto"));
+          const cardAge = getAgeAndRankFromClassName(
+            `${ageFrom} - ${ageTo} år`,
+          ).ageRange;
+          const nameHasAge =
+            named.ageRange.min !== null || named.ageRange.max !== null;
+          // The description can give the grades: "RIKAI +13 år 3-2-1kyu",
+          // unless the name does
+          const nameHasGrades =
+            named.rankRange.min !== -10.5 || named.rankRange.max !== null;
+          const descriptionGrades =
+            !nameHasGrades &&
+            /(?:\d|\b)(?:kyu|mon|dan)\b|\bnye\b|øvede/i.test(description)
+              ? getAgeAndRankFromClassName(description).rankRange
+              : null;
+
+          return [
+            {
+              className,
+              weekday: weekday.toString(),
+              ...getNextStartAndEnd(timeRange, weekday, now),
+              ageRange: nameHasAge ? named.ageRange : cardAge,
+              type: /kata/i.test(className)
+                ? "kata"
+                : /kamp|kumite|fight class/i.test(className)
+                  ? "kamp"
+                  : null,
+              rankRange: descriptionGrades ?? named.rankRange,
+              ...(instructors.length && { instructors }),
+            },
+          ];
+        });
+    });
+
+  // One and the same instructor on every class is a club that hasn't set
+  // its instructors up, not who teaches
+  const [first] = classes;
+  if (
+    classes.length > 1 &&
+    classes.every(
+      (c) =>
+        c.instructors?.length === 1 &&
+        c.instructors[0] === first.instructors?.[0],
+    )
+  ) {
+    for (const c of classes) delete c.instructors;
+  }
+  return classes;
+}
 
 export function getAgeAndRankFromClassName(className: string): {
   ageRange: { min: number | null; max: number | null };

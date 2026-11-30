@@ -6,6 +6,7 @@ import type {
 import {
   fetch$,
   fetchClasses,
+  fetchKlubmodulClasses,
   fetchIcsEvents,
   fetchJson,
   fetchKlubModul,
@@ -231,11 +232,11 @@ export const dkuSources = [
     // Tuesday is one Kamphold for everyone; the junior and adult teams are
     // listed that day only to show they can train too
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses(
-        "https://karateklub.com/cms/teamoverviewplan.aspx",
-        now,
-      ).then((classes) =>
-        classes.filter((c) => c.weekday !== "TU" || c.className === "Kamphold"),
+      fetchKlubmodulClasses("https://karateklub.com/cms/", now).then(
+        (classes) =>
+          classes.filter(
+            (c) => c.weekday !== "TU" || c.className === "Kamphold",
+          ),
       ),
     loadEvents: (loadParams: LoadParams) =>
       fetchKlubModul("https://karateklub.com/cms/", loadParams),

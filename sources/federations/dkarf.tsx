@@ -4,6 +4,7 @@ import type { LoadParams } from "../../sources/sourceTypes";
 import {
   fetch$,
   fetchClasses,
+  fetchKlubmodulClasses,
   fetchHoldsportEvents,
   fetchIcsEvents,
   fetchKlubModul,
@@ -228,11 +229,8 @@ export const dkarfSources = [
     classesUrl: "https://sportskarate.dk/cms/TeamOverviewplan.aspx#schematic",
     // Trial bookings ("Prøvetræning") run alongside the regular classes
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses(
-        "https://sportskarate.dk/cms/TeamOverviewplan.aspx",
-        now,
-      ).then((classes) =>
-        classes.filter((c) => c.className !== "Prøvetræning"),
+      fetchKlubmodulClasses("https://sportskarate.dk/cms/", now).then(
+        (classes) => classes.filter((c) => c.className !== "Prøvetræning"),
       ),
     calendarUrl: "https://sportskarate.dk/cms/Activity.aspx",
     loadEvents: (loadParams: LoadParams) =>
@@ -268,7 +266,7 @@ export const dkarfSources = [
     federation: ["hdki", "dkarf"],
     classesUrl: "https://gentoftekarate.dk/cms/TeamOverviewplan.aspx",
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses("https://gentoftekarate.dk/cms/teamoverviewplan.aspx", now),
+      fetchKlubmodulClasses("https://gentoftekarate.dk/cms/", now),
     calendarUrl: "https://gentoftekarate.dk/cms/Activity.aspx",
     /* // They don't do public events, no reason to fetch them
     loadEvents: (loadParams: LoadParams) =>
@@ -465,10 +463,7 @@ export const dkarfSources = [
     classesUrl:
       "https://gladsaxekarateklub.dk/cms/TeamOverviewpreview.aspx#schematic",
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses(
-        "https://gladsaxekarateklub.dk/cms/teamoverviewplan.aspx",
-        now,
-      ),
+      fetchKlubmodulClasses("https://gladsaxekarateklub.dk/cms/", now),
     calendarUrl: "https://gladsaxekarateklub.dk/cms/Activity.aspx",
     loadEvents: (loadParams: LoadParams) =>
       fetchKlubModul("https://gladsaxekarateklub.dk/cms/", loadParams).then(

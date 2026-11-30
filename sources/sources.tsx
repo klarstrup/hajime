@@ -18,6 +18,7 @@ import {
 import {
   fetch$,
   fetchClasses,
+  fetchKlubmodulClasses,
   fetchHoldsportEvents,
   fetchIcsEvents,
   fetchJson,
@@ -353,10 +354,7 @@ export const eventsSources = (
         fetchKlubModul("https://xn--hillerdkarate-gnb.dk/cms", loadParams),
       classesUrl: "https://xn--hillerdkarate-gnb.dk/cms/TeamOverviewplan.aspx",
       loadClasses: ({ now }: { now: Date }) =>
-        fetchClasses(
-          "https://xn--hillerdkarate-gnb.dk/cms/TeamOverviewplan.aspx",
-          now,
-        ),
+        fetchKlubmodulClasses("https://xn--hillerdkarate-gnb.dk/cms/", now),
     },
     {
       sourceId: "odense-karate-do-ichiro-jka",

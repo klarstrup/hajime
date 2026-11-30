@@ -4,6 +4,7 @@ import type { LoadParams } from "../sourceTypes";
 import {
   fetch$,
   fetchClasses,
+  fetchKlubmodulClasses,
   fetchHoldsportEvents,
   fetchKlubModul,
 } from "../sourceUtils";
@@ -28,8 +29,8 @@ export const iogkfSources = [
     classesUrl: "https://saxkarate.dk/cms/TeamOverviewList.aspx",
     // The center also runs boxing fitness, which isn't karate
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses("https://saxkarate.dk/cms/teamoverviewplan.aspx", now).then(
-        (classes) => classes.filter((c) => c.className !== "Boksefitness"),
+      fetchKlubmodulClasses("https://saxkarate.dk/cms/", now).then((classes) =>
+        classes.filter((c) => c.className !== "Boksefitness"),
       ),
     calendarUrl: "https://saxkarate.dk/cms/Activity.aspx",
     loadEvents: (loadParams: LoadParams) =>

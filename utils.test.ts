@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   getAgeAndRankFromClassName,
   getRankRangeFromBeltColors,
+  parseKlubmodulTeamPlan,
   ogkkRanks,
   skifRanks,
   getRRuleWeekdaysByFullDanishName,
@@ -1451,7 +1452,7 @@ describe("parseClassesSchedulesTree", async () => {
     ]);
   });
   it("should handle karateklub.com-teamoverviewplan HTML structure", async () => {
-    const parsedSchedules = renderClasses(
+    const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("karateklub.com-teamoverviewplan.html"),
       new Date("2026-11-28T00:30:00.000Z"),
     );
@@ -1468,6 +1469,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-11-30T17:00:00.000Z"),
         ageRange: { min: 6, max: 7 },
         rankRange: { min: null, max: -21 },
+        instructors: ["Ea Eriksen", "Jacob Cheng Milsgaard"],
       },
       {
         className: "Karate Kids II (8-10år)",
@@ -1477,6 +1479,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-11-30T17:00:00.000Z"),
         ageRange: { min: 8, max: 10 },
         rankRange: { min: null, max: -21 },
+        instructors: ["Ea Eriksen", "Jacob Cheng Milsgaard"],
       },
       {
         className: "Juniorer I (11-14år)",
@@ -1486,6 +1489,12 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-11-30T18:30:00.000Z"),
         ageRange: { min: 11, max: 14 },
         rankRange: { min: -10.5, max: null },
+        instructors: [
+          "Anjum Parwaiz",
+          "Dirk Michel-Schertges",
+          "Emil Herman Falk Jensen",
+          "Erdinc Arslantas",
+        ],
       },
       {
         className: "Juniorer II (15-17år)",
@@ -1495,6 +1504,12 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-11-30T18:30:00.000Z"),
         ageRange: { min: 15, max: 17 },
         rankRange: { min: -10.5, max: null },
+        instructors: [
+          "Anjum Parwaiz",
+          "Dirk Michel-Schertges",
+          "Emil Herman Falk Jensen",
+          "Erdinc Arslantas",
+        ],
       },
       {
         className: "Voksne begyndere (18+ år)",
@@ -1504,6 +1519,12 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-11-30T18:30:00.000Z"),
         ageRange: { min: 18, max: null },
         rankRange: { min: -10.5, max: null },
+        instructors: [
+          "Anjum Parwaiz",
+          "Dirk Michel-Schertges",
+          "Emil Herman Falk Jensen",
+          "Erdinc Arslantas",
+        ],
       },
       {
         className: "Voksne øvede (18+ år)",
@@ -1513,6 +1534,12 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-11-30T18:30:00.000Z"),
         ageRange: { min: 18, max: null },
         rankRange: { min: -10, max: null },
+        instructors: [
+          "Anjum Parwaiz",
+          "Dirk Michel-Schertges",
+          "Emil Herman Falk Jensen",
+          "Erdinc Arslantas",
+        ],
       },
       {
         className: "Kamphold",
@@ -1522,6 +1549,11 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-01T18:30:00.000Z"),
         ageRange: { min: 11, max: null },
         rankRange: { min: -10.5, max: null },
+        instructors: [
+          "Emil Herman Falk Jensen",
+          "Erdinc Arslantas",
+          "Steffen Gebbel",
+        ],
       },
       {
         className: "Juniorer I (11-14år)",
@@ -1531,6 +1563,12 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-01T18:30:00.000Z"),
         ageRange: { min: 11, max: 14 },
         rankRange: { min: -10.5, max: null },
+        instructors: [
+          "Anjum Parwaiz",
+          "Dirk Michel-Schertges",
+          "Emil Herman Falk Jensen",
+          "Erdinc Arslantas",
+        ],
       },
       {
         className: "Juniorer II (15-17år)",
@@ -1540,6 +1578,12 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-01T18:30:00.000Z"),
         ageRange: { min: 15, max: 17 },
         rankRange: { min: -10.5, max: null },
+        instructors: [
+          "Anjum Parwaiz",
+          "Dirk Michel-Schertges",
+          "Emil Herman Falk Jensen",
+          "Erdinc Arslantas",
+        ],
       },
       {
         className: "Voksne øvede (18+ år)",
@@ -1549,6 +1593,12 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-01T18:30:00.000Z"),
         ageRange: { min: 18, max: null },
         rankRange: { min: -10, max: null },
+        instructors: [
+          "Anjum Parwaiz",
+          "Dirk Michel-Schertges",
+          "Emil Herman Falk Jensen",
+          "Erdinc Arslantas",
+        ],
       },
       {
         className: "Karate Kids I (6-7år)",
@@ -1558,6 +1608,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-03T17:00:00.000Z"),
         ageRange: { min: 6, max: 7 },
         rankRange: { min: null, max: -21 },
+        instructors: ["Ea Eriksen", "Jacob Cheng Milsgaard"],
       },
       {
         className: "Karate Kids II (8-10år)",
@@ -1567,6 +1618,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-03T17:00:00.000Z"),
         ageRange: { min: 8, max: 10 },
         rankRange: { min: null, max: -21 },
+        instructors: ["Ea Eriksen", "Jacob Cheng Milsgaard"],
       },
       {
         className: "Juniorer I (11-14år)",
@@ -1576,6 +1628,12 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-03T18:30:00.000Z"),
         ageRange: { min: 11, max: 14 },
         rankRange: { min: -10.5, max: null },
+        instructors: [
+          "Anjum Parwaiz",
+          "Dirk Michel-Schertges",
+          "Emil Herman Falk Jensen",
+          "Erdinc Arslantas",
+        ],
       },
       {
         className: "Juniorer II (15-17år)",
@@ -1585,6 +1643,12 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-03T18:30:00.000Z"),
         ageRange: { min: 15, max: 17 },
         rankRange: { min: -10.5, max: null },
+        instructors: [
+          "Anjum Parwaiz",
+          "Dirk Michel-Schertges",
+          "Emil Herman Falk Jensen",
+          "Erdinc Arslantas",
+        ],
       },
       {
         className: "Voksne begyndere (18+ år)",
@@ -1594,6 +1658,12 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-03T18:30:00.000Z"),
         ageRange: { min: 18, max: null },
         rankRange: { min: -10.5, max: null },
+        instructors: [
+          "Anjum Parwaiz",
+          "Dirk Michel-Schertges",
+          "Emil Herman Falk Jensen",
+          "Erdinc Arslantas",
+        ],
       },
       {
         className: "Voksne øvede (18+ år)",
@@ -1603,6 +1673,12 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-03T18:30:00.000Z"),
         ageRange: { min: 18, max: null },
         rankRange: { min: -10, max: null },
+        instructors: [
+          "Anjum Parwaiz",
+          "Dirk Michel-Schertges",
+          "Emil Herman Falk Jensen",
+          "Erdinc Arslantas",
+        ],
       },
       {
         className: "Kamphold",
@@ -1612,6 +1688,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-04T18:30:00.000Z"),
         ageRange: { min: 11, max: null },
         rankRange: { min: -10.5, max: null },
+        instructors: ["Erdinc Arslantas"],
       },
     ]);
   });
@@ -1677,7 +1754,7 @@ describe("parseClassesSchedulesTree", async () => {
     ]);
   });
   it("should handle saxkarate.dk-teamoverviewplan HTML structure", async () => {
-    const parsedSchedules = renderClasses(
+    const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("saxkarate.dk-teamoverviewplan.html"),
       new Date("2026-11-28T00:30:00.000Z"),
     );
@@ -1694,6 +1771,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 12, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Brian Nyborg"],
       },
       {
         className: "Pandaerne",
@@ -1703,6 +1781,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 6, max: 13 },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Britta Olsen"],
       },
       {
         className: "Nye Voksne",
@@ -1712,6 +1791,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 15, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Ib Korczak"],
       },
       {
         className: "Øvede Voksne",
@@ -1721,6 +1801,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 15, max: null },
         type: null,
         rankRange: { min: -10, max: null },
+        instructors: ["Ib Korczak"],
       },
       {
         className: "Boksefitness",
@@ -1730,6 +1811,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 12, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Brian Nyborg"],
       },
       {
         className: "Maribo Karateklub",
@@ -1739,6 +1821,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 6, max: 15 },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Ib Korczak"],
       },
       {
         className: "Karate Tigere",
@@ -1748,6 +1831,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 12, max: 16 },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Peter Stahlschmidt", "Peter Stahlschmidt"],
       },
       {
         className: "Nye Voksne",
@@ -1757,6 +1841,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 15, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Ib Korczak"],
       },
       {
         className: "Øvede Voksne",
@@ -1766,6 +1851,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 15, max: null },
         type: null,
         rankRange: { min: -10, max: null },
+        instructors: ["Ib Korczak"],
       },
     ]);
   });
@@ -1959,7 +2045,7 @@ describe("parseClassesSchedulesTree", async () => {
     ]);
   });
   it("should handle gladsaxekarateklub.dk-teamoverviewplan HTML structure", async () => {
-    const parsedSchedules = renderClasses(
+    const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("gladsaxekarateklub.dk-teamoverviewplan.html"),
       new Date("2026-11-29T00:30:00.000Z"),
     );
@@ -1976,6 +2062,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 35, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Dorthe Majbritt Christoffersen"],
       },
       {
         className: "Kata Team GKK",
@@ -1985,6 +2072,11 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 7, max: null },
         type: "kata",
         rankRange: { min: -10.5, max: null },
+        instructors: [
+          "Alberte Skjoldager",
+          "Kyoshi Jan Christoffersen",
+          "Natascha Lychau Lauritsen",
+        ],
       },
       {
         className: "Tiger",
@@ -1994,6 +2086,16 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 7, max: 9 },
         type: null,
         rankRange: { min: null, max: -16 },
+        instructors: [
+          "Anton Dinsen-Andersen",
+          "Cecilie Ping Bostrøm Christensen",
+          "Henrik Rohde Søgaard",
+          "Jenny Marie Krøyer",
+          "Kristian Simonsen",
+          "Kyoshi Jan Christoffersen",
+          "Lykke Nørby Andersen",
+          "Mette HØGEL",
+        ],
       },
       {
         className: "Kumite",
@@ -2003,6 +2105,11 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 10, max: null },
         type: "kamp",
         rankRange: { min: -10.5, max: null },
+        instructors: [
+          "Alberte Skjoldager",
+          "Natascha Lychau Lauritsen",
+          "Kyoshi Jan Christoffersen",
+        ],
       },
       {
         className: "Drager",
@@ -2012,6 +2119,16 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 10, max: 13 },
         type: null,
         rankRange: { min: -20, max: -16 },
+        instructors: [
+          "Anton Dinsen-Andersen",
+          "Benjamin Qiuhua Brasholt",
+          "Henrik Rohde Søgaard",
+          "Jenny Marie Krøyer",
+          "Kristian Simonsen",
+          "Kyoshi Jan Christoffersen",
+          "Lykke Nørby Andersen",
+          "Mette HØGEL",
+        ],
       },
       {
         className: "HATTATSU",
@@ -2021,6 +2138,15 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 13, max: null },
         type: null,
         rankRange: { min: -5, max: -4 },
+        instructors: [
+          "Anton Dinsen-Andersen",
+          "Henrik Rohde Søgaard",
+          "Jimmy Jørgensen",
+          "Kristian Simonsen",
+          "Kyoshi Jan Christoffersen",
+          "Nicky Hendrich",
+          "Sofia Ludore",
+        ],
       },
       {
         className: "KIREI",
@@ -2030,6 +2156,15 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 13, max: null },
         type: null,
         rankRange: { min: -10, max: -6 },
+        instructors: [
+          "Anton Dinsen-Andersen",
+          "Henrik Lauritsen",
+          "Henrik Rohde Søgaard",
+          "Kristian Simonsen",
+          "Nicky Hendrich",
+          "Nina Skjoldager",
+          "Kyoshi Jan Christoffersen",
+        ],
       },
       {
         className: "RIKAI",
@@ -2039,6 +2174,16 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 13, max: null },
         type: null,
         rankRange: { min: -3, max: -1 },
+        instructors: [
+          "Aksel Brinkløv Andersen",
+          "Anton Dinsen-Andersen",
+          "Henrik Rohde Søgaard",
+          "Jimmy Jørgensen",
+          "Kristian Simonsen",
+          "Kyoshi Jan Christoffersen",
+          "Nicky Hendrich",
+          "Vlada Tarca",
+        ],
       },
       {
         className: "Panter",
@@ -2048,6 +2193,15 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 4, max: 6 },
         type: null,
         rankRange: { min: null, max: null },
+        instructors: [
+          "Anika Tang Adsersen",
+          "Miriam Andersen",
+          "Nicoline Schandorph Kristensen",
+          "Oscar Raft",
+          "Peter Helmer",
+          "Kyoshi Jan Christoffersen",
+          "Simon Crnogorac Nielsen",
+        ],
       },
       {
         className: "Cobra",
@@ -2057,6 +2211,16 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 9, max: 13 },
         type: null,
         rankRange: { min: -6, max: -4 },
+        instructors: [
+          "Anton Dinsen-Andersen",
+          "Henrik Rohde Søgaard",
+          "Kristian Simonsen",
+          "Kyoshi Jan Christoffersen",
+          "Maria Tang Adsersen",
+          "Marie Dinsen-Andersen",
+          "Nicky Hendrich",
+          "Stella Josefine Lilj Karakaxas",
+        ],
       },
       {
         className: "Sihru",
@@ -2066,6 +2230,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 40, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Henrik Rohde Søgaard", "Kyoshi Jan Christoffersen"],
       },
       {
         className: "NINTAI",
@@ -2075,6 +2240,13 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 13, max: null },
         type: null,
         rankRange: { min: -1, max: null },
+        instructors: [
+          "Henrik Rohde Søgaard",
+          "Jimmy Jørgensen",
+          "Kristian Simonsen",
+          "Nicky Hendrich",
+          "Kyoshi Jan Christoffersen",
+        ],
       },
       {
         className: "Drager",
@@ -2084,6 +2256,16 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 10, max: 13 },
         type: null,
         rankRange: { min: -20, max: -16 },
+        instructors: [
+          "Anton Dinsen-Andersen",
+          "Benjamin Qiuhua Brasholt",
+          "Henrik Rohde Søgaard",
+          "Jenny Marie Krøyer",
+          "Kristian Simonsen",
+          "Kyoshi Jan Christoffersen",
+          "Lykke Nørby Andersen",
+          "Mette HØGEL",
+        ],
       },
       {
         className: "Kumite",
@@ -2093,6 +2275,11 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 9, max: null },
         type: "kamp",
         rankRange: { min: -10.5, max: null },
+        instructors: [
+          "Alberte Skjoldager",
+          "Natascha Lychau Lauritsen",
+          "Kyoshi Jan Christoffersen",
+        ],
       },
       {
         className: "Tiger",
@@ -2102,6 +2289,16 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 7, max: 9 },
         type: null,
         rankRange: { min: null, max: -16 },
+        instructors: [
+          "Anton Dinsen-Andersen",
+          "Cecilie Ping Bostrøm Christensen",
+          "Henrik Rohde Søgaard",
+          "Jenny Marie Krøyer",
+          "Kristian Simonsen",
+          "Kyoshi Jan Christoffersen",
+          "Lykke Nørby Andersen",
+          "Mette HØGEL",
+        ],
       },
       {
         className: "HATTATSU",
@@ -2111,6 +2308,15 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 13, max: null },
         type: null,
         rankRange: { min: -5, max: -4 },
+        instructors: [
+          "Anton Dinsen-Andersen",
+          "Henrik Rohde Søgaard",
+          "Jimmy Jørgensen",
+          "Kristian Simonsen",
+          "Kyoshi Jan Christoffersen",
+          "Nicky Hendrich",
+          "Sofia Ludore",
+        ],
       },
       {
         className: "KIREI",
@@ -2120,6 +2326,15 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 13, max: null },
         type: null,
         rankRange: { min: -10, max: -6 },
+        instructors: [
+          "Anton Dinsen-Andersen",
+          "Henrik Lauritsen",
+          "Henrik Rohde Søgaard",
+          "Kristian Simonsen",
+          "Nicky Hendrich",
+          "Nina Skjoldager",
+          "Kyoshi Jan Christoffersen",
+        ],
       },
       {
         className: "RIKAI",
@@ -2129,6 +2344,16 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 13, max: null },
         type: null,
         rankRange: { min: -3, max: -1 },
+        instructors: [
+          "Aksel Brinkløv Andersen",
+          "Anton Dinsen-Andersen",
+          "Henrik Rohde Søgaard",
+          "Jimmy Jørgensen",
+          "Kristian Simonsen",
+          "Kyoshi Jan Christoffersen",
+          "Nicky Hendrich",
+          "Vlada Tarca",
+        ],
       },
       {
         className: "Teknik",
@@ -2138,6 +2363,11 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 10, max: null },
         type: null,
         rankRange: { min: -3, max: null },
+        instructors: [
+          "Henrik Rohde Søgaard",
+          "Jimmy Jørgensen",
+          "Kyoshi Jan Christoffersen",
+        ],
       },
       {
         className: "Cobra",
@@ -2147,6 +2377,16 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 9, max: 13 },
         type: null,
         rankRange: { min: -6, max: -4 },
+        instructors: [
+          "Anton Dinsen-Andersen",
+          "Henrik Rohde Søgaard",
+          "Kristian Simonsen",
+          "Kyoshi Jan Christoffersen",
+          "Maria Tang Adsersen",
+          "Marie Dinsen-Andersen",
+          "Nicky Hendrich",
+          "Stella Josefine Lilj Karakaxas",
+        ],
       },
       {
         className: "Fitness",
@@ -2156,6 +2396,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 35, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Dorthe Majbritt Christoffersen"],
       },
       {
         className: "NINTAI",
@@ -2165,6 +2406,13 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 13, max: null },
         type: null,
         rankRange: { min: -1, max: null },
+        instructors: [
+          "Henrik Rohde Søgaard",
+          "Jimmy Jørgensen",
+          "Kristian Simonsen",
+          "Nicky Hendrich",
+          "Kyoshi Jan Christoffersen",
+        ],
       },
       {
         className: "Pensum",
@@ -2174,6 +2422,15 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 10, max: null },
         type: null,
         rankRange: { min: -6, max: null },
+        instructors: [
+          "Anton Dinsen-Andersen",
+          "Henrik Rohde Søgaard",
+          "Jimmy Jørgensen",
+          "Kristian Simonsen",
+          "Mette HØGEL",
+          "Kyoshi Jan Christoffersen",
+          "Tanja Kagstrup",
+        ],
       },
     ]);
   });
@@ -2433,7 +2690,7 @@ describe("parseClassesSchedulesTree", async () => {
     ]);
   });
   it("should handle hillerodkarate.dk-teamoverviewplan HTML structure", async () => {
-    const parsedSchedules = renderClasses(
+    const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("hillerodkarate.dk-teamoverviewplan.html"),
       new Date("2026-11-29T00:30:00.000Z"),
     );
@@ -2450,6 +2707,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 60, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Frank Ulmer Jørgensen"],
       },
       {
         className: "Nye børn",
@@ -2459,6 +2717,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 8, max: 17 },
         type: null,
         rankRange: { min: null, max: -11 },
+        instructors: ["Buster Secher-Majlund", "Randi Andersen"],
       },
       {
         className: "Øvede børn",
@@ -2468,6 +2727,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 8, max: 17 },
         type: null,
         rankRange: { min: -20, max: -11 },
+        instructors: ["Buster Secher-Majlund", "Lars Bennetzen"],
       },
       {
         className: "Nye voksne",
@@ -2477,6 +2737,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 18, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Kim Fleron", "Søren Larsen"],
       },
       {
         className: "Nye voksne",
@@ -2486,6 +2747,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 18, max: null },
         type: null,
         rankRange: { min: -10.5, max: -4 },
+        instructors: ["Kim Fleron", "Søren Larsen"],
       },
       {
         className: "Brun/sortbælter",
@@ -2495,6 +2757,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 10, max: null },
         type: null,
         rankRange: { min: -3, max: null },
+        instructors: ["Lars Bennetzen", "Søren Larsen"],
       },
       {
         className: "Øvede voksne",
@@ -2504,6 +2767,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 18, max: null },
         type: null,
         rankRange: { min: -10, max: null },
+        instructors: ["Dan (Dagistan) Tükenmez", "Jacob Grooss"],
       },
       {
         className: "Fritræning 1",
@@ -2513,6 +2777,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 8, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Søren Larsen"],
       },
       {
         className: "Kumite og stævnetræning",
@@ -2522,6 +2787,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 8, max: null },
         type: "kamp",
         rankRange: { min: -10.5, max: null },
+        instructors: ["Mohammad Ishaq", "Søren Larsen"],
       },
       {
         className: "Seniorer/gråbælter",
@@ -2531,6 +2797,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 60, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Frank Ulmer Jørgensen"],
       },
       {
         className: "Mini karate",
@@ -2540,6 +2807,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 5, max: 7 },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Natalie Llantada Hansen"],
       },
       {
         className: "Nye børn",
@@ -2549,6 +2817,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 8, max: 17 },
         type: null,
         rankRange: { min: null, max: -11 },
+        instructors: ["Buster Secher-Majlund", "Randi Andersen"],
       },
       {
         className: "Øvede børn",
@@ -2558,6 +2827,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 8, max: 17 },
         type: null,
         rankRange: { min: -20, max: -11 },
+        instructors: ["Buster Secher-Majlund", "Lars Bennetzen"],
       },
       {
         className: "Nye voksne",
@@ -2567,6 +2837,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 18, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Kim Fleron", "Søren Larsen"],
       },
       {
         className: "Nye voksne",
@@ -2576,6 +2847,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 18, max: null },
         type: null,
         rankRange: { min: -10.5, max: -4 },
+        instructors: ["Kim Fleron", "Søren Larsen"],
       },
       {
         className: "Brun/sortbælter",
@@ -2585,6 +2857,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 10, max: null },
         type: null,
         rankRange: { min: -3, max: null },
+        instructors: ["Lars Bennetzen", "Søren Larsen"],
       },
       {
         className: "Øvede voksne",
@@ -2594,6 +2867,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 18, max: null },
         type: null,
         rankRange: { min: -10, max: null },
+        instructors: ["Dan (Dagistan) Tükenmez", "Jacob Grooss"],
       },
       {
         className: "Fritræning 2",
@@ -2603,6 +2877,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 8, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Søren Larsen"],
       },
       {
         className: "Katahold",
@@ -2612,6 +2887,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 8, max: null },
         type: "kata",
         rankRange: { min: -10.5, max: null },
+        instructors: ["Kim Fleron", "Søren Larsen"],
       },
       {
         className: "Seniorer/gråbælter",
@@ -2621,6 +2897,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 60, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Frank Ulmer Jørgensen"],
       },
       {
         className: "Instruktørtræning",
@@ -2630,6 +2907,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 18, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Lars Bennetzen", "Søren Larsen"],
       },
       {
         className: "Familiehold børn",
@@ -2639,6 +2917,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 6, max: 17 },
         type: null,
         rankRange: { min: null, max: -11 },
+        instructors: ["Jacob Grooss"],
       },
       {
         className: "Familiehold voksne",
@@ -2648,6 +2927,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 18, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Jacob Grooss"],
       },
       {
         className: "Fællestræning",
@@ -2657,6 +2937,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 10, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Jacob Grooss"],
       },
       {
         className: "Stævnehold",
@@ -2666,6 +2947,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 8, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Mohammad Ishaq"],
       },
       {
         className: "Cardiohold",
@@ -2675,6 +2957,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 14, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Jacob Grooss"],
       },
     ]);
   });
@@ -3118,7 +3401,7 @@ describe("parseClassesSchedulesTree", async () => {
     ]);
   });
   it("should handle gentoftekarate.dk-teamoverviewplan HTML structure", async () => {
-    const parsedSchedules = renderClasses(
+    const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("gentoftekarate.dk-teamoverviewplan.html"),
       new Date("2026-11-30T00:30:00.000Z"),
     );
@@ -3135,6 +3418,11 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 8, max: 24 },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: [
+          "John Hejndorf Kristiansen",
+          "Lars Kaltoft",
+          "Thomas Engelbrecht",
+        ],
       },
       {
         className: "Voksne",
@@ -3144,6 +3432,11 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 25, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: [
+          "John Hejndorf Kristiansen",
+          "Lars Kaltoft",
+          "Thomas Engelbrecht",
+        ],
       },
       {
         className: "Børn & Ungdom",
@@ -3153,6 +3446,11 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 8, max: 24 },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: [
+          "John Hejndorf Kristiansen",
+          "Lars Kaltoft",
+          "Thomas Engelbrecht",
+        ],
       },
       {
         className: "Voksne",
@@ -3162,6 +3460,11 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 25, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: [
+          "John Hejndorf Kristiansen",
+          "Lars Kaltoft",
+          "Thomas Engelbrecht",
+        ],
       },
       {
         className: "Ninja-Kids",
@@ -3171,6 +3474,11 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 0, max: 10 },
         type: null,
         rankRange: { min: null, max: -21 },
+        instructors: [
+          "John Hejndorf Kristiansen",
+          "Lars Kaltoft",
+          "Thomas Engelbrecht",
+        ],
       },
       {
         className: "Ninja-Kids (forældre)",
@@ -3180,6 +3488,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 6, max: null },
         type: null,
         rankRange: { min: null, max: -21 },
+        instructors: ["John Hejndorf Kristiansen", "Lars Kaltoft"],
       },
       {
         className: "Børn & Ungdom",
@@ -3189,6 +3498,11 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 8, max: 24 },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: [
+          "John Hejndorf Kristiansen",
+          "Lars Kaltoft",
+          "Thomas Engelbrecht",
+        ],
       },
       {
         className: "Voksne",
@@ -3198,11 +3512,16 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 25, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: [
+          "John Hejndorf Kristiansen",
+          "Lars Kaltoft",
+          "Thomas Engelbrecht",
+        ],
       },
     ]);
   });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
-    const parsedSchedules = renderClasses(
+    const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),
       new Date("2026-11-28T00:30:00.000Z"),
     );

@@ -14,7 +14,7 @@ import {
 } from "date-fns";
 import { convertIcsCalendar } from "ts-ics";
 import type { ParseClassesOptions } from "../utils";
-import { fuseCompare, renderClasses } from "../utils";
+import { fuseCompare, parseKlubmodulTeamPlan, renderClasses } from "../utils";
 import { eventsSources } from "./sources";
 import type {
   HoldsportActivity,
@@ -94,6 +94,13 @@ export const fetchClasses = async (
   now: Date,
   options?: ParseClassesOptions,
 ) => renderClasses(await fetchText(url), now, options);
+// Classes from a Klubmodul site's team plan, given its /cms/ base URL like
+// fetchKlubModul's
+export const fetchKlubmodulClasses = async (baseUrl: string, now: Date) =>
+  parseKlubmodulTeamPlan(
+    await fetchText(new URL("teamoverviewplan.aspx", baseUrl)),
+    now,
+  );
 
 export const fetchHoldsportEvents = async (
   {
