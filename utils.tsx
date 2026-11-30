@@ -164,6 +164,8 @@ function getHiddenNodes(node: AnyNode) {
 // A timetable grid with weekdays across the top, as one line per class:
 // - with times down the side and a class in each filled cell: "Tirsdag
 //   16.00-17:00 Børn, begynder"
+// - with teams down the side and each cell a time: "Mandag 16.30–17.30 Hold
+//   10, Begyndere 6–7 år", then the cell's other lines, its instructors
 // - or with each cell giving a class and its time: "Mandag kl. 17:00 - 18:00
 //   Børn (fra ca. 5 år), åben for alle grader"
 // Not with merged cells, which can't be lined up
@@ -198,6 +200,30 @@ function weekdayGrid(node: AnyNode): TextTree | null {
         cell.length ? [`${days[i]} ${time} ${cell.join(" ")}`] : [],
       ),
     );
+  } else if (
+    (header?.length ?? 0) > 2 &&
+    header!.slice(1).every(isDay) &&
+    rows.every(
+      ([team, ...cells]) =>
+        team?.length &&
+        cells.every(
+          (cell) =>
+            !cell.length || cell.some(isTime) || /^[—–-]$/.test(cell.join("")),
+        ),
+    )
+  ) {
+    // Teams down the side, each cell a time and maybe its instructors:
+    // "Hold 10, Begyndere 6–7 år" on "Mandag" at "16.30–17.30"
+    const days = header!.slice(1).map(([day]) => day);
+    return rows.flatMap(([team, ...cells]) =>
+      cells.flatMap((cell, i): TextTree[] => {
+        const time = cell.find(isTime);
+        if (!time) return [];
+        const rest = cell.filter((line) => line !== time);
+        const line = `${days[i]} ${time} ${team.join(", ")}`;
+        return [rest.length ? ([line, ...rest] as TextTree) : line];
+      }),
+    ) as TextTree;
   } else if (
     (header?.length ?? 0) > 1 &&
     header!.every(isDay) &&
@@ -394,6 +420,16 @@ const parseInstructors = (line: string): string[] | null => {
   // "Forskellige instruktører", but not a heading like "Vores andre
   // instruktører"
   const isVarious = /^(?:forskellige|skiftende)\s+instruktører$/i.test(line);
+  // Names before a shared title: "Henrik Sensei", "Phu & Flemming Senpai"
+  const titledAfter =
+    /^(\p{Lu}[\p{L}-]*(?:\s*(?:&|,|og)\s*\p{Lu}[\p{L}-]*)*)\s+(sensei|senpai|senpei|sempai|shihan|hanshi|kyoshi|renshi)$/iu.exec(
+      line,
+    );
+  if (titledAfter) {
+    return titledAfter[1]
+      .split(/\s*(?:&|,|\bog\b)\s*/)
+      .map((name) => `${name} ${titledAfter[2]}`);
+  }
   if (!labeled && !isTitled && !isVarious) {
     return null;
   }
@@ -956,7 +992,9 @@ export function getAgeAndRankFromClassName(
     .trim()
     .replace("kyu junior", "mon")
     // "6-16 year old", "16+ years old"
-    .replace(/\b(?:years?|yrs?)(?: old)?\b/gi, "år");
+    .replace(/\b(?:years?|yrs?)(?: old)?\b/gi, "år")
+    // A team's number isn't an age or a grade: "Hold 10, Begyndere 6–7 år"
+    .replace(/\bhold\s*\d+\b/gi, "hold");
   // Kids' kyu grades are mon grades: "Børn 5 - 4kyu-2kyu"
   if (
     monGrades &&

@@ -322,6 +322,8 @@ export const eventsSources = (
       websiteUrl: "https://www.hokuto.dk/",
       calendarUrl: "https://www.hokuto-kai.dk/kalender",
       classesUrl: "https://www.hokuto.dk/#hold",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://www.hokuto.dk/", now),
     },
     {
       sourceId: "nippon-karate-do-kai",

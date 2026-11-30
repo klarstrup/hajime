@@ -3841,6 +3841,120 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle hokuto.dk HTML structure", async () => {
+    // Teams down the side, weekdays across the top, a time and instructor in
+    // each cell
+    const parsedSchedules = renderClasses(
+      fixture("hokuto.dk.html"),
+      new Date("2026-11-30T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Hold 10, Begyndere 6–7 år",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T15:30:00.000Z"),
+        nextEnd: new Date("2026-11-30T16:30:00.000Z"),
+        ageRange: { min: 6, max: 7 },
+        type: null,
+        rankRange: { min: null, max: null },
+        instructors: ["Phu Senpai", "Flemming Senpai"],
+      },
+      {
+        className: "Hold 1, Øvede 18+",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T16:45:00.000Z"),
+        nextEnd: new Date("2026-11-30T18:30:00.000Z"),
+        ageRange: { min: 18, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+        instructors: ["Henrik Sensei"],
+      },
+      {
+        className: "Hold 9, Begyndere 8–17 år",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T15:30:00.000Z"),
+        nextEnd: new Date("2026-12-01T16:30:00.000Z"),
+        ageRange: { min: 8, max: 17 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+        instructors: ["Michael Senpai"],
+      },
+      {
+        className: "Hold 8, Øvede 8–17 år",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T15:30:00.000Z"),
+        nextEnd: new Date("2026-12-01T16:30:00.000Z"),
+        ageRange: { min: 8, max: 17 },
+        type: null,
+        rankRange: { min: -10, max: null },
+        instructors: ["Josefine Senpai"],
+      },
+      {
+        className: "Hold 2, Begyndere 18+",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T15:30:00.000Z"),
+        nextEnd: new Date("2026-12-01T16:30:00.000Z"),
+        ageRange: { min: 18, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+        instructors: ["Flemming Senpai"],
+      },
+      {
+        className: "Hold 1, Øvede 18+",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:45:00.000Z"),
+        nextEnd: new Date("2026-12-01T18:30:00.000Z"),
+        ageRange: { min: 18, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+        instructors: ["Phu Senpai"],
+      },
+      {
+        className: "Hold 9, Begyndere 8–17 år",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T15:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T16:30:00.000Z"),
+        ageRange: { min: 8, max: 17 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+        instructors: ["Michael Senpai"],
+      },
+      {
+        className: "Hold 8, Øvede 8–17 år",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T15:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T16:30:00.000Z"),
+        ageRange: { min: 8, max: 17 },
+        type: null,
+        rankRange: { min: -10, max: null },
+        instructors: ["Josefine Senpai"],
+      },
+      {
+        className: "Hold 2, Begyndere 18+",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T15:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T16:30:00.000Z"),
+        ageRange: { min: 18, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+        instructors: ["Flemming Senpai"],
+      },
+      {
+        className: "Hold 1, Øvede 18+",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:45:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:15:00.000Z"),
+        ageRange: { min: 18, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+        instructors: ["Claus Senpai"],
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),
@@ -4711,6 +4825,10 @@ describe("getAgeAndRankFromClassName", () => {
     "Børn, over 5 kyu": {
       rankRange: { min: -15, max: -11 },
       ageRange: { min: null, max: null },
+    },
+    "Hold 10, Begyndere 6–7 år": {
+      rankRange: { min: null, max: null },
+      ageRange: { min: 6, max: 7 },
     },
     "Sortbælter, 2. dan og op": {
       rankRange: { min: 1, max: null },
