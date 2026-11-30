@@ -529,9 +529,17 @@ function readLine(entry: string, now: Date) {
   // Text after the time as its own sentence names the instructors:
   // "kl. 18.30 - 20.00. Senpai Leif / Ulrik"
   const timeEnd = timeMatch ? timeMatch.index + timeMatch[0].length : -1;
-  const trailing = timeRange
+  const afterStop = timeRange
     ? /^\.\s+(\S.*)$/.exec(item.slice(timeEnd))?.[1]
     : undefined;
+  // …unless it's what the class is: "Kl. 16.45 – 17.45. Begynder 10-8 kyu
+  // (Dojo 2)"
+  const trailing =
+    afterStop &&
+    (parseInstructors(afterStop) ||
+      !/\d|\(|begynd|øve|\bnye\b|\balle\b|\bkyu\b|\bdan\b/i.test(afterStop))
+      ? afterStop
+      : undefined;
   let line = trailing ? item.slice(0, timeEnd) : item;
 
   // A venue ("… @Bokselokalet, Nørrebrohallen", or "@Rört" on its own)
@@ -592,6 +600,9 @@ function readLine(entry: string, now: Date) {
     // "Børn fra 17.15 -18.15" -> "Børn fra"
     .replace(/(?:[\s:,.–/&-]|\b(?:og|samt|hver|træner|på|om|i|fra)\b)+$/i, "")
     .trim()
+    // The room: "Begynder (Dojo 2)"
+    .replace(/\s*\((?:dojo|sal|hal(?:len)?)\s*\d*\)/gi, "")
+    .trim()
     // A name in brackets after a time: "Lørdag: 10:00 - 11:00 (kamptræning)"
     .replace(/^\((\p{L}+)\)$/u, "$1");
   // A name after the schedule and a colon is a name, not what's left of a
@@ -628,6 +639,9 @@ function readLine(entry: string, now: Date) {
         ? lineAge
         : undefined,
     labeledAge: /^alder\b/i.test(item),
+    // The name came after the time and a full stop, giving the level of the
+    // team named above: "Kl. 16.00 – 16.45. Begynder (Dojo 2)"
+    levelAfterTime: !!afterStop && !trailing,
   };
 }
 
@@ -745,6 +759,9 @@ export function parseClassesSchedulesTree(
     let justAdded: ParsedClass[] = [];
     // Whether this node has named a class itself, or only inherited one
     let namedHere = false;
+    // A team named on its own line, which times naming their level qualify:
+    // "Mini karate 5 – 7 år" > "Kl. 16.00 – 16.45. Begynder (Dojo 2)"
+    let team: { name: string; weekdays?: Weekday[] } | undefined;
     // A name set in this node that no class has used yet
     let nameUnused = false;
     // "Alder: …" and instructor lines in this node also apply beside it
@@ -814,6 +831,15 @@ export function parseClassesSchedulesTree(
           inherited.className && inherited.classNameWeekdays === data.weekdays
             ? `${inherited.className}, ${line.name}`
             : line.name;
+        if (!line.timeRange) {
+          team = { name: data.className!, weekdays: data.weekdays };
+        } else if (
+          line.levelAfterTime &&
+          team &&
+          team.weekdays === data.weekdays
+        ) {
+          data.className = `${team.name}, ${line.name}`;
+        }
         data.classNameWeekdays = data.weekdays;
         namedHere = true;
         nameUnused = true;
@@ -864,6 +890,9 @@ export function parseClassesSchedulesTree(
 
       if (line.timeRange) data.timeRange = undefined;
       if (named) data.className = undefined;
+      // A team whose own times came without a level isn't one to qualify:
+      // ["Børnehold", "16-17", "Voksne 17-18"]
+      if (!named) team = undefined;
       nameUnused = false;
       classes.push(...justAdded);
     }

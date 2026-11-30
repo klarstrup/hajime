@@ -343,6 +343,8 @@ export const eventsSources = (
       federation: ["jka"],
       calendarUrl: "https://www.karate-akademi.dk/kalender/",
       classesUrl: "https://www.karate-akademi.dk/traeningstider/",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://www.karate-akademi.dk/traeningstider/", now),
     },
     {
       sourceId: "helsingor-karate-do-kai",
