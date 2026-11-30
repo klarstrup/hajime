@@ -3002,6 +3002,54 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle juelsmindekarate.dk HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("juelsmindekarate.dk.html"),
+      new Date("2026-11-30T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "10 – 7. kyu (hvid, gul, orange og grøn)",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T17:00:00.000Z"),
+        nextEnd: new Date("2026-11-30T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10, max: -7 },
+      },
+      {
+        className: "6. kyu – Dan (violet, brun og sort bælter)",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T17:45:00.000Z"),
+        nextEnd: new Date("2026-11-30T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -6, max: null },
+      },
+      {
+        className: "10 – 7. kyu (hvid, gul, orange og grøn)",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10, max: -7 },
+      },
+      {
+        className: "6. kyu – Dan (violet, brun og sort bælter)",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T17:45:00.000Z"),
+        nextEnd: new Date("2026-12-03T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -6, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("sportskarate.dk-teamoverviewplan.html"),

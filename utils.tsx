@@ -397,6 +397,8 @@ export function parseClassesSchedulesTree(
   const isGenericHeading = (text: string) =>
     text
       .toLowerCase()
+      // "Træningstider gældende fra 2/9-2019"
+      .replace(/\s+(?:gældende\s+)?(?:fra|pr\.?|per)\s+\d[\d/.\-\s]*$/, "")
       .split(/\s*[/&]\s*|\s+(?:og|and)\s+/)
       .every((part) => genericHeadings.has(part));
 

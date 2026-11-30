@@ -53,6 +53,13 @@ export const dkarfSources = [
     type: "club",
     federation: ["skif", "dkarf", "dif"],
     classesUrl: "https://www.juelsmindekarate.dk/traeningstider/",
+    // The times have been "gældende fra 2/9-2019" for years
+    async *loadClasses({ now }: { now: Date }) {
+      yield* await fetchClasses(
+        "https://www.juelsmindekarate.dk/traeningstider/",
+        now,
+      );
+    },
   },
   {
     sourceId: "itosu-kai-karate-dragor",
