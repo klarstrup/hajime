@@ -409,6 +409,7 @@ export const eventsSources = (
       type: "club",
       federation: ["skif", "dkarf"],
       websiteUrl: "https://skanderborgkarate.dk/",
+      classesUrl: "https://skanderborgkarate.dk/tr%C3%A6ning/#SektionHvorn%C3%A5rTr%C3%A6nerVi",
     },
     {
       sourceId: "neko-ashi-dachi",
