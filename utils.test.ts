@@ -3976,6 +3976,27 @@ describe("getAgeAndRankFromClassName", () => {
       rankRange: { min: -1, max: null },
       ageRange: { min: 13, max: null },
     },
+    "1. dan og op": {
+      rankRange: { min: 0, max: null },
+      ageRange: { min: null, max: null },
+    },
+    "Sortbælter 1.-3. dan": {
+      rankRange: { min: 0, max: 2 },
+      ageRange: { min: null, max: null },
+    },
+    "Sortbælter, 2. dan og op": {
+      rankRange: { min: 1, max: null },
+      ageRange: { min: null, max: null },
+    },
+    "Dan-hold": {
+      rankRange: { min: 0, max: null },
+      ageRange: { min: null, max: null },
+    },
+    // Not a dan grade
+    "Jundokan Danmark hold": {
+      rankRange: { min: -10.5, max: null },
+      ageRange: { min: null, max: null },
+    },
     "RIKAI +13 år 3-2-1kyu": {
       rankRange: { min: -3, max: -1 },
       ageRange: { min: 13, max: null },
