@@ -77,18 +77,15 @@ export const eventsSources = (
       federation: ["ogkk"],
       calendarUrl: "http://faxekarate.dk/?page_id=138",
       classesUrl: "http://faxekarate.dk/?page_id=167",
-      async *loadClasses({ now }: { now: Date }) {
-        const classes = await fetchClasses(
-          "http://faxekarate.dk/?page_id=167",
-          now,
-        );
-        // The classes are named by belt colour: "Gul", "GRØN- BLÅ – BRUN"
-        yield* classes.map((c) => ({
-          ...c,
-          rankRange:
-            getRankRangeFromBeltColors(c.className, ogkkRanks) ?? c.rankRange,
-        }));
-      },
+      // The classes are named by belt colour: "Gul", "GRØN- BLÅ – BRUN"
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("http://faxekarate.dk/?page_id=167", now).then((classes) =>
+          classes.map((c) => ({
+            ...c,
+            rankRange:
+              getRankRangeFromBeltColors(c.className, ogkkRanks) ?? c.rankRange,
+          })),
+        ),
     },
     {
       sourceId: "broderup-karate-klub",
@@ -321,12 +318,11 @@ export const eventsSources = (
       loadEvents: (loadParams: LoadParams) =>
         fetchKlubModul("https://xn--hillerdkarate-gnb.dk/cms", loadParams),
       classesUrl: "https://xn--hillerdkarate-gnb.dk/cms/TeamOverviewplan.aspx",
-      async *loadClasses({ now }: { now: Date }) {
-        yield* await fetchClasses(
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses(
           "https://xn--hillerdkarate-gnb.dk/cms/TeamOverviewplan.aspx",
           now,
-        );
-      },
+        ),
     },
     {
       sourceId: "odense-karate-do-ichiro-jka",
@@ -337,14 +333,12 @@ export const eventsSources = (
       websiteUrl: "https://www.odensesportscentrum.dk/klubber/karate",
       classesUrl:
         "https://www.odensesportscentrum.dk/klubber/karate#prov-gratis",
-      async *loadClasses({ now }: { now: Date }) {
-        const $ = await fetch$(
-          "https://www.odensesportscentrum.dk/klubber/karate",
-        );
-        // The rest of the page is the sports centre's opening hours; the
-        // timetable is repeated for each breakpoint
-        yield* renderClasses($(".traeningstider-section").first(), now);
-      },
+      // The rest of the page is the sports centre's opening hours; the
+      // timetable is repeated for each breakpoint
+      loadClasses: ({ now }: { now: Date }) =>
+        fetch$("https://www.odensesportscentrum.dk/klubber/karate").then(($) =>
+          renderClasses($(".traeningstider-section").first(), now),
+        ),
     },
     {
       sourceId: "mujin-kai-shotokan-karate-do-kai",
@@ -455,12 +449,11 @@ export const eventsSources = (
       federation: ["dao", "dgi"],
       classesUrl:
         "https://www.ak-kbh.dk/klub/ashihara-karate-kobenhavn/sider/holdplan",
-      async *loadClasses({ now }: { now: Date }) {
-        yield* await fetchClasses(
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses(
           "https://www.ak-kbh.dk/klub/ashihara-karate-kobenhavn/sider/holdplan",
           now,
-        );
-      },
+        ),
       calendarUrl:
         "https://www.ak-kbh.dk/klub/ashihara-karate-kobenhavn/sider/aktiviteter",
       loadEvents: (loadParams: LoadParams) =>
@@ -495,12 +488,8 @@ export const eventsSources = (
       websiteUrl: "https://aarhus.ashihara.dk/",
       calendarUrl: "https://aarhus.ashihara.dk/kalender/",
       classesUrl: "https://aarhus.ashihara.dk/traening-og-hold/",
-      loadClasses: async function* ({ now }: { now: Date }) {
-        yield* await fetchClasses(
-          "https://aarhus.ashihara.dk/traening-og-hold/",
-          now,
-        );
-      },
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://aarhus.ashihara.dk/traening-og-hold/", now),
     },
     {
       sourceId: "ashihara-karate-frederiksberg",
@@ -513,12 +502,8 @@ export const eventsSources = (
       calendarUrl:
         "https://ashiharafrederiksberg.klub-modul.dk/cms/Activity.aspx",
       classesUrl: "https://www.ashihara-frederiksberg.dk/tr%C3%A6ning",
-      loadClasses: async function* ({ now }: { now: Date }) {
-        yield* await fetchClasses(
-          "https://www.ashihara-frederiksberg.dk/tr%C3%A6ning",
-          now,
-        );
-      },
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://www.ashihara-frederiksberg.dk/tr%C3%A6ning", now),
     },
     {
       sourceId: "ashihara-karate-grenaa",
@@ -536,12 +521,11 @@ export const eventsSources = (
       federation: ["dao"],
       websiteUrl: "http://randerskarateskole.dk/",
       classesUrl: "http://randerskarateskole.dk/om-rks/traeningstider/",
-      loadClasses: async function* ({ now }: { now: Date }) {
-        yield* await fetchClasses(
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses(
           "http://randerskarateskole.dk/om-rks/traeningstider/",
           now,
-        );
-      },
+        ),
     },
     {
       sourceId: "viborg-kampsport",

@@ -15,9 +15,8 @@ export const iogkfSources = [
     type: "club",
     federation: ["iogkf"],
     classesUrl: "https://risskovkarateskole.dk/",
-    async *loadClasses({ now }: { now: Date }) {
-      yield* await fetchClasses("https://risskovkarateskole.dk/", now);
-    },
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://risskovkarateskole.dk/", now),
   },
   {
     sourceId: "sax-karatecenter",
@@ -25,14 +24,11 @@ export const iogkfSources = [
     name: "Sax-Karatecenter",
     federation: ["iogkf", "dif"],
     classesUrl: "https://saxkarate.dk/cms/TeamOverviewList.aspx",
-    async *loadClasses({ now }: { now: Date }) {
-      const classes = await fetchClasses(
-        "https://saxkarate.dk/cms/teamoverviewplan.aspx",
-        now,
-      );
-      // The center also runs boxing fitness, which isn't karate
-      yield* classes.filter((c) => c.className !== "Boksefitness");
-    },
+    // The center also runs boxing fitness, which isn't karate
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://saxkarate.dk/cms/teamoverviewplan.aspx", now).then(
+        (classes) => classes.filter((c) => c.className !== "Boksefitness"),
+      ),
     calendarUrl: "https://saxkarate.dk/cms/Activity.aspx",
     loadEvents: (loadParams: LoadParams) =>
       fetchKlubModul("https://saxkarate.dk/cms/", loadParams),
@@ -46,18 +42,21 @@ export const iogkfSources = [
     classesUrl: "https://jutsu.dk/tider",
     calendarUrl:
       "https://www.holdsport.net/klub/hvidovre-karateskole/sider/kalender",
-    async *loadClasses({ now }: { now: Date }) {
-      const $ = await fetch$("https://jutsu.dk/tider");
-      // The full schedule; the newcomers' summary above it repeats parts of
-      // it under other names
-      const schedule = $("p")
-        .filter((_, el) => $(el).text().includes("ØVRIGE TRÆNINGSTIDER"))
-        .nextAll();
-      // Closed teams ("lukket hold") aren't open to join
-      yield* renderClasses(schedule, now).filter(
-        (c) => !/lukket hold/i.test(c.className) && !/kobudo/i.test(c.className),
-      );
-    },
+    // Only the full schedule after "ØVRIGE TRÆNINGSTIDER"; the newcomers'
+    // summary above it repeats parts of it under other names. Closed teams
+    // ("lukket hold") aren't open to join
+    loadClasses: ({ now }: { now: Date }) =>
+      fetch$("https://jutsu.dk/tider").then(($) =>
+        renderClasses(
+          $("p")
+            .filter((_, el) => $(el).text().includes("ØVRIGE TRÆNINGSTIDER"))
+            .nextAll(),
+          now,
+        ).filter(
+          (c) =>
+            !/lukket hold/i.test(c.className) && !/kobudo/i.test(c.className),
+        ),
+      ),
     loadEvents: (loadParams: LoadParams) =>
       fetchHoldsportEvents(
         { clubId: 20708, contentId: 468935 },

@@ -235,7 +235,8 @@ export const getClasses = async () => {
         (source) =>
           "loadClasses" in source &&
           source.loadClasses &&
-          Array.fromAsync(source.loadClasses({ now }))
+          source
+            .loadClasses({ now })
             .then((classes) =>
               classes.map((c) => ({
                 ...c,

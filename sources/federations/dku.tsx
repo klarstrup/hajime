@@ -44,9 +44,8 @@ export const dkuSources = [
     type: "club",
     federation: ["dku"],
     classesUrl: "https://kakushin.dk/",
-    loadClasses: async function* ({ now }: { now: Date }) {
-      yield* await fetchClasses("https://kakushin.dk/", now);
-    },
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://kakushin.dk/", now),
   },
   {
     sourceId: "ballerup-kyokushin-karate",
@@ -54,12 +53,8 @@ export const dkuSources = [
     type: "club",
     federation: ["dku"],
     classesUrl: "https://www.ballerupkyokushin.dk/programmer",
-    async *loadClasses({ now }: { now: Date }) {
-      yield* await fetchClasses(
-        "https://www.ballerupkyokushin.dk/programmer",
-        now,
-      );
-    },
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.ballerupkyokushin.dk/programmer", now),
   },
   {
     sourceId: "enso-people-karate",
@@ -67,12 +62,8 @@ export const dkuSources = [
     type: "club",
     federation: ["dku"],
     classesUrl: "https://www.ensopeople.org/kopi-af-karate",
-    async *loadClasses({ now }: { now: Date }) {
-      yield* await fetchClasses(
-        "https://www.ensopeople.org/kopi-af-karate",
-        now,
-      );
-    },
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.ensopeople.org/kopi-af-karate", now),
   },
   {
     sourceId: "kyokushin-karate-billund",
@@ -81,12 +72,11 @@ export const dkuSources = [
     federation: ["dku"],
     classesUrl:
       "https://www.billund-if.dk/afdeling_karate/dk/schedule-location/",
-    async *loadClasses({ now }: { now: Date }) {
-      yield* await fetchClasses(
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses(
         "https://www.billund-if.dk/afdeling_karate/dk/schedule-location/",
         now,
-      );
-    },
+      ),
   },
   {
     sourceId: "graasten-karate-klub",
@@ -94,12 +84,8 @@ export const dkuSources = [
     type: "club",
     federation: ["dku"],
     classesUrl: "https://www.graastenkarateklub.dk/priser/",
-    async *loadClasses({ now }: { now: Date }) {
-      yield* await fetchClasses(
-        "https://www.graastenkarateklub.dk/priser/",
-        now,
-      );
-    },
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.graastenkarateklub.dk/priser/", now),
     calendarUrl: "https://www.graastenkarateklub.dk/kalender/",
   },
   {
@@ -108,12 +94,8 @@ export const dkuSources = [
     type: "club",
     federation: ["dku"],
     classesUrl: "https://www.aabenraakarateklub.dk/traeningstider/",
-    async *loadClasses({ now }: { now: Date }) {
-      yield* await fetchClasses(
-        "https://www.aabenraakarateklub.dk/traeningstider/",
-        now,
-      );
-    },
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.aabenraakarateklub.dk/traeningstider/", now),
     calendarUrl: "https://www.aabenraakarateklub.dk/aktiviteter/",
   },
   {
@@ -122,13 +104,10 @@ export const dkuSources = [
     type: "club",
     federation: ["dku"],
     classesUrl: "https://aarhusshinkyokushinkarate.dk/?page_id=1361",
-    async *loadClasses({ now }: { now: Date }) {
-      yield* await fetchClasses(
-        "https://aarhusshinkyokushinkarate.dk/?page_id=1361",
-        now,
-        { className: "Træning" },
-      );
-    },
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://aarhusshinkyokushinkarate.dk/?page_id=1361", now, {
+        className: "Træning",
+      }),
   },
   {
     sourceId: "middelfart-karate-klub",
@@ -136,12 +115,8 @@ export const dkuSources = [
     type: "club",
     federation: ["dku"],
     classesUrl: "https://middelfartkarate.dk/traeningstider/",
-    async *loadClasses({ now }: { now: Date }) {
-      yield* await fetchClasses(
-        "https://middelfartkarate.dk/traeningstider/",
-        now,
-      );
-    },
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://middelfartkarate.dk/traeningstider/", now),
     calendarUrl: "https://middelfartkarate.dk/events/",
     // loadEvents: should be trivial
   },
@@ -151,9 +126,8 @@ export const dkuSources = [
     type: "club",
     federation: ["dku"],
     classesUrl: "https://svendborg-karateskole.dk/#tider",
-    async *loadClasses({ now }: { now: Date }) {
-      yield* await fetchClasses("https://svendborg-karateskole.dk/", now);
-    },
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://svendborg-karateskole.dk/", now),
   },
   {
     sourceId: "karateklubben-kenzoku",
@@ -167,9 +141,8 @@ export const dkuSources = [
         "https://calendar.google.com/calendar/ical/b418b06beb19586d457e0914c5faa192e5823a33120645206a58c61c8bac1565%40group.calendar.google.com/public/basic.ics",
       ),
     classesUrl: "https://kenzoku-karate.dk/hold",
-    async *loadClasses({ now }: { now: Date }) {
-      yield* await fetchClasses("https://kenzoku-karate.dk/hold", now);
-    },
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://kenzoku-karate.dk/hold", now),
   },
   {
     sourceId: "roskilde-karate-klub-facebook",
@@ -198,12 +171,8 @@ export const dkuSources = [
         "https://calendar.google.com/calendar/ical/ph0n9gra71t3a81ksfjkhts7mc%40group.calendar.google.com/public/basic.ics",
       ),
     classesUrl: "https://roskildekarateklub.dk/hold-priser",
-    async *loadClasses({ now }: { now: Date }) {
-      yield* await fetchClasses(
-        "https://roskildekarateklub.dk/hold-priser",
-        now,
-      );
-    },
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://roskildekarateklub.dk/hold-priser", now),
   },
   {
     sourceId: "farum-kyokushin",
@@ -236,12 +205,8 @@ export const dkuSources = [
         .toArray();
     },
     classesUrl: "https://farumkyokushin.dk/traeningstider/",
-    async *loadClasses({ now }: { now: Date }) {
-      yield* await fetchClasses(
-        "https://farumkyokushin.dk/traeningstider/",
-        now,
-      );
-    },
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://farumkyokushin.dk/traeningstider/", now),
   },
   {
     sourceId: "karateklubben-kyokushinkai-kobenhavn",
@@ -253,17 +218,15 @@ export const dkuSources = [
     classesUrl: "https://karateklub.com/traening-og-hold",
     // The public page shows the kids' times as an image; Klubmodul's team
     // plan has them all as text
-    async *loadClasses({ now }: { now: Date }) {
-      const classes = await fetchClasses(
+    // Tuesday is one Kamphold for everyone; the junior and adult teams are
+    // listed that day only to show they can train too
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses(
         "https://karateklub.com/cms/teamoverviewplan.aspx",
         now,
-      );
-      // Tuesday is one Kamphold for everyone; the junior and adult teams are
-      // listed that day only to show they can train too
-      yield* classes.filter(
-        (c) => c.weekday !== "TU" || c.className === "Kamphold",
-      );
-    },
+      ).then((classes) =>
+        classes.filter((c) => c.weekday !== "TU" || c.className === "Kamphold"),
+      ),
     loadEvents: (loadParams: LoadParams) =>
       fetchKlubModul("https://karateklub.com/cms/", loadParams),
   },
@@ -315,12 +278,8 @@ export const dkuSources = [
       return shinryokudanEvents;
     },
     classesUrl: "https://www.nansensgadekarate.dk/traeningstider",
-    async *loadClasses({ now }: { now: Date }) {
-      yield* await fetchClasses(
-        "https://www.nansensgadekarate.dk/traeningstider",
-        now,
-      );
-    },
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.nansensgadekarate.dk/traeningstider", now),
   },
   {
     sourceId: "frederiksberg-karateskole",
@@ -328,11 +287,10 @@ export const dkuSources = [
     type: "club",
     federation: ["dku"],
     classesUrl: "https://www.frederiksbergkarateskole.dk/tr%C3%A6ningstider-0",
-    async *loadClasses({ now }: { now: Date }) {
-      yield* await fetchClasses(
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses(
         "https://www.frederiksbergkarateskole.dk/tr%C3%A6ningstider",
         now,
-      );
-    },
+      ),
   },
 ] as const;

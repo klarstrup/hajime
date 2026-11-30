@@ -54,12 +54,8 @@ export const dkarfSources = [
     federation: ["skif", "dkarf", "dif"],
     classesUrl: "https://www.juelsmindekarate.dk/traeningstider/",
     // The times have been "gældende fra 2/9-2019" for years
-    async *loadClasses({ now }: { now: Date }) {
-      yield* await fetchClasses(
-        "https://www.juelsmindekarate.dk/traeningstider/",
-        now,
-      );
-    },
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.juelsmindekarate.dk/traeningstider/", now),
   },
   {
     sourceId: "itosu-kai-karate-dragor",
@@ -223,14 +219,14 @@ export const dkarfSources = [
     type: "club",
     federation: ["dkarf"],
     classesUrl: "https://sportskarate.dk/cms/TeamOverviewplan.aspx#schematic",
-    async *loadClasses({ now }: { now: Date }) {
-      const classes = await fetchClasses(
+    // Trial bookings ("Prøvetræning") run alongside the regular classes
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses(
         "https://sportskarate.dk/cms/TeamOverviewplan.aspx",
         now,
-      );
-      // Trial bookings ("Prøvetræning") run alongside the regular classes
-      yield* classes.filter((c) => c.className !== "Prøvetræning");
-    },
+      ).then((classes) =>
+        classes.filter((c) => c.className !== "Prøvetræning"),
+      ),
     calendarUrl: "https://sportskarate.dk/cms/Activity.aspx",
     loadEvents: (loadParams: LoadParams) =>
       fetchKlubModul("https://sportskarate.dk/cms/", loadParams).then(
@@ -346,18 +342,18 @@ export const dkarfSources = [
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://kalundborgkarate.mento.club/", loadParams),
     classesUrl: "https://kalundborgkarate.mento.club/hold-tidersted",
-    async *loadClasses({ now }: { now: Date }) {
-      const classes = await fetchClasses(
+    // Grades given as belt colours: "Hvid-grøn bælter", "Brun/Sort-bælter"
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses(
         "https://kalundborgkarate.mento.club/hold-tidersted",
         now,
-      );
-      // Grades given as belt colours: "Hvid-grøn bælter", "Brun/Sort-bælter"
-      yield* classes.map((c) => ({
-        ...c,
-        rankRange:
-          getRankRangeFromBeltColors(c.className, skifRanks) ?? c.rankRange,
-      }));
-    },
+      ).then((classes) =>
+        classes.map((c) => ({
+          ...c,
+          rankRange:
+            getRankRangeFromBeltColors(c.className, skifRanks) ?? c.rankRange,
+        })),
+      ),
   },
   {
     sourceId: "halsnaes-karate-do",
@@ -440,12 +436,11 @@ export const dkarfSources = [
     federation: ["dkarf"],
     classesUrl:
       "https://gladsaxekarateklub.dk/cms/TeamOverviewpreview.aspx#schematic",
-    async *loadClasses({ now }: { now: Date }) {
-      yield* await fetchClasses(
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses(
         "https://gladsaxekarateklub.dk/cms/teamoverviewplan.aspx",
         now,
-      );
-    },
+      ),
     calendarUrl: "https://gladsaxekarateklub.dk/cms/Activity.aspx",
     loadEvents: (loadParams: LoadParams) =>
       fetchKlubModul("https://gladsaxekarateklub.dk/cms/", loadParams).then(
@@ -508,12 +503,8 @@ export const dkarfSources = [
     federation: ["gkif", "dkarf"],
     calendarUrl: "https://www.egedalkarate.dk/calendar.asp",
     classesUrl: "https://www.egedalkarate.dk/side.asp?ID=34201",
-    async *loadClasses({ now }: { now: Date }) {
-      yield* await fetchClasses(
-        "https://www.egedalkarate.dk/side.asp?ID=34201",
-        now,
-      );
-    },
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.egedalkarate.dk/side.asp?ID=34201", now),
     // TODO: loadEvents: build KlubNet support  https://www.intra-kom.dk/klubnet/klubnetinfo.asp
   },
   {
@@ -524,8 +515,7 @@ export const dkarfSources = [
     federation: ["hdki", "dkarf"],
     websiteUrl: "https://odder-karate.dk/",
     classesUrl: "https://odder-karate.dk/traening/",
-    async *loadClasses({ now }: { now: Date }) {
-      yield* await fetchClasses("https://odder-karate.dk/traening/", now);
-    },
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://odder-karate.dk/traening/", now),
   },
 ] as const;
