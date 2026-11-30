@@ -3773,6 +3773,74 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle hongkarate.dk HTML structure", async () => {
+    // Weekdays across the top, each cell a class with its grades and time
+    const parsedSchedules = renderClasses(
+      fixture("hongkarate.dk.html"),
+      new Date("2026-11-30T00:30:00.000Z"),
+      { monGrades: false },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Børn (fra ca. 5 år) og evt. forældre, åben for alle grader",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T16:00:00.000Z"),
+        nextEnd: new Date("2026-11-30T17:00:00.000Z"),
+        ageRange: { min: 5, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børn (fra ca. 5 år) og evt. forældre, fra 8.kyu og opefter",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T17:00:00.000Z"),
+        nextEnd: new Date("2026-11-30T18:00:00.000Z"),
+        ageRange: { min: 5, max: null },
+        type: null,
+        rankRange: { min: -8, max: null },
+      },
+      {
+        className: "Unge/voksne, åben for alle grader",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T18:00:00.000Z"),
+        nextEnd: new Date("2026-11-30T19:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børn (fra ca. 5 år) og evt. forældre, åben for alle grader",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:00:00.000Z"),
+        ageRange: { min: 5, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børn (fra ca. 5 år) og evt. forældre, fra 8.kyu og opefter",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:00:00.000Z"),
+        ageRange: { min: 5, max: null },
+        type: null,
+        rankRange: { min: -8, max: null },
+      },
+      {
+        className: "Unge/voksne, åben for alle grader",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T18:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T19:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),

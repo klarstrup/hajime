@@ -161,29 +161,61 @@ function getHiddenNodes(node: AnyNode) {
   return hidden;
 }
 
-// A timetable grid, with weekdays across the top, times down the side and a
-// class in each filled cell, as one line per class: "Tirsdag 16.00-17:00
-// Børn, begynder". Not with merged cells, which can't be lined up
+// A timetable grid with weekdays across the top, as one line per class:
+// - with times down the side and a class in each filled cell: "Tirsdag
+//   16.00-17:00 Børn, begynder"
+// - or with each cell giving a class and its time: "Mandag kl. 17:00 - 18:00
+//   Børn (fra ca. 5 år), åben for alle grader"
+// Not with merged cells, which can't be lined up
 function weekdayGrid(node: AnyNode): TextTree | null {
   if (node.type !== "tag" || node.tagName !== "table") return null;
   const $ = cheerio.load(node);
   if ($("[rowspan], [colspan]").length) return null;
-  const cellText = (cell: AnyNode) =>
-    $(cell).text().replace(/\s+/g, " ").trim();
+  // A cell's lines, split on <br>
+  const cellLines = (cell: AnyNode) =>
+    cheerio
+      .load(($(cell).html() ?? "").replace(/<br\s*\/?>/gi, "\n"))
+      .text()
+      .split("\n")
+      .map((line) => line.replace(/\s+/g, " ").trim())
+      .filter(Boolean);
   const [header, ...rows] = $("tr")
     .toArray()
-    .map((row) => $(row).children("td, th").toArray().map(cellText));
-  const days = header?.slice(1) ?? [];
+    .map((row) => $(row).children("td, th").toArray().map(cellLines));
+  const isDay = (cell: string[] | undefined) =>
+    cell?.length === 1 && danishWeekDayRE.test(cell[0]);
+  const isTime = (line: string) => timeRangeRE.test(line);
+
+  let lines: string[] = [];
   if (
-    days.length < 2 ||
-    !days.every((day) => danishWeekDayRE.test(day)) ||
-    !rows.every(([time]) => timeRangeRE.test(time ?? ""))
+    (header?.length ?? 0) > 2 &&
+    header!.slice(1).every(isDay) &&
+    rows.every(([time]) => time?.length === 1 && isTime(time[0]))
   ) {
-    return null;
+    const days = header!.slice(1).map(([day]) => day);
+    lines = rows.flatMap(([[time], ...cells]) =>
+      cells.flatMap((cell, i) =>
+        cell.length ? [`${days[i]} ${time} ${cell.join(" ")}`] : [],
+      ),
+    );
+  } else if (
+    (header?.length ?? 0) > 1 &&
+    header!.every(isDay) &&
+    rows.every((row) => row.every((cell) => !cell.length || cell.some(isTime)))
+  ) {
+    const days = header!.map(([day]) => day);
+    lines = rows.flatMap((row) =>
+      row.flatMap((cell, i) => {
+        const time = cell.find(isTime);
+        if (!time) return [];
+        // A cell is a class, not a sentence, even if it starts lowercase
+        const name = cell.filter((line) => line !== time).join(", ");
+        return [
+          `${days[i]} ${time} ${name.charAt(0).toUpperCase()}${name.slice(1)}`,
+        ];
+      }),
+    );
   }
-  const lines = rows.flatMap(([time, ...cells]) =>
-    cells.flatMap((name, i) => (name ? [`${days[i]} ${time} ${name}`] : [])),
-  );
   return lines.length ? (lines as [string, ...string[]]) : null;
 }
 
@@ -993,7 +1025,7 @@ export function getAgeAndRankFromClassName(
   const minSuffixAge = /([1-9][0-9])\+/i.exec(lClassName)?.[1];
   if (minSuffixAge) ageRange.min = parseInt(minSuffixAge, 10);
   // "+13 år", "fra 15 år", "+12år"
-  const minPrefixAge = /(\+|minimum|fra) ?([1-9][0-9]?) ?år/i.exec(
+  const minPrefixAge = /(\+|minimum|fra) ?(?:ca\. ?)?([1-9][0-9]?) ?år/i.exec(
     lClassName,
   )?.[2];
   if (minPrefixAge) ageRange.min = parseInt(minPrefixAge, 10);
@@ -1060,7 +1092,11 @@ export function getAgeAndRankFromClassName(
     rankRange.max = -21;
   }
 
-  if (lClassName.includes("forældre")) {
+  // Parents with their kids, but not "børn og evt. forældre"
+  if (
+    lClassName.includes("forældre") &&
+    !/\bevt\.? forældre/.test(lClassName)
+  ) {
     rankRange.max = -21;
   }
 
@@ -1069,7 +1105,7 @@ export function getAgeAndRankFromClassName(
 
   // "Min. 6. kyu", "Min. 6 Kyu", "over 5 kyu"
   const minPrefixedKyuMatch =
-    /(minimum|min\.|fra|over).*(10|[1-9])\.? kyu/i.exec(lClassName)?.[2];
+    /(minimum|min\.|fra|over).*(10|[1-9])\.? ?kyu/i.exec(lClassName)?.[2];
   if (minPrefixedKyuMatch) rankRange.min = -parseInt(minPrefixedKyuMatch, 10);
   const minSuffixedKyuMatch = /(\d+)\.? ?kyu ?[-+|og op]/i.exec(
     lClassName,

@@ -403,6 +403,8 @@ export const dkarfSources = [
     type: "club",
     federation: ["gkif", "dkarf", "dif", "dgi", "dai"],
     classesUrl: "https://www.hongkarate.dk/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.hongkarate.dk/", now, { monGrades: false }),
   },
   {
     sourceId: "glostrup-karate-klub-yujo-kai",
