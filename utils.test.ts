@@ -4034,6 +4034,64 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle helsingorkarate.dk HTML structure", async () => {
+    // Hold 1 is "midlertidigt lukket", so it's left out
+    const parsedSchedules = renderClasses(
+      fixture("helsingorkarate.dk.html"),
+      new Date("2026-11-30T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Hold 3. Voksne, alle niveauer",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T17:00:00.000Z"),
+        nextEnd: new Date("2026-11-30T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Hold 2. Børn/unge 9 år og op, alle niveauer",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:00:00.000Z"),
+        ageRange: { min: 9, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Hold 3. Voksne, alle niveauer",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Hold 2. Børn/unge 9 år og op, alle niveauer",
+        weekday: "FR",
+        nextStart: new Date("2026-12-04T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-04T17:00:00.000Z"),
+        ageRange: { min: 9, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Hold 3. Voksne, alle niveauer",
+        weekday: "FR",
+        nextStart: new Date("2026-12-04T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-04T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),

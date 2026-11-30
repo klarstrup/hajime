@@ -458,8 +458,9 @@ const isLabel = (line: string) => {
   );
 };
 // Several sentences, or very long: a note, not schedule data
+// (a full stop after a number numbers something: "Hold 1. Lille børnehold")
 const isProse = (line: string) =>
-  line.length > 120 || /[.!?]\s+[A-ZÆØÅ]/.test(line);
+  line.length > 120 || /(?<!\b\d+)[.!?]\s+[A-ZÆØÅ]/.test(line);
 // A single descriptive sentence: "Vi fokuserer særligt på kata."
 const isSentence = (line: string) =>
   /[a-zæøå]\.$/i.test(line) &&
@@ -534,7 +535,11 @@ function readLine(entry: string, now: Date) {
   // A venue ("… @Bokselokalet, Nørrebrohallen", or "@Rört" on its own)
   // isn't part of the class
   line = line.replace(/(?:^|\s)@\S.*$/, "").trim();
-  if (!line) return { team, ignored: true };
+  // A class that isn't running: "Mandag kl. 17:00 til 18:00 – midlertidigt
+  // lukket"
+  if (!line || /\bmidlertidigt lukket\b|\baflyst\b/i.test(line)) {
+    return { team, ignored: true };
+  }
 
   // A sentence after a class's time and name is a note about it:
   // "11:00 – 12.00 Karate, Voksen – alle grader Der er et voksenhold …."
@@ -1069,7 +1074,7 @@ export function getAgeAndRankFromClassName(
   )?.[2];
   if (minPrefixAge) ageRange.min = parseInt(minPrefixAge, 10);
   // "15 år og op", "15 år og opefter"
-  const minSuffixWordAge = /([1-9][0-9]) år og op/i.exec(lClassName)?.[1];
+  const minSuffixWordAge = /([1-9][0-9]?) år og op/i.exec(lClassName)?.[1];
   if (minSuffixWordAge) ageRange.min = parseInt(minSuffixWordAge, 10);
   const maxAgeMatch = /til og med ([1-9][0-9]) år/i.exec(lClassName)?.[1];
   if (maxAgeMatch) ageRange.max = parseInt(maxAgeMatch, 10);

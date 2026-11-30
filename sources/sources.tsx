@@ -313,6 +313,9 @@ export const eventsSources = (
       federation: ["jka", "dkarf"],
       websiteUrl: "https://www.helsingorkarate.dk/",
       calendarUrl: "https://www.helsingorkarate.dk/kalender",
+      classesUrl: "https://www.helsingorkarate.dk/tr%C3%A6ning.html",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://www.helsingorkarate.dk/tr%C3%A6ning.html", now),
     },
     {
       sourceId: "hokuto-kai",
