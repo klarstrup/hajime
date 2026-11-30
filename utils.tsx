@@ -624,7 +624,12 @@ export function parseClassesSchedulesTree(
 
       // "Alder: 10-13 år", "Tid: Mandag kl. 17-18", "Pris: …" - the label
       // itself is never a class name
-      const label = /^([a-zæøå][^\s:]*):/i.exec(line)?.[1];
+      // On its own, only a known label is one: "Tid:", but "Voksentræning:"
+      // introduces a class
+      const label = (/^([a-zæøå][^\s:]*):\s*\S/i.exec(line) ??
+        /^((?:tid|tider|tidspunkt|alder|sted|pris|dag|dage|hvornår|hvor|niveau|instruktør|instruktører|underviser|undervisere|træner|trænere)):$/i.exec(
+          line,
+        ))?.[1];
       const isLabeled =
         (!!label && !danishWeekDayRE.test(label)) ||
         // "Alder fra 6 -10 år", without the colon
@@ -685,7 +690,12 @@ export function parseClassesSchedulesTree(
       const isContact = /\S@\S|https?:\/\/|\bwww\.|\btlf\b/i.test(rest);
       // A name line right after an unused name is a subtitle, venue or the
       // like: ["Nybegynder", "Idrætslokale 1", "Mandag kl. 18-19.30"]
-      const isSubtitle = nameUnused && !timeRange;
+      const isSubtitle =
+        nameUnused &&
+        !timeRange &&
+        // Unless it introduces what follows: "Holdplan – Børn og Junior" >
+        // "Karate 6–9 år:" > "Mandag & onsdag kl. 16:30–17:30"
+        !/:$/.test(item);
       if (
         !options.className &&
         rest &&

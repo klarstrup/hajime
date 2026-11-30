@@ -443,6 +443,12 @@ export const eventsSources = (
       federation: ["dao", "dgi"],
       classesUrl:
         "https://www.ak-kbh.dk/klub/ashihara-karate-kobenhavn/sider/holdplan",
+      async *loadClasses({ now }: { now: Date }) {
+        yield* await fetchClasses(
+          "https://www.ak-kbh.dk/klub/ashihara-karate-kobenhavn/sider/holdplan",
+          now,
+        );
+      },
       calendarUrl:
         "https://www.ak-kbh.dk/klub/ashihara-karate-kobenhavn/sider/aktiviteter",
       loadEvents: (loadParams: LoadParams) =>

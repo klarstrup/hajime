@@ -2840,6 +2840,72 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle ak-kbh.dk-holdplan HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("ak-kbh.dk-holdplan.html"),
+      new Date("2026-11-30T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Karate 6–9 år",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T15:30:00.000Z"),
+        nextEnd: new Date("2026-11-30T16:30:00.000Z"),
+        ageRange: { min: 6, max: 9 },
+        type: null,
+        rankRange: { min: null, max: null },
+      },
+      {
+        className: "Karate 10–14 år",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T16:30:00.000Z"),
+        nextEnd: new Date("2026-11-30T17:30:00.000Z"),
+        ageRange: { min: 10, max: 14 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksentræning",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T17:30:00.000Z"),
+        nextEnd: new Date("2026-11-30T18:45:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Karate 6–9 år",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T15:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T16:30:00.000Z"),
+        ageRange: { min: 6, max: 9 },
+        type: null,
+        rankRange: { min: null, max: null },
+      },
+      {
+        className: "Karate 10–14 år",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:30:00.000Z"),
+        ageRange: { min: 10, max: 14 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksentræning",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:45:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("sportskarate.dk-teamoverviewplan.html"),
