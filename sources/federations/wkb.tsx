@@ -5,6 +5,7 @@ export const wkbSources = [
   {
     sourceId: "bs-karate",
     name: "BS Karate",
+    zip: "2400",
     federation: ["wkb"],
     type: "club",
     calendarUrl: "https://bskarate.dk/events/",
@@ -31,6 +32,7 @@ export const wkbSources = [
   {
     sourceId: "odense-kyokushin-karate",
     name: "Odense Kyokushin Karate",
+    zip: "5200",
     type: "club",
     federation: ["wkb"],
     classesUrl: "https://odensekarate.dk/traeningstider/",
@@ -40,6 +42,7 @@ export const wkbSources = [
   {
     sourceId: "roskilde-karate-og-selvforsvar",
     name: "Roskilde Karate og Selvforsvar",
+    zip: "4000",
     type: "club",
     federation: ["wkb"],
     classesUrl: "https://rkos2020.wixsite.com/website/hold",
@@ -54,6 +57,7 @@ export const wkbSources = [
   {
     sourceId: "niva-budoklub",
     name: "Nivå Budoklub",
+    zip: "2990",
     type: "club",
     federation: ["wkb", "dgi"],
     calendarUrl: "https://nbudo.klub-modul.dk/cms/Activity.aspx",
@@ -63,6 +67,7 @@ export const wkbSources = [
   {
     sourceId: "aalborg-kyokushin-karate",
     name: "Aalborg Kyokushin Karate",
+    zip: "9000",
     type: "club",
     federation: ["wkb"],
     websiteUrl: "https://www.facebook.com/AalborgmixedKarate/",

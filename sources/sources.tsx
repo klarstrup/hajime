@@ -36,6 +36,7 @@ export const eventsSources = (
     {
       sourceId: "jundokan-kobenhavn",
       name: "Jundokan København",
+      zip: "2720",
       type: "club",
       federation: ["ogkk", "dkarf"],
       calendarUrl: "https://karatekbh.dk/events/",
@@ -49,6 +50,7 @@ export const eventsSources = (
     {
       sourceId: "praesto-karate-klub",
       name: "Præstø Karate Klub",
+      zip: "4720",
       type: "club",
       federation: ["ogkk"],
       calendarUrl: "https://praestoekarate.dk/beg ivenheder/",
@@ -63,6 +65,7 @@ export const eventsSources = (
     {
       sourceId: "skovbo-karate-klub",
       name: "Skovbo Karate Klub",
+      zip: "4632",
       type: "club",
       federation: ["ogkk"],
       classesUrl: "https://skovbokarate.dk/#hold",
@@ -85,6 +88,7 @@ export const eventsSources = (
     {
       sourceId: "stevns-karate-klub",
       name: "Stevns Karateklub",
+      zip: "4660",
       type: "club",
       federation: ["ogkk"],
       calendarUrl: "https://stevnskarateklub.dk/?page_id=92",
@@ -93,6 +97,7 @@ export const eventsSources = (
     {
       sourceId: "faxe-karate-klub",
       name: "Faxe Karate Klub",
+      zip: "4640",
       type: "club",
       federation: ["ogkk"],
       calendarUrl: "http://faxekarate.dk/?page_id=138",
@@ -110,6 +115,7 @@ export const eventsSources = (
     {
       sourceId: "broderup-karate-klub",
       name: "Brøderup Karate Klub",
+      zip: "4733",
       type: "club",
       federation: ["ogkk"],
       calendarUrl: "https://broederupkarate.dk/index.php/arrangementer/",
@@ -118,6 +124,7 @@ export const eventsSources = (
     {
       sourceId: "vester-hjermitslev-karate-klub",
       name: "Vester Hjermitslev Karate Klub",
+      zip: "9690",
       type: "club",
       federation: ["ogkk"],
       classesUrl: "https://vhjermitslev.dk/idraetsforening/kreaklubben/",
@@ -133,6 +140,7 @@ export const eventsSources = (
     {
       sourceId: "hadsund-karate-skole",
       name: "Hadsund Karate Skole",
+      zip: "9560",
       type: "club",
       federation: ["dao", "dif", "dai"],
       calendarUrl: "https://ashiharahadsund.dk/kalender/",
@@ -155,6 +163,7 @@ export const eventsSources = (
     {
       sourceId: "ashihara-karate-sonderborg",
       name: "Ashihara Karate Sønderborg",
+      zip: "6400",
       type: "club",
       federation: ["dao"],
       classesUrl: "https://www.ashihara-sonderborg.dk/teams",
@@ -178,6 +187,7 @@ export const eventsSources = (
     {
       sourceId: "jeff-speakman-kenpo-5-0-himmerland",
       name: "Jeff Speakman’s Kenpo 5.0 - Himmerland",
+      zip: "9640",
       type: "club",
       federation: ["jsmaf"],
       classesUrl: "https://www.jeffspeakman.dk/2021/05/09/traeningstider/",
@@ -185,6 +195,7 @@ export const eventsSources = (
     {
       sourceId: "amager-karateskole",
       name: "Amager Karateskole",
+      zip: "2300",
       type: "club",
       federation: ["kwo-smo"],
       calendarUrl:
@@ -200,6 +211,7 @@ export const eventsSources = (
     {
       sourceId: "kyokushin-karate-nykobing-sjaelland",
       name: "Kyokushin Karate Nykøbing Sjælland",
+      zip: "4500",
       type: "club",
       federation: ["kwo-smo"],
       classesUrl: "https://kyokushin-karate.dk/cms/TeamOverviewAlt.aspx/",
@@ -207,6 +219,7 @@ export const eventsSources = (
     {
       sourceId: "tst-karate-skole",
       name: "TST Karate Skole",
+      zip: "8381",
       type: "club",
       federation: ["dwk", "dkarf"],
       calendarUrl:
@@ -263,6 +276,7 @@ export const eventsSources = (
     {
       sourceId: "keikokan-karate-kobudo-ryu",
       name: "Keikokan Karate Kobudo Ryu",
+      zip: "2770",
       federation: ["dgi"],
       type: "club",
       calendarUrl:
@@ -409,7 +423,8 @@ export const eventsSources = (
       type: "club",
       federation: ["skif", "dkarf"],
       websiteUrl: "https://skanderborgkarate.dk/",
-      classesUrl: "https://skanderborgkarate.dk/tr%C3%A6ning/#SektionHvorn%C3%A5rTr%C3%A6nerVi",
+      classesUrl:
+        "https://skanderborgkarate.dk/tr%C3%A6ning/#SektionHvorn%C3%A5rTr%C3%A6nerVi",
     },
     {
       sourceId: "neko-ashi-dachi",
@@ -427,6 +442,7 @@ export const eventsSources = (
     {
       sourceId: "karate-do-kyohan",
       name: "Karate-Do Kyohan",
+      zip: "2750",
       type: "club",
       federation: ["skif"],
       websiteUrl: "https://karatedokyohan.dk/",
@@ -453,6 +469,7 @@ export const eventsSources = (
     {
       sourceId: "gilleleje-karate",
       name: "Gilleleje Karate Klub",
+      zip: "3250",
       type: "club",
       federation: ["jks"],
       calendarUrl:
@@ -466,6 +483,7 @@ export const eventsSources = (
     {
       sourceId: "ashihara-karate-kobenhavn",
       name: "Ashihara Karate København",
+      zip: "1620",
       type: "club",
       federation: ["dao", "dgi"],
       classesUrl:

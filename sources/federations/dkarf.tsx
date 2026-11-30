@@ -15,6 +15,7 @@ export const dkarfSources = [
   {
     sourceId: "tokon-hjorring-karate",
     name: "TOKON Hjørring Karate",
+    zip: "9800",
     type: "club",
     federation: ["dkarf"],
     classesUrl: "https://tokon.mento.club/traening/traeningstider", // http://tokon.dk/
@@ -23,6 +24,7 @@ export const dkarfSources = [
   {
     sourceId: "ishoj-karate-klub",
     name: "Ishøj Karate Klub",
+    zip: "2635",
     type: "club",
     federation: ["dkarf"],
     classesUrl: "https://www.ishojkarateklub.dk/side.asp?ID=29822",
@@ -60,6 +62,7 @@ export const dkarfSources = [
   {
     sourceId: "itosu-kai-karate-dragor",
     name: "Itosu-Kai Karate Dragør",
+    zip: "2791",
     type: "club",
     federation: ["dkarf", "dif"],
     classesUrl: "https://itosukaidragoer.dk/hold-traenerplan-og-kontingent",
@@ -80,6 +83,7 @@ export const dkarfSources = [
   {
     sourceId: "bushi-karate-kalender",
     name: "Bushi Karate",
+    zip: "3200",
     type: "club",
     federation: ["jks", "dkarf"],
     calendarUrl: "https://www.bushi.dk/kalender--events/kalender",
@@ -93,6 +97,7 @@ export const dkarfSources = [
   {
     sourceId: "bushi-karate-events",
     name: "Bushi Karate",
+    zip: "3200",
     type: "club",
     federation: ["jks", "dkarf"],
     calendarUrl: "https://www.bushi.dk/kalender--events/events",
@@ -184,7 +189,7 @@ export const dkarfSources = [
   {
     sourceId: "shobu-ippon-denmark",
     name: "Shobu Ippon Denmark",
-    type: "club",
+    type: "federation",
     federation: ["dkarf"],
     calendarUrl: "https://shobuippondanmark.dk/?post_type=tribe_events",
     loadEvents: ({ cotemporality }: LoadParams) =>
@@ -196,6 +201,7 @@ export const dkarfSources = [
     sourceId: "budokan-solrod",
     type: "club",
     name: "Budokan Karate Solrød",
+    zip: "2680",
     federation: ["dkarf", "jka", "dkc"],
     calendarUrl: "https://www.budokan-solrod.dk/events/",
     loadEvents: ({ cotemporality }: LoadParams) =>
@@ -207,6 +213,7 @@ export const dkarfSources = [
     sourceId: "budokan-solrod-mentoclub",
     type: "club",
     name: "Budokan Karate Solrød",
+    zip: "2680",
     federation: ["dkarf", "jka", "dkc"],
     calendarUrl: "https://budokankaratesolroed.mento.club/calendar",
     loadEvents: (loadParams: LoadParams) =>
@@ -256,6 +263,7 @@ export const dkarfSources = [
   {
     sourceId: "gentofte-shotokan-karate-do-kai",
     name: "Gentofte Shotokan Karate-Do Kai",
+    zip: "2920",
     type: "club",
     federation: ["hdki", "dkarf"],
     calendarUrl: "https://gentoftekarate.dk/cms/Activity.aspx",
@@ -267,6 +275,7 @@ export const dkarfSources = [
   {
     sourceId: "osterbro-shotokan-karate",
     name: "Østerbro Shotokan Karate",
+    zip: "2100",
     type: "club",
     federation: ["dkarf", "skif"],
     calendarUrl: "https://www.2100-shotokan.dk/calendar",
@@ -277,6 +286,7 @@ export const dkarfSources = [
   {
     sourceId: "alleroed-karate-dojo",
     name: "Allerød Karate Dojo",
+    zip: "3450",
     type: "club",
     federation: ["skif", "dkarf", "dif"],
     calendarUrl: "https://www.akd.dk/traening/calendar",
@@ -287,6 +297,7 @@ export const dkarfSources = [
   {
     sourceId: "itosu-kai-karate-do-slagelse",
     name: "Itosu-Kai Karate-do Slagelse",
+    zip: "4200",
     type: "club",
     federation: ["dkarf"],
     calendarUrl: "https://slagelsekarate.dk/calendar",
@@ -296,6 +307,7 @@ export const dkarfSources = [
   {
     sourceId: "bosatsu-itosu-kai-karatedo",
     name: "Bosatsu Itosu-kai Karatedo",
+    zip: "2500",
     type: "club",
     federation: ["dkarf"],
     calendarUrl: "https://www.bosatsu.dk/calendar",
@@ -306,6 +318,7 @@ export const dkarfSources = [
   {
     sourceId: "vejle-shotokan-karate-do",
     name: "Vejle Shotokan Karate-Do",
+    zip: "7100",
     type: "club",
     federation: ["dkarf", "skif", "dif"],
     calendarUrl: "https://www.shotokan.dk/calendar",
@@ -316,6 +329,7 @@ export const dkarfSources = [
   {
     sourceId: "vordingborg-karateklub",
     name: "Vordingborg Karateklub",
+    zip: "4760",
     type: "club",
     federation: ["iogkf", "dkarf", "dif"],
     calendarUrl: "https://www.vordingborg-karate.dk/calendar",
@@ -326,6 +340,7 @@ export const dkarfSources = [
   {
     sourceId: "braedstrup-shotokan-karate-klub",
     name: "Brædstrup Shotokan Karate Klub",
+    zip: "8740",
     type: "club",
     federation: ["skif", "dkarf", "dif"],
     calendarUrl: "https://www.braedstrup-shotokan.dk/calendar",
@@ -336,6 +351,7 @@ export const dkarfSources = [
   {
     sourceId: "kalundborg-karateklub-dokan",
     name: "Kalundborg Karateklub Dokan",
+    zip: "4400",
     type: "club",
     federation: ["skif", "dkarf", "dif"],
     calendarUrl: "https://kalundborgkarate.mento.club/calendar",
@@ -358,6 +374,7 @@ export const dkarfSources = [
   {
     sourceId: "halsnaes-karate-do",
     name: "Halsnæs Karate Do - Frederiksværk Crossgym og Kampsport",
+    zip: "3300",
     type: "club",
     federation: ["skif", "dkarf", "dif", "dgi"],
     calendarUrl: "https://halsnaeskaratedo.mento.club/calendar",
@@ -368,6 +385,7 @@ export const dkarfSources = [
   {
     sourceId: "holbaek-karate-do",
     name: "Holbæk Karate-Do",
+    zip: "4300",
     type: "club",
     federation: ["skif", "dkarf", "dif"],
     calendarUrl: "https://www.holbaek-karate.dk/kalender/calendar",
@@ -378,6 +396,7 @@ export const dkarfSources = [
   {
     sourceId: "hoeng-karate-klub",
     name: "Høng Karate Klub",
+    zip: "4270",
     type: "club",
     federation: ["gkif", "dkarf", "dif", "dgi", "dai"],
     classesUrl: "https://www.hongkarate.dk/",
@@ -385,6 +404,7 @@ export const dkarfSources = [
   {
     sourceId: "glostrup-karate-klub-yujo-kai",
     name: "Glostrup Karate Klub, Yujo-Kai",
+    zip: "2600",
     type: "club",
     federation: ["skif", "dkarf", "dif"],
     classesUrl:
@@ -396,6 +416,7 @@ export const dkarfSources = [
   {
     sourceId: "saiko",
     name: "Saiko",
+    zip: "5230",
     type: "club",
     federation: ["dkarf", "skif"],
     calendarUrl: "https://saikoodense.dk/kalender/",
@@ -405,6 +426,7 @@ export const dkarfSources = [
   {
     sourceId: "gribskov-karate",
     name: "Gribskov Karate",
+    zip: "3200",
     type: "club",
     federation: ["skif", "dkarf", "dif"],
     calendarUrl: "https://medlem.gribskovkarate.dk/calendar",
@@ -414,6 +436,7 @@ export const dkarfSources = [
   {
     sourceId: "musashi-shotokan-karate-do",
     name: "Musashi Shotokan Karate-do",
+    zip: "2500",
     type: "club",
     federation: ["skif", "dkarf", "dif"],
     calendarUrl: "https://www.musashi.dk/calendar",
@@ -424,6 +447,7 @@ export const dkarfSources = [
   {
     sourceId: "amager-karate-klub",
     name: "Amager Karate Klub",
+    zip: "2770",
     type: "club",
     federation: ["dkarf"],
     classesUrl: "https://www.amagerkarate.dk/memberportal/frontpage/page/10439",
@@ -432,6 +456,7 @@ export const dkarfSources = [
   {
     sourceId: "gladsaxe-karate-klub",
     name: "Gladsaxe Karate Klub",
+    zip: "2860",
     type: "club",
     federation: ["dkarf"],
     classesUrl:
@@ -466,6 +491,7 @@ export const dkarfSources = [
   {
     sourceId: "taifu-karate-dojo",
     name: "Taifu Karate Dojo",
+    zip: "3300",
     type: "club",
     calendarUrl:
       "https://www.taifu.dk/klub/taifu-karate-dojo/sider/aktiviteter",
@@ -499,6 +525,7 @@ export const dkarfSources = [
   {
     sourceId: "egedal-karate",
     name: "Egedal Karate",
+    zip: "3660",
     type: "club",
     federation: ["gkif", "dkarf"],
     calendarUrl: "https://www.egedalkarate.dk/calendar.asp",

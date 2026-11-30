@@ -41,6 +41,7 @@ export const dkuSources = [
   {
     sourceId: "kakushin-dojo",
     name: "Kakushin Dojo",
+    zip: "2700",
     type: "club",
     federation: ["dku"],
     classesUrl: "https://kakushin.dk/",
@@ -50,6 +51,7 @@ export const dkuSources = [
   {
     sourceId: "ballerup-kyokushin-karate",
     name: "Ballerup Kyokushin Karate",
+    zip: "2750",
     type: "club",
     federation: ["dku"],
     classesUrl: "https://www.ballerupkyokushin.dk/programmer",
@@ -59,6 +61,7 @@ export const dkuSources = [
   {
     sourceId: "enso-people-karate",
     name: "Ensō People Karate",
+    zip: "2200",
     type: "club",
     federation: ["dku"],
     classesUrl: "https://www.ensopeople.org/kopi-af-karate",
@@ -68,6 +71,7 @@ export const dkuSources = [
   {
     sourceId: "kyokushin-karate-billund",
     name: "Kyokushin Karate Billund",
+    zip: "7190",
     type: "club",
     federation: ["dku"],
     classesUrl:
@@ -81,6 +85,7 @@ export const dkuSources = [
   {
     sourceId: "graasten-karate-klub",
     name: "Gråsten Karate Klub",
+    zip: "6300",
     type: "club",
     federation: ["dku"],
     classesUrl: "https://www.graastenkarateklub.dk/priser/",
@@ -91,6 +96,7 @@ export const dkuSources = [
   {
     sourceId: "aabenraa-karate-klub",
     name: "Aabenraa Karate Klub",
+    zip: "6200",
     type: "club",
     federation: ["dku"],
     classesUrl: "https://www.aabenraakarateklub.dk/traeningstider/",
@@ -101,6 +107,7 @@ export const dkuSources = [
   {
     sourceId: "aarhus-shinkyokushin-karate",
     name: "Aarhus Shinkyokushin Karate",
+    zip: "8000",
     type: "club",
     federation: ["dku"],
     classesUrl: "https://aarhusshinkyokushinkarate.dk/?page_id=1361",
@@ -112,6 +119,7 @@ export const dkuSources = [
   {
     sourceId: "middelfart-karate-klub",
     name: "Middelfart Karate Klub",
+    zip: "5500",
     type: "club",
     federation: ["dku"],
     classesUrl: "https://middelfartkarate.dk/traeningstider/",
@@ -123,6 +131,7 @@ export const dkuSources = [
   {
     sourceId: "svendborg-karateskole-kyokushinkai",
     name: "Svendborg Karateskole Kyokushinkai",
+    zip: "5700",
     type: "club",
     federation: ["dku"],
     classesUrl: "https://svendborg-karateskole.dk/#tider",
@@ -163,6 +172,7 @@ export const dkuSources = [
   {
     sourceId: "roskilde-karate-klub",
     name: "Roskilde Karate Klub",
+    zip: "4000",
     type: "club",
     federation: ["dku"],
     calendarUrl: "https://roskildekarateklub.dk/events",
@@ -233,6 +243,7 @@ export const dkuSources = [
   {
     sourceId: "shinryokudan-nansensgade-karate",
     name: "Shinryokudan - Nansensgade Karate",
+    zip: "1366",
     type: "club",
     federation: ["dku"],
     calendarUrl: "https://www.nansensgadekarate.dk/klubkalender",
@@ -284,6 +295,7 @@ export const dkuSources = [
   {
     sourceId: "frederiksberg-karateskole",
     name: "Frederiksberg Karateskole",
+    zip: "2000",
     type: "club",
     federation: ["dku"],
     classesUrl: "https://www.frederiksbergkarateskole.dk/tr%C3%A6ningstider-0",

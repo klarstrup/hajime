@@ -12,6 +12,7 @@ export const iogkfSources = [
   {
     sourceId: "risskov-karate-skole",
     name: "Risskov Karate Skole",
+    zip: "8240",
     type: "club",
     federation: ["iogkf"],
     classesUrl: "https://risskovkarateskole.dk/",
@@ -22,6 +23,7 @@ export const iogkfSources = [
     sourceId: "sax-karatecenter",
     type: "club",
     name: "Sax-Karatecenter",
+    zip: "4990",
     federation: ["iogkf", "dif"],
     classesUrl: "https://saxkarate.dk/cms/TeamOverviewList.aspx",
     // The center also runs boxing fitness, which isn't karate
@@ -37,6 +39,7 @@ export const iogkfSources = [
     sourceId: "hvidovre-karateskole",
     type: "club",
     name: "Hvidovre Karateskole",
+    zip: "2650",
     federation: ["iogkf"],
     website: "https://jutsu.dk/",
     classesUrl: "https://jutsu.dk/tider",
