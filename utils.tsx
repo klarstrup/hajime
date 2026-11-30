@@ -493,7 +493,7 @@ const notNames: ((rest: string, line: string) => boolean)[] = [
 function readLine(entry: string, now: Date) {
   // "fra 18.00 til 19.30" -> "18.00-19.30"
   const item = entry.replace(
-    /\b(?:fra\s+)?(\d{1,2}[:.]\d{2})\s+til\s+(\d{1,2}[:.]\d{2})\b/gi,
+    /\b(?:fra\s+)?(\d{1,2}[:.]\d{2})\s+til\s+(?:kl\.?\s*)?(\d{1,2}[:.]\d{2})\b/gi,
     "$1-$2",
   );
 
@@ -573,7 +573,7 @@ function readLine(entry: string, now: Date) {
       ? [line.slice(0, timeMatch.index), line.slice(timeEnd)]
       : [line, ""];
   const scheduleFirst = danishWeekDayRE.test(beforeTime);
-  const rest = (
+  let rest = (
     beforeTime.replace(danishWeekDayREG, "") +
     " " +
     (scheduleFirst ? afterTime : afterTime.replace(danishWeekDayREG, ""))
@@ -585,17 +585,24 @@ function readLine(entry: string, now: Date) {
     // Brackets emptied by it: "Kamptræning (lørdag 10:00 - 11:30)"
     .replace(/\(\s*[,/&]?\s*\)/g, "")
     // A note after the name: "Voksne/Børn Alle grader: børn vurderes
-    // individuelt for modenhed"
-    .replace(/:\s+[a-zæøå].*$/, "")
+    // individuelt for modenhed", but not a name after the schedule:
+    // "Mandag kl. 17.30-18.30: nye og let øvede – 8-7 kyu"
+    .replace(/(\p{L}|\))\s*:\s+[a-zæøå].*$/u, "$1")
     .replace(/^(?:[\s:,.–/&-]|(?:og|samt|hver)\b)+/i, "")
     // "Børn fra 17.15 -18.15" -> "Børn fra"
     .replace(/(?:[\s:,.–/&-]|\b(?:og|samt|hver|træner|på|om|i|fra)\b)+$/i, "")
     .trim()
     // A name in brackets after a time: "Lørdag: 10:00 - 11:00 (kamptræning)"
-    .replace(
-      /^\((\p{L}+)\)$/u,
-      (_, name: string) => name.charAt(0).toUpperCase() + name.slice(1),
-    );
+    .replace(/^\((\p{L}+)\)$/u, "$1");
+  // A name after the schedule and a colon is a name, not what's left of a
+  // sentence: "Mandag kl. 17.30-18.30: nye og let øvede"
+  const afterSchedule =
+    !!timeRange &&
+    /^\s*:/.test(afterTime) &&
+    !beforeTime.replace(danishWeekDayREG, "").replace(/\bkl\.?|[\s:,&-]/gi, "");
+  if (afterSchedule || /^\(\p{L}+\)$/u.test(line.slice(timeEnd).trim())) {
+    rest = rest.charAt(0).toUpperCase() + rest.slice(1);
+  }
   const heading = isGenericHeading(rest);
 
   // A line without a time can give its class's age: "Alder: Fra 13 år", but
@@ -1291,7 +1298,10 @@ export function getAgeAndRankFromClassName(
   )?.[1];
   if (maxKyuMatch) rankRange.max = -parseInt(maxKyuMatch, 10);
   // "Begynder – 9. kyu", "Nye-5kyu"
-  const maxKyuMatch2 = /[-–] ?(\d+)\.? ?kyu/i.exec(lClassName)?.[1];
+  // …but not "Øvede – 6. kyu og op"
+  const maxKyuMatch2 = /[-–] ?(\d+)\.? ?kyu(?! ?(?:og op|\+))/i.exec(
+    lClassName,
+  )?.[1];
   if (maxKyuMatch2) rankRange.max = -parseInt(maxKyuMatch2, 10);
   if (cleanRankMentions.length > 1) {
     rankRange.min = Math.min(...cleanRankMentions);
@@ -1334,6 +1344,10 @@ export function getAgeAndRankFromClassName(
 
   // Beginners, which includes white belts: "begyndere", "Nybegynder", "Nye"
   const mentionsBeginners = /begynd|\bnye\b/.test(lClassName);
+  // "Nye og let øvede – 8-7 kyu": new students start in white
+  if (mentionsBeginners && rankRange.min !== null && rankRange.min > -10) {
+    rankRange.min = -10.5;
+  }
   // "Brun/sortbælter": brown belts are 3. to 1. kyu, unless brown is the top
   // of a range of colours: "GRØN- BLÅ – BRUN"
   if (

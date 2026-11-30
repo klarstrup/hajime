@@ -4618,6 +4618,75 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle silkeborgkarateklub.dk HTML structure", async () => {
+    // "Mandag kl. 17.30 til kl. 18.30: nye og let øvede – 8-7 kyu": the
+    // name comes after the schedule
+    const parsedSchedules = renderClasses(
+      fixture("silkeborgkarateklub.dk.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { monGrades: false },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Nye og let øvede – 8-7 kyu",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: -7 },
+      },
+      {
+        className: "Øvede – 6. kyu og op",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T17:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -6, max: null },
+      },
+      {
+        className: "Senior træning",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T19:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T20:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Nye og let øvede – 8-7 kyu",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: -7 },
+      },
+      {
+        className: "Øvede – 6. kyu og op",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T17:30:00.000Z"),
+        nextEnd: new Date("2026-12-07T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -6, max: null },
+      },
+      {
+        className: "Senior træning",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T19:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T20:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),
@@ -5496,6 +5565,14 @@ describe("getAgeAndRankFromClassName", () => {
     "Voksne (14-)": {
       rankRange: { min: -10.5, max: null },
       ageRange: { min: 14, max: null },
+    },
+    "Nye og let øvede – 8-7 kyu": {
+      rankRange: { min: -10.5, max: -7 },
+      ageRange: { min: null, max: null },
+    },
+    "Øvede – 6. kyu og op": {
+      rankRange: { min: -6, max: null },
+      ageRange: { min: null, max: null },
     },
     "Sortbælter, 2. dan og op": {
       rankRange: { min: 1, max: null },

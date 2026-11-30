@@ -301,6 +301,13 @@ export const eventsSources = (
       federation: ["dwk"],
       websiteUrl: "https://www.silkeborgkarateklub.dk/silkeborg_karateklub/",
       classesUrl: "https://www.silkeborgkarateklub.dk/traeningstider/",
+      // DWK's kids grade in kyu, not mon
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses(
+          "https://www.silkeborgkarateklub.dk/traeningstider/",
+          now,
+          { monGrades: false },
+        ),
     },
     {
       sourceId: "keikokan-karate-kobudo-ryu",
