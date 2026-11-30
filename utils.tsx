@@ -342,6 +342,9 @@ export function parseClassesSchedulesTree(
   options: ParseClassesOptions = {},
 ): ParsedClass[] {
   const classes: ParsedClass[] = [];
+  // Time ranges made from only a start time, and the classes using them
+  const startOnlyRanges = new WeakSet<TimeRange>();
+  const startOnlyClasses = new Set<ParsedClass>();
   // A key describing teams the schedule names: "Børn 4 - 11-15år",
   // "Voksen/unge 1 - Nye-5kyu"
   const teamKey = new Map<string, { name: string; description: string }>();
@@ -362,6 +365,7 @@ export function parseClassesSchedulesTree(
   // Headings that introduce a schedule rather than name a class
   const genericHeadings = new Set([
     "træningstider",
+    "trænings tider",
     "træningstid",
     "træningsskema",
     "tider",
@@ -382,6 +386,7 @@ export function parseClassesSchedulesTree(
     "skip to content",
     "spring til indhold",
     "gå til indhold",
+    "videre til indhold",
   ]);
   // Booking-system badges and buttons around a class (Klubmodul)
   const isBadge = (line: string) =>
@@ -555,16 +560,31 @@ export function parseClassesSchedulesTree(
       if (isBadge(item)) continue;
 
       // First time range in the line that isn't an age range ("4 – 10 år")
-      const timeMatch = Array.from(
+      const rangeMatch = Array.from(
         // Not running into another digit: "15 - 109 år" isn't 15-10
         item.matchAll(new RegExp(`${timeRangeRE.source}(?!\\d)`, "g")),
       ).find(
         (m) =>
           !/^\s*(?:år|years?|yrs?)\b/i.test(item.slice(m.index + m[0].length)),
       );
-      const parsedTime = timeMatch && safeParseTimeRange(timeMatch[0], now);
+      // Only a start time, beside a weekday: "onsdag kl 19:00 i VUC Hallen".
+      // It gets the page's usual duration once everything is parsed
+      const startOnlyMatch =
+        !rangeMatch && danishWeekDayRE.test(item)
+          ? /\bkl\.?\s*(\d{1,2})[:.](\d{2})\b/i.exec(item)
+          : null;
+      const timeMatch = rangeMatch ?? startOnlyMatch ?? undefined;
+      const parsedTime = rangeMatch
+        ? safeParseTimeRange(rangeMatch[0], now)
+        : startOnlyMatch && Number(startOnlyMatch[1]) < 23
+          ? safeParseTimeRange(
+              `${startOnlyMatch[1]}:${startOnlyMatch[2]}-${Number(startOnlyMatch[1]) + 1}:${startOnlyMatch[2]}`,
+              now,
+            )
+          : null;
       const timeRange =
         parsedTime && parsedTime.end > parsedTime.start ? parsedTime : null;
+      if (timeRange && startOnlyMatch) startOnlyRanges.add(timeRange);
 
       // Text after the time as its own sentence names the instructors:
       // "kl. 18.30 - 20.00. Senpai Leif / Ulrik"
@@ -688,6 +708,9 @@ export function parseClassesSchedulesTree(
       const isPrice = /\d\s*(?:kr\b|dkk\b|,-)/i.test(rest);
       // Contact details: "middelfart@kyokushin.dk", "www.…", "Tlf. 2624 2171"
       const isContact = /\S@\S|https?:\/\/|\bwww\.|\btlf\b/i.test(rest);
+      // Venues: "Faxehallen Hallen", "VUC Hallen", "Faxehallerne (Den lille
+      // gymnastiksal)"
+      const isVenue = /hall(?:en|erne)\b|gymnastiksal/i.test(rest);
       // A name line right after an unused name is a subtitle, venue or the
       // like: ["Nybegynder", "Idrætslokale 1", "Mandag kl. 18-19.30"]
       const isSubtitle =
@@ -704,6 +727,7 @@ export function parseClassesSchedulesTree(
         !isNote &&
         !isPrice &&
         !isContact &&
+        !isVenue &&
         // Names start with a capital or a digit; "mødes Junior holdet" is
         // what's left of a sentence
         !/^[a-zæøå]/.test(rest) &&
@@ -765,7 +789,7 @@ export function parseClassesSchedulesTree(
       }
 
       for (const weekday of days) {
-        justAdded.push({
+        const parsed: ParsedClass = {
           className,
           weekday: weekday.toString(),
           ...getNextStartAndEnd(range, weekday, now),
@@ -775,7 +799,9 @@ export function parseClassesSchedulesTree(
           ...((lineInstructors ?? data.instructors) && {
             instructors: lineInstructors ?? data.instructors,
           }),
-        });
+        };
+        justAdded.push(parsed);
+        if (startOnlyRanges.has(range)) startOnlyClasses.add(parsed);
       }
 
       if (lastSet !== "className") data.timeRange = undefined;
@@ -789,6 +815,24 @@ export function parseClassesSchedulesTree(
   }
 
   visit(tree, {});
+
+  if (startOnlyClasses.size) {
+    // The most common duration among the classes with a full time range
+    const durations = classes
+      .filter((parsed) => !startOnlyClasses.has(parsed))
+      .map((parsed) => parsed.nextEnd.getTime() - parsed.nextStart.getTime());
+    const usual = durations.length
+      ? durations.reduce((best, duration) =>
+          durations.filter((d) => d === duration).length >
+          durations.filter((d) => d === best).length
+            ? duration
+            : best,
+        )
+      : 60 * 60 * 1000;
+    for (const parsed of startOnlyClasses) {
+      parsed.nextEnd = new Date(parsed.nextStart.getTime() + usual);
+    }
+  }
 
   if (teamKey.size) {
     const union = (ranges: { min: number | null; max: number | null }[]) => ({
@@ -1027,8 +1071,13 @@ export function getAgeAndRankFromClassName(className: string): {
 
   // Beginners, which includes white belts: "begyndere", "Nybegynder", "Nye"
   const mentionsBeginners = /begynd|\bnye\b/.test(lClassName);
-  // "Brun/sortbælter": brown belts are 3. to 1. kyu
-  if (/\bbrun/.test(lClassName) && rankRange.min === -10.5) {
+  // "Brun/sortbælter": brown belts are 3. to 1. kyu, unless brown is the top
+  // of a range of colours: "GRØN- BLÅ – BRUN"
+  if (
+    /\bbrun/.test(lClassName) &&
+    !/\b(?:hvid|gul|orange|rød|grøn|blå|lilla)/.test(lClassName) &&
+    rankRange.min === -10.5
+  ) {
     rankRange.min = -3;
   }
   // "Øvede", "let øvet": not white belts ("Prøvetræning" isn't one)
@@ -1609,6 +1658,134 @@ export const hdkiRanks = [
   },
 ] as const;
 
+// Jundokan Danmark's belts: https://karatekbh.dk/en/baeltegrader/ and, for
+// the ho (provisional) grades between them,
+// https://sites.google.com/view/jdkno/artikler/b%C3%A6ltegrader
+export const ogkkRanks = [
+  {
+    index: -10,
+    name: "10. kyu",
+    slug: "10-kyu",
+    colors: ["#fff"],
+  },
+  {
+    index: -9.5,
+    name: "9. ho kyu",
+    slug: "9-ho-kyu",
+    colors: ["#fff"],
+    stripes: ["#333"],
+  },
+  {
+    index: -9,
+    name: "9. kyu",
+    slug: "9-kyu",
+    colors: ["#ff0"],
+  },
+  {
+    index: -8,
+    name: "8. kyu",
+    slug: "8-kyu",
+    colors: ["#ff0"],
+    stripes: ["#333"],
+  },
+  {
+    index: -7,
+    name: "7. kyu",
+    slug: "7-kyu",
+    colors: ["#217821"],
+  },
+  {
+    index: -6,
+    name: "6. kyu",
+    slug: "6-kyu",
+    colors: ["#217821"],
+    stripes: ["#333"],
+  },
+  {
+    index: -5,
+    name: "5. kyu",
+    slug: "5-kyu",
+    colors: ["#04a"],
+  },
+  {
+    index: -4,
+    name: "4. kyu",
+    slug: "4-kyu",
+    colors: ["#04a"],
+    stripes: ["#333"],
+  },
+  {
+    index: -3,
+    name: "3. kyu",
+    slug: "3-kyu",
+    colors: ["#784421"],
+  },
+  {
+    index: -2,
+    name: "2. kyu",
+    slug: "2-kyu",
+    colors: ["#784421"],
+    stripes: ["#ff0"],
+  },
+  {
+    index: -1,
+    name: "1. kyu",
+    slug: "1-kyu",
+    colors: ["#784421"],
+    stripes: ["#ff0", "#ff0"],
+  },
+  {
+    index: -0.5,
+    name: "ho dan",
+    slug: "ho-dan",
+    colors: ["#333"],
+  },
+  {
+    index: 0,
+    name: "dan",
+    slug: "dan",
+    colors: ["#333"],
+    stripes: ["#ff0"],
+  },
+];
+
+// Danish belt colour names, as drawn in the rank scales
+const beltColors: Record<string, string> = {
+  hvid: "#fff",
+  gul: "#ff0",
+  orange: "#f60",
+  rød: "#d00",
+  grøn: "#217821",
+  blå: "#04a",
+  lilla: "purple",
+  brun: "#784421",
+  sort: "#333",
+};
+
+/**
+ * Grades for a class named by belt colours, using a federation's scale:
+ * "Gul" -> 9.-8. kyu, "GRØN- BLÅ – BRUN" -> 7.-1. kyu
+ */
+export function getRankRangeFromBeltColors(
+  className: string,
+  ranks: readonly { index: number; colors: readonly string[] }[],
+): { min: number; max: number } | null {
+  const indices = Array.from(
+    className.toLowerCase().matchAll(/\p{L}+/gu),
+    // "gult", "brune", "sortbælter", but not "Rødovre"
+    ([word]) =>
+      Object.entries(beltColors).find(([name]) =>
+        new RegExp(`^${name}(?:t|e|ne)?(?:bælter?|bæltet)?$`).test(word),
+      )?.[1],
+  )
+    .filter(Boolean)
+    .flatMap((color) =>
+      ranks.filter((rank) => rank.colors[0] === color).map((r) => r.index),
+    );
+  if (!indices.length) return null;
+  return { min: Math.min(...indices), max: Math.max(...indices) };
+}
+
 export const ranksByFederation = {
   dku: dkuRanks,
   wkb: dkuRanks,
@@ -1616,4 +1793,5 @@ export const ranksByFederation = {
   jka: jkaRanks,
   gkif: gkifRanks,
   hdki: hdkiRanks,
+  ogkk: ogkkRanks,
 } as const;

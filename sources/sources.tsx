@@ -9,7 +9,7 @@ import type {
   KumiteTechnologyEventsResponse,
   LoadParams,
 } from "./sourceTypes";
-import { renderClasses } from "../utils";
+import { getRankRangeFromBeltColors, ogkkRanks, renderClasses } from "../utils";
 import {
   fetch$,
   fetchClasses,
@@ -77,6 +77,18 @@ export const eventsSources = (
       federation: ["ogkk"],
       calendarUrl: "http://faxekarate.dk/?page_id=138",
       classesUrl: "http://faxekarate.dk/?page_id=167",
+      async *loadClasses({ now }: { now: Date }) {
+        const classes = await fetchClasses(
+          "http://faxekarate.dk/?page_id=167",
+          now,
+        );
+        // The classes are named by belt colour: "Gul", "GRØN- BLÅ – BRUN"
+        yield* classes.map((c) => ({
+          ...c,
+          rankRange:
+            getRankRangeFromBeltColors(c.className, ogkkRanks) ?? c.rankRange,
+        }));
+      },
     },
     {
       sourceId: "broderup-karate-klub",

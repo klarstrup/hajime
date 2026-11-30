@@ -4,6 +4,8 @@ import { RRule } from "rrule";
 import { describe, expect, it } from "vitest";
 import {
   getAgeAndRankFromClassName,
+  getRankRangeFromBeltColors,
+  ogkkRanks,
   getRRuleWeekdaysByFullDanishName,
   parseClassesSchedulesTree,
   renderClasses,
@@ -85,6 +87,21 @@ describe("renderTextTree", () => {
     ]);
   });
 });
+describe("getRankRangeFromBeltColors", () => {
+  it.each([
+    ["Gul", { min: -9, max: -8 }],
+    ["GRØN- BLÅ – BRUN", { min: -7, max: -1 }],
+    ["SORT", { min: -0.5, max: 0 }],
+    ["Gult bælte", { min: -9, max: -8 }],
+    ["Brune og sortbælter", { min: -3, max: 0 }],
+    ["Hvid", { min: -10, max: -9.5 }],
+    ["Begynder", null],
+    ["Rødovre", null],
+  ])("%s", (className, expected) => {
+    expect(getRankRangeFromBeltColors(className, ogkkRanks)).toEqual(expected);
+  });
+});
+
 describe("parseClassesSchedulesTree", async () => {
   it("should handle frederiksberg-karateskole HTML structure", async () => {
     const parsedSchedules = parseClassesSchedulesTree(
@@ -2900,6 +2917,72 @@ describe("parseClassesSchedulesTree", async () => {
         weekday: "WE",
         nextStart: new Date("2026-12-02T17:30:00.000Z"),
         nextEnd: new Date("2026-12-02T18:45:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
+  it("should handle faxekarate.dk HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("faxekarate.dk.html"),
+      new Date("2026-11-30T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Begynder",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T17:15:00.000Z"),
+        nextEnd: new Date("2026-11-30T18:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Gul",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T17:15:00.000Z"),
+        nextEnd: new Date("2026-11-30T18:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "GRØN- BLÅ – BRUN",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T18:15:00.000Z"),
+        nextEnd: new Date("2026-11-30T19:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Gul",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "GRØN- BLÅ – BRUN",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "SORT",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T18:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T19:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
