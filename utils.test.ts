@@ -6,6 +6,7 @@ import {
   getAgeAndRankFromClassName,
   getRankRangeFromBeltColors,
   ogkkRanks,
+  skifRanks,
   getRRuleWeekdaysByFullDanishName,
   parseClassesSchedulesTree,
   renderClasses,
@@ -99,6 +100,18 @@ describe("getRankRangeFromBeltColors", () => {
     ["Rødovre", null],
   ])("%s", (className, expected) => {
     expect(getRankRangeFromBeltColors(className, ogkkRanks)).toEqual(expected);
+  });
+});
+
+describe("getRankRangeFromBeltColors with SKIF belts", () => {
+  it.each([
+    [
+      "Begynder/Let øvede: (+12år/Voksne, Hvid-grøn bælter)",
+      { min: -10.5, max: -6 },
+    ],
+    ["Brun/Sort-bælter Voksne/Børn", { min: -3, max: 0 }],
+  ])("%s", (className, expected) => {
+    expect(getRankRangeFromBeltColors(className, skifRanks)).toEqual(expected);
   });
 });
 

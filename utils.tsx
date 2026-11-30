@@ -1489,6 +1489,13 @@ export const jkaRanks = [
   },
 ] as const;
 
+// SKIF Denmark uses the same belts as JKA: white 10. kyu, yellow, orange,
+// green ×2, violet ×2, brown ×3 and black, per
+// https://skanderborgkarate.dk/tr%C3%A6ning/graduering/ (Bælteforklaring). Its
+// repeated belts are numbered ("Grøn Bælte 1 og 2", "Brun Bælte 2 og 3" at
+// https://www.juelsmindekarate.dk/), drawn as stripes like JKA's
+export const skifRanks = jkaRanks;
+
 export const gkifRanks = [
   {
     index: -10.5,
@@ -1794,4 +1801,5 @@ export const ranksByFederation = {
   gkif: gkifRanks,
   hdki: hdkiRanks,
   ogkk: ogkkRanks,
+  skif: skifRanks,
 } as const;

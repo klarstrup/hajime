@@ -9,6 +9,7 @@ import {
   fetchKlubModul,
   fetchMentoclub,
 } from "../../sources/sourceUtils";
+import { getRankRangeFromBeltColors, skifRanks } from "../../utils";
 
 export const dkarfSources = [
   {
@@ -339,10 +340,16 @@ export const dkarfSources = [
       fetchMentoclub("https://kalundborgkarate.mento.club/", loadParams),
     classesUrl: "https://kalundborgkarate.mento.club/hold-tidersted",
     async *loadClasses({ now }: { now: Date }) {
-      yield* await fetchClasses(
+      const classes = await fetchClasses(
         "https://kalundborgkarate.mento.club/hold-tidersted",
         now,
       );
+      // Grades given as belt colours: "Hvid-grøn bælter", "Brun/Sort-bælter"
+      yield* classes.map((c) => ({
+        ...c,
+        rankRange:
+          getRankRangeFromBeltColors(c.className, skifRanks) ?? c.rankRange,
+      }));
     },
   },
   {
