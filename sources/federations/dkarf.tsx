@@ -452,8 +452,14 @@ export const dkarfSources = [
     name: "Amager Karate Klub",
     zip: "2770",
     type: "club",
-    federation: ["dkarf"],
+    federation: ["gkif", "dkarf"],
     classesUrl: "https://www.amagerkarate.dk/memberportal/frontpage/page/10439",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses(
+        "https://www.amagerkarate.dk/memberportal/frontpage/page/10439",
+        now,
+        { monGrades: false },
+      ),
     // ForeningLet website without a calendar
   },
   {
@@ -531,7 +537,9 @@ export const dkarfSources = [
     calendarUrl: "https://www.egedalkarate.dk/calendar.asp",
     classesUrl: "https://www.egedalkarate.dk/side.asp?ID=34201",
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses("https://www.egedalkarate.dk/side.asp?ID=34201", now),
+      fetchClasses("https://www.egedalkarate.dk/side.asp?ID=34201", now, {
+        monGrades: false,
+      }),
     // TODO: loadEvents: build KlubNet support  https://www.intra-kom.dk/klubnet/klubnetinfo.asp
   },
   {

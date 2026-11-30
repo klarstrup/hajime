@@ -161,6 +161,32 @@ function getHiddenNodes(node: AnyNode) {
   return hidden;
 }
 
+// A timetable grid, with weekdays across the top, times down the side and a
+// class in each filled cell, as one line per class: "Tirsdag 16.00-17:00
+// Børn, begynder". Not with merged cells, which can't be lined up
+function weekdayGrid(node: AnyNode): TextTree | null {
+  if (node.type !== "tag" || node.tagName !== "table") return null;
+  const $ = cheerio.load(node);
+  if ($("[rowspan], [colspan]").length) return null;
+  const cellText = (cell: AnyNode) =>
+    $(cell).text().replace(/\s+/g, " ").trim();
+  const [header, ...rows] = $("tr")
+    .toArray()
+    .map((row) => $(row).children("td, th").toArray().map(cellText));
+  const days = header?.slice(1) ?? [];
+  if (
+    days.length < 2 ||
+    !days.every((day) => danishWeekDayRE.test(day)) ||
+    !rows.every(([time]) => timeRangeRE.test(time ?? ""))
+  ) {
+    return null;
+  }
+  const lines = rows.flatMap(([time, ...cells]) =>
+    cells.flatMap((name, i) => (name ? [`${days[i]} ${time} ${name}`] : [])),
+  );
+  return lines.length ? (lines as [string, ...string[]]) : null;
+}
+
 export function renderTextTree(
   node:
     | CheerioAPI
@@ -233,7 +259,7 @@ export function renderTextTree(
           flush();
         } else if (isBlockTag(node.tagName)) {
           flush();
-          const child = toTree(node);
+          const child = weekdayGrid(node) ?? toTree(node);
           if (child !== null) items.push(child);
         } else {
           atElementBoundary = true;
@@ -283,6 +309,9 @@ export interface ParseClassesOptions {
   // Use this name for every class, for pages that don't name their classes:
   // "mandag fra 18.00 til 19.30 i lokale 1.1"
   className?: string;
+  // Whether kids grade in mon. Genseiryu clubs don't: their kids' "kyu" is
+  // kyu
+  monGrades?: boolean;
 }
 
 // Headings that introduce a schedule rather than name a class
@@ -722,7 +751,10 @@ export function parseClassesSchedulesTree(
         continue;
       }
 
-      const { ageRange, rankRange } = getAgeAndRankFromClassName(className);
+      const { ageRange, rankRange } = getAgeAndRankFromClassName(
+        className,
+        options,
+      );
       const nameHasAge = ageRange.min !== null || ageRange.max !== null;
 
       const type = classType(className);
@@ -781,6 +813,7 @@ export function parseClassesSchedulesTree(
     const described = keys.map((key) =>
       getAgeAndRankFromClassName(
         `${key!.name.replace(/\d+/g, "")} ${key!.description}`,
+        options,
       ),
     );
     parsed.rankRange = union(described.map((d) => d.rankRange));
@@ -880,7 +913,10 @@ export function parseKlubmodulTeamPlan(
   return classes;
 }
 
-export function getAgeAndRankFromClassName(className: string): {
+export function getAgeAndRankFromClassName(
+  className: string,
+  { monGrades = true }: { monGrades?: boolean } = {},
+): {
   ageRange: { min: number | null; max: number | null };
   rankRange: { min: number | null; max: number | null };
 } {
@@ -890,7 +926,11 @@ export function getAgeAndRankFromClassName(className: string): {
     // "6-16 year old", "16+ years old"
     .replace(/\b(?:years?|yrs?)(?: old)?\b/gi, "år");
   // Kids' kyu grades are mon grades: "Børn 5 - 4kyu-2kyu"
-  if (/børn/i.test(className) && !/\bung(?:e|dom)\b/i.test(className)) {
+  if (
+    monGrades &&
+    /børn/i.test(className) &&
+    !/\bung(?:e|dom)\b/i.test(className)
+  ) {
     className = className.replace(/kyu/gi, "mon");
   }
   const lClassName = className.toLowerCase();
@@ -990,6 +1030,7 @@ export function getAgeAndRankFromClassName(className: string): {
   };
 
   if (
+    monGrades &&
     lClassName.includes("børn") &&
     !/\bung(?:e|dom)\b/.test(lClassName) &&
     // "Voksne/Børn": adults and kids together
@@ -1001,7 +1042,11 @@ export function getAgeAndRankFromClassName(className: string): {
     rankRange.max = -11;
   }
   // "Mon hold": kids' grades, without naming a specific one
-  if (/\bmon\b/.test(lClassName) && cleanRankMentions.length === 0) {
+  if (
+    monGrades &&
+    /\bmon\b/.test(lClassName) &&
+    cleanRankMentions.length === 0
+  ) {
     rankRange.min = null;
     rankRange.max = -11;
   }
@@ -1022,10 +1067,9 @@ export function getAgeAndRankFromClassName(className: string): {
   const minKyuMatch = /^(\d+)\. kyu/i.exec(lClassName)?.[1];
   if (minKyuMatch) rankRange.min = -parseInt(minKyuMatch, 10);
 
-  // "Min. 6. kyu", "Min. 6 Kyu"
-  const minPrefixedKyuMatch = /(minimum|min\.|fra).*(10|[1-9])\.? kyu/i.exec(
-    lClassName,
-  )?.[2];
+  // "Min. 6. kyu", "Min. 6 Kyu", "over 5 kyu"
+  const minPrefixedKyuMatch =
+    /(minimum|min\.|fra|over).*(10|[1-9])\.? kyu/i.exec(lClassName)?.[2];
   if (minPrefixedKyuMatch) rankRange.min = -parseInt(minPrefixedKyuMatch, 10);
   const minSuffixedKyuMatch = /(\d+)\.? ?kyu ?[-+|og op]/i.exec(
     lClassName,
@@ -1049,7 +1093,9 @@ export function getAgeAndRankFromClassName(className: string): {
   const monMin =
     /(10|[1-9])\. mon(.+)(og op|\+)/i.exec(lClassName)?.[1] ??
     // "1mon-dan"
-    /(10|[1-9])\.? ?mon ?[-+]\s*dan/i.exec(lClassName)?.[1];
+    /(10|[1-9])\.? ?mon ?[-+]\s*dan/i.exec(lClassName)?.[1] ??
+    // "Børn, over 5 kyu" (kids' kyu grades are mon grades)
+    /(?:minimum|min\.|fra|over) (10|[1-9])\.? ?mon/i.exec(lClassName)?.[1];
   if (monMin) rankRange.min = -parseInt(monMin, 10) - 10;
   // Dan grades only: "Dan-hold", "2. dan og op". Not "1 kyu-Dan", which
   // starts at 1. kyu, or "1.-3. dan", a range above
@@ -1064,7 +1110,11 @@ export function getAgeAndRankFromClassName(className: string): {
   if (lClassName.includes("voksne") && lClassName.includes("begyndere")) {
     rankRange.min = -10.5;
   }
-  if (lClassName.includes("børn") && lClassName.includes("begyndere")) {
+  if (
+    monGrades &&
+    lClassName.includes("børn") &&
+    lClassName.includes("begyndere")
+  ) {
     rankRange.min = -20.5;
   }
 

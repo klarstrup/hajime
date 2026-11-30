@@ -2438,6 +2438,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("egedalkarate.dk.html"),
       new Date("2026-11-29T00:30:00.000Z"),
+      { monGrades: false },
     );
     expect(
       parsedSchedules.sort(
@@ -2460,7 +2461,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-11-30T16:00:00.000Z"),
         ageRange: { min: 5, max: 6 },
         type: null,
-        rankRange: { min: null, max: -11 },
+        rankRange: { min: null, max: null },
       },
       {
         className: "Børn 2",
@@ -2469,7 +2470,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-11-30T17:00:00.000Z"),
         ageRange: { min: 7, max: 8 },
         type: null,
-        rankRange: { min: null, max: -11 },
+        rankRange: { min: null, max: null },
       },
       {
         className: "Team Egedal Kata",
@@ -2487,7 +2488,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-11-30T18:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -14, max: null },
+        rankRange: { min: -4, max: null },
       },
       {
         className: "Team Egedal Kumite",
@@ -2532,7 +2533,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-01T17:00:00.000Z"),
         ageRange: { min: 9, max: 10 },
         type: null,
-        rankRange: { min: null, max: -11 },
+        rankRange: { min: null, max: null },
       },
       {
         className: "Børn 4",
@@ -2541,7 +2542,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-01T17:00:00.000Z"),
         ageRange: { min: 11, max: 15 },
         type: null,
-        rankRange: { min: null, max: -11 },
+        rankRange: { min: -10.5, max: null },
       },
       {
         className: "Kumite bobler og konkurrence (udtaget hold)",
@@ -2577,7 +2578,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T17:00:00.000Z"),
         ageRange: { min: 7, max: 8 },
         type: null,
-        rankRange: { min: null, max: -11 },
+        rankRange: { min: null, max: null },
       },
       {
         className: "Team Egedal Kata",
@@ -2595,7 +2596,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T18:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -11, max: null },
+        rankRange: { min: -1, max: null },
       },
       {
         className: "Børn 5",
@@ -2604,7 +2605,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T18:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -14, max: -12 },
+        rankRange: { min: -4, max: -2 },
       },
       {
         className: "Fri træning (lille sal)",
@@ -2640,7 +2641,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-03T17:00:00.000Z"),
         ageRange: { min: 9, max: 10 },
         type: null,
-        rankRange: { min: null, max: -11 },
+        rankRange: { min: null, max: null },
       },
       {
         className: "Børn 4",
@@ -2649,7 +2650,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-03T17:00:00.000Z"),
         ageRange: { min: 11, max: 15 },
         type: null,
-        rankRange: { min: null, max: -11 },
+        rankRange: { min: -10.5, max: null },
       },
       {
         className: "Voksen/unge 1",
@@ -3632,6 +3633,146 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle amagerkarate.dk HTML structure", async () => {
+    // A timetable grid: weekdays across the top, times down the side
+    const parsedSchedules = renderClasses(
+      fixture("amagerkarate.dk.html"),
+      new Date("2026-11-30T00:30:00.000Z"),
+      { monGrades: false },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Børn, over 5 kyu",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T16:00:00.000Z"),
+        nextEnd: new Date("2026-11-30T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -5, max: null },
+      },
+      {
+        className: "Unge, +14år",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T17:00:00.000Z"),
+        nextEnd: new Date("2026-11-30T18:00:00.000Z"),
+        ageRange: { min: 14, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksne",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T18:00:00.000Z"),
+        nextEnd: new Date("2026-11-30T19:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børn, begynder",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T15:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T16:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børn",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børn",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børn, over 5 kyu",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -5, max: null },
+      },
+      {
+        className: "Unge, +14år",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:00:00.000Z"),
+        ageRange: { min: 14, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksne",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T18:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T19:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børn, begynder",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T15:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T16:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børn",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børn",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Stævnekata",
+        weekday: "FR",
+        nextStart: new Date("2026-12-04T15:00:00.000Z"),
+        nextEnd: new Date("2026-12-04T16:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kata",
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Stævnekata",
+        weekday: "FR",
+        nextStart: new Date("2026-12-04T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-04T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kata",
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),
@@ -4497,6 +4638,10 @@ describe("getAgeAndRankFromClassName", () => {
     },
     "Sortbælter 1.-3. dan": {
       rankRange: { min: 0, max: 2 },
+      ageRange: { min: null, max: null },
+    },
+    "Børn, over 5 kyu": {
+      rankRange: { min: -15, max: -11 },
       ageRange: { min: null, max: null },
     },
     "Sortbælter, 2. dan og op": {
