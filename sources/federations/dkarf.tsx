@@ -502,4 +502,16 @@ export const dkarfSources = [
     },
     // TODO: loadEvents: build KlubNet support  https://www.intra-kom.dk/klubnet/klubnetinfo.asp
   },
+  {
+    sourceId: "odder-shotokan-karate-do-kai",
+    name: "Odder Shotokan Karate Do-kai",
+    zip: "8300",
+    type: "club",
+    federation: ["hdki", "dkarf"],
+    websiteUrl: "https://odder-karate.dk/",
+    classesUrl: "https://odder-karate.dk/traening/",
+    async *loadClasses({ now }: { now: Date }) {
+      yield* await fetchClasses("https://odder-karate.dk/traening/", now);
+    },
+  },
 ] as const;

@@ -2801,6 +2801,45 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle odder-karate.dk HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("odder-karate.dk.html"),
+      new Date("2026-11-30T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Fra 9. kyu (gul bælte og opefter)",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T16:00:00.000Z"),
+        nextEnd: new Date("2026-11-30T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -9, max: null },
+      },
+      {
+        className: "Fra 9. kyu (gul bælte og opefter)",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -9, max: null },
+      },
+      {
+        className: "Begynder, alle grader",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("sportskarate.dk-teamoverviewplan.html"),

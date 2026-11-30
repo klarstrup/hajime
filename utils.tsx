@@ -715,7 +715,11 @@ export function parseClassesSchedulesTree(
       } else if (!timeRange) {
         // A standalone age line ("Alder: Fra 13 år") applies to its class
         const lineAge = getAgeAndRankFromClassName(item).ageRange;
-        if (lineAge.min !== null || lineAge.max !== null) {
+        if (
+          (lineAge.min !== null || lineAge.max !== null) &&
+          // Not a note: "(Børn 6-7 år træner … sammen med deres forældre)"
+          !/^\(.*\)$/.test(item)
+        ) {
           data.ageRange = lineAge;
           if (/^alder\b/i.test(item)) beside.ageRange = lineAge;
           // After its class, as in Klubmodul's cards: name, time, "6 - 13 år"
@@ -1424,7 +1428,7 @@ export const jkaRanks = [
     slug: "dan",
     colors: ["#333"],
   },
-];
+] as const;
 
 export const gkifRanks = [
   {
@@ -1505,7 +1509,95 @@ export const gkifRanks = [
     slug: "dan",
     colors: ["#333"],
   },
-];
+] as const;
+
+// From Odder Shotokan Karate Do-kai's syllabus, where each heading names the
+// belt gained at the second grade: "10th kyu – 9th Kyu gul bælte"
+// https://odder-karate.dk/graduering-pensum/
+// Minitigers (6-8 years) start at 12. kyu and get a white-yellow-white belt;
+// adults start at 10. kyu in a white belt
+export const hdkiRanks = [
+  {
+    index: -12,
+    name: "12. kyu",
+    slug: "12-kyu",
+    colors: ["#fff"],
+  },
+  {
+    index: -11,
+    name: "11. kyu",
+    slug: "11-kyu",
+    colors: ["#fff", "#ff0", "#fff"],
+  },
+  {
+    index: -10,
+    name: "10. kyu",
+    slug: "10-kyu",
+    colors: ["#fff"],
+  },
+  {
+    index: -9,
+    name: "9. kyu",
+    slug: "9-kyu",
+    colors: ["#ff0"],
+  },
+  {
+    index: -8,
+    name: "8. kyu",
+    slug: "8-kyu",
+    colors: ["#f60"],
+  },
+  {
+    index: -7,
+    name: "7. kyu",
+    slug: "7-kyu",
+    colors: ["#d00"],
+  },
+  {
+    index: -6,
+    name: "6. kyu",
+    slug: "6-kyu",
+    colors: ["#217821"],
+  },
+  {
+    index: -5,
+    name: "5. kyu",
+    slug: "5-kyu",
+    colors: ["#04a"],
+  },
+  {
+    index: -4,
+    name: "4. kyu",
+    slug: "4-kyu",
+    colors: ["purple"],
+  },
+  {
+    index: -3,
+    name: "3. kyu",
+    slug: "3-kyu",
+    colors: ["#784421"],
+  },
+  {
+    index: -2,
+    name: "2. kyu",
+    slug: "2-kyu",
+    colors: ["#784421"],
+    stripes: ["#333"],
+  },
+  {
+    index: -1,
+    name: "1. kyu",
+    slug: "1-kyu",
+    colors: ["#784421"],
+    stripes: ["#333", "#333"],
+  },
+  {
+    index: 0,
+    name: "dan",
+    slug: "dan",
+    colors: ["#333"],
+  },
+] as const;
 
 export const ranksByFederation = {
   dku: dkuRanks,
@@ -1513,4 +1605,5 @@ export const ranksByFederation = {
   dao: daoRanks,
   jka: jkaRanks,
   gkif: gkifRanks,
+  hdki: hdkiRanks,
 } as const;
