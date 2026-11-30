@@ -253,7 +253,7 @@ export const dkarfSources = [
     sourceId: "gentofte-shotokan-karate-do-kai",
     name: "Gentofte Shotokan Karate-Do Kai",
     type: "club",
-    federation: ["dkarf"],
+    federation: ["hdki", "dkarf"],
     calendarUrl: "https://gentoftekarate.dk/cms/Activity.aspx",
     /* // They don't do public events, no reason to fetch them
     loadEvents: (loadParams: LoadParams) =>
@@ -337,6 +337,13 @@ export const dkarfSources = [
     calendarUrl: "https://kalundborgkarate.mento.club/calendar",
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://kalundborgkarate.mento.club/", loadParams),
+    classesUrl: "https://kalundborgkarate.mento.club/hold-tidersted",
+    async *loadClasses({ now }: { now: Date }) {
+      yield* await fetchClasses(
+        "https://kalundborgkarate.mento.club/hold-tidersted",
+        now,
+      );
+    },
   },
   {
     sourceId: "halsnaes-karate-do",

@@ -663,6 +663,9 @@ export function parseClassesSchedulesTree(
         // "Voksne træner mandag og torsdag kl. 18-19" -> "Voksne træner og"
         // Brackets emptied by it: "Kamptræning (lørdag 10:00 - 11:30)"
         .replace(/\(\s*[,/&]?\s*\)/g, "")
+        // A note after the name: "Voksne/Børn Alle grader: børn vurderes
+        // individuelt for modenhed"
+        .replace(/:\s+[a-zæøå].*$/, "")
         .replace(/^(?:[\s:,.–/&-]|(?:og|samt|hver)\b)+/i, "")
         .replace(/(?:[\s:,.–/&-]|\b(?:og|samt|hver|træner|på|om|i)\b)+$/i, "")
         .trim();
@@ -897,7 +900,8 @@ export function getAgeAndRankFromClassName(className: string): {
 
   const minSuffixAge = /([1-9][0-9])\+/i.exec(lClassName)?.[1];
   if (minSuffixAge) ageRange.min = parseInt(minSuffixAge, 10);
-  const minPrefixAge = /(\+|minimum|fra) ?([1-9][0-9]) år/i.exec(
+  // "+13 år", "fra 15 år", "+12år"
+  const minPrefixAge = /(\+|minimum|fra) ?([1-9][0-9]) ?år/i.exec(
     lClassName,
   )?.[2];
   if (minPrefixAge) ageRange.min = parseInt(minPrefixAge, 10);
@@ -936,6 +940,8 @@ export function getAgeAndRankFromClassName(className: string): {
   if (
     lClassName.includes("børn") &&
     !/\bung(?:e|dom)\b/.test(lClassName) &&
+    // "Voksne/Børn": adults and kids together
+    !/voksn/.test(lClassName) &&
     // "Børn 6 - 1kyu-Dan": up to junior dan
     !/dan/.test(lClassName)
   ) {

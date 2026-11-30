@@ -2715,6 +2715,92 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle kalundborgkarate.mento.club HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("kalundborgkarate.mento.club.html"),
+      new Date("2026-11-30T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Karatekidz (7- ca. 10 år)",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T16:00:00.000Z"),
+        nextEnd: new Date("2026-11-30T16:45:00.000Z"),
+        ageRange: { min: 7, max: 10 },
+        type: null,
+        rankRange: { min: null, max: null },
+      },
+      {
+        className: "Minikarate 4-6 år",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T16:00:00.000Z"),
+        nextEnd: new Date("2026-11-30T16:45:00.000Z"),
+        ageRange: { min: 4, max: 6 },
+        type: null,
+        rankRange: { min: null, max: null },
+      },
+      {
+        className: "Voksne/Børn Alle grader (ca. 10-99 år)",
+        weekday: "MO",
+        nextStart: new Date("2026-11-30T17:00:00.000Z"),
+        nextEnd: new Date("2026-11-30T18:15:00.000Z"),
+        ageRange: { min: 10, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksne/Børn Alle grader (ca. 10-99 år)",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:30:00.000Z"),
+        ageRange: { min: 10, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Brun/Sort-bælter Voksne/Børn",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T18:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T19:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -3, max: null },
+      },
+      {
+        className: "Begynder/Let øvede: (+12år/Voksne, Hvid-grøn bælter)",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:30:00.000Z"),
+        ageRange: { min: 12, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className:
+          "Sportskarate (kamp uden hård kontakt, god motionstræning) for alle",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T09:30:00.000Z"),
+        ageRange: { min: 6, max: 10 },
+        type: "kamp",
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className:
+          "Sportskarate (kamp uden hård kontakt, god motionstræning) for alle",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T10:30:00.000Z"),
+        ageRange: { min: 11, max: null },
+        type: "kamp",
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("sportskarate.dk-teamoverviewplan.html"),
