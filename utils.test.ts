@@ -147,12 +147,30 @@ describe("getRankRangeFromBeltColors with SKIF belts", () => {
   });
 });
 
+describe("dan candidates", () => {
+  // Preparing for dan: the kyu grades with the last kyu's belt, IOGKF's brown
+  // 2. kyu to 1. kyu, or else 1. kyu
+  it("in the club's belts", () => {
+    expect(
+      getAgeAndRankFromClassName("Dan kandidater (Udvalgte datoer)", {
+        federation: "iogkf",
+      }).rankRange,
+    ).toEqual({ min: -2, max: -1 });
+  });
+  it("without them", () => {
+    expect(getAgeAndRankFromClassName("Dankandidater").rankRange).toEqual({
+      min: -1,
+      max: -1,
+    });
+  });
+});
+
 describe("getRankRangeFromBeltColors with IOGKF belts", () => {
-  // Each colour's ho kyu, with red tabs, is its own: yellow is 8. kyu to 6. ho
-  // kyu
+  // A colour is the kyu grades: yellow is 8. kyu and 7. kyu, not the
+  // children's 7. ho kyu, a track of its own
   it.each([
-    ["Gul", { min: -8, max: -6.5 }],
-    ["Hvidt bælte", { min: -10.5, max: -8.5 }],
+    ["Gul", { min: -8, max: -7 }],
+    ["Hvidt bælte", { min: -10.5, max: -9 }],
     ["Brun/Sort bælter", { min: -2, max: 0 }],
     ["Fra grønt bælte og opefter", { min: -4, max: 0 }],
   ])("%s", (className, expected) => {
@@ -700,7 +718,7 @@ describe("parseClassesSchedulesTree", async () => {
             weekday: "MO",
             nextStart: new Date("2026-11-30T16:55:00.000Z"),
             nextEnd: new Date("2026-11-30T18:05:00.000Z"),
-            rankRange: { min: -10, max: -5 },
+            rankRange: { min: -10.5, max: -5 },
             ageRange: { min: null, max: null },
             instructors: ["Sensei Rasmus Rasmussen", "Senpai Mikkel Døcker"],
           },
@@ -2205,7 +2223,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-11-30T18:30:00.000Z"),
         ageRange: { min: 13, max: null },
         type: null,
-        rankRange: { min: -10, max: -6 },
+        rankRange: { min: -10.5, max: -6 },
         instructors: [
           "Anton Dinsen-Andersen",
           "Henrik Lauritsen",
@@ -2375,7 +2393,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T18:30:00.000Z"),
         ageRange: { min: 13, max: null },
         type: null,
-        rankRange: { min: -10, max: -6 },
+        rankRange: { min: -10.5, max: -6 },
         instructors: [
           "Anton Dinsen-Andersen",
           "Henrik Lauritsen",
@@ -4781,7 +4799,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-01T17:45:00.000Z"),
         ageRange: { min: 12, max: 14 },
         type: null,
-        rankRange: { min: -10, max: -8 },
+        rankRange: { min: -10.5, max: -8 },
       },
       {
         className: "Børn/unge 12 – 14 år, Let øvede 7 – 4.kyu",
@@ -4808,7 +4826,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-01T19:00:00.000Z"),
         ageRange: { min: 15, max: 24 },
         type: null,
-        rankRange: { min: -10, max: -8 },
+        rankRange: { min: -10.5, max: -8 },
       },
       {
         className: "Ungdomsholdet 15 – 24 år, Let øvede 7 – 4.kyu",
@@ -4880,7 +4898,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-03T17:45:00.000Z"),
         ageRange: { min: 12, max: 14 },
         type: null,
-        rankRange: { min: -10, max: -8 },
+        rankRange: { min: -10.5, max: -8 },
       },
       {
         className: "Børn/unge 12 – 14 år, Let øvede 7 – 4.kyu",
@@ -4907,7 +4925,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-03T19:00:00.000Z"),
         ageRange: { min: 15, max: 24 },
         type: null,
-        rankRange: { min: -10, max: -8 },
+        rankRange: { min: -10.5, max: -8 },
       },
       {
         className: "Ungdomsholdet 15 – 24 år, Let øvede 7 – 4.kyu",
@@ -7383,7 +7401,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T17:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10, max: -8 },
+        rankRange: { min: -10.5, max: -8 },
         instructors: ["Bo Mikael"],
       },
       {
@@ -7583,7 +7601,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-06T12:30:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10, max: -8 },
+        rankRange: { min: -10.5, max: -8 },
         instructors: ["Jeanette"],
       },
       {
@@ -7890,6 +7908,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: 35, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Sensei Dennis Knudsen"],
       },
       {
         className: "VOKSNE (14+år)",
@@ -7907,7 +7926,8 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T16:30:00.000Z"),
         ageRange: { min: 7, max: 14 },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -10.5, max: -9.5 },
+        instructors: ["Sempai Catrine Illum Hansen"],
       },
       {
         className: "KONKURRENCE Holdet (7+ år)",
@@ -7934,7 +7954,8 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-03T17:40:00.000Z"),
         ageRange: { min: 14, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: 0, max: null },
+        instructors: ["Sensei Dennis Knudsen"],
       },
       {
         className: "Følgende - Datoer kommer senere",
@@ -7963,6 +7984,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: null, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Mallie", "Villads"],
       },
       {
         className: "Lørdagsmorgentræning",
@@ -10630,7 +10652,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-01T16:30:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -7, max: -4 },
+        rankRange: { min: -7.5, max: -4 },
       },
       {
         className: "+35 hold (Alle grader)",
@@ -11496,6 +11518,156 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle silkeborgkarateskole.dk HTML structure", async () => {
+    // A card per class, of labelled rows: ["Tid", "17:30 - 18:45"], ["Karate
+    // Tweens II", "Børn (11 – 15 år.)"], ["Grad", "6. ho - 1. kyu"],
+    // ["Instruktør", "Mikael Bugge Andreasen"]
+    const parsedSchedules = renderClasses(
+      fixture("silkeborgkarateskole.dk.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { federation: "iogkf" },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Voksne - Hvid/Gul/Grøn/Blå",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T18:30:00.000Z"),
+        nextEnd: new Date("2026-12-01T20:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: -4 },
+        instructors: ["Carsten Hansen", "Kasper Kjær Rasmussen"],
+      },
+      {
+        className: "Karate Kids III + Karate Tweens I",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:15:00.000Z"),
+        ageRange: { min: 6, max: 8 },
+        type: null,
+        rankRange: { min: -18, max: -1 },
+        instructors: ["Tune Bechgaard"],
+      },
+      {
+        className: "Karate Tweens II",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:15:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:30:00.000Z"),
+        ageRange: { min: 11, max: 15 },
+        type: null,
+        rankRange: { min: -16, max: -1 },
+        instructors: ["Mikael Bugge Andreasen"],
+      },
+      {
+        className: "Lilla/Brun/Sortbælter onsdag",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T18:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T20:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -3, max: 3 },
+        instructors: ["Klaus Sørensen", "Pia Koustrup", "Martin Jensen"],
+      },
+      {
+        className: "Karate Kids I",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:30:00.000Z"),
+        ageRange: { min: 6, max: 8 },
+        type: null,
+        rankRange: { min: -10.5, max: -10 },
+        instructors: ["Martin Grønbo"],
+      },
+      {
+        className: "Karate Kids II",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T17:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:30:00.000Z"),
+        ageRange: { min: 6, max: 8 },
+        type: null,
+        rankRange: { min: -19, max: -9 },
+        instructors: ["Anne Margrethe Enné"],
+      },
+      {
+        className: "Voksne - Hvid/Gul/Grøn/Blå",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T18:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T20:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: -4 },
+        instructors: ["Jens Ove Mogensen", "Martin Grønbo"],
+      },
+      {
+        className: "Motionskarate",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T10:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+        instructors: ["Martin Grønbo", "Klaus Sørensen", "Nicolaj Statager"],
+      },
+      {
+        className: "Dan kandidater (Udvalgte datoer)",
+        weekday: "SU",
+        nextStart: new Date("2026-12-06T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-06T11:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -2, max: -1 },
+        instructors: ["Pia Koustrup", "Nicolaj Statager"],
+      },
+      {
+        className: "Tumlerate",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T16:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+        instructors: ["Cliff Bak"],
+      },
+      {
+        className: "Karate Kids III + Tweens I + II",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:45:00.000Z"),
+        ageRange: { min: 6, max: 8 },
+        type: null,
+        rankRange: { min: null, max: -21 },
+        instructors: ["Cliff Bak"],
+      },
+      {
+        className: "Sortbælter (2. dan - 5. dan)",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T17:45:00.000Z"),
+        nextEnd: new Date("2026-12-07T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: 1, max: 4 },
+        instructors: ["Klaus Sørensen", "Pia Koustrup", "Martin Jensen"],
+      },
+      {
+        className: "Voksne Lilla/Brunbælter + Sortbælter (1. dan)",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T19:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T20:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: 0, max: null },
+        instructors: [
+          "Peter Karkov",
+          "Torben Bo Petersen",
+          "Kasper Kjær Rasmussen",
+        ],
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),
@@ -12340,7 +12512,7 @@ describe("getAgeAndRankFromClassName", () => {
       ageRange: { min: 9, max: 13 },
     },
     "KIREI +13 år 10-6 kyu(nye+let øvede)": {
-      rankRange: { min: -10, max: -6 },
+      rankRange: { min: -10.5, max: -6 },
       ageRange: { min: 13, max: null },
     },
     "Mini-budo (5 - 7 år) ØVEDE": {

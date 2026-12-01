@@ -7,6 +7,7 @@ import {
   fetchKlubmodulClasses,
   fetchHoldsportEvents,
   fetchKlubModul,
+  fetchText,
 } from "../sourceUtils";
 
 export const iogkfSources = [
@@ -37,6 +38,29 @@ export const iogkfSources = [
         "https://roendekarate.dk/ronde-karateklub/hold-og-traeningstider",
         now,
       ),
+  },
+  {
+    sourceId: "silkeborg-karate-skole",
+    name: "Silkeborg Karate Skole",
+    zip: "8600",
+    type: "club",
+    federation: ["iogkf"],
+    websiteUrl: "https://silkeborgkarateskole.dk/",
+    // A card per class, of labelled rows: "Tid", "Grad", "Instruktør". Some
+    // are named by belt colours: "Voksne - Hvid/Gul/Grøn/Blå". Its platform
+    // (Piranya) answers a request that accepts JSON with the page in JSON:
+    // {"maincontent": "<div …"}
+    classesUrl: "https://silkeborgkarateskole.dk/traeningstider",
+    loadClasses: async ({ now }: { now: Date }) => {
+      const page = await fetchText(
+        "https://silkeborgkarateskole.dk/traeningstider",
+      );
+      return renderClasses(
+        page.startsWith("{") ? JSON.parse(page).maincontent : page,
+        now,
+        { federation: "iogkf" },
+      );
+    },
   },
   {
     sourceId: "risskov-karate-skole",

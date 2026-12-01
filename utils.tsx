@@ -400,7 +400,7 @@ const splitInstructors = (names: string) =>
 
 // Labels never naming a class: "Tid:", "Tid: Mandag kl. 17-18"
 const knownLabelRE =
-  /^(?:tid|tider|tidspunkt|alder|sted|pris|dag|dage|hvornår|hvor|niveau|instruktør|instruktører|underviser|undervisere|træner|trænere|træning|adresse|kontakt)$/i;
+  /^(?:tid|tider|tidspunkt|alder|sted|pris|dag|dage|hvornår|hvor|niveau|grad|grader|instruktør|instruktører|underviser|undervisere|træner|trænere|træning|adresse|kontakt)$/i;
 // Several sentences, or very long: a note, not schedule data. A full stop
 // after a number or an initial doesn't end a sentence: "Hold 1. Lille
 // børnehold", "Tonny N. Sensei". A note in brackets doesn't make a class's
@@ -450,9 +450,12 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
   (rest, line) => /^[a-zæøå]/.test(rest) && rest !== line,
   // A sentence running on to the next line: "I nogle perioder kan der være
   // træning på"
-  // (not inside a note: "Kata træning (kom 15 min før til")
-  (_, line) =>
-    /\s(?:på|i|ved|hos|til|med)$/i.test(line.replace(/\s*\([^)]*$/, "")),
+  // (not inside a note: "Kata træning (kom 15 min før til"), and only a
+  // lowercase "i": "Karate Kids I" is a team
+  (_, line) => {
+    const text = line.replace(/\s*\([^)]*$/, "");
+    return /\s(?:på|ved|hos|til|med)$/i.test(text) || /\si$/.test(text);
+  },
   // An address: "Lindehøjskolen, Borgerdiget 105, 2730 Herlev"
   (rest) => /\b\d{4}\s+\p{Lu}\p{Ll}/u.test(rest),
   // Contact details: "john.lindevang@live.dk"
@@ -614,9 +617,10 @@ function readLine(entry: string, now: Date) {
       // deltagelse i kumite", "Avanceret Kata *Deltagelse efter aftale"
       .replace(/\s+(?:\|\s|\*).*$/, "")
       .replace(/^(?:[\s:,.–/&-]|(?:og|samt|hver|træner)\b)+/i, "")
-      // "Børn fra 17.15 -18.15" -> "Børn fra"
+      // "Børn fra 17.15 -18.15" -> "Børn fra", but not "Karate Kids I"
+      .replace(/\s+i$/, "")
       .replace(
-        /(?:[\s:,.–/&-]|\b(?:og|samt|hver|træner|foregår|på|om|i|fra)\b)+$/i,
+        /(?:[\s:,.–/&-]|\b(?:og|samt|hver|træner|foregår|på|om|fra)\b)+$/i,
         "",
       )
       // A note running on to the next line: "Kata træning (kom 15 min før til"
@@ -681,6 +685,8 @@ function readLine(entry: string, now: Date) {
     introduces: item.endsWith(":"),
     age: age && isBounded(age) ? age : undefined,
     labeledAge: /^alder\b/i.test(item),
+    // The grades of the class above, labelled: "Grad: Begyndere - 4. kyu"
+    grades: /^grad(?:er)?:\s*(.+)$/i.exec(item)?.[1],
     // The name came after the time and a full stop, giving the level of the
     // team named above: "Kl. 16.00 – 16.45. Begynder (Dojo 2)"
     levelAfterTime: !!afterStop && !trailing,
@@ -742,6 +748,10 @@ function hoistWeekdays(node: TextTree[]): TextTree[] {
   });
 }
 
+// Labels a card's rows start with, but not names: "Træning", "Hold"
+const rowLabelRE =
+  /^(?:tid|tider|tidspunkt|grad|grader|niveau|alder|instruktør(?:er)?|undervisere?|trænere?|sted|dage?)$/i;
+
 function normalize(node: TextTree[]): TextTree[] {
   const items: TextTree[] = [];
   // A table's header: ["Tid", "Hold", "Dojo", "Instruktør"]
@@ -749,6 +759,24 @@ function normalize(node: TextTree[]): TextTree[] {
   for (let i = 0; i < node.length; i++) {
     let item = node[i];
     const [next, previous] = [node[i + 1], items.at(-1)];
+    // A card's row: a label and what it says, ["Tid", "17:00 - 17:30"],
+    // ["Instruktør", "Klaus Sørensen", "Pia Koustrup"]
+    if (
+      Array.isArray(item) &&
+      item.length > 1 &&
+      item.every((cell) => typeof cell === "string") &&
+      rowLabelRE.test(String(item[0])) &&
+      // …not a table's header: ["Tid", "Hold", "Dojo", "Instruktør"]
+      !item
+        .slice(1)
+        .some((cell) =>
+          /^(?:tid|hold|dojo|sal|sted|grad|niveau|alder|instruktør(?:er)?|trænere?)$/i.test(
+            String(cell),
+          ),
+        )
+    ) {
+      item = `${item[0]}: ${item.slice(1).join(", ")}`;
+    }
     if (Array.isArray(item)) {
       if (item.some((cell) => instructorsHeadingRE.test(String(cell)))) {
         header = item.map(String);
@@ -822,6 +850,9 @@ interface Context {
   // Whether classes have used className already
   classNameUsed?: boolean;
   instructors?: string[];
+  // Inside a card of labelled rows: ["Tid", "17:30 - 18:45"], ["Karate
+  // Tweens II", "Børn (11 – 15 år.)"], ["Instruktør", "Cliff Bak"]
+  card?: boolean;
 }
 
 // Details a node gives for the classes beside it, not just inside it,
@@ -885,10 +916,17 @@ export function parseClassesSchedulesTree(
     let team: { name: string; introduces?: boolean } | undefined;
     // A name set in this node that no class has used yet
     let nameUnused = false;
+    // Classes a card's name made with the card's time, which the lines after
+    // it describe: ["Karate Tweens II", "Børn (11 – 15 år.)"]
+    let described: ParsedClass[] = [];
     // "Alder: …" and instructor lines in this node also apply beside it
     const beside: Beside = {};
 
     const items = normalize(node);
+    // A card's time is labelled: "Tid: 17:30 - 18:45"
+    const card = items.some(
+      (item) => typeof item === "string" && /^tid(?:spunkt)?:\s/i.test(item),
+    );
     for (const [index, entry] of items.entries()) {
       const previous = justAdded;
       justAdded = [];
@@ -900,6 +938,7 @@ export function parseClassesSchedulesTree(
           // A name its own times have used doesn't qualify names after it:
           // "Voksne øvede" > ["Mandag 17:30-18:30"], ["Fællestræning", …]
           classNameUsed: namedHere ? !nameUnused : data.classNameUsed,
+          card,
         });
         // Details given beside the times rather than above them:
         // [["Alder: 6-15 år", "Underviser: Senpai Jesper"], ["MANDAG", "…"]]
@@ -917,6 +956,17 @@ export function parseClassesSchedulesTree(
 
       const line = readLine(entry, now);
       if (line.team) teamKey.set(keyName(line.team.name), line.team);
+
+      // A card's labelled grades are its class's, and its instructors are
+      // still to come: ["Grad", "2. dan - 5. dan"], ["Instruktør", …]
+      if (line.grades && previous.length) {
+        const { rankRange } = getAgeAndRankFromClassName(line.grades, options);
+        if (isBounded(rankRange)) {
+          for (const parsed of previous) parsed.rankRange = rankRange;
+        }
+        justAdded = previous;
+        continue;
+      }
 
       if (line.onlyInstructors) {
         // After a class it's that class's; before one, it's for what follows
@@ -968,10 +1018,20 @@ export function parseClassesSchedulesTree(
       // …or names a team of its own: "Børn (8-17 år) øvede" > "Voksne
       // begyndere"
       const isSubtitle =
-        nameUnused &&
+        (nameUnused || described.length > 0) &&
         !line.timeRange &&
         !line.introduces &&
-        !/^(?:voksne?|børn|junior|senior|unge)\b/i.test(lineName ?? "");
+        (described.length > 0 ||
+          !/^(?:voksne?|børn|junior|senior|unge)\b/i.test(lineName ?? ""));
+      // A description gives its class the ages its name doesn't
+      if (isSubtitle && lineName) {
+        const { ageRange } = getAgeAndRankFromClassName(lineName, options);
+        for (const parsed of described) {
+          if (!isBounded(parsed.ageRange) && isBounded(ageRange)) {
+            parsed.ageRange = ageRange;
+          }
+        }
+      }
       const named = !!lineName && !options.className && !isSubtitle;
       // The team a level names: "Kl. 16.00 – 16.45. Begynder (Dojo 2)"
       // …or in brackets: "Voksen træner" > "Mandag kl. 17.00-18.30 (øvet)"
@@ -1043,6 +1103,7 @@ export function parseClassesSchedulesTree(
         ...(instructors && { instructors }),
       }));
       classes.push(...justAdded);
+      described = inherited.card && !line.timeRange && named ? justAdded : [];
 
       if (line.timeRange) data.timeRange = undefined;
       // The team stays for its next times
@@ -1434,12 +1495,45 @@ export function getAgeAndRankFromClassName(
       className,
       ranksByFederation[options.federation],
     );
-  return belts ? { ...named, rankRange: belts } : named;
+  if (belts) return { ...named, rankRange: belts };
+  // Dan candidates are the kyu grades preparing for it: those with the last
+  // kyu's belt in the club's belts, or else 1. kyu. "Dan kandidater"
+  if (/\bdan[- ]?kandidat/i.test(className)) {
+    // The kyu grades, not children's (mon, IOGKF's ho kyu) or "ho dan"
+    const kyus = options.federation
+      ? ranksByFederation[options.federation].filter(
+          (rank) => rank.index >= -10.5 && rank.index <= -1,
+        )
+      : [];
+    const last = kyus.find((rank) => rank.index === -1);
+    const candidates = kyus.filter(
+      (rank) => rank.colors.join() === last?.colors.join(),
+    );
+    return {
+      ...named,
+      rankRange: {
+        min: Math.min(-1, ...candidates.map((rank) => rank.index)),
+        max: -1,
+      },
+    };
+  }
+  return named;
 }
 function getAgeAndRankFromGrades(
   className: string,
-  { monGrades = true }: { monGrades?: boolean } = {},
+  {
+    monGrades = true,
+    federation,
+  }: { monGrades?: boolean; federation?: keyof typeof ranksByFederation } = {},
 ): { ageRange: Range; rankRange: Range } {
+  // A ho kyu is where the club's belts put it: half a grade below its kyu in
+  // Jundokan's, a child's grade like mon in IOGKF's. Without them, half a
+  // grade: "9. ho kyu" is -9.5
+  const hoKyu = (n: number) =>
+    (federation &&
+      ranksByFederation[federation].find((rank) => rank.name === `${n}. ho kyu`)
+        ?.index) ??
+    -n - 0.5;
   let lClassName = className
     .trim()
     .toLowerCase()
@@ -1475,25 +1569,34 @@ function getAgeAndRankFromGrades(
     ),
   ].flatMap(([run]) => run.match(/\d+/g)!.map(Number));
   // Grades: the numbers before each "kyu", "mon" or "dan", back to the
-  // mention before: "8-14 år, 10.-9. mon"
-  const gradeNumbers = new Set<number>();
+  // mention before: "8-14 år, 10.-9. mon". They're in the first tier named,
+  // "Børn 9. monkyu - 1.kyu" being mon grades, except dan grades: "3. kyu -
+  // 4. dan". 1. dan is the first grade above 1. kyu (-1): 0, then 1, 2, …
+  const tier = tierRE.exec(lClassName)?.[0];
+  const gradeSet = new Set<number>();
   let from = 0;
   for (const { 0: mention, index } of lClassName.matchAll(
     new RegExp(`år|${tierRE.source}`, "g"),
   )) {
     if (mention !== "år") {
-      for (const n of lClassName.slice(from, index).match(/\d+/g) ?? []) {
-        gradeNumbers.add(Number(n));
+      const inTier = mention === "dan" ? "dan" : tier;
+      for (const [, n, ho] of lClassName
+        .slice(from, index)
+        .matchAll(/(\d+)(\.?\s*ho\b)?/g)) {
+        gradeSet.add(
+          inTier === "mon"
+            ? -Number(n) - 10
+            : inTier === "dan"
+              ? Number(n) - 1
+              : ho
+                ? hoKyu(Number(n))
+                : -Number(n),
+        );
       }
     }
     from = index + mention.length;
   }
-  // Grades in the first tier named. 1. dan is the first grade above 1. kyu
-  // (-1): 0, then 1, 2, …
-  const tier = tierRE.exec(lClassName)?.[0];
-  const grades = [...gradeNumbers].map((n) =>
-    tier === "mon" ? -n - 10 : tier === "dan" ? n - 1 : -n,
-  );
+  const grades = [...gradeSet];
 
   // Named programmes' ages, unless the name gives them
   const ageRange: Range = lClassName.includes("forældre/børn")
@@ -1618,8 +1721,9 @@ function getAgeAndRankFromGrades(
 
   // Beginners, which includes white belts: "begyndere", "Nybegynder", "Nye"
   const mentionsBeginners = /begynd|\bnye\b/.test(lClassName);
-  // "Nye og let øvede – 8-7 kyu": new students start in white
-  if (mentionsBeginners && rankRange.min !== null && rankRange.min > -10) {
+  // "Nye og let øvede – 8-7 kyu", "Nye børn/ungdom + 10. kyu - 9. ho kyu":
+  // new students start in white
+  if (mentionsBeginners && rankRange.min !== null && rankRange.min > -10.5) {
     rankRange.min = -10.5;
   }
   // "Brun/sortbælter": brown belts are 3. to 1. kyu, unless brown is the top
@@ -2207,13 +2311,74 @@ export const hdkiRanks = [
   },
 ] as const;
 
-// Jundokan Danmark's belts: https://karatekbh.dk/en/baeltegrader/ and, for
-// the ho (provisional) grades between them,
-// https://sites.google.com/view/jdkno/artikler/b%C3%A6ltegrader
-// IOGKF Danmark's belts, from its chart (Bælte Farver, 2020): a "ho kyu"
-// between each kyu, its belt with red tabs, and juniors' black belts until 18
-// (ka-kyu shodan 10-13 år, chu-kyu 14-15 år, jo-kyu 16-17 år)
+// IOGKF Danmark's belts, from its chart (Bælte Farver, 2020). Children
+// also grade in "ho kyu", each a belt between two kyu with red tabs, a track
+// of their own like mon: n. ho kyu is -n - 10. Adults go 10. - 6. kyu, and
+// children 10. - 5. ho, then 5. - 1. kyu (Stilartsmesterskaber 2020)
 export const iogkfRanks = [
+  {
+    index: -19,
+    name: "9. ho kyu",
+    slug: "9-ho-kyu",
+    colors: ["#fff", "#d00", "#fff"],
+    stripes: ["#d00", "#d00"],
+  },
+  {
+    index: -18,
+    name: "8. ho kyu",
+    slug: "8-ho-kyu",
+    colors: ["#fff", "#ff0", "#fff"],
+    stripes: ["#d00", "#d00"],
+  },
+  {
+    index: -17,
+    name: "7. ho kyu",
+    slug: "7-ho-kyu",
+    colors: ["#ff0"],
+    stripes: ["#d00", "#d00"],
+  },
+  {
+    index: -16,
+    name: "6. ho kyu",
+    slug: "6-ho-kyu",
+    colors: ["#ff0", "#f60", "#ff0"],
+    stripes: ["#d00", "#d00"],
+  },
+  {
+    index: -15,
+    name: "5. ho kyu",
+    slug: "5-ho-kyu",
+    colors: ["#f60"],
+    stripes: ["#d00", "#d00"],
+  },
+  {
+    index: -14,
+    name: "4. ho kyu",
+    slug: "4-ho-kyu",
+    colors: ["#04a"],
+    stripes: ["#d00", "#d00"],
+  },
+  {
+    index: -13,
+    name: "3. ho kyu",
+    slug: "3-ho-kyu",
+    colors: ["#217821"],
+    stripes: ["#d00", "#d00"],
+  },
+  {
+    index: -12,
+    name: "2. ho kyu",
+    slug: "2-ho-kyu",
+    colors: ["purple"],
+    stripes: ["#d00", "#d00"],
+  },
+  {
+    index: -11,
+    name: "1. ho kyu",
+    slug: "1-ho-kyu",
+    colors: ["#784421"],
+    stripes: ["#d00", "#d00"],
+  },
   {
     index: -10.5,
     name: "white belt",
@@ -2227,24 +2392,10 @@ export const iogkfRanks = [
     colors: ["#fff", "#d00", "#fff"],
   },
   {
-    index: -9.5,
-    name: "9. ho kyu",
-    slug: "9-ho-kyu",
-    colors: ["#fff", "#d00", "#fff"],
-    stripes: ["#d00", "#d00"],
-  },
-  {
     index: -9,
     name: "9. kyu",
     slug: "9-kyu",
     colors: ["#fff", "#ff0", "#fff"],
-  },
-  {
-    index: -8.5,
-    name: "8. ho kyu",
-    slug: "8-ho-kyu",
-    colors: ["#fff", "#ff0", "#fff"],
-    stripes: ["#d00", "#d00"],
   },
   {
     index: -8,
@@ -2253,24 +2404,10 @@ export const iogkfRanks = [
     colors: ["#ff0"],
   },
   {
-    index: -7.5,
-    name: "7. ho kyu",
-    slug: "7-ho-kyu",
-    colors: ["#ff0"],
-    stripes: ["#d00", "#d00"],
-  },
-  {
     index: -7,
     name: "7. kyu",
     slug: "7-kyu",
     colors: ["#ff0", "#f60", "#ff0"],
-  },
-  {
-    index: -6.5,
-    name: "6. ho kyu",
-    slug: "6-ho-kyu",
-    colors: ["#ff0", "#f60", "#ff0"],
-    stripes: ["#d00", "#d00"],
   },
   {
     index: -6,
@@ -2279,24 +2416,10 @@ export const iogkfRanks = [
     colors: ["#f60"],
   },
   {
-    index: -5.5,
-    name: "5. ho kyu",
-    slug: "5-ho-kyu",
-    colors: ["#f60"],
-    stripes: ["#d00", "#d00"],
-  },
-  {
     index: -5,
     name: "5. kyu",
     slug: "5-kyu",
     colors: ["#04a"],
-  },
-  {
-    index: -4.5,
-    name: "4. ho kyu",
-    slug: "4-ho-kyu",
-    colors: ["#04a"],
-    stripes: ["#d00", "#d00"],
   },
   {
     index: -4,
@@ -2305,24 +2428,10 @@ export const iogkfRanks = [
     colors: ["#217821"],
   },
   {
-    index: -3.5,
-    name: "3. ho kyu",
-    slug: "3-ho-kyu",
-    colors: ["#217821"],
-    stripes: ["#d00", "#d00"],
-  },
-  {
     index: -3,
     name: "3. kyu",
     slug: "3-kyu",
     colors: ["purple"],
-  },
-  {
-    index: -2.5,
-    name: "2. ho kyu",
-    slug: "2-ho-kyu",
-    colors: ["purple"],
-    stripes: ["#d00", "#d00"],
   },
   {
     index: -2,
@@ -2331,40 +2440,12 @@ export const iogkfRanks = [
     colors: ["#784421"],
   },
   {
-    index: -1.5,
-    name: "1. ho kyu",
-    slug: "1-ho-kyu",
-    colors: ["#784421"],
-    stripes: ["#d00", "#d00"],
-  },
-  {
     index: -1,
     name: "1. kyu",
     slug: "1-kyu",
     colors: ["#784421"],
     stripes: ["#d00", "#d00", "#d00"],
   },
-  /*
-  {
-    index: -0.75,
-    name: "ka-kyu shodan",
-    slug: "ka-kyu-shodan",
-    colors: ["#333", "#fff", "#333"],
-  },
-  {
-    index: -0.5,
-    name: "chu-kyu shodan",
-    slug: "chu-kyu-shodan",
-    colors: ["#333", "#d00", "#333"],
-  },
-  {
-    index: -0.25,
-    name: "jo-kyu shodan",
-    slug: "jo-kyu-shodan",
-    colors: ["#333"],
-    stripes: ["#d00"],
-  },
-  */
   {
     index: 0,
     name: "dan",
@@ -2373,6 +2454,9 @@ export const iogkfRanks = [
   },
 ];
 
+// Jundokan Danmark's belts: https://karatekbh.dk/en/baeltegrader/ and, for
+// the ho (provisional) grades between them,
+// https://sites.google.com/view/jdkno/artikler/b%C3%A6ltegrader
 export const ogkkRanks = [
   {
     index: -10,
@@ -2507,13 +2591,17 @@ export function getRankRangeFromBeltColors(
     );
   }
   if (!indices.length) return null;
+  // A colour is the kyu grades', not also children's in it: IOGKF's yellow
+  // 7. ho kyu, a track of its own like mon
+  const kyus = indices.filter((index) => index >= -10.5);
+  const grades = kyus.length ? kyus : indices;
   // "Fra gult bælte og opefter", "KATA (grøn+)": and every grade above
   const andUp = /\bog\s+op(?:efter)?\b|\p{L}\+/iu.test(className);
   return {
-    min: Math.min(...indices),
+    min: Math.min(...grades),
     max: andUp
       ? Math.max(...ranks.map((rank) => rank.index))
-      : Math.max(...indices),
+      : Math.max(...grades),
   };
 }
 

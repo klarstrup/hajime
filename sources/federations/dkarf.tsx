@@ -635,7 +635,7 @@ export const dkarfSources = [
     name: "Gladsaxe Karate Klub",
     zip: "2860",
     type: "club",
-    federation: ["dkarf"],
+    federation: ["dkarf", "dif"],
     classesUrl:
       "https://gladsaxekarateklub.dk/cms/TeamOverviewpreview.aspx#schematic",
     loadClasses: ({ now }: { now: Date }) =>
