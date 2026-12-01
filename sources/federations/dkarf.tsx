@@ -10,6 +10,7 @@ import {
   fetchKlubModul,
   fetchKlubmodulClasses,
   fetchMentoclub,
+  fetchText,
 } from "../../sources/sourceUtils";
 import {
   getAgeAndRankFromClassName,
@@ -679,6 +680,21 @@ export const dkarfSources = [
     calendarUrl: "https://medlem.gribskovkarate.dk/calendar",
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://medlem.gribskovkarate.dk", loadParams),
+    classesUrl: "https://www.gribskovkarate.dk/tr%C3%A6ning",
+    // One class is named in brackets, like a note: "Mandag 18.30- 20.00
+    // (Voksen farvet bælter)"; some classes are named by belt colour
+    loadClasses: async ({ now }: { now: Date }) =>
+      renderClasses(
+        (await fetchText("https://www.gribskovkarate.dk/tr%C3%A6ning")).replace(
+          /(\d[:.]\d{2})\s*\(([^()<]+)\)/g,
+          "$1 $2",
+        ),
+        now,
+      ).map((c) => ({
+        ...c,
+        rankRange:
+          getRankRangeFromBeltColors(c.className, skifRanks) ?? c.rankRange,
+      })),
   },
   {
     sourceId: "musashi-shotokan-karate-do",

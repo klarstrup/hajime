@@ -446,6 +446,8 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
   (rest) => /\b\d{4}\s+\p{Lu}\p{Ll}/u.test(rest),
   // Contact details: "john.lindevang@live.dk"
   (rest) => /\S@\S/.test(rest),
+  // Opening hours closed that day: "Lukket"
+  (rest) => /^lukket$/i.test(rest),
   // Notes on joining: "Efter aftale med instruktør", "Kampudstyr
   // obligatorisk (tandbeskytter og kamphandsker)"
   (rest) => /^(?:efter aftale|\p{L}+ obligatorisk)\b/iu.test(rest),

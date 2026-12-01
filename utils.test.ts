@@ -8488,6 +8488,122 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle gribskovkarate.dk HTML structure", async () => {
+    // One class is named in brackets, like a note: "Mandag 18.30- 20.00
+    // (Voksen farvet bælter)"
+    const parsedSchedules = renderClasses(
+      fixture("gribskovkarate.dk.html").replace(
+        /(\d[:.]\d{2})\s*\(([^()<]+)\)/g,
+        "$1 $2",
+      ),
+      new Date("2026-12-01T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "11-18år",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-01T17:30:00.000Z"),
+        ageRange: { min: 11, max: 18 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Kumite",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T17:30:00.000Z"),
+        nextEnd: new Date("2026-12-01T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kamp",
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksen (brun/sort bælter)",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T18:30:00.000Z"),
+        nextEnd: new Date("2026-12-01T20:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -3, max: null },
+      },
+      {
+        className: "5-7år",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T16:45:00.000Z"),
+        ageRange: { min: 5, max: 7 },
+        type: null,
+        rankRange: { min: null, max: null },
+      },
+      {
+        className: "8-10år",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:45:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:30:00.000Z"),
+        ageRange: { min: 8, max: 10 },
+        type: null,
+        rankRange: { min: null, max: null },
+      },
+      {
+        className: "Introhold / Basis",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "11-18år",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:30:00.000Z"),
+        ageRange: { min: 11, max: 18 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Kumite",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T17:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kamp",
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksen (Alle bælter)",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T18:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T20:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "5-10år",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:45:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:30:00.000Z"),
+        ageRange: { min: 5, max: 10 },
+        type: null,
+        rankRange: { min: null, max: null },
+      },
+      {
+        className: "Voksen farvet bælter",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T17:30:00.000Z"),
+        nextEnd: new Date("2026-12-07T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),
