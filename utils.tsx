@@ -923,9 +923,14 @@ export function parseClassesSchedulesTree(
       }
       if (line.ignored) continue;
       // A level in brackets with its team named above: "Voksen træner" >
-      // "Onsdag kl. 17.30-19.00 (begynder + øvet)"
+      // "Onsdag kl. 17.30-19.00 (begynder + øvet)", or with nothing else
+      // naming the class: "Træningstider" > "Mandag 18.30- 20.00 (Voksen
+      // farvet bælter)"
       const lineName =
-        line.name ?? (line.level && team ? capitalise(line.level) : undefined);
+        line.name ??
+        (line.level && (team || (!data.className && !options.unnamed))
+          ? capitalise(line.level)
+          : undefined);
 
       // A team training with another for now: "Børn (8-17 år) øvede Pt.
       // fællestræning med voksne øvede", or under "Voksne begyndere":

@@ -8489,13 +8489,8 @@ describe("parseClassesSchedulesTree", async () => {
     ]);
   });
   it("should handle gribskovkarate.dk HTML structure", async () => {
-    // One class is named in brackets, like a note: "Mandag 18.30- 20.00
-    // (Voksen farvet bælter)"
     const parsedSchedules = renderClasses(
-      fixture("gribskovkarate.dk.html").replace(
-        /(\d[:.]\d{2})\s*\(([^()<]+)\)/g,
-        "$1 $2",
-      ),
+      fixture("gribskovkarate.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
     expect(
