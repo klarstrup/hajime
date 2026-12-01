@@ -419,6 +419,11 @@ export const eventsSources = (
       federation: ["jka"],
       websiteUrl: "https://www.nippon-karate.dk/",
       classesUrl: "https://www.nippon-karate.dk/index.php/traeningstider",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses(
+          "https://www.nippon-karate.dk/index.php/traeningstider",
+          now,
+        ),
     },
     {
       sourceId: "ringsted-shotokan-karate-do-kai-jka",

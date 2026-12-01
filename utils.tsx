@@ -517,10 +517,18 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
 // headings above them and the classes around them, is up to visit
 function readLine(entry: string, now: Date) {
   // "fra 18.00 til 19.30" -> "18.00-19.30"
-  const item = entry.replace(
+  const withRanges = entry.replace(
     /\b(?:fra\s+)?(\d{1,2}[:.]\d{2})(?:\s+till?\s+(?:kl\.?\s*)?|\s*[-–]\s*kl\.?\s*)(\d{1,2}[:.]\d{2})\b/gi,
     "$1-$2",
   );
+
+  // What a team does for now is a note, not its name or schedule: "Børn
+  // (8-17 år) øvede Pt. fællestræning med voksne øvede". Who it trains with
+  // is kept, to give it that team's times
+  const trainsWith = /\s+pt\.\s+fællestræning med\s+(.+?)\.?$/i.exec(
+    withRanges,
+  )?.[1];
+  const item = withRanges.replace(/\s+pt\.\s.*$/i, "");
 
   // "Børn 1 - 5+6år" (where "1 - 5" isn't a time)
   const keyMatch = /^(\p{L}[^:]*?)\s+[-–]\s+(\S.*)$/u.exec(item);
@@ -573,6 +581,18 @@ function readLine(entry: string, now: Date) {
     line =
       line.slice(0, timeEnd) +
       line.slice(timeEnd).replace(/,.*\b\d{4}\s+\p{Lu}.*$/u, "");
+  }
+  // A sentence after the time is a note: "Mandag 16:30–17:30 Optagelse
+  // foregår onsdage 17.15 - 18.00"
+  if (timeRange && !isProse(line)) {
+    line =
+      line.slice(0, timeEnd) +
+      line
+        .slice(timeEnd)
+        .replace(
+          /\s+\p{Lu}\p{Ll}+\s+(?:foregår|er|kan|skal|bliver|holdes)\b.*$/u,
+          "",
+        );
   }
   // Who the time is for names the class: "Kl 18.00 – kl 19.00 er for alle
   // grader."
@@ -679,6 +699,7 @@ function readLine(entry: string, now: Date) {
     timeRange,
     instructors,
     heading,
+    trainsWith,
     name:
       !heading &&
       rest &&
@@ -769,6 +790,8 @@ interface Context {
   // The weekdays in effect when className was set, to tell whether a
   // weekday came between a heading and a nested name
   classNameWeekdays?: Weekday[];
+  // Whether classes have used className already
+  classNameUsed?: boolean;
   instructors?: string[];
 }
 
@@ -818,6 +841,8 @@ export function parseClassesSchedulesTree(
   // A key describing teams the schedule names: "Børn 4 - 11-15år",
   // "Voksen/unge 1 - Nye-5kyu"
   const teamKey = new Map<string, { name: string; description: string }>();
+  // Teams that train with another for now
+  const sharing: { team: string; partner: string; weekdays?: Weekday[] }[] = [];
 
   // Context flows from a node down into its nested arrays; within a node,
   // lines are read in order, and a class is added as soon as a line
@@ -869,6 +894,9 @@ export function parseClassesSchedulesTree(
           !entry.some((e) => typeof e === "string" && danishWeekDayRE.test(e));
         const childBeside = visit(entry, {
           ...data,
+          // A name its own times have used doesn't qualify names after it:
+          // "Voksne øvede" > ["Mandag 17:30-18:30"], ["Fællestræning", …]
+          classNameUsed: namedHere ? !nameUnused : data.classNameUsed,
           ...(blankWeekday && { weekdays: previousRowWeekdays }),
           // A team named in the block just before: [["Børneholdet", […]],
           // ["Tirsdag 17:45 till 19:00"]]
@@ -886,6 +914,8 @@ export function parseClassesSchedulesTree(
           data.ageRange = childBeside.ageRange ?? data.ageRange;
           data.instructors = childBeside.instructors ?? data.instructors;
         }
+        // Times nested under a name use it: "Mini (5-7 år)" > ["Onsdag …"]
+        if (classes.length > classCount) nameUnused = false;
         rowWeekdays =
           childBeside.weekdays ??
           (blankWeekday ? previousRowWeekdays : undefined);
@@ -915,6 +945,18 @@ export function parseClassesSchedulesTree(
 
       if (line.prose) continue;
 
+      // A team training with another for now: "Børn (8-17 år) øvede Pt.
+      // fællestræning med voksne øvede", or under "Voksne begyndere":
+      // "Onsdag pt. fællestræning med voksne øvede"
+      const sharer = line.name ?? data.className;
+      if (line.trainsWith && sharer) {
+        sharing.push({
+          team: sharer,
+          partner: line.trainsWith,
+          weekdays: line.weekdays,
+        });
+      }
+
       // An age under its label: "Alder:" > "7-10 år"
       const ageLabelled = previousWasAgeLabel;
       previousWasAgeLabel = !!line.labeledAge && !line.age && !line.timeRange;
@@ -936,13 +978,21 @@ export function parseClassesSchedulesTree(
       // like: ["Nybegynder", "Idrætslokale 1", "Mandag kl. 18-19.30"], unless
       // it introduces what follows: "Holdplan – Børn og Junior" >
       // "Karate 6–9 år:" > "Mandag & onsdag kl. 16:30–17:30"
-      const isSubtitle = nameUnused && !line.timeRange && !line.introduces;
+      // …or names a team of its own: "Børn (8-17 år) øvede" > "Voksne
+      // begyndere"
+      const isSubtitle =
+        nameUnused &&
+        !line.timeRange &&
+        !line.introduces &&
+        !/^(?:voksne?|børn|junior|senior|unge)\b/i.test(line.name ?? "");
       const named = !!line.name && !options.className && !isSubtitle;
       if (named) {
         // Nested names qualify the heading above them: "Kidzz" > "3-5 år",
         // unless a weekday came in between: "Træningstider" > "Tirsdag" > "Børn"
         data.className =
-          inherited.className && inherited.classNameWeekdays === data.weekdays
+          inherited.className &&
+          !inherited.classNameUsed &&
+          inherited.classNameWeekdays === data.weekdays
             ? `${inherited.className}, ${line.name}`
             : line.name;
         combined = false;
@@ -1073,6 +1123,39 @@ export function parseClassesSchedulesTree(
     const ages = described.map((d) => d.ageRange);
     if (ages.every((a) => a.min !== null || a.max !== null)) {
       parsed.ageRange = union(ages);
+    }
+  }
+
+  // Teams training with another for now get its times, on the days given
+  for (const { team, partner, weekdays } of sharing) {
+    const days = weekdays?.map(String);
+    const onDay = (parsed: ParsedClass) =>
+      (!days || days.includes(parsed.weekday)) &&
+      keyName(parsed.className) !== keyName(team);
+    // "voksne øvede" is "Voksne øvede"; "begyndere" is any begyndere team
+    const exact = classes.filter(
+      (parsed) =>
+        onDay(parsed) && keyName(parsed.className) === keyName(partner),
+    );
+    const partners = exact.length
+      ? exact
+      : classes.filter(
+          (parsed) =>
+            onDay(parsed) &&
+            keyName(parsed.className).includes(keyName(partner)),
+        );
+    const { ageRange, rankRange } = getAgeAndRankFromClassName(team, options);
+    for (const parsed of partners) {
+      const shared: ParsedClass = {
+        ...parsed,
+        className: team,
+        ageRange,
+        rankRange,
+        type: classType(team),
+      };
+      // The partner's instructors may not be this team's
+      delete shared.instructors;
+      classes.push(shared);
     }
   }
 
