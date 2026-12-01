@@ -5605,6 +5605,135 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle viborgkampsport.dk-boern HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("viborgkampsport.dk-boern.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { unnamed: "Børnehold" },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Begyndere",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:00:00.000Z"),
+        ageRange: { min: 7, max: 10 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Øvede / udvalgte",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:30:00.000Z"),
+        ageRange: { min: 7, max: 10 },
+        type: null,
+        rankRange: { min: -10, max: null },
+      },
+      {
+        className: "Begyndere",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:00:00.000Z"),
+        ageRange: { min: 7, max: 10 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Øvede / udvalgte",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:30:00.000Z"),
+        ageRange: { min: 7, max: 10 },
+        type: null,
+        rankRange: { min: -10, max: null },
+      },
+    ]);
+  });
+  it("should handle viborgkampsport.dk-juniorer HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("viborgkampsport.dk-juniorer.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { unnamed: "Juniorhold" },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Juniorhold",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:30:00.000Z"),
+        ageRange: { min: 11, max: 14 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Juniorhold",
+        weekday: "SU",
+        nextStart: new Date("2026-12-06T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-06T10:30:00.000Z"),
+        ageRange: { min: 11, max: 14 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Juniorhold",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:30:00.000Z"),
+        ageRange: { min: 11, max: 14 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
+  it("should handle viborgkampsport.dk-voksne HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("viborgkampsport.dk-voksne.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { unnamed: "Voksenhold" },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Voksenhold",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:45:00.000Z"),
+        nextEnd: new Date("2026-12-02T19:15:00.000Z"),
+        ageRange: { min: 15, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksenhold",
+        weekday: "SU",
+        nextStart: new Date("2026-12-06T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-06T10:30:00.000Z"),
+        ageRange: { min: 15, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksenhold",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T17:45:00.000Z"),
+        nextEnd: new Date("2026-12-07T19:15:00.000Z"),
+        ageRange: { min: 15, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),

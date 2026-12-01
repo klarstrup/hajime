@@ -588,7 +588,13 @@ function readLine(entry: string, now: Date) {
   line = line.replace(/(?:^|\s)@\S.*$/, "").trim();
   // A class that isn't running: "Mandag kl. 17:00 til 18:00 – midlertidigt
   // lukket"
-  if (!line || /\bmidlertidigt lukket\b|\baflyst\b/i.test(line)) {
+  // …or a note: "(mandage og onsdage fra 16.30 - 18.30)", the phone's
+  // opening hours
+  if (
+    !line ||
+    /\bmidlertidigt lukket\b|\baflyst\b/i.test(line) ||
+    isNote(line)
+  ) {
     return { team, ignored: true };
   }
 
@@ -834,6 +840,7 @@ export function parseClassesSchedulesTree(
     // "Alder: …" and instructor lines in this node also apply beside it
     const beside: Beside = {};
     let previousWasInstructors = false;
+    let previousWasAgeLabel = false;
     // The weekday the row just before gave its classes
     let rowWeekdays: Weekday[] | undefined;
     // The team the block just before named, without times of its own
@@ -907,6 +914,14 @@ export function parseClassesSchedulesTree(
       if (line.ignored) continue;
 
       if (line.prose) continue;
+
+      // An age under its label: "Alder:" > "7-10 år"
+      const ageLabelled = previousWasAgeLabel;
+      previousWasAgeLabel = !!line.labeledAge && !line.age && !line.timeRange;
+      if (ageLabelled && line.age && !line.timeRange) {
+        data.ageRange = beside.ageRange = line.age;
+        continue;
+      }
 
       if (line.weekdays) data.weekdays = beside.weekdays = line.weekdays;
       if (line.timeRange) data.timeRange = line.timeRange;

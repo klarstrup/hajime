@@ -703,6 +703,32 @@ export const eventsSources = (
       websiteUrl: "https://www.viborgkampsport.dk/",
       classesUrl: "https://www.viborgkampsport.dk/hold",
       calendarUrl: "https://www.viborgkampsport.dk/kalender",
+      // Each team has its own page; the junior and adult pages don't name
+      // their times, and the kids' page names only the level
+      loadClasses: ({ now }: { now: Date }) =>
+        Promise.all(
+          (
+            [
+              ["boern", "Børnehold"],
+              ["juniorer", "Juniorhold"],
+              ["voksne", "Voksenhold"],
+            ] as const
+          ).map(([page, team]) =>
+            fetchClasses(`https://www.viborgkampsport.dk/hold/${page}/`, now, {
+              unnamed: team,
+            }).then((classes) =>
+              classes.map((c) => {
+                const className =
+                  c.className === team ? team : `${team}, ${c.className}`;
+                return {
+                  ...c,
+                  className,
+                  rankRange: getAgeAndRankFromClassName(className).rankRange,
+                };
+              }),
+            ),
+          ),
+        ).then((classes) => classes.flat()),
     },
     {
       sourceId: "kumite-technology",
