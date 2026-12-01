@@ -11,14 +11,7 @@ import {
   fetchKlubmodulClasses,
   fetchMentoclub,
 } from "../../sources/sourceUtils";
-import {
-  getAgeAndRankFromClassName,
-  getRankRangeFromBeltColors,
-  jkaRanks,
-  jksRanks,
-  renderClasses,
-  skifRanks,
-} from "../../utils";
+import { getAgeAndRankFromClassName, renderClasses } from "../../utils";
 
 export const dkarfSources = [
   {
@@ -86,14 +79,7 @@ export const dkarfSources = [
       fetchClasses(
         "https://horsholmkarate.dk/klubben/tr%25c3%25a6ningstider.html",
         now,
-      ).then((classes) =>
-        classes.map((c) => ({
-          ...c,
-          rankRange:
-            (!/kyu|dan/i.test(c.className) &&
-              getRankRangeFromBeltColors(c.className, jksRanks)) ||
-            c.rankRange,
-        })),
+        { federation: "jks" },
       ),
   },
   {
@@ -142,21 +128,15 @@ export const dkarfSources = [
     // "Familiehold … - Start januar 2027". A budo club: the jiu-jitsu classes
     // aren't karate
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses("https://www.bushi.dk/om-bushi/traeningstider", now).then(
-        (classes) =>
-          classes
-            .filter(
-              (c) =>
-                !/^pause$|ikke aktivt|\bstart \p{L}+ \d{4}\b|jiu-jitsu/iu.test(
-                  c.className,
-                ),
-            )
-            .map((c) => ({
-              ...c,
-              rankRange:
-                getRankRangeFromBeltColors(c.className, jksRanks) ??
-                c.rankRange,
-            })),
+      fetchClasses("https://www.bushi.dk/om-bushi/traeningstider", now, {
+        federation: "jks",
+      }).then((classes) =>
+        classes.filter(
+          (c) =>
+            !/^pause$|ikke aktivt|\bstart \p{L}+ \d{4}\b|jiu-jitsu/iu.test(
+              c.className,
+            ),
+        ),
       ),
     loadEvents: () =>
       fetchIcsEvents(
@@ -286,23 +266,18 @@ export const dkarfSources = [
             .filter((_, a) => /^holdplan/i.test($(a).text().trim()))
             .attr("href");
           if (!plan) throw new Error("No Holdplan link in the menu");
-          return fetchClasses(plan, now);
+          return fetchClasses(plan, now, { federation: "jka" });
         })
         .then((classes) =>
           classes.map((c) => {
             const [, className, names] =
               /^(.*?)\s*\(([^()]+)\)$/.exec(c.className) ?? [];
-            const anyGrade = c.rankRange.min === -10.5 && !c.rankRange.max;
             return {
               ...c,
               ...(names && {
                 className,
                 instructors: names.split(/\s*,\s*|\s+og\s+/),
               }),
-              rankRange:
-                (anyGrade &&
-                  getRankRangeFromBeltColors(c.className, jkaRanks)) ||
-                c.rankRange,
             };
           }),
         ),
@@ -366,14 +341,13 @@ export const dkarfSources = [
     loadClasses: ({ now }: { now: Date }) =>
       fetchClasses("https://hkk.dk/da/?page_id=53", now, {
         monGrades: false,
+        federation: "jks",
       }).then((classes) =>
-        classes.map((c) => ({
-          ...c,
-          rankRange: c.className.startsWith("ShoNi")
-            ? { min: -3, max: null }
-            : (getRankRangeFromBeltColors(c.className, jksRanks) ??
-              c.rankRange),
-        })),
+        classes.map((c) =>
+          c.className.startsWith("ShoNi")
+            ? { ...c, rankRange: { min: -3, max: null } }
+            : c,
+        ),
       ),
   },
   {
@@ -404,12 +378,7 @@ export const dkarfSources = [
       fetchClasses(
         "https://www.2100-shotokan.dk/information/traeningstider",
         now,
-      ).then((classes) =>
-        classes.map((c) => ({
-          ...c,
-          rankRange:
-            getRankRangeFromBeltColors(c.className, skifRanks) ?? c.rankRange,
-        })),
+        { federation: "skif" },
       ),
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://www.2100-shotokan.dk", loadParams),
@@ -553,16 +522,9 @@ export const dkarfSources = [
     classesUrl: "https://kalundborgkarate.mento.club/hold-tidersted",
     // Grades given as belt colours: "Hvid-grøn bælter", "Brun/Sort-bælter"
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses(
-        "https://kalundborgkarate.mento.club/hold-tidersted",
-        now,
-      ).then((classes) =>
-        classes.map((c) => ({
-          ...c,
-          rankRange:
-            getRankRangeFromBeltColors(c.className, skifRanks) ?? c.rankRange,
-        })),
-      ),
+      fetchClasses("https://kalundborgkarate.mento.club/hold-tidersted", now, {
+        federation: "skif",
+      }),
   },
   {
     sourceId: "halsnaes-karate-do",
@@ -598,12 +560,7 @@ export const dkarfSources = [
       fetchClasses(
         "https://www.holbaek-karate.dk/traening-54/traeningstider-hkd",
         now,
-      ).then((classes) =>
-        classes.map((c) => ({
-          ...c,
-          rankRange:
-            getRankRangeFromBeltColors(c.className, skifRanks) ?? c.rankRange,
-        })),
+        { federation: "skif" },
       ),
   },
   {
@@ -629,12 +586,7 @@ export const dkarfSources = [
       fetchClasses(
         "https://www.glostrupkarateklub.dk/info-om-klubben/traeningstider",
         now,
-      ).then((classes) =>
-        classes.map((c) => ({
-          ...c,
-          rankRange:
-            getRankRangeFromBeltColors(c.className, skifRanks) ?? c.rankRange,
-        })),
+        { federation: "skif" },
       ),
     calendarUrl: "https://www.glostrupkarateklub.dk/medlemsinfo/calendar",
     loadEvents: (loadParams: LoadParams) =>
@@ -669,22 +621,17 @@ export const dkarfSources = [
             .text()
             .replace(/ - Saiko Odense$/, "");
           page$("body").prepend(page$("<p>").text(day));
+          const options = { monGrades: false, federation: "skif" } as const;
           return renderClasses(page$("body"), now, {
+            ...options,
             unnamed: team,
-            monGrades: false,
           }).map((c) => {
             const className =
               c.className === team ? team : `${team}, ${c.className}`;
-            const { ageRange, rankRange } = getAgeAndRankFromClassName(
-              className,
-              { monGrades: false },
-            );
             return {
               ...c,
               className,
-              ageRange,
-              rankRange:
-                getRankRangeFromBeltColors(className, skifRanks) ?? rankRange,
+              ...getAgeAndRankFromClassName(className, options),
             };
           });
         }),
@@ -704,14 +651,9 @@ export const dkarfSources = [
     classesUrl: "https://www.gribskovkarate.dk/tr%C3%A6ning",
     // Some classes are named by belt colour: "Voksen (brun/sort bælter)"
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses("https://www.gribskovkarate.dk/tr%C3%A6ning", now).then(
-        (classes) =>
-          classes.map((c) => ({
-            ...c,
-            rankRange:
-              getRankRangeFromBeltColors(c.className, skifRanks) ?? c.rankRange,
-          })),
-      ),
+      fetchClasses("https://www.gribskovkarate.dk/tr%C3%A6ning", now, {
+        federation: "skif",
+      }),
   },
   {
     sourceId: "musashi-shotokan-karate-do",

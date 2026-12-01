@@ -3059,6 +3059,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("kalundborgkarate.mento.club.html"),
       new Date("2026-11-30T00:30:00.000Z"),
+      { federation: "skif" },
     );
     expect(
       parsedSchedules.sort(
@@ -3108,7 +3109,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T19:30:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -3, max: null },
+        rankRange: { min: -3, max: 0 },
       },
       {
         className: "Begynder/Let øvede: (+12år/Voksne, Hvid-grøn bælter)",
@@ -3117,7 +3118,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-03T17:30:00.000Z"),
         ageRange: { min: 12, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -10.5, max: -6 },
       },
       {
         className:
@@ -3250,6 +3251,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("faxekarate.dk.html"),
       new Date("2026-11-30T00:30:00.000Z"),
+      { federation: "ogkk" },
     );
     expect(
       parsedSchedules.sort(
@@ -3272,7 +3274,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-11-30T18:15:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -9, max: -8 },
       },
       {
         className: "GRØN- BLÅ – BRUN",
@@ -3281,7 +3283,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-11-30T19:15:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -7, max: -1 },
       },
       {
         className: "Gul",
@@ -3290,7 +3292,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T18:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -9, max: -8 },
       },
       {
         className: "GRØN- BLÅ – BRUN",
@@ -3299,7 +3301,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T18:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -7, max: -1 },
       },
       {
         className: "SORT",
@@ -3308,7 +3310,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T19:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -0.5, max: 0 },
       },
     ]);
   });
@@ -3985,6 +3987,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("ringstedshotokan-jka.dk.html"),
       new Date("2026-11-30T00:30:00.000Z"),
+      { federation: "jka" },
     );
     expect(
       parsedSchedules.sort(
@@ -4007,7 +4010,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-11-30T18:15:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -10.5, max: 0 },
       },
       {
         className: "Sortbælte træning",
@@ -4016,7 +4019,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-11-30T19:15:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: 0, max: 0 },
       },
       {
         className: "Børn",
@@ -4034,7 +4037,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-03T18:15:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -10.5, max: 0 },
       },
       {
         className: "Sortbælte træning",
@@ -4043,7 +4046,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-03T19:15:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: 0, max: 0 },
       },
     ]);
   });
@@ -4466,6 +4469,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = parseHoldsportActivities(
       JSON.parse(fixture("tstkarateskole.dk-activities.json")),
       new Date("2026-12-01T00:30:00.000Z"),
+      { federation: "dwk" },
     );
     expect(
       parsedSchedules.sort(
@@ -4524,7 +4528,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-11T17:30:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -7, max: 0 },
       },
     ]);
   });
@@ -5267,7 +5271,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("hkk.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
-      { monGrades: false },
+      { monGrades: false, federation: "jks" },
     );
     expect(
       parsedSchedules.sort(
@@ -5281,7 +5285,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-01T17:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -10.5, max: -7 },
       },
       {
         className: "Øvede – Ugehold (grønt-brunt bælte – børn og voksne)",
@@ -5290,7 +5294,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-01T17:30:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10, max: null },
+        rankRange: { min: -6, max: -1 },
       },
       {
         className: "Basis – Ugehold (Hvid-rødt bælte – børn og voksne)",
@@ -5299,7 +5303,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-03T17:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -10.5, max: -7 },
       },
       {
         className: "Øvede – Ugehold (grønt-brunt bælte – børn og voksne)",
@@ -5308,7 +5312,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-03T17:30:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10, max: null },
+        rankRange: { min: -6, max: -1 },
       },
       {
         className:
@@ -5401,7 +5405,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("praestoekarate.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
-      { unnamed: "Træning" },
+      { unnamed: "Træning", federation: "ogkk" },
     );
     expect(
       parsedSchedules.sort(
@@ -5424,7 +5428,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-03T19:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -0.5, max: 0 },
       },
       {
         className: "Træning",
@@ -6554,6 +6558,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("budokan-solrod.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
+      { federation: "jka" },
     );
     expect(
       parsedSchedules.sort(
@@ -6622,7 +6627,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-05T10:30:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -9, max: 0 },
       },
       {
         className: "Konkurrencekata (Michael H., Kenneth, Janne)",
@@ -6639,6 +6644,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("holbaek-karate.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
+      { federation: "skif" },
     );
     expect(
       parsedSchedules.sort(
@@ -6901,6 +6907,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("horsholmkarate.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
+      { federation: "jks" },
     );
     expect(
       parsedSchedules.sort(
@@ -6950,7 +6957,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-01T19:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10, max: null },
+        rankRange: { min: 0, max: 0 },
       },
       {
         className: "6-8 år Forælder-barn hold",
@@ -7004,7 +7011,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-03T19:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10, max: null },
+        rankRange: { min: 0, max: 0 },
       },
       {
         className: "7. kyu - 2. kyu",
@@ -7177,6 +7184,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("2100-shotokan.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
+      { federation: "skif" },
     );
     expect(
       parsedSchedules.sort(
@@ -7226,7 +7234,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T18:30:00.000Z"),
         ageRange: { min: null, max: null },
         type: "kata",
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -7, max: 0 },
       },
       {
         className: "Børnehold (8-9 år)",
@@ -8051,6 +8059,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("glostrupkarateklub.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
+      { federation: "skif" },
     );
     expect(
       parsedSchedules.sort(
@@ -8082,7 +8091,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T17:30:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -10.5, max: -10 },
       },
       {
         className: "Mixhold",
@@ -8100,7 +8109,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T19:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -3, max: null },
+        rankRange: { min: -3, max: -1 },
       },
       {
         className: "Sortbæltehold",
@@ -8109,7 +8118,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T19:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: 0, max: 0 },
       },
       {
         className: "Individuel træning for alle",
@@ -8145,7 +8154,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-05T10:30:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -3, max: null },
+        rankRange: { min: -3, max: -1 },
       },
       {
         className: "Sortbæltehold",
@@ -8154,7 +8163,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-05T10:30:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: 0, max: 0 },
       },
       {
         className: "Hvidbæltehold",
@@ -8163,7 +8172,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-05T12:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -10.5, max: -10 },
       },
       {
         className: "Mixhold",
@@ -8180,7 +8189,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("saikoodense.dk-minikarate-5-7-aar.html"),
       new Date("2026-12-01T00:30:00.000Z"),
-      { unnamed: "MiniKarate 5-7 år", monGrades: false },
+      { unnamed: "MiniKarate 5-7 år", monGrades: false, federation: "skif" },
     );
     expect(
       parsedSchedules.sort(
@@ -8220,7 +8229,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("saikoodense.dk-boernehold-8-14-aar.html"),
       new Date("2026-12-01T00:30:00.000Z"),
-      { unnamed: "Børnehold 8-14 år", monGrades: false },
+      { unnamed: "Børnehold 8-14 år", monGrades: false, federation: "skif" },
     );
     expect(
       parsedSchedules.sort(
@@ -8243,7 +8252,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T16:25:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -9, max: -9 },
       },
       {
         className: "Orangebælter (B3)",
@@ -8252,7 +8261,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T17:30:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -8, max: -8 },
       },
       {
         className: "Grønbælter (B4)",
@@ -8261,7 +8270,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T17:30:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -7, max: -6 },
       },
       {
         className: "Violet- og brunbælter (B5)",
@@ -8270,7 +8279,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T17:30:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -3, max: null },
+        rankRange: { min: -5, max: -1 },
       },
       {
         className: "Begyndere under 10 år (B1)",
@@ -8288,7 +8297,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-07T16:25:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -9, max: -9 },
       },
       {
         className: "Orangebælter (B3)",
@@ -8297,7 +8306,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-07T17:30:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -8, max: -8 },
       },
       {
         className: "Grønbælter (B4)",
@@ -8306,7 +8315,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-07T17:30:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -7, max: -6 },
       },
       {
         className: "Violet- og brunbælter (B5)",
@@ -8315,7 +8324,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-07T17:30:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -3, max: null },
+        rankRange: { min: -5, max: -1 },
       },
     ]);
   });
@@ -8323,7 +8332,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("saikoodense.dk-voksenhold-fra-15-aar.html"),
       new Date("2026-12-01T00:30:00.000Z"),
-      { unnamed: "Voksenhold fra 15 år", monGrades: false },
+      { unnamed: "Voksenhold fra 15 år", monGrades: false, federation: "skif" },
     );
     expect(
       parsedSchedules.sort(
@@ -8354,7 +8363,11 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("saikoodense.dk-karate-og-kaffe-fra-65-aar.html"),
       new Date("2026-12-01T00:30:00.000Z"),
-      { unnamed: "Karate og Kaffe fra 65 år", monGrades: false },
+      {
+        unnamed: "Karate og Kaffe fra 65 år",
+        monGrades: false,
+        federation: "skif",
+      },
     );
     expect(
       parsedSchedules.sort(
@@ -8385,7 +8398,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("saikoodense.dk-ekstra-traening.html"),
       new Date("2026-12-01T00:30:00.000Z"),
-      { unnamed: "Ekstra træning", monGrades: false },
+      { unnamed: "Ekstra træning", monGrades: false, federation: "skif" },
     );
     expect(
       parsedSchedules.sort(
@@ -8430,7 +8443,11 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       $("body"),
       new Date("2026-12-01T00:30:00.000Z"),
-      { unnamed: "Kampteknik og Sparringshold fra 15 år", monGrades: false },
+      {
+        unnamed: "Kampteknik og Sparringshold fra 15 år",
+        monGrades: false,
+        federation: "skif",
+      },
     );
     expect(
       parsedSchedules.sort(
@@ -8452,7 +8469,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("saikoodense.dk-elitehold.html"),
       new Date("2026-12-01T00:30:00.000Z"),
-      { unnamed: "Elitehold", monGrades: false },
+      { unnamed: "Elitehold", monGrades: false, federation: "skif" },
     );
     expect(
       parsedSchedules.sort(
@@ -8483,6 +8500,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("gribskovkarate.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
+      { federation: "skif" },
     );
     expect(
       parsedSchedules.sort(
@@ -8514,7 +8532,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-01T20:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -3, max: null },
+        rankRange: { min: -3, max: 0 },
       },
       {
         className: "5-7år",
@@ -8586,7 +8604,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-07T19:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -9, max: 0 },
       },
     ]);
   });
@@ -8594,6 +8612,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("broederupkarate.dk-kidshold.html"),
       new Date("2026-12-01T00:30:00.000Z"),
+      { federation: "ogkk" },
     );
     expect(
       parsedSchedules.sort(
@@ -8615,6 +8634,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("broederupkarate.dk-juniorhold.html"),
       new Date("2026-12-01T00:30:00.000Z"),
+      { federation: "ogkk" },
     );
     expect(
       parsedSchedules.sort(
@@ -8645,6 +8665,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("broederupkarate.dk-voksenhold.html"),
       new Date("2026-12-01T00:30:00.000Z"),
+      { federation: "ogkk" },
     );
     expect(
       parsedSchedules.sort(
@@ -8676,7 +8697,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-07T18:30:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -0.5, max: 0 },
       },
     ]);
   });
@@ -9073,6 +9094,7 @@ describe("parseClassesSchedulesTree", async () => {
     const parsedSchedules = renderClasses(
       fixture("bushi.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
+      { federation: "jks" },
     );
     expect(
       parsedSchedules.sort(
@@ -9086,7 +9108,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-01T17:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -10.5, max: -8 },
       },
       {
         className: "FIGHTCLUB - Avanceret Kata / Kumite",
@@ -9113,7 +9135,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T17:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10, max: null },
+        rankRange: { min: -6, max: -4 },
       },
       {
         className: 'Brazilian Jiu-Jitsu (Fra 14. år) "No-Gi" Primært',
@@ -9131,7 +9153,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-02T18:30:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -3, max: null },
+        rankRange: { min: -3, max: 0 },
       },
       {
         className: "Voksenhold I & II - Kyu / Dan (Begynder / Let-Øvet / Øvet)",
@@ -9149,7 +9171,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-03T17:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10.5, max: null },
+        rankRange: { min: -10.5, max: -8 },
       },
       {
         className: "Avanceret katatræning - Kata til stævnebrug",
@@ -9259,7 +9281,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-07T17:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -10, max: null },
+        rankRange: { min: -6, max: -4 },
       },
       {
         className: "Børn / Ungdom I - Avanceret (Brun / Sort)",
@@ -9268,7 +9290,7 @@ describe("parseClassesSchedulesTree", async () => {
         nextEnd: new Date("2026-12-07T18:30:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
-        rankRange: { min: -3, max: null },
+        rankRange: { min: -3, max: 0 },
       },
       {
         className: "Voksenhold I & II - Kyu / Dan (Begynder / Let-Øvet / Øvet)",

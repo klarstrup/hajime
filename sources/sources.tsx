@@ -1,13 +1,6 @@
 import { TZDate } from "@date-fns/tz";
 import * as cheerio from "cheerio";
-import {
-  getAgeAndRankFromClassName,
-  dwkRanks,
-  getRankRangeFromBeltColors,
-  jkaRanks,
-  ogkkRanks,
-  renderClasses,
-} from "../utils";
+import { getAgeAndRankFromClassName, renderClasses } from "../utils";
 import { dkarfSources } from "./federations/dkarf";
 import { dkuSources } from "./federations/dku";
 import { iogkfSources } from "./federations/iogkf";
@@ -66,13 +59,8 @@ export const eventsSources = (
       loadClasses: ({ now }: { now: Date }) =>
         fetchClasses("https://praestoekarate.dk/traeningstider/", now, {
           unnamed: "Træning",
-        }).then((classes) =>
-          classes.map((c) => ({
-            ...c,
-            rankRange:
-              getRankRangeFromBeltColors(c.className, ogkkRanks) ?? c.rankRange,
-          })),
-        ),
+          federation: "ogkk",
+        }),
       /* // Only classes, no events on their calendar
     loadEvents: () =>
       fetchIcsEvents(
@@ -122,13 +110,9 @@ export const eventsSources = (
       classesUrl: "http://faxekarate.dk/?page_id=167",
       // The classes are named by belt colour: "Gul", "GRØN- BLÅ – BRUN"
       loadClasses: ({ now }: { now: Date }) =>
-        fetchClasses("http://faxekarate.dk/?page_id=167", now).then((classes) =>
-          classes.map((c) => ({
-            ...c,
-            rankRange:
-              getRankRangeFromBeltColors(c.className, ogkkRanks) ?? c.rankRange,
-          })),
-        ),
+        fetchClasses("http://faxekarate.dk/?page_id=167", now, {
+          federation: "ogkk",
+        }),
     },
     {
       sourceId: "broderup-karate-klub",
@@ -145,15 +129,10 @@ export const eventsSources = (
             fetchClasses(
               `https://broederupkarate.dk/index.php/services/${page}/`,
               now,
+              { federation: "ogkk" },
             ),
           ),
-        ).then((teams) =>
-          teams.flat().map((c) => ({
-            ...c,
-            rankRange:
-              getRankRangeFromBeltColors(c.className, ogkkRanks) ?? c.rankRange,
-          })),
-        ),
+        ).then((teams) => teams.flat()),
     },
     {
       sourceId: "vester-hjermitslev-karate-klub",
@@ -312,13 +291,8 @@ export const eventsSources = (
       loadClasses: ({ now }: { now: Date }) =>
         fetchHoldsportClasses({ clubId: 19717, contentId: 709571 }, now, {
           monGrades: false,
-        }).then((classes) =>
-          classes.map((c) => ({
-            ...c,
-            rankRange:
-              getRankRangeFromBeltColors(c.className, dwkRanks) ?? c.rankRange,
-          })),
-        ),
+          federation: "dwk",
+        }),
       loadEvents: (loadParams: LoadParams) =>
         fetchHoldsportEvents(
           { clubId: 19717, contentId: 709571 },
@@ -478,12 +452,7 @@ export const eventsSources = (
         fetchClasses(
           "https://www.ringstedshotokan-jka.dk/traeningstider/",
           now,
-        ).then((classes) =>
-          classes.map((c) => ({
-            ...c,
-            rankRange:
-              getRankRangeFromBeltColors(c.className, jkaRanks) ?? c.rankRange,
-          })),
+          { federation: "jka" },
         ),
     },
     {

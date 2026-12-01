@@ -333,7 +333,11 @@ export interface ParseClassesOptions {
   // Whether kids grade in mon. Genseiryu clubs don't: their kids' "kyu" is
   // kyu
   monGrades?: boolean;
+  // The federation whose belts the club wears, for classes named by their
+  // colours: "Voksen (brun/sort bælter)", "KATA (grøn+)"
+  federation?: keyof typeof ranksByFederation;
 }
+type BeltScale = readonly { index: number; colors: readonly string[] }[];
 
 // Headings that introduce a schedule rather than name a class, and the
 // navigation that ends up above everything
@@ -1321,6 +1325,26 @@ const kidsRE = /børn|\bmini-?budo\b|\bminibudo\b/i;
 
 export function getAgeAndRankFromClassName(
   className: string,
+  options: {
+    monGrades?: boolean;
+    federation?: keyof typeof ranksByFederation;
+  } = {},
+): { ageRange: Range; rankRange: Range } {
+  const named = getAgeAndRankFromGrades(className, options);
+  // Belt colours give the grades in the club's belts, unless the name gives
+  // them in kyu or dan: "Øvede – sortbælter", but "Begyndere (10. kyu/hvidt
+  // bælte)"
+  const belts =
+    options.federation &&
+    !/\b(?:kyu|dan)\b/i.test(className) &&
+    getRankRangeFromBeltColors(
+      className,
+      ranksByFederation[options.federation],
+    );
+  return belts ? { ...named, rankRange: belts } : named;
+}
+function getAgeAndRankFromGrades(
+  className: string,
   { monGrades = true }: { monGrades?: boolean } = {},
 ): { ageRange: Range; rankRange: Range } {
   let lClassName = className
@@ -2204,7 +2228,7 @@ const beltColorWordRE = new RegExp(
  */
 export function getRankRangeFromBeltColors(
   className: string,
-  ranks: readonly { index: number; colors: readonly string[] }[],
+  ranks: BeltScale,
 ): { min: number; max: number } | null {
   const words = className.toLowerCase().match(/\p{L}+/gu) ?? [];
   const indices = words
