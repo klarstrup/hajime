@@ -345,7 +345,7 @@ type BeltScale = readonly { index: number; colors: readonly string[] }[];
 const genericHeadings = new Set(
   `træningstider, trænings tider, træningstid, træningsskema, tider, hold,
   vores hold, holdoversigt, holdplan, skema, priser, sted, tid og sted,
-  hold og tider, hold og kontingent, hold og priser, træning og tider,
+  hold og tider, hold og træningstider, hold og kontingent, hold og priser, træning og tider,
   trænings- og holdplan, pris, tilmelding, prøvetime og tilmelding,
   tider og priser, schedule, timetable, training times, location,
   åbningstider, skip to content, spring til indhold, gå til indhold,

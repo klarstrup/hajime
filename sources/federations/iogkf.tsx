@@ -23,6 +23,22 @@ export const iogkfSources = [
       fetchClasses("https://www.aarhus-karateklub.dk/praktisk/", now),
   },
   {
+    sourceId: "ronde-karateklub",
+    name: "Rønde Karateklub",
+    zip: "8410",
+    type: "club",
+    federation: ["iogkf"],
+    websiteUrl: "https://roendekarate.dk/",
+    // Its weekly times; the upcoming sessions listed above them are dated
+    classesUrl:
+      "https://roendekarate.dk/ronde-karateklub/hold-og-traeningstider",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses(
+        "https://roendekarate.dk/ronde-karateklub/hold-og-traeningstider",
+        now,
+      ),
+  },
+  {
     sourceId: "risskov-karate-skole",
     name: "Risskov Karate Skole",
     zip: "8240",
