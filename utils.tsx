@@ -337,16 +337,21 @@ const genericHeadings = new Set(
   `træningstider, trænings tider, træningstid, træningsskema, tider, hold,
   vores hold, holdoversigt, holdplan, skema, priser, sted, tid og sted,
   hold og tider, hold og kontingent, hold og priser, træning og tider,
+  trænings- og holdplan,
   tider og priser, schedule, timetable, training times, location,
   åbningstider, skip to content, spring til indhold, gå til indhold,
   videre til indhold`.split(/\s*,\s*/),
 );
-// Also with a date: "Træningstider gældende fra 2/9-2019"
+// Also with a date: "Træningstider gældende fra 2/9-2019", "Trænings- og
+// holdplan for sæsonen 26/27"
 const isGenericHeading = (text: string) =>
   genericHeadings.has(
     text
       .toLowerCase()
-      .replace(/\s+(?:gældende\s+)?(?:fra|pr\.?|per)\s+\d[\d/.\-\s]*$/, ""),
+      .replace(
+        /\s+(?:(?:gældende\s+)?(?:fra|pr\.?|per)|for\s+sæsonen)\s+\d[\d/.\-\s]*$/,
+        "",
+      ),
   );
 
 const titles = "sensei|senpai|senpei|sempai|shihan|hanshi|kyoshi|renshi";
@@ -386,10 +391,11 @@ const splitInstructors = (names: string) =>
 // Labels never naming a class: "Tid:", "Tid: Mandag kl. 17-18"
 const knownLabelRE =
   /^(?:tid|tider|tidspunkt|alder|sted|pris|dag|dage|hvornår|hvor|niveau|instruktør|instruktører|underviser|undervisere|træner|trænere)$/i;
-// Several sentences, or very long: a note, not schedule data
-// (a full stop after a number numbers something: "Hold 1. Lille børnehold")
+// Several sentences, or very long: a note, not schedule data. A full stop
+// after a number or an initial doesn't end a sentence: "Hold 1. Lille
+// børnehold", "Tonny N. Sensei"
 const isProse = (line: string) =>
-  line.length > 120 || /(?<!\b\d+)[.!?]\s+[A-ZÆØÅ]/.test(line);
+  line.length > 120 || /(?<!\b(?:\d+|\p{Lu}))[.!?]\s+[A-ZÆØÅ]/u.test(line);
 // Only something in brackets: "(opvarming fra 19:00)"
 const isNote = (text: string) => /^\(.*\)$/.test(text);
 
@@ -456,6 +462,11 @@ function findTime(line: string, now: Date) {
   return { timeRange, start: match.index, end: match.index + match[0].length };
 }
 
+// Weekdays in a row, with what joins them: "Tirsdag:", "– Mandag og Onsdag"
+const daysRun = `(?:[\\s,/&–-]|\\b(?:og|samt|hver|kl)\\b\\.?|${danishWeekDayRE.source}:?)*`;
+const leadingDaysRE = new RegExp(`^${daysRun}`, "i");
+const trailingDaysRE = new RegExp(`${daysRun}$`, "i");
+
 const capitalise = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -473,7 +484,9 @@ function readLine(entry: string, now: Date) {
   const trainsWith = /\s+pt\.\s+fællestræning med\s+(.+?)\.?$/i.exec(
     withRanges,
   )?.[1];
-  const item = withRanges.replace(/\s+pt\.\s.*$/i, "");
+  // So is a notice: "Begyndere (10. kyu/hvidt bælte) OBS! Kræver ikke
+  // tilmelding", "OBS! Lukket for flere tilmeldinger!"
+  const item = withRanges.replace(/\s+pt\.\s.*$|\s*\bOBS!.*$/i, "");
 
   // "Børn 1 - 5+6år" (where "1 - 5" isn't a time)
   const keyMatch = /^(\p{L}[^:]*?)\s+[-–]\s+(\S.*)$/u.exec(item);
@@ -535,18 +548,22 @@ function readLine(entry: string, now: Date) {
 
   if (isProse(line)) return { team, ignored: true };
 
-  // Whatever is left after removing weekdays and times names the class,
-  // e.g. "Børn kl. 17–18" -> "Børn"
-  // When a weekday comes before the time, that's the schedule, and a
-  // weekday after it is part of the name: "Friday 16:15-18:45 – Friday Fight"
+  // Whatever is left after removing the schedule names the class: "Børn kl.
+  // 17–18" -> "Børn". Its weekdays lead the line or the time, "Voksne træner
+  // mandag og torsdag kl. 18-19", or follow right after the time, unless
+  // they came before it: "Friday 16:15-18:45 – Friday Fight". Other weekdays
+  // are the name's, "Kamphold torsdag", "sidste tirsdag i måneden", for the
+  // page to leave out where they repeat the day
   const [beforeTime, afterTime] = time
     ? [line.slice(0, time.start), line.slice(time.end)]
     : [line, ""];
-  const scheduleFirst = danishWeekDayRE.test(beforeTime);
+  const before = beforeTime.replace(leadingDaysRE, "");
   let rest = (
-    beforeTime.replace(danishWeekDayREG, "") +
+    (time ? before.replace(trailingDaysRE, "") : before) +
     " " +
-    (scheduleFirst ? afterTime : afterTime.replace(danishWeekDayREG, ""))
+    (danishWeekDayRE.test(beforeTime)
+      ? afterTime
+      : afterTime.replace(leadingDaysRE, ""))
   )
     .replace(/\bkl\.?(?=\s|$)/gi, "")
     .replace(/\s+/g, " ")
@@ -558,6 +575,9 @@ function readLine(entry: string, now: Date) {
     // individuelt for modenhed", but not a name after the schedule:
     // "Mandag kl. 17.30-18.30: nye og let øvede – 8-7 kyu"
     .replace(/(\p{L}|\))\s*:\s+[a-zæøå].*$/u, "$1")
+    // …or after a bar or an asterisk: "Kamphold | Træning med henblik på
+    // deltagelse i kumite", "Avanceret Kata *Deltagelse efter aftale"
+    .replace(/\s+(?:\|\s|\*).*$/, "")
     .replace(/^(?:[\s:,.–/&-]|(?:og|samt|hver)\b)+/i, "")
     // "Børn fra 17.15 -18.15" -> "Børn fra"
     .replace(/(?:[\s:,.–/&-]|\b(?:og|samt|hver|træner|på|om|i|fra)\b)+$/i, "")
@@ -641,8 +661,29 @@ const isAll = (
 // A node's items, one schedule a line
 function normalize(node: TextTree[]): TextTree[] {
   const items: TextTree[] = [];
+  // A table's column headed "Instruktør": ["Tid", "Hold", "Instruktør"]
+  let instructors = { column: -1, of: 0 };
   for (let i = 0; i < node.length; i++) {
-    const [item, next, previous] = [node[i], node[i + 1], items.at(-1)];
+    let item = node[i];
+    const [next, previous] = [node[i + 1], items.at(-1)];
+    if (Array.isArray(item)) {
+      const column = item.findIndex(
+        (cell) =>
+          typeof cell === "string" &&
+          /^(?:instruktør(?:er)?|trænere?|undervisere?)$/i.test(cell),
+      );
+      if (column >= 0) {
+        instructors = { column, of: item.length };
+      } else if (
+        item.length === instructors.of &&
+        typeof item[instructors.column] === "string"
+      ) {
+        // …holds each row's instructors: "Ricky/Kassander/Mellisa"
+        item = item.map((cell, j) =>
+          j === instructors.column ? `Instruktør: ${cell}` : cell,
+        ) as TextTree;
+      }
+    }
     if (typeof item === "string") {
       // An age under its label: "Alder:" > "7-10 år"
       if (
@@ -778,6 +819,9 @@ export function parseClassesSchedulesTree(
         }
         // Times nested under a name use it: "Mini (5-7 år)" > ["Onsdag …"]
         else nameUnused = false;
+        // …and instructors right after are theirs: ["17.00 - 18.00",
+        // ["Karate kids (6-7 år)"], "Instruktør: Kassander/Mellisa"]
+        justAdded = classes.slice(classCount);
         continue;
       }
 
@@ -997,12 +1041,8 @@ export function parseKlubmodulTeamPlan(
         .flatMap((card): ParsedClass[] => {
           const text = (selector: string) =>
             $(card).find(selector).first().text().replace(/\s+/g, " ").trim();
-          // "Tiger | TIG": the team code isn't part of the name, nor is the
-          // column's weekday: "Kamphold tirsdag"
-          const className = text(".team-header > span.bold")
-            .replace(danishWeekDayREG, "")
-            .replace(/\s+/g, " ")
-            .trim();
+          // "Tiger | TIG": the team code isn't part of the name
+          const className = text(".team-header > span.bold");
           const time = timeRangeRE.exec(text(".team-time"));
           const timeRange = time && safeParseTimeRange(time[0], now);
           if (!className || !timeRange || timeRange.end <= timeRange.start) {
@@ -1169,6 +1209,10 @@ export function parseHoldsportActivities(
     });
 }
 
+// A grade's tier, as a word of its own: "1kyu", "Kyu/Dan", not
+// "Dangradueringstræning"
+const tierRE = /(?<![a-zæøå])(?:kyu|mon|dan)(?![a-zæøå])/;
+
 // Kids' classes: "Børnehold", "Mini-budo (5 - 7 år)", "Minibudo"
 const kidsRE = /børn|\bmini-?budo\b|\bminibudo\b/i;
 
@@ -1183,6 +1227,9 @@ export function getAgeAndRankFromClassName(
     // Mon for kids, kyu for the rest, as the kids' rule below decides:
     // "9.monkyu-1.kyu", "9. mon/kyu"
     .replace(/mon\s*\/?\s*kyu/g, "kyu")
+    // Beginners carrying on aren't beginners: "videregående begyndere (9.-7.
+    // kyu)"
+    .replace(/videregående begyndere/g, "videregående")
     // "6-16 year old", "16+ years old"
     .replace(/\b(?:years?|yrs?)(?: old)?\b/g, "år")
     // A team's number isn't an age or a grade: "Hold 10, Begyndere 6–7 år"
@@ -1210,7 +1257,9 @@ export function getAgeAndRankFromClassName(
   // mention before: "8-14 år, 10.-9. mon"
   const gradeNumbers = new Set<number>();
   let from = 0;
-  for (const { 0: mention, index } of lClassName.matchAll(/år|kyu|mon|dan/g)) {
+  for (const { 0: mention, index } of lClassName.matchAll(
+    new RegExp(`år|${tierRE.source}`, "g"),
+  )) {
     if (mention !== "år") {
       for (const n of lClassName.slice(from, index).match(/\d+/g) ?? []) {
         gradeNumbers.add(Number(n));
@@ -1220,7 +1269,7 @@ export function getAgeAndRankFromClassName(
   }
   // Grades in the first tier named. 1. dan is the first grade above 1. kyu
   // (-1): 0, then 1, 2, …
-  const tier = /kyu|mon|dan/.exec(lClassName)?.[0];
+  const tier = tierRE.exec(lClassName)?.[0];
   const grades = [...gradeNumbers].map((n) =>
     tier === "mon" ? -n - 10 : tier === "dan" ? n - 1 : -n,
   );
@@ -1279,8 +1328,9 @@ export function getAgeAndRankFromClassName(
   }
 
   // A kyu grade and up: "4. kyu +", "1 kyu-Dan", "(+ 7 KYU)", "Min. 6. kyu",
-  // "over 5 kyu", "2. kyu/sort"
+  // "over 5 kyu", "2. kyu/sort", "(3.- kyu)"
   const minKyu =
+    /(\d+)\.-\s*kyu/.exec(lClassName)?.[1] ??
     /(\d+)\.? ?kyu ?[-+|og op]/.exec(lClassName)?.[1] ??
     /\+\s*(10|[1-9])\.? ?kyu/.exec(lClassName)?.[1] ??
     /(?:minimum|min\.|fra|over).*(10|[1-9])\.? ?kyu/.exec(lClassName)?.[1] ??

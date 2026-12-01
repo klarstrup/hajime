@@ -456,6 +456,18 @@ export const dkarfSources = [
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://www.holbaek-karate.dk/kalender", loadParams),
     classesUrl: "https://www.holbaek-karate.dk/traening-54/traeningstider-hkd",
+    // Beginners are named by their belt: "Begyndere (10. kyu/hvidt bælte)"
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses(
+        "https://www.holbaek-karate.dk/traening-54/traeningstider-hkd",
+        now,
+      ).then((classes) =>
+        classes.map((c) => ({
+          ...c,
+          rankRange:
+            getRankRangeFromBeltColors(c.className, skifRanks) ?? c.rankRange,
+        })),
+      ),
   },
   {
     sourceId: "hoeng-karate-klub",
