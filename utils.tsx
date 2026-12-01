@@ -3,7 +3,7 @@ import type { CheerioAPI } from "cheerio";
 import * as cheerio from "cheerio";
 import type { AnyNode } from "domhandler";
 import Fuse from "fuse.js";
-import type { Weekday } from "rrule";
+import type { Weekday, WeekdayStr } from "rrule";
 import { RRule } from "rrule";
 export const normalizeString = (str: string) =>
   str
@@ -318,7 +318,7 @@ interface ParsedClass {
   rankRange: Range;
   nextStart: Date;
   nextEnd: Date;
-  weekday: string;
+  weekday: WeekdayStr;
   className: string;
   instructors?: string[];
   type: "kata" | "kamp" | null;
@@ -1035,7 +1035,7 @@ export function parseClassesSchedulesTree(
       const instructors = line.instructors ?? data.instructors;
       justAdded = days.map((weekday) => ({
         className,
-        weekday: weekday.toString(),
+        weekday: weekday.toString() as WeekdayStr,
         ...getNextStartAndEnd(range, weekday, now),
         ageRange: isBounded(ageRange) ? ageRange : (data.ageRange ?? ageRange),
         type: classType(className),
@@ -1180,7 +1180,7 @@ export function parseKlubmodulTeamPlan(
 
           return {
             className,
-            weekday: weekday.toString(),
+            weekday: weekday.toString() as WeekdayStr,
             ...getNextStartAndEnd(timeRange, weekday, now),
             ageRange: isBounded(named.ageRange) ? named.ageRange : cardAge,
             type: classType(className),
@@ -1286,7 +1286,7 @@ function parseRecurringSessions(
           : teamGrades;
       return {
         className,
-        weekday: weekday.toString(),
+        weekday: weekday.toString() as WeekdayStr,
         nextStart: start,
         nextEnd: end,
         ageRange,

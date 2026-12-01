@@ -455,6 +455,29 @@ export default async function HoldList({
           </div>
         </>
       )}
+      <div className="h-24 flex flex-row gap-1">
+        {(["MO", "TU", "WE", "TH", "FR", "SA", "SU"] as const).map((day) => {
+          const dayClasses = nextWeekOfClasses.filter(
+            (c) => c["weekday"] === day,
+          );
+          return (
+            <div key={day} className="flex flex-col">
+              <div className="flex-1 flex flex-col items-end justify-end">
+                <div
+                  style={{
+                    width: "100%",
+                    height:
+                      (dayClasses.length / nextWeekOfClasses.length) * 100 +
+                      "%",
+                  }}
+                  className="bg-gray-200"
+                />
+              </div>
+              <div>{day}</div>
+            </div>
+          );
+        })}
+      </div>
       <div className=" mt-20 font-extralight flex flex-col w-full max-w-240 ">
         <div className="max-w-120 w-full self-center pl-12">
           <span className=" text-xl text-gray-500">holdkilder:</span>
