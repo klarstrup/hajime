@@ -360,8 +360,12 @@ const isGenericHeading = (text: string) =>
   genericHeadings.has(
     text
       .toLowerCase()
+      // New ones, from a date: "Nye træningstider gældende fra 12. august
+      // 2024:"
+      .replace(/^nye\s+/, "")
+      .replace(/:$/, "")
       .replace(
-        /\s+(?:(?:gældende\s+)?(?:fra|pr\.?|per)|for\s+sæsonen)\s+\d[\d/.\-\s]*$/,
+        /\s+(?:(?:gældende\s+)?(?:fra|pr\.?|per)|for\s+sæsonen)\s+\d[\d/.\-\s]*(?:\p{L}+\s+\d{4})?$/u,
         "",
       ),
   );
@@ -478,7 +482,8 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
 function findTime(line: string, now: Date) {
   const range = [...line.matchAll(timeRangesRE)].find(
     (m) =>
-      !/^[.-]?\s*(?:år|(?:years?|yrs?|kyu|mon|dan)\b)/i.test(
+      // …or ages: "5-8/10 år"
+      !/^(?:\/\d+)?[.-]?\s*(?:år|(?:years?|yrs?|kyu|mon|dan)\b)/i.test(
         line.slice(m.index + m[0].length),
       ),
   );
@@ -496,8 +501,9 @@ function findTime(line: string, now: Date) {
   return { timeRange, start: match.index, end: match.index + match[0].length };
 }
 
-// Weekdays in a row, with what joins them: "Tirsdag:", "– Mandag og Onsdag"
-const daysRun = `(?:[\\s,/&–-]|\\b(?:og|samt|hver|kl)\\b\\.?|${danishWeekDayRE.source}:?)*`;
+// Weekdays in a row, with what joins them: "Tirsdag:", "– Mandag og Onsdag",
+// "mandag+onsdag" (but not the "+" of "+35 HOLDET")
+const daysRun = `(?:[\\s,/&–-]|\\+(?=[a-zæøå])|\\b(?:og|samt|hver|kl)\\b\\.?|${danishWeekDayRE.source}:?)*`;
 const leadingDaysRE = new RegExp(`^${daysRun}`, "i");
 const trailingDaysRE = new RegExp(`${daysRun}$`, "i");
 
@@ -864,7 +870,11 @@ interface Context {
 // Details a node gives for the classes beside it, not just inside it,
 // like a team named in a block of its own: [["Børneholdet", […]],
 // ["Tirsdag 17:45 till 19:00"]]
-type Beside = Pick<Context, "ageRange" | "instructors" | "className">;
+type Beside = Pick<Context, "ageRange" | "instructors" | "className"> & {
+  // A name the node left unused, for times right after it: [["brun-sort",
+  // "(fra 8/10 år)"], "mandag+onsdag 19:30-21:00"]
+  unusedName?: string;
+};
 
 // A line that only names a class, with no time or weekday of its own
 const isPlainName = (item: TextTree | undefined, now: Date) => {
@@ -925,6 +935,8 @@ export function parseClassesSchedulesTree(
     // Classes a card's name made with the card's time, which the lines after
     // it describe: ["Karate Tweens II", "Børn (11 – 15 år.)"]
     let described: ParsedClass[] = [];
+    // The unused name of the block just before, for blockNamed
+    let blockName: string | undefined;
     // "Alder: …" and instructor lines in this node also apply beside it
     const beside: Beside = {};
 
@@ -964,6 +976,7 @@ export function parseClassesSchedulesTree(
             Object.assign(data, childBeside);
           }
           if (childBeside.className) data.classNameUsed = true;
+          blockName = childBeside.unusedName;
         }
         // Times nested under a name use it: "Mini (5-7 år)" > ["Onsdag …"]
         else nameUnused = false;
@@ -974,6 +987,10 @@ export function parseClassesSchedulesTree(
       }
 
       const line = readLine(entry, now);
+      // A block's unused name names the times right after it, unnamed
+      const blockNamed =
+        line.timeRange && !line.name && !line.level ? blockName : undefined;
+      blockName = undefined;
       if (line.team) teamKey.set(keyName(line.team.name), line.team);
 
       // A card's labelled grades are its class's, and its instructors are
@@ -1106,6 +1123,7 @@ export function parseClassesSchedulesTree(
       const { weekdays: days, timeRange: range } = data;
       const className =
         options.className ??
+        blockNamed ??
         data.className ??
         (line.timeRange && !nameFollows ? options.unnamed : undefined);
       if ((!line.timeRange && !named) || !days || !range || !className) {
@@ -1138,6 +1156,7 @@ export function parseClassesSchedulesTree(
     if (nameUnused && /hold(?:et)?$/i.test(data.className ?? "")) {
       beside.className = data.className;
     }
+    if (nameUnused) beside.unusedName = data.className;
     return beside;
   }
 
@@ -2669,6 +2688,18 @@ export function getRankRangeFromBeltColors(
     indices.push(
       ...ranks
         .filter((rank) => withBeginners || rank.colors[0] !== beltColors.hvid)
+        .map((rank) => rank.index),
+    );
+  }
+  // Beginners up to a colour start in white: "Nybegyndere-gul"
+  if (
+    indices.length &&
+    words.some((word) => /^(?:ny)?begynd/.test(word)) &&
+    !words.some((word) => /^farve(?:de|t)$/.test(word))
+  ) {
+    indices.push(
+      ...ranks
+        .filter((rank) => rank.colors[0] === beltColors.hvid)
         .map((rank) => rank.index),
     );
   }

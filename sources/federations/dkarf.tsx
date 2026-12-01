@@ -519,6 +519,20 @@ export const dkarfSources = [
       fetchClasses("https://www.hongkarate.dk/", now, { monGrades: false }),
   },
   {
+    sourceId: "taastrup-karate",
+    name: "Taastrup Karate",
+    zip: "2630",
+    type: "club",
+    federation: ["skif"],
+    websiteUrl: "https://taastrup-karate.tik.dk/",
+    // Teams named by their belts: "nybegyndere-gul", "orange-violet"
+    classesUrl: "https://taastrup-karate.tik.dk/traeningstider/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://taastrup-karate.tik.dk/traeningstider/", now, {
+        federation: "skif",
+      }),
+  },
+  {
     sourceId: "glostrup-karate-klub-yujo-kai",
     name: "Glostrup Karate Klub, Yujo-Kai",
     zip: "2600",

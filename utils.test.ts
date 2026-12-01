@@ -290,6 +290,9 @@ describe("parseClassesSchedulesTree", async () => {
     // "16.30 - 17.30 | Børn, 10. kyu" > "Dojo 2 Instruktører: Amanda
     // Hesselberg / …"
     ["kbhkarateklub.dk.html", { federation: "iogkf" }],
+    // A block naming each team before its times: [["brun-sort", "(fra 8/10
+    // år)"], "mandag+onsdag 19:30-21:00"]
+    ["taastrup-karate.tik.dk.html", { federation: "skif" }],
   ])("page %s", (name, options = {}) => {
     expect(renderClasses(fixture(name), now, options)).toMatchSnapshot();
   });
