@@ -313,7 +313,7 @@ interface Range {
 }
 const isBounded = (range: Range) => range.min !== null || range.max !== null;
 
-interface ParsedClass {
+export interface ParsedClass {
   ageRange: Range;
   rankRange: Range;
   nextStart: Date;

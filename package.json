@@ -6,12 +6,12 @@
   "scripts": {
     "dev": "bunx npm-run-all --parallel dev:next dev:test",
     "dev:next": "next dev",
-    "dev:test": "TZ=UTC vitest --silent=passed-only --clearScreen=false --exclude '.next/*'",
+    "dev:test": "TZ=UTC bun test --watch --no-clear-screen --only-failures --path-ignore-patterns='.next/**'",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
     "ts": "bun check",
-    "test": "TZ=UTC vitest --run",
+    "test": "TZ=UTC bun test --path-ignore-patterns='.next/**'",
     "ci": "bun run build && bunx npm-run-all --parallel ts lint test"
   },
   "dependencies": {
@@ -32,12 +32,12 @@
     "rrule": "^2.8.1",
     "three-spritetext": "^1.10.0",
     "ts-ics": "^2.4.9",
-    "vitest": "^5.1.2",
     "wink-eng-lite-web-model": "^1.8.1",
     "wink-nlp": "^2.4.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@types/bun": "^1.4.5",
     "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
