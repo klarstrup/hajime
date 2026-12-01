@@ -161,10 +161,15 @@ export const fetchClasses = async (
 ) => renderClasses(await fetchText(url), now, options);
 // Classes from a Klubmodul site's team plan, given its /cms/ base URL like
 // fetchKlubModul's
-export const fetchKlubmodulClasses = async (baseUrl: string, now: Date) =>
+export const fetchKlubmodulClasses = async (
+  baseUrl: string,
+  now: Date,
+  options?: ParseClassesOptions,
+) =>
   parseKlubmodulTeamPlan(
     await fetchText(new URL("teamoverviewplan.aspx", baseUrl)),
     now,
+    options,
   );
 
 // Holdsport's activities between two dates, for a club's calendar

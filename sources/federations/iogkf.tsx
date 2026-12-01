@@ -79,6 +79,20 @@ export const iogkfSources = [
       ),
   },
   {
+    sourceId: "kobenhavn-karateklub",
+    name: "København Karateklub",
+    zip: "2000",
+    type: "club",
+    federation: ["iogkf"],
+    websiteUrl: "https://kbhkarateklub.dk/",
+    classesUrl:
+      "https://kbhkarateklub.klub-modul.dk/cms/TeamOverviewplan.aspx#schematic",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchKlubmodulClasses("https://kbhkarateklub.klub-modul.dk/cms/", now, {
+        federation: "iogkf",
+      }),
+  },
+  {
     sourceId: "risskov-karate-skole",
     name: "Risskov Karate Skole",
     zip: "8240",

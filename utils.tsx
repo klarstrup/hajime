@@ -355,6 +355,8 @@ const genericHeadings = new Set(
 // holdplan for sæsonen 26/27", and the season alone: "SÆSON 26/27"
 const isGenericHeading = (text: string) =>
   /^sæson(?:en)?\s+\d/i.test(text) ||
+  // …or with a year: "EFTERÅR 2026"
+  /^(?:forår|efterår|sommer|vinter)\s+\d{4}\b/i.test(text) ||
   genericHeadings.has(
     text
       .toLowerCase()
@@ -377,8 +379,10 @@ const parseInstructors = (line: string): string[] | null => {
       .split(/\s*(?:&|,|\bog\b)\s*/)
       .map((name) => `${name} ${titledAfter[2]}`);
   }
+  // …also after the room: "Dojo 2 Instruktører: Amanda Hesselberg / Vera
+  // Hansen", "Dojo: 2 Instruktører: …", "Dojo 1 + 3 Instruktører: …"
   const labeled =
-    /^(?:instruktø(?:r|rer)|undervisere?|trænere?)\s*:\s*(.+)$/i.exec(
+    /^(?:(?:dojo|sal|lokale)\b:?\s*\d+(?:\s*\+\s*\d+)*\s+)?(?:instruktø(?:r|rer)|undervisere?|trænere?)\s*:\s*(.+)$/i.exec(
       line,
     )?.[1];
   // A title before a capitalised name ("Senpai hold" is a class), or
@@ -614,9 +618,11 @@ function readLine(entry: string, now: Date) {
       // "Mandag kl. 17.30-18.30: nye og let øvede – 8-7 kyu"
       .replace(/(\p{L}|\))\s*:\s+[a-zæøå].*$/u, "$1")
       // …or after a bar or an asterisk: "Kamphold | Træning med henblik på
-      // deltagelse i kumite", "Avanceret Kata *Deltagelse efter aftale"
-      .replace(/\s+(?:\|\s|\*).*$/, "")
-      .replace(/^(?:[\s:,.–/&-]|(?:og|samt|hver|træner)\b)+/i, "")
+      // deltagelse i kumite", "Avanceret Kata *Deltagelse efter aftale", but
+      // not a bar between the time and the name: "16.30 - 17.30 | Børn, 10.
+      // kyu"
+      .replace(/(?<=\S)\s+(?:\|\s|\*).*$/, "")
+      .replace(/^(?:[\s:,.–/&|-]|(?:og|samt|hver|træner)\b)+/i, "")
       // "Børn fra 17.15 -18.15" -> "Børn fra", but not "Karate Kids I"
       .replace(/\s+i$/, "")
       .replace(
@@ -943,7 +949,20 @@ export function parseClassesSchedulesTree(
         // Details given beside the times rather than above them:
         // [["Alder: 6-15 år", "Underviser: Senpai Jesper"], ["MANDAG", "…"]]
         if (classes.length === classCount) {
-          Object.assign(data, childBeside);
+          // Instructors right after a class are its own: ["18.30 - 19.45 |
+          // Voksen, 1.-2. dan", ["Dojo 2", "Instruktører: Sensei Casper"]],
+          // not a row of times of its own
+          const { instructors, ...rest } = childBeside;
+          if (
+            instructors &&
+            previous.length &&
+            !timeRangeRE.test(JSON.stringify(entry))
+          ) {
+            for (const parsed of previous) parsed.instructors = instructors;
+            Object.assign(data, rest);
+          } else {
+            Object.assign(data, childBeside);
+          }
           if (childBeside.className) data.classNameUsed = true;
         }
         // Times nested under a name use it: "Mini (5-7 år)" > ["Onsdag …"]
@@ -964,6 +983,11 @@ export function parseClassesSchedulesTree(
         if (isBounded(rankRange)) {
           for (const parsed of previous) parsed.rankRange = rankRange;
         }
+        justAdded = previous;
+        continue;
+      }
+      // …as is a room on its own: "Dojo 2" > "Instruktører: Sensei Casper"
+      if (previous.length && /^(?:dojo|sal|lokale)\b:?[\s\d+]*$/i.test(entry)) {
         justAdded = previous;
         continue;
       }
@@ -1243,6 +1267,7 @@ export function parseFitplan(
 export function parseKlubmodulTeamPlan(
   page: string | CheerioAPI,
   now: Date,
+  options: ParseClassesOptions = {},
 ): ParsedClass[] {
   const $ = typeof page === "string" ? cheerio.load(page) : page;
   const classes = $(".weekday[id]")
@@ -1257,15 +1282,26 @@ export function parseKlubmodulTeamPlan(
           const text = (selector: string) =>
             $(card).find(selector).first().text().replace(/\s+/g, " ").trim();
           // "Tiger | TIG": the team code isn't part of the name
-          const className = text(".team-header > span.bold");
+          const team = text(".team-header > span.bold");
           const time = timeRangeRE.exec(text(".team-time"));
           const timeRange = time && safeParseTimeRange(time[0], now);
-          if (!className || !timeRange || timeRange.end <= timeRange.start) {
+          if (!team || !timeRange || timeRange.end <= timeRange.start) {
             return [];
           }
 
-          const named = getAgeAndRankFromClassName(className);
           const description = text(".team-text");
+          // A description that spells out the team's name is its name:
+          // "Børn" > "Børn, 9. ho - 8.kyu"
+          const className =
+            description.length > team.length &&
+            description.length <= 60 &&
+            description.toLowerCase().startsWith(team.toLowerCase()) &&
+            // …not a sentence about it: "SIHRU holdet er for 40+...."
+            !/\ber\b|\.{3}|…/i.test(description) &&
+            !isProse(description)
+              ? description
+              : team;
+          const named = getAgeAndRankFromClassName(className, options);
           // Listed even when the club hides them: "Per Hansen / Lars Nielsen"
           const instructors = splitInstructors(text(".team-instruk"));
           const ageFrom = Number($(card).attr("agefrom"));
@@ -1280,7 +1316,7 @@ export function parseKlubmodulTeamPlan(
           const descriptionGrades =
             !nameHasGrades &&
             /(?:\d|\b)(?:kyu|mon|dan)\b|\bnye\b|øvede/i.test(description)
-              ? getAgeAndRankFromClassName(description).rankRange
+              ? getAgeAndRankFromClassName(description, options).rankRange
               : null;
 
           return {
@@ -1541,8 +1577,9 @@ export function getAgeAndRankFromClassName(
     );
   if (belts) return { ...named, rankRange: belts };
   // Dan candidates are the kyu grades preparing for it: those with the last
-  // kyu's belt in the club's belts, or else 1. kyu. "Dan kandidater"
-  if (/\bdan[- ]?kandidat/i.test(className)) {
+  // kyu's belt in the club's belts, or else 1. kyu. "Dan kandidater",
+  // "Dan-gradueringsforberedelse"
+  if (/\bdan[- ]?(?:kandidat|graduerings?forberedelse)/i.test(className)) {
     // The kyu grades, not children's (mon, IOGKF's ho kyu) or "ho dan"
     const kyus = options.federation
       ? ranksByFederation[options.federation].filter(
@@ -1689,8 +1726,9 @@ function getAgeAndRankFromGrades(
   ) {
     Object.assign(rankRange, { min: null, max: -11 });
   }
-  // Too young for grades: "Mini bushi", "Kidzz", "Karate Kids", "Kids Hold 1"
-  if (/mini bushi|\bkidzz?\b|\bkids\b/.test(lClassName)) {
+  // Too young for grades: "Mini bushi", "Kidzz", "Karate Kids", "Kids Hold 1",
+  // "Minikarate (4-5 år)", "Mini-karate"
+  if (/mini bushi|mini[- ]?karate|\bkidzz?\b|\bkids\b/.test(lClassName)) {
     Object.assign(rankRange, { min: null, max: -21 });
   }
   // Parents with their kids, but not "børn og evt. forældre", or a class for

@@ -2161,7 +2161,7 @@ exports[`parseClassesSchedulesTree page egedalkarate.dk.html 1`] = `
     "nextEnd": 2026-12-07T16:00:00.000Z,
     "nextStart": 2026-12-07T15:00:00.000Z,
     "rankRange": {
-      "max": null,
+      "max": -21,
       "min": null,
     },
     "type": null,
@@ -2631,7 +2631,7 @@ exports[`parseClassesSchedulesTree page kalundborgkarate.mento.club.html 1`] = `
     "nextEnd": 2026-12-07T16:45:00.000Z,
     "nextStart": 2026-12-07T16:00:00.000Z,
     "rankRange": {
-      "max": null,
+      "max": -21,
       "min": null,
     },
     "type": null,
@@ -3882,7 +3882,7 @@ exports[`parseClassesSchedulesTree page karate-akademi.dk.html 1`] = `
     "nextEnd": 2026-12-01T15:45:00.000Z,
     "nextStart": 2026-12-01T15:00:00.000Z,
     "rankRange": {
-      "max": null,
+      "max": -21,
       "min": null,
     },
     "type": null,
@@ -3897,7 +3897,7 @@ exports[`parseClassesSchedulesTree page karate-akademi.dk.html 1`] = `
     "nextEnd": 2026-12-03T15:45:00.000Z,
     "nextStart": 2026-12-03T15:00:00.000Z,
     "rankRange": {
-      "max": null,
+      "max": -21,
       "min": null,
     },
     "type": null,
@@ -3912,8 +3912,8 @@ exports[`parseClassesSchedulesTree page karate-akademi.dk.html 1`] = `
     "nextEnd": 2026-12-01T15:45:00.000Z,
     "nextStart": 2026-12-01T15:00:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": -10,
+      "max": -21,
+      "min": null,
     },
     "type": null,
     "weekday": "TU",
@@ -3927,8 +3927,8 @@ exports[`parseClassesSchedulesTree page karate-akademi.dk.html 1`] = `
     "nextEnd": 2026-12-03T15:45:00.000Z,
     "nextStart": 2026-12-03T15:00:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": -10,
+      "max": -21,
+      "min": null,
     },
     "type": null,
     "weekday": "TH",
@@ -4212,7 +4212,7 @@ exports[`parseClassesSchedulesTree page karate-akademi.dk.html 1`] = `
     "nextEnd": 2026-12-05T09:30:00.000Z,
     "nextStart": 2026-12-05T08:30:00.000Z,
     "rankRange": {
-      "max": null,
+      "max": -21,
       "min": null,
     },
     "type": null,
@@ -5748,8 +5748,8 @@ exports[`parseClassesSchedulesTree page budokan-solrod.dk.html 1`] = `
     "nextEnd": 2026-12-01T16:45:00.000Z,
     "nextStart": 2026-12-01T16:00:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": -10.5,
+      "max": -21,
+      "min": null,
     },
     "type": null,
     "weekday": "TU",
@@ -6653,7 +6653,7 @@ exports[`parseClassesSchedulesTree page 2100-shotokan.dk.html 1`] = `
     "nextEnd": 2026-12-01T16:45:00.000Z,
     "nextStart": 2026-12-01T16:00:00.000Z,
     "rankRange": {
-      "max": null,
+      "max": -21,
       "min": null,
     },
     "type": null,
@@ -6668,7 +6668,7 @@ exports[`parseClassesSchedulesTree page 2100-shotokan.dk.html 1`] = `
     "nextEnd": 2026-12-03T16:45:00.000Z,
     "nextStart": 2026-12-03T16:00:00.000Z,
     "rankRange": {
-      "max": null,
+      "max": -21,
       "min": null,
     },
     "type": null,
@@ -8016,7 +8016,7 @@ exports[`parseClassesSchedulesTree page braedstrup-shotokan.dk.html 1`] = `
     "nextEnd": 2026-12-02T16:45:00.000Z,
     "nextStart": 2026-12-02T15:45:00.000Z,
     "rankRange": {
-      "max": -11,
+      "max": -21,
       "min": null,
     },
     "type": null,
@@ -8266,7 +8266,7 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-minikarate-5-7-aar.html 1
     "nextEnd": 2026-12-07T15:45:00.000Z,
     "nextStart": 2026-12-07T15:00:00.000Z,
     "rankRange": {
-      "max": null,
+      "max": -21,
       "min": null,
     },
     "type": null,
@@ -8281,7 +8281,7 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-minikarate-5-7-aar.html 1
     "nextEnd": 2026-12-02T15:45:00.000Z,
     "nextStart": 2026-12-02T15:00:00.000Z,
     "rankRange": {
-      "max": null,
+      "max": -21,
       "min": null,
     },
     "type": null,
@@ -8296,7 +8296,7 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-minikarate-5-7-aar.html 1
     "nextEnd": 2026-12-03T16:00:00.000Z,
     "nextStart": 2026-12-03T15:15:00.000Z,
     "rankRange": {
-      "max": null,
+      "max": -21,
       "min": null,
     },
     "type": null,
@@ -9359,7 +9359,7 @@ exports[`parseClassesSchedulesTree page bushi.dk.html 1`] = `
     "nextEnd": 2026-12-06T10:00:00.000Z,
     "nextStart": 2026-12-06T09:00:00.000Z,
     "rankRange": {
-      "max": -11,
+      "max": -21,
       "min": null,
     },
     "type": null,
@@ -10468,6 +10468,397 @@ exports[`parseClassesSchedulesTree page ashihara-frederiksberg.dk.html 1`] = `
 ]
 `;
 
+exports[`parseClassesSchedulesTree page kbhkarateklub.dk.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børn, 10. kyu",
+    "instructors": [
+      "Amanda Hesselberg",
+      "Wilma Wolff-Hansen",
+      "Vera Hansen",
+    ],
+    "nextEnd": 2026-12-07T16:30:00.000Z,
+    "nextStart": 2026-12-07T15:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børn, 9. ho-8. kyu",
+    "instructors": [
+      "Rikke Fischer",
+      "Silke Drachmann",
+      "Matti Bengaard",
+    ],
+    "nextEnd": 2026-12-07T16:30:00.000Z,
+    "nextStart": 2026-12-07T15:30:00.000Z,
+    "rankRange": {
+      "max": -18,
+      "min": -19,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børn, 7. ho - 5. kyu",
+    "instructors": [
+      "Valdemar Nissen",
+      "Villum Husted",
+      "Carla Thaning",
+    ],
+    "nextEnd": 2026-12-07T16:30:00.000Z,
+    "nextStart": 2026-12-07T15:30:00.000Z,
+    "rankRange": {
+      "max": -15,
+      "min": -17,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børn, 4.ho - 1. kyu",
+    "instructors": [
+      "Freja Philipsen",
+      "Martin Schou",
+    ],
+    "nextEnd": 2026-12-07T17:30:00.000Z,
+    "nextStart": 2026-12-07T16:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": -14,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børn, begyndere",
+    "instructors": [
+      "Mira Altschul",
+      "Sensei Dennis Jacolbe",
+      "Sophia Balslev",
+    ],
+    "nextEnd": 2026-12-07T17:30:00.000Z,
+    "nextStart": 2026-12-07T16:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": -20.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Ungdomsholdet",
+    "instructors": [
+      "Martin Vest Hansen",
+      "Sensei Jasmine Zulfovski",
+    ],
+    "nextEnd": 2026-12-07T17:30:00.000Z,
+    "nextStart": 2026-12-07T16:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksen, 1.-2. dan",
+    "instructors": [
+      "Sensei Casper",
+      "Sensei Jesper Møller",
+    ],
+    "nextEnd": 2026-12-07T18:45:00.000Z,
+    "nextStart": 2026-12-07T17:30:00.000Z,
+    "rankRange": {
+      "max": 1,
+      "min": 0,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksen,3.-5. dan",
+    "instructors": [
+      "Sensei Casper",
+      "Sensei Jesper Møller",
+    ],
+    "nextEnd": 2026-12-07T18:45:00.000Z,
+    "nextStart": 2026-12-07T17:30:00.000Z,
+    "rankRange": {
+      "max": 4,
+      "min": 2,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksne, 8. kyu - 1. kyu",
+    "instructors": [
+      "Sensei Jan H. Larsen",
+      "Magnus Ørum-Hansen",
+      "Nina Frifelt",
+    ],
+    "nextEnd": 2026-12-07T20:00:00.000Z,
+    "nextStart": 2026-12-07T18:45:00.000Z,
+    "rankRange": {
+      "max": -1,
+      "min": -8,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksne, begyndere + 10. kyu",
+    "instructors": [
+      "Sensei Vibeke Vedenlov",
+      "Stephan Altschul",
+    ],
+    "nextEnd": 2026-12-07T20:00:00.000Z,
+    "nextStart": 2026-12-07T18:45:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børn, 10. kyu",
+    "instructors": [
+      "Amanda Hesselberg",
+      "Wilma Wolff-Hansen",
+      "Vera Hansen",
+    ],
+    "nextEnd": 2026-12-03T16:30:00.000Z,
+    "nextStart": 2026-12-03T15:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børn, 9. ho-8. kyu",
+    "instructors": [
+      "Rikke Fischer",
+      "Silke Drachmann",
+      "Matti Bengaard",
+    ],
+    "nextEnd": 2026-12-03T16:30:00.000Z,
+    "nextStart": 2026-12-03T15:30:00.000Z,
+    "rankRange": {
+      "max": -18,
+      "min": -19,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børn, 7. ho - 5. kyu",
+    "instructors": [
+      "Valdemar Nissen",
+      "Villum Husted",
+      "Carla Thaning",
+    ],
+    "nextEnd": 2026-12-03T16:30:00.000Z,
+    "nextStart": 2026-12-03T15:30:00.000Z,
+    "rankRange": {
+      "max": -15,
+      "min": -17,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børn, 4.ho - 1. kyu",
+    "instructors": [
+      "Freja Philipsen",
+      "Martin Schou",
+    ],
+    "nextEnd": 2026-12-03T17:30:00.000Z,
+    "nextStart": 2026-12-03T16:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": -14,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Ungdomsholdet",
+    "instructors": [
+      "Martin Vest Hansen",
+      "Sensei Jasmine Zulfovski",
+    ],
+    "nextEnd": 2026-12-03T17:30:00.000Z,
+    "nextStart": 2026-12-03T16:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børn, begyndere",
+    "instructors": [
+      "Mira Altschul",
+      "Sensei Dennis Jacolbe",
+      "Sophia Balslev",
+    ],
+    "nextEnd": 2026-12-03T17:30:00.000Z,
+    "nextStart": 2026-12-03T16:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": -20.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksen, Sortbælter",
+    "instructors": [
+      "Sensei Casper",
+      "Sensei Jesper Møller",
+    ],
+    "nextEnd": 2026-12-03T18:45:00.000Z,
+    "nextStart": 2026-12-03T17:30:00.000Z,
+    "rankRange": {
+      "max": 0,
+      "min": 0,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksne, 8. kyu - 1. kyu",
+    "instructors": [
+      "Sensei Jan H. Larsen",
+      "Magnus Ørum-Hansen",
+      "Nina Frifelt",
+    ],
+    "nextEnd": 2026-12-03T20:00:00.000Z,
+    "nextStart": 2026-12-03T18:45:00.000Z,
+    "rankRange": {
+      "max": -1,
+      "min": -8,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksne, begyndere + 10. kyu",
+    "instructors": [
+      "Sensei Vibeke Vedenlov",
+      "Stephan Altschul",
+    ],
+    "nextEnd": 2026-12-03T20:00:00.000Z,
+    "nextStart": 2026-12-03T18:45:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Dan-gradueringsforberedelse",
+    "nextEnd": 2026-12-02T19:00:00.000Z,
+    "nextStart": 2026-12-02T17:30:00.000Z,
+    "rankRange": {
+      "max": -1,
+      "min": -2,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+]
+`;
+
 exports[`parseClassesSchedulesTree Klubmodul team plan karateklub.com-teamoverviewplan.html 1`] = `
 [
   {
@@ -10993,7 +11384,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan gladsaxekarateklub.dk-tea
       "max": 9,
       "min": 7,
     },
-    "className": "Tiger",
+    "className": "Tiger 7-9 år 10-6 kyu junior(nye+let øvede)",
     "instructors": [
       "Anton Dinsen-Andersen",
       "Cecilie Ping Bostrøm Christensen",
@@ -11018,7 +11409,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan gladsaxekarateklub.dk-tea
       "max": null,
       "min": 10,
     },
-    "className": "Kumite",
+    "className": "Kumite for alle",
     "instructors": [
       "Alberte Skjoldager",
       "Natascha Lychau Lauritsen",
@@ -11038,7 +11429,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan gladsaxekarateklub.dk-tea
       "max": 13,
       "min": 10,
     },
-    "className": "Drager",
+    "className": "Drager 10-13 år 10-6 kyu junior(nye+let øvede)",
     "instructors": [
       "Anton Dinsen-Andersen",
       "Benjamin Qiuhua Brasholt",
@@ -11087,7 +11478,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan gladsaxekarateklub.dk-tea
       "max": null,
       "min": 13,
     },
-    "className": "KIREI",
+    "className": "KIREI +13 år 10-6 kyu(nye+let øvede)",
     "instructors": [
       "Anton Dinsen-Andersen",
       "Henrik Lauritsen",
@@ -11111,7 +11502,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan gladsaxekarateklub.dk-tea
       "max": null,
       "min": 13,
     },
-    "className": "RIKAI",
+    "className": "RIKAI +13 år 3-2-1kyu",
     "instructors": [
       "Aksel Brinkløv Andersen",
       "Anton Dinsen-Andersen",
@@ -11136,7 +11527,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan gladsaxekarateklub.dk-tea
       "max": 6,
       "min": 4,
     },
-    "className": "Panter",
+    "className": "Panter 4-6 år(nye+let øvede)",
     "instructors": [
       "Anika Tang Adsersen",
       "Miriam Andersen",
@@ -11160,7 +11551,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan gladsaxekarateklub.dk-tea
       "max": 13,
       "min": 9,
     },
-    "className": "Cobra",
+    "className": "Cobra 9-13 år 6-4 kyu",
     "instructors": [
       "Anton Dinsen-Andersen",
       "Henrik Rohde Søgaard",
@@ -11204,7 +11595,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan gladsaxekarateklub.dk-tea
       "max": null,
       "min": 13,
     },
-    "className": "NINTAI",
+    "className": "NINTAI +13 år 1 kyu-Dan",
     "instructors": [
       "Henrik Rohde Søgaard",
       "Jimmy Jørgensen",
@@ -11226,7 +11617,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan gladsaxekarateklub.dk-tea
       "max": 13,
       "min": 10,
     },
-    "className": "Drager",
+    "className": "Drager 10-13 år 10-6 kyu junior(nye+let øvede)",
     "instructors": [
       "Anton Dinsen-Andersen",
       "Benjamin Qiuhua Brasholt",
@@ -11271,7 +11662,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan gladsaxekarateklub.dk-tea
       "max": 9,
       "min": 7,
     },
-    "className": "Tiger",
+    "className": "Tiger 7-9 år 10-6 kyu junior(nye+let øvede)",
     "instructors": [
       "Anton Dinsen-Andersen",
       "Cecilie Ping Bostrøm Christensen",
@@ -11320,7 +11711,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan gladsaxekarateklub.dk-tea
       "max": null,
       "min": 13,
     },
-    "className": "KIREI",
+    "className": "KIREI +13 år 10-6 kyu(nye+let øvede)",
     "instructors": [
       "Anton Dinsen-Andersen",
       "Henrik Lauritsen",
@@ -11344,7 +11735,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan gladsaxekarateklub.dk-tea
       "max": null,
       "min": 13,
     },
-    "className": "RIKAI",
+    "className": "RIKAI +13 år 3-2-1kyu",
     "instructors": [
       "Aksel Brinkløv Andersen",
       "Anton Dinsen-Andersen",
@@ -11389,7 +11780,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan gladsaxekarateklub.dk-tea
       "max": 13,
       "min": 9,
     },
-    "className": "Cobra",
+    "className": "Cobra 9-13 år 6-4 kyu",
     "instructors": [
       "Anton Dinsen-Andersen",
       "Henrik Rohde Søgaard",
@@ -11414,7 +11805,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan gladsaxekarateklub.dk-tea
       "max": null,
       "min": 35,
     },
-    "className": "Fitness",
+    "className": "Fitness Kvinder +35",
     "instructors": [
       "Dorthe Majbritt Christoffersen",
     ],
@@ -11432,7 +11823,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan gladsaxekarateklub.dk-tea
       "max": null,
       "min": 13,
     },
-    "className": "NINTAI",
+    "className": "NINTAI +13 år 1 kyu-Dan",
     "instructors": [
       "Henrik Rohde Søgaard",
       "Jimmy Jørgensen",
@@ -11478,7 +11869,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan gladsaxekarateklub.dk-tea
       "max": null,
       "min": 35,
     },
-    "className": "Fitness",
+    "className": "Fitness Kvinder +35",
     "instructors": [
       "Dorthe Majbritt Christoffersen",
     ],
@@ -11715,8 +12106,8 @@ exports[`parseClassesSchedulesTree Klubmodul team plan hillerodkarate.dk-teamove
     "nextEnd": 2026-12-02T17:00:00.000Z,
     "nextStart": 2026-12-02T16:00:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": -10.5,
+      "max": -21,
+      "min": null,
     },
     "type": null,
     "weekday": "WE",
@@ -12211,7 +12602,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan itosukaidragoer.dk-teamov
       "max": null,
       "min": 12,
     },
-    "className": "Elite Hold",
+    "className": "Elite hold mandag",
     "instructors": [
       "Anne Sofie Gehl Winther",
       "Tejs Damkjær",
@@ -13063,7 +13454,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan sportskarate.dk-teamoverv
     "nextEnd": 2026-12-01T16:15:00.000Z,
     "nextStart": 2026-12-01T15:30:00.000Z,
     "rankRange": {
-      "max": null,
+      "max": -21,
       "min": null,
     },
     "type": null,
@@ -13303,7 +13694,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan sportskarate.dk-teamoverv
     "nextEnd": 2026-12-03T16:15:00.000Z,
     "nextStart": 2026-12-03T15:30:00.000Z,
     "rankRange": {
-      "max": null,
+      "max": -21,
       "min": null,
     },
     "type": null,
@@ -13425,6 +13816,520 @@ exports[`parseClassesSchedulesTree Klubmodul team plan sportskarate.dk-teamoverv
     "rankRange": {
       "max": null,
       "min": -10.5,
+    },
+    "type": null,
+    "weekday": "FR",
+  },
+]
+`;
+
+exports[`parseClassesSchedulesTree Klubmodul team plan kbhkarateklub.dk-teamoverviewplan.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": 13,
+      "min": 6,
+    },
+    "className": "Børn, 10. kyu",
+    "instructors": [
+      "Amanda Hesselberg Møller",
+      "Vera Hansen",
+      "Wilma Wolff-Matern",
+    ],
+    "nextEnd": 2026-12-07T16:30:00.000Z,
+    "nextStart": 2026-12-07T15:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": 13,
+      "min": 6,
+    },
+    "className": "Børn, 9. ho - 8.kyu",
+    "instructors": [
+      "Matti Xander Bengaard",
+      "Rikke Fischer",
+      "Silke Drachmann Niss",
+    ],
+    "nextEnd": 2026-12-07T16:30:00.000Z,
+    "nextStart": 2026-12-07T15:30:00.000Z,
+    "rankRange": {
+      "max": -18,
+      "min": -19,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": 13,
+      "min": 7,
+    },
+    "className": "Børn, 7. ho - 5. kyu",
+    "instructors": [
+      "Carla Thaning",
+      "Valdemar Storm Nissen",
+      "Villum Thrane Husted",
+    ],
+    "nextEnd": 2026-12-07T16:30:00.000Z,
+    "nextStart": 2026-12-07T15:30:00.000Z,
+    "rankRange": {
+      "max": -15,
+      "min": -17,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": 12,
+      "min": 6,
+    },
+    "className": "Begyndere",
+    "instructors": [
+      "Dennis Jacolbe",
+      "Mira Altschul",
+      "Sophia Espeløv Balslev",
+    ],
+    "nextEnd": 2026-12-07T17:30:00.000Z,
+    "nextStart": 2026-12-07T16:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": 18,
+      "min": 13,
+    },
+    "className": "Begyndere",
+    "instructors": [
+      "Jasmine Zulfovski Hansen",
+      "Martin Vest Hansen",
+    ],
+    "nextEnd": 2026-12-07T17:30:00.000Z,
+    "nextStart": 2026-12-07T16:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": 13,
+      "min": 7,
+    },
+    "className": "Børn, 4. ho - 1. kyu",
+    "instructors": [
+      "Freja Lebech Philipsen",
+      "Martin Sigsgaard Schou",
+    ],
+    "nextEnd": 2026-12-07T17:30:00.000Z,
+    "nextStart": 2026-12-07T16:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": -14,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": 18,
+      "min": 13,
+    },
+    "className": "Børn",
+    "instructors": [
+      "Jasmine Zulfovski Hansen",
+      "Martin Vest Hansen",
+    ],
+    "nextEnd": 2026-12-07T17:30:00.000Z,
+    "nextStart": 2026-12-07T16:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 18,
+    },
+    "className": "Voksne",
+    "instructors": [
+      "Jesper Møller",
+      "Casper Petersen",
+    ],
+    "nextEnd": 2026-12-07T18:45:00.000Z,
+    "nextStart": 2026-12-07T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 18,
+    },
+    "className": "Voksne, sortbælter (1. dan - 2. dan)",
+    "instructors": [
+      "Jesper Møller",
+      "Casper Petersen",
+    ],
+    "nextEnd": 2026-12-07T18:45:00.000Z,
+    "nextStart": 2026-12-07T17:30:00.000Z,
+    "rankRange": {
+      "max": 1,
+      "min": 0,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 18,
+    },
+    "className": "Voksne, 3. - 5. dan",
+    "instructors": [
+      "Jesper Møller",
+      "Casper Petersen",
+    ],
+    "nextEnd": 2026-12-07T18:45:00.000Z,
+    "nextStart": 2026-12-07T17:30:00.000Z,
+    "rankRange": {
+      "max": 4,
+      "min": 2,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 18,
+    },
+    "className": "Begyndere",
+    "instructors": [
+      "Stephan Altschul Lundberg",
+      "Vibeke Vedenlov",
+    ],
+    "nextEnd": 2026-12-07T20:00:00.000Z,
+    "nextStart": 2026-12-07T18:45:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 18,
+    },
+    "className": "Voksne, 8. kyu - 1. kyu",
+    "instructors": [
+      "Jan Henning Larsen",
+      "Magnus Ørum-Hansen",
+      "Nina Frifelt",
+    ],
+    "nextEnd": 2026-12-07T20:00:00.000Z,
+    "nextStart": 2026-12-07T18:45:00.000Z,
+    "rankRange": {
+      "max": -1,
+      "min": -8,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 18,
+    },
+    "className": "Voksne, 8. kyu - 1. kyu",
+    "instructors": [
+      "Jan Henning Larsen",
+      "Magnus Ørum-Hansen",
+      "Nina Frifelt",
+    ],
+    "nextEnd": 2026-12-07T20:00:00.000Z,
+    "nextStart": 2026-12-07T18:45:00.000Z,
+    "rankRange": {
+      "max": -1,
+      "min": -8,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": 13,
+      "min": 6,
+    },
+    "className": "Børn, 10. kyu",
+    "instructors": [
+      "Amanda Hesselberg Møller",
+      "Vera Hansen",
+      "Wilma Wolff-Matern",
+    ],
+    "nextEnd": 2026-12-03T16:30:00.000Z,
+    "nextStart": 2026-12-03T15:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": 13,
+      "min": 6,
+    },
+    "className": "Børn, 9. ho - 8.kyu",
+    "instructors": [
+      "Matti Xander Bengaard",
+      "Rikke Fischer",
+      "Silke Drachmann Niss",
+    ],
+    "nextEnd": 2026-12-03T16:30:00.000Z,
+    "nextStart": 2026-12-03T15:30:00.000Z,
+    "rankRange": {
+      "max": -18,
+      "min": -19,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": 13,
+      "min": 7,
+    },
+    "className": "Børn, 7. ho - 5. kyu",
+    "instructors": [
+      "Carla Thaning",
+      "Valdemar Storm Nissen",
+      "Villum Thrane Husted",
+    ],
+    "nextEnd": 2026-12-03T16:30:00.000Z,
+    "nextStart": 2026-12-03T15:30:00.000Z,
+    "rankRange": {
+      "max": -15,
+      "min": -17,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": 12,
+      "min": 6,
+    },
+    "className": "Begyndere",
+    "instructors": [
+      "Dennis Jacolbe",
+      "Mira Altschul",
+      "Sophia Espeløv Balslev",
+    ],
+    "nextEnd": 2026-12-03T17:30:00.000Z,
+    "nextStart": 2026-12-03T16:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": 18,
+      "min": 13,
+    },
+    "className": "Begyndere",
+    "instructors": [
+      "Jasmine Zulfovski Hansen",
+      "Martin Vest Hansen",
+    ],
+    "nextEnd": 2026-12-03T17:30:00.000Z,
+    "nextStart": 2026-12-03T16:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": 13,
+      "min": 7,
+    },
+    "className": "Børn, 4. ho - 1. kyu",
+    "instructors": [
+      "Freja Lebech Philipsen",
+      "Martin Sigsgaard Schou",
+    ],
+    "nextEnd": 2026-12-03T17:30:00.000Z,
+    "nextStart": 2026-12-03T16:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": -14,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": 18,
+      "min": 13,
+    },
+    "className": "Børn",
+    "instructors": [
+      "Jasmine Zulfovski Hansen",
+      "Martin Vest Hansen",
+    ],
+    "nextEnd": 2026-12-03T17:30:00.000Z,
+    "nextStart": 2026-12-03T16:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 18,
+    },
+    "className": "Voksne, sortbælter",
+    "instructors": [
+      "Jesper Møller",
+      "Casper Petersen",
+    ],
+    "nextEnd": 2026-12-03T18:45:00.000Z,
+    "nextStart": 2026-12-03T17:30:00.000Z,
+    "rankRange": {
+      "max": 0,
+      "min": 0,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 18,
+    },
+    "className": "Voksne",
+    "instructors": [
+      "Jesper Møller",
+      "Casper Petersen",
+    ],
+    "nextEnd": 2026-12-03T18:45:00.000Z,
+    "nextStart": 2026-12-03T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 18,
+    },
+    "className": "Begyndere",
+    "instructors": [
+      "Stephan Altschul Lundberg",
+      "Vibeke Vedenlov",
+    ],
+    "nextEnd": 2026-12-03T20:00:00.000Z,
+    "nextStart": 2026-12-03T18:45:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 18,
+    },
+    "className": "Voksne, 8. kyu - 1. kyu",
+    "instructors": [
+      "Jan Henning Larsen",
+      "Magnus Ørum-Hansen",
+      "Nina Frifelt",
+    ],
+    "nextEnd": 2026-12-03T20:00:00.000Z,
+    "nextStart": 2026-12-03T18:45:00.000Z,
+    "rankRange": {
+      "max": -1,
+      "min": -8,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 18,
+    },
+    "className": "Voksne, 8. kyu - 1. kyu",
+    "instructors": [
+      "Jan Henning Larsen",
+      "Magnus Ørum-Hansen",
+      "Nina Frifelt",
+    ],
+    "nextEnd": 2026-12-03T20:00:00.000Z,
+    "nextStart": 2026-12-03T18:45:00.000Z,
+    "rankRange": {
+      "max": -1,
+      "min": -8,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": 5,
+      "min": 4,
+    },
+    "className": "Minikarate (4-5 år)",
+    "instructors": [
+      "Dennis Jacolbe",
+      "Hjalte Bach",
+      "Mira Altschul Lundberg",
+      "Silke Drachmann Niss",
+      "Sophia Espeløv Balslev",
+    ],
+    "nextEnd": 2026-12-04T16:15:00.000Z,
+    "nextStart": 2026-12-04T15:30:00.000Z,
+    "rankRange": {
+      "max": -21,
+      "min": null,
     },
     "type": null,
     "weekday": "FR",
@@ -13848,8 +14753,8 @@ exports[`parseClassesSchedulesTree Holdsport activities taifu.dk-activities.json
     "nextEnd": 2026-12-05T10:45:00.000Z,
     "nextStart": 2026-12-05T09:45:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": -10.5,
+      "max": -21,
+      "min": null,
     },
     "type": null,
     "weekday": "SA",
@@ -14047,6 +14952,86 @@ exports[`parseClassesSchedulesTree Holdsport activities amagerkarateskole.dk-act
 ]
 `;
 
+exports[`parseClassesSchedulesTree Fitplan odensekarateskole.dk.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": 14,
+      "min": 6,
+    },
+    "className": "Børn - to hold (6-14 år)",
+    "instructors": [
+      "Kristian",
+      "Emilie",
+    ],
+    "nextEnd": 2026-12-01T17:30:00.000Z,
+    "nextStart": 2026-12-01T16:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 14,
+    },
+    "className": "Voksne +14 år",
+    "instructors": [
+      "Kristian Paaske",
+    ],
+    "nextEnd": 2026-12-01T19:00:00.000Z,
+    "nextStart": 2026-12-01T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": 14,
+      "min": 6,
+    },
+    "className": "Børn - to hold (6-14 år)",
+    "instructors": [
+      "Kristian",
+      "Emilie",
+    ],
+    "nextEnd": 2026-12-03T17:00:00.000Z,
+    "nextStart": 2026-12-03T16:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 14,
+    },
+    "className": "Voksne +14 år",
+    "instructors": [
+      "Annie",
+      "Kristian",
+    ],
+    "nextEnd": 2026-12-03T18:30:00.000Z,
+    "nextStart": 2026-12-03T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+]
+`;
+
 exports[`parseClassesSchedulesTree mento.club trainings musashi.dk-trainings.json 1`] = `
 [
   {
@@ -14118,8 +15103,8 @@ exports[`parseClassesSchedulesTree mento.club trainings musashi.dk-trainings.jso
     "nextEnd": 2026-12-05T09:30:00.000Z,
     "nextStart": 2026-12-05T08:30:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": -10.5,
+      "max": -21,
+      "min": null,
     },
     "type": null,
     "weekday": "SA",
@@ -14609,8 +15594,8 @@ exports[`parseClassesSchedulesTree mento.club trainings budokankaratesolroed.men
     "nextEnd": 2026-12-01T16:45:00.000Z,
     "nextStart": 2026-12-01T16:00:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": -10.5,
+      "max": -21,
+      "min": null,
     },
     "type": null,
     "weekday": "TU",
@@ -14784,8 +15769,8 @@ exports[`parseClassesSchedulesTree mento.club trainings 2100-shotokan.dk-trainin
     "nextEnd": 2026-12-01T16:45:00.000Z,
     "nextStart": 2026-12-01T16:00:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": -10.5,
+      "max": -21,
+      "min": null,
     },
     "type": null,
     "weekday": "TU",
@@ -14862,8 +15847,8 @@ exports[`parseClassesSchedulesTree mento.club trainings 2100-shotokan.dk-trainin
     "nextEnd": 2026-12-03T16:45:00.000Z,
     "nextStart": 2026-12-03T16:00:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": -10.5,
+      "max": -21,
+      "min": null,
     },
     "type": null,
     "weekday": "TH",
@@ -16475,8 +17460,8 @@ exports[`parseClassesSchedulesTree mento.club trainings braedstrup-shotokan.dk-t
     "nextEnd": 2026-12-02T16:00:00.000Z,
     "nextStart": 2026-12-02T15:30:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": -10.5,
+      "max": -21,
+      "min": null,
     },
     "type": null,
     "weekday": "WE",
@@ -16668,7 +17653,7 @@ exports[`parseClassesSchedulesTree mento.club trainings kalundborgkarate.mento.c
     "nextEnd": 2026-12-07T16:45:00.000Z,
     "nextStart": 2026-12-07T16:00:00.000Z,
     "rankRange": {
-      "max": null,
+      "max": -21,
       "min": null,
     },
     "type": null,
@@ -17722,7 +18707,7 @@ exports[`parseClassesSchedulesTree should handle odensesportscentrum.dk-karate H
     "nextEnd": 2026-12-02T17:30:00.000Z,
     "nextStart": 2026-12-02T16:15:00.000Z,
     "rankRange": {
-      "max": null,
+      "max": -21,
       "min": null,
     },
     "type": null,
@@ -18687,86 +19672,6 @@ exports[`parseClassesSchedulesTree should handle saikoodense.dk-kampteknik-og-sp
     },
     "type": "kamp",
     "weekday": "SA",
-  },
-]
-`;
-
-exports[`parseClassesSchedulesTree Fitplan odensekarateskole.dk.html 1`] = `
-[
-  {
-    "ageRange": {
-      "max": 14,
-      "min": 6,
-    },
-    "className": "Børn - to hold (6-14 år)",
-    "instructors": [
-      "Kristian",
-      "Emilie",
-    ],
-    "nextEnd": 2026-12-01T17:30:00.000Z,
-    "nextStart": 2026-12-01T16:30:00.000Z,
-    "rankRange": {
-      "max": -11,
-      "min": null,
-    },
-    "type": null,
-    "weekday": "TU",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": 14,
-    },
-    "className": "Voksne +14 år",
-    "instructors": [
-      "Kristian Paaske",
-    ],
-    "nextEnd": 2026-12-01T19:00:00.000Z,
-    "nextStart": 2026-12-01T17:30:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "TU",
-  },
-  {
-    "ageRange": {
-      "max": 14,
-      "min": 6,
-    },
-    "className": "Børn - to hold (6-14 år)",
-    "instructors": [
-      "Kristian",
-      "Emilie",
-    ],
-    "nextEnd": 2026-12-03T17:00:00.000Z,
-    "nextStart": 2026-12-03T16:00:00.000Z,
-    "rankRange": {
-      "max": -11,
-      "min": null,
-    },
-    "type": null,
-    "weekday": "TH",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": 14,
-    },
-    "className": "Voksne +14 år",
-    "instructors": [
-      "Annie",
-      "Kristian",
-    ],
-    "nextEnd": 2026-12-03T18:30:00.000Z,
-    "nextStart": 2026-12-03T17:00:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "TH",
   },
 ]
 `;

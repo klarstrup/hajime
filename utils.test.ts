@@ -287,11 +287,14 @@ describe("parseClassesSchedulesTree", async () => {
     ["odensekarate.dk.html"],
     ["randerskarateskole.dk.html"],
     ["ashihara-frederiksberg.dk.html"],
+    // "16.30 - 17.30 | Børn, 10. kyu" > "Dojo 2 Instruktører: Amanda
+    // Hesselberg / …"
+    ["kbhkarateklub.dk.html", { federation: "iogkf" }],
   ])("page %s", (name, options = {}) => {
     expect(renderClasses(fixture(name), now, options)).toMatchSnapshot();
   });
   // Klubmodul's team plans (/cms/teamoverviewplan.aspx)
-  it.each<[string]>([
+  it.each<[string, ParseClassesOptions?]>([
     ["karateklub.com-teamoverviewplan.html"],
     ["saxkarate.dk-teamoverviewplan.html"],
     ["gladsaxekarateklub.dk-teamoverviewplan.html"],
@@ -302,8 +305,12 @@ describe("parseClassesSchedulesTree", async () => {
     ["nbudo.klub-modul.dk-teamoverviewplan.html"],
     ["kyokushin-karate.dk-teamoverviewplan.html"],
     ["sportskarate.dk-teamoverviewplan.html"],
-  ])("Klubmodul team plan %s", (name) => {
-    expect(parseKlubmodulTeamPlan(fixture(name), now)).toMatchSnapshot();
+    // The description spells out the name: "Børn" > "Børn, 9. ho - 8.kyu"
+    ["kbhkarateklub.dk-teamoverviewplan.html", { federation: "iogkf" }],
+  ])("Klubmodul team plan %s", (name, options = {}) => {
+    expect(
+      parseKlubmodulTeamPlan(fixture(name), now, options),
+    ).toMatchSnapshot();
   });
   // Holdsport's activities, recurring weekly per team
   it.each<[string, Parameters<typeof parseHoldsportActivities>[2]?]>([
