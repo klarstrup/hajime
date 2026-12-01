@@ -18690,3 +18690,83 @@ exports[`parseClassesSchedulesTree should handle saikoodense.dk-kampteknik-og-sp
   },
 ]
 `;
+
+exports[`parseClassesSchedulesTree Fitplan odensekarateskole.dk.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": 14,
+      "min": 6,
+    },
+    "className": "Børn - to hold (6-14 år)",
+    "instructors": [
+      "Kristian",
+      "Emilie",
+    ],
+    "nextEnd": 2026-12-01T17:30:00.000Z,
+    "nextStart": 2026-12-01T16:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 14,
+    },
+    "className": "Voksne +14 år",
+    "instructors": [
+      "Kristian Paaske",
+    ],
+    "nextEnd": 2026-12-01T19:00:00.000Z,
+    "nextStart": 2026-12-01T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": 14,
+      "min": 6,
+    },
+    "className": "Børn - to hold (6-14 år)",
+    "instructors": [
+      "Kristian",
+      "Emilie",
+    ],
+    "nextEnd": 2026-12-03T17:00:00.000Z,
+    "nextStart": 2026-12-03T16:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 14,
+    },
+    "className": "Voksne +14 år",
+    "instructors": [
+      "Annie",
+      "Kristian",
+    ],
+    "nextEnd": 2026-12-03T18:30:00.000Z,
+    "nextStart": 2026-12-03T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+]
+`;

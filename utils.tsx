@@ -1193,6 +1193,50 @@ export const renderClasses = (
   options?: ParseClassesOptions,
 ) => parseClassesSchedulesTree(renderTextTree(node), now, options);
 
+// Fitplan, a WordPress timetable: each class an item with its title, hours
+// and coach, and a pop-up giving its weekday: "tirsdag"
+export function parseFitplan(
+  page: string | CheerioAPI,
+  now: Date,
+  options: ParseClassesOptions = {},
+): ParsedClass[] {
+  const $ = typeof page === "string" ? cheerio.load(page) : page;
+  return $(".fitplan-planning-item")
+    .toArray()
+    .map((item): ParsedClass | null => {
+      const text = (selector: string) =>
+        $(item).find(selector).first().text().replace(/\s+/g, " ").trim();
+      const className = text(".fitplan-planning-item-title");
+      const weekday =
+        rruleWeekdaysByFullDanishName[
+          text(".fitplan-planning-modal-hour span").toLowerCase()
+        ];
+      const timeRange = safeParseTimeRange(
+        `${text(".fitplan-planning-item-hour-start")}-${text(".fitplan-planning-item-hour-finish")}`,
+        now,
+      );
+      if (!className || !weekday || !timeRange) return null;
+      const { ageRange, rankRange } = getAgeAndRankFromClassName(
+        className,
+        options,
+      );
+      // "Kristian og Emilie", "Annie & Kristian"
+      const instructors = splitInstructors(
+        text(".fitplan-planning-item-coach-name").replace(/\s*&\s*/g, " og "),
+      );
+      return {
+        className,
+        weekday: weekday.toString() as WeekdayStr,
+        ...getNextStartAndEnd(timeRange, weekday, now),
+        ageRange,
+        type: classType(className),
+        rankRange,
+        ...(instructors.length && { instructors }),
+      };
+    })
+    .filter((parsed) => parsed !== null);
+}
+
 // Klubmodul's team plan (/cms/teamoverviewplan.aspx): a column per weekday
 // (id="monday" …) of team cards, each with a name, a time, an age range and
 // a description

@@ -12,6 +12,7 @@ import {
   iogkfRanks,
   jkaRanks,
   ogkkRanks,
+  parseFitplan,
   parseHoldsportActivities,
   parseKlubmodulTeamPlan,
   parseMentoclubTrainings,
@@ -327,6 +328,12 @@ describe("parseClassesSchedulesTree", async () => {
     expect(
       parseHoldsportActivities(JSON.parse(fixture(name)), now, options),
     ).toMatchSnapshot();
+  });
+  // Fitplan timetables, a WordPress plugin
+  it.each<[string, ParseClassesOptions?]>([
+    ["odensekarateskole.dk.html", { federation: "iogkf" }],
+  ])("Fitplan %s", (name, options = {}) => {
+    expect(parseFitplan(fixture(name), now, options)).toMatchSnapshot();
   });
   // mento.club's trainings (/cms/gettrainings)
   it.each<[string, ParseClassesOptions?]>([

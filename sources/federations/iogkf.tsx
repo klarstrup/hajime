@@ -1,5 +1,5 @@
 import { TZDate } from "@date-fns/tz";
-import { renderClasses } from "../../utils";
+import { parseFitplan, renderClasses } from "../../utils";
 import type { LoadParams } from "../sourceTypes";
 import {
   fetch$,
@@ -61,6 +61,22 @@ export const iogkfSources = [
         { federation: "iogkf" },
       );
     },
+  },
+  {
+    sourceId: "odense-karate-og-selvforsvarsklub",
+    name: "Odense Karate og Selvforsvarsklub",
+    zip: "5000",
+    type: "club",
+    federation: ["iogkf"],
+    websiteUrl: "https://odensekarateskole.dk/",
+    // A Fitplan timetable
+    classesUrl: "https://odensekarateskole.dk/odense/traeningstider/",
+    loadClasses: async ({ now }: { now: Date }) =>
+      parseFitplan(
+        await fetchText("https://odensekarateskole.dk/odense/traeningstider/"),
+        now,
+        { federation: "iogkf" },
+      ),
   },
   {
     sourceId: "risskov-karate-skole",
