@@ -416,9 +416,11 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
   // Notes: "(opvarming fra 19:00)"
   (rest) => isNote(rest),
   // Venues: "Faxehallen Hallen", "VUC Hallen", "Faxehallerne (Den lille
-  // gymnastiksal)"
+  // gymnastiksal)", "— sal 1"
   (rest) =>
-    /hall(?:en|erne)\b|gymnastiksal|skolen\b|salen\b|huset\b/i.test(rest),
+    /hall(?:en|erne)\b|gymnastiksal|skolen\b|salen\b|huset\b|\b(?:sal|dojo)\s*\d/i.test(
+      rest,
+    ),
   // What's left of a sentence: "mødes Junior holdet". Names start with a
   // capital or a digit
   (rest, line) => /^[a-zæøå]/.test(rest) && rest !== line,
