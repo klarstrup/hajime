@@ -5494,6 +5494,117 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle ashihara-sonderborg.dk HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("ashihara-sonderborg.dk.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Børneholdet",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:45:00.000Z"),
+        nextEnd: new Date("2026-12-01T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Voksenholdet",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T18:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T19:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Cardio/styrke og kamp",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T19:30:00.000Z"),
+        nextEnd: new Date("2026-12-01T20:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kamp",
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børneholdet",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:45:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Voksenholdet",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T18:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T19:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Cardio/styrke og kamp",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T19:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T20:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kamp",
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Sparring/kamp/pudetræning fælles med voksenholdet",
+        weekday: "FR",
+        nextStart: new Date("2026-12-04T15:00:00.000Z"),
+        nextEnd: new Date("2026-12-04T15:45:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kamp",
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Sparring/kamp/pudetræning fælles med børneholdet",
+        weekday: "FR",
+        nextStart: new Date("2026-12-04T15:00:00.000Z"),
+        nextEnd: new Date("2026-12-04T15:45:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kamp",
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Kata træning fælles med voksenholdet",
+        weekday: "FR",
+        nextStart: new Date("2026-12-04T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-04T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kata",
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Kata træning fælles med børneholdet",
+        weekday: "FR",
+        nextStart: new Date("2026-12-04T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-04T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kata",
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Våbentræning",
+        weekday: "FR",
+        nextStart: new Date("2026-12-04T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-04T17:45:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),

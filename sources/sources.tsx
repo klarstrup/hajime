@@ -189,6 +189,26 @@ export const eventsSources = (
       type: "club",
       federation: ["dao"],
       classesUrl: "https://www.ashihara-sonderborg.dk/teams",
+      // Friday's classes are shared, listed under both teams: "Kata træning
+      // fælles med voksenholdet", "Kata træning fælles med børneholdet"
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://www.ashihara-sonderborg.dk/teams", now).then(
+          (classes) =>
+            classes
+              .map((c) => ({
+                ...c,
+                className: c.className.replace(/\s*fælles med \S+$/i, ""),
+              }))
+              .filter(
+                (c, i, all) =>
+                  all.findIndex(
+                    (o) =>
+                      o.className === c.className &&
+                      o.weekday === c.weekday &&
+                      o.nextStart.getTime() === c.nextStart.getTime(),
+                  ) === i,
+              ),
+        ),
       calendarUrl: "https://www.ashihara-sonderborg.dk/",
       loadEvents: () =>
         fetchIcsEvents(
