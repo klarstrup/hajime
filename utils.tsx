@@ -1212,6 +1212,7 @@ interface Session {
   teams: string[];
   start: Date;
   end: Date;
+  instructors?: string[];
 }
 
 // Weekly classes from a club's calendar: a class's sessions recurring on a
@@ -1236,10 +1237,11 @@ function parseRecurringSessions(
       weekday: Weekday;
       start: Date;
       end: Date;
+      instructors?: string[];
       count: number;
     }
   >();
-  for (const { className, teams, start, end } of sessions) {
+  for (const { className, teams, start, end, instructors } of sessions) {
     if (start < now) continue;
     const [day, startTime] = local.format(start).split(" ");
     // "Kobudo ALLE" and "Kobudo Alle" are one class
@@ -1252,7 +1254,9 @@ function parseRecurringSessions(
     const known = recurring.get(key);
     if (known) {
       known.count++;
-      if (start < known.start) Object.assign(known, { start, end });
+      // The next session's instructors, who may stand in for once
+      if (start < known.start)
+        Object.assign(known, { start, end, instructors });
     } else {
       recurring.set(key, {
         className,
@@ -1260,13 +1264,14 @@ function parseRecurringSessions(
         weekday: rruleWeekdaysByFullDanishName[day.toLowerCase()],
         start,
         end,
+        instructors,
         count: 1,
       });
     }
   }
   return [...recurring.values()]
     .filter((session) => session.count > 1 && session.weekday)
-    .map(({ className, teams, weekday, start, end }) => {
+    .map(({ className, teams, weekday, start, end, instructors }) => {
       const byTeam = teams.map((team) =>
         getAgeAndRankFromClassName(team, options),
       );
@@ -1287,6 +1292,7 @@ function parseRecurringSessions(
         ageRange,
         type: classType(className),
         rankRange,
+        ...(instructors?.length && { instructors }),
       };
     });
 }
@@ -1344,10 +1350,30 @@ export function parseHoldsportActivities(
   return parseRecurringSessions(sessions, now, options);
 }
 
+// The names under a tooltip's instructor and coach labels, one a line:
+// "Instruktør:" > "Mathias", "Hjælpetræner:" > "Nicklas"
+const mentoclubInstructors = (tip: string) => {
+  const $ = cheerio.load(tip);
+  return $(".font-weight-600")
+    .toArray()
+    .filter((label) => /instrukt|træner/i.test($(label).text()))
+    .map((label) =>
+      $(label)
+        .nextUntil(".font-weight-600")
+        .toArray()
+        .map((name) => $(name).text().trim()),
+    )
+    .flat()
+    .flatMap(splitInstructors)
+    .filter((name, i, names) => names.indexOf(name) === i);
+};
+
 // Weekly classes from mento.club's trainings (/cms/gettrainings): each team's
 // sessions, named by the team, in local time: "2026-12-02 17:00:00". Events
 // have no team (-1), and cancelled sessions are marked as holidays
-// ("fc-vacation"), struck out in the calendar
+// ("fc-vacation"), struck out in the calendar. The tooltip names the
+// instructors under labels: "Instruktør:" > "Mathias", "Hjælpetræner:" >
+// "Nicklas"
 export function parseMentoclubTrainings(
   trainings: {
     title: string;
@@ -1355,6 +1381,7 @@ export function parseMentoclubTrainings(
     end: string;
     teamid: number;
     classNames?: string;
+    tip?: string;
   }[],
   now: Date,
   options: ParseClassesOptions = {},
@@ -1374,6 +1401,7 @@ export function parseMentoclubTrainings(
       teams: [training.title],
       start: local(training.start),
       end: local(training.end),
+      instructors: mentoclubInstructors(training.tip ?? ""),
     }));
   return parseRecurringSessions(sessions, now, options);
 }

@@ -9402,7 +9402,7 @@ describe("parseClassesSchedulesTree", async () => {
   });
   it("should handle slagelsekarate.dk mento.club trainings", async () => {
     // Cancelled sessions over the holidays are struck out ("fc-vacation"):
-    // "Basishold (ferie)"
+    // "Basishold (ferie)". The tooltips name the instructors
     const parsedSchedules = parseMentoclubTrainings(
       JSON.parse(fixture("slagelsekarate.dk-trainings.json")),
       new Date("2026-12-01T00:30:00.000Z"),
@@ -9420,6 +9420,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: null, max: null },
         type: null,
         rankRange: { min: null, max: -11 },
+        instructors: ["Lars"],
       },
       {
         className: "Stævnehold kata elite",
@@ -9429,6 +9430,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: null, max: null },
         type: "kata",
         rankRange: { min: -10.5, max: null },
+        instructors: ["Nicklas"],
       },
       {
         className: "Basishold",
@@ -9438,6 +9440,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: null, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Nicklas"],
       },
       {
         className: "Øvet (kumite)",
@@ -9447,6 +9450,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: null, max: null },
         type: "kamp",
         rankRange: { min: -10, max: null },
+        instructors: ["Mathias", "Nicklas"],
       },
       {
         className: "Brun- og sortbælter",
@@ -9456,6 +9460,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: null, max: null },
         type: null,
         rankRange: { min: -3, max: null },
+        instructors: ["Nicklas"],
       },
       {
         className: "Børnehold B",
@@ -9465,6 +9470,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: null, max: null },
         type: null,
         rankRange: { min: null, max: -11 },
+        instructors: ["Nicklas"],
       },
       {
         className: "Stævnehold kata",
@@ -9474,6 +9480,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: null, max: null },
         type: "kata",
         rankRange: { min: -10.5, max: null },
+        instructors: ["Nicklas"],
       },
       {
         className: "Basishold",
@@ -9483,6 +9490,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: null, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+        instructors: ["Nicklas"],
       },
       {
         className: "Øvet (kata, 6. kyu+ pensum)",
@@ -9492,6 +9500,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: null, max: null },
         type: "kata",
         rankRange: { min: -6, max: null },
+        instructors: ["Nicklas", "Mathias"],
       },
       {
         className: "Brun- og sortbælter",
@@ -9501,6 +9510,7 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: null, max: null },
         type: null,
         rankRange: { min: -3, max: null },
+        instructors: ["Nicklas"],
       },
     ]);
   });
