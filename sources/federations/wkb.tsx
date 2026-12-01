@@ -1,5 +1,10 @@
 import type { LoadParams } from "../sourceTypes";
-import { fetchClasses, fetchIcsEvents, fetchKlubModul } from "../sourceUtils";
+import {
+  fetchClasses,
+  fetchIcsEvents,
+  fetchKlubModul,
+  fetchKlubmodulClasses,
+} from "../sourceUtils";
 
 export const wkbSources = [
   {
@@ -63,6 +68,12 @@ export const wkbSources = [
     calendarUrl: "https://nbudo.klub-modul.dk/cms/Activity.aspx",
     loadEvents: (loadParams: LoadParams) =>
       fetchKlubModul("https://nbudo.klub-modul.dk/cms/", loadParams),
+    classesUrl: "https://nbudo.klub-modul.dk/cms/teamoverviewplan.aspx",
+    // A budo club: the other teams are jiu-jitsu and fitness
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchKlubmodulClasses("https://nbudo.klub-modul.dk/cms/", now).then(
+        (classes) => classes.filter((c) => /karate/i.test(c.className)),
+      ),
   },
   {
     sourceId: "aalborg-kyokushin-karate",

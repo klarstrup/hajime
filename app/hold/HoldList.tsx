@@ -239,8 +239,8 @@ export default async function HoldList({
                               let className = c.className
                                 .replace("(alle aldre)", "")
                                 .replace(/[-–,] alle grader/, "")
-
-                                .replace(/^Karate, /, "");
+                                .replace(/^Karate, /, "")
+                                .replace(/^Kyokushin Karate /, "");
 
                               className =
                                 className[0].toUpperCase() + className.slice(1);
