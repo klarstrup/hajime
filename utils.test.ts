@@ -7616,6 +7616,95 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle bosatsu.dk-mellemholdet HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("bosatsu.dk-mellemholdet.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { unnamed: "Mellemholdet" },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Mellemholdet",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T16:50:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Mellemholdet",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
+  it("should handle bosatsu.dk-juniorholdet HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("bosatsu.dk-juniorholdet.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { unnamed: "Juniorholdet" },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Juniorholdet",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T18:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Juniorholdet",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T18:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T19:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Juniorholdet",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "10. - og med 6. kyu",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T08:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T09:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10, max: -6 },
+      },
+      {
+        className: "5. kyu og op",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T11:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -5, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),

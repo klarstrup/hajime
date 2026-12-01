@@ -341,7 +341,7 @@ const genericHeadings = new Set(
   `træningstider, trænings tider, træningstid, træningsskema, tider, hold,
   vores hold, holdoversigt, holdplan, skema, priser, sted, tid og sted,
   hold og tider, hold og kontingent, hold og priser, træning og tider,
-  trænings- og holdplan,
+  trænings- og holdplan, pris, tilmelding, prøvetime og tilmelding,
   tider og priser, schedule, timetable, training times, location,
   åbningstider, skip to content, spring til indhold, gå til indhold,
   videre til indhold`.split(/\s*,\s*/),
@@ -591,9 +591,12 @@ function readLine(entry: string, now: Date) {
     // …or after a bar or an asterisk: "Kamphold | Træning med henblik på
     // deltagelse i kumite", "Avanceret Kata *Deltagelse efter aftale"
     .replace(/\s+(?:\|\s|\*).*$/, "")
-    .replace(/^(?:[\s:,.–/&-]|(?:og|samt|hver)\b)+/i, "")
+    .replace(/^(?:[\s:,.–/&-]|(?:og|samt|hver|træner)\b)+/i, "")
     // "Børn fra 17.15 -18.15" -> "Børn fra"
-    .replace(/(?:[\s:,.–/&-]|\b(?:og|samt|hver|træner|på|om|i|fra)\b)+$/i, "")
+    .replace(
+      /(?:[\s:,.–/&-]|\b(?:og|samt|hver|træner|foregår|på|om|i|fra)\b)+$/i,
+      "",
+    )
     // A note running on to the next line: "Kata træning (kom 15 min før til"
     .replace(/\s*\([^)]*$/, "")
     // The room: "Begynder (Dojo 2)", "Børnehold (lille sal i stueetagen)",
@@ -639,9 +642,10 @@ function readLine(entry: string, now: Date) {
 }
 
 // Between schedules on one line: "Mandag 18-19, onsdag 17-18", "Mandag
-// 18.45—20.30 Onsdag 18.00—20.00"
+// 18.45—20.30 Onsdag 18.00—20.00", "mandage 17:00 - 18:00 og torsdag 17.00
+// - 17.50"
 const scheduleSeparatorRE = new RegExp(
-  `\\s*[,;/]\\s*(?=${danishWeekDayRE.source})|(?<=\\d)\\s+(?=${danishWeekDayRE.source})`,
+  `\\s*[,;/]\\s*(?=${danishWeekDayRE.source})|(?<=\\d)\\s+(?:og\\s+)?(?=${danishWeekDayRE.source})`,
   "i",
 );
 

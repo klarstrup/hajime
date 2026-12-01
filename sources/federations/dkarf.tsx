@@ -424,7 +424,32 @@ export const dkarfSources = [
     type: "club",
     federation: ["dkarf"],
     calendarUrl: "https://www.bosatsu.dk/calendar",
-    classesUrl: "https://www.bosatsu.dk/traeningstider",
+    classesUrl: "https://www.bosatsu.dk/hold/loerdagstraening",
+    // Each team has a page of its own in the menu, naming its times. The
+    // Saturday training is repeated on several; Lørdagstræning's is the one
+    loadClasses: ({ now }: { now: Date }) =>
+      fetch$("https://www.bosatsu.dk/").then(($) => {
+        const teams = new Map(
+          $('a[href^="/hold/"]')
+            .toArray()
+            .map((a) => [$(a).attr("href")!, $(a).text().trim()] as const)
+            .filter(([href]) => !href.includes("skifte-hold")),
+        );
+        return Promise.all(
+          [...teams].map(([href, team]) =>
+            fetchClasses(new URL(href, "https://www.bosatsu.dk/"), now, {
+              unnamed: team,
+            }).then((classes) =>
+              classes.filter(
+                (c) =>
+                  c.weekday !== "SA" ||
+                  c.className === team ||
+                  href.includes("loerdag"),
+              ),
+            ),
+          ),
+        ).then((classes) => classes.flat());
+      }),
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://www.bosatsu.dk", loadParams),
   },
