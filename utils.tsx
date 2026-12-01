@@ -1594,7 +1594,7 @@ export function getAgeAndRankFromClassName(
       className,
       ranksByFederation[options.federation],
     );
-  if (belts) return { ...named, rankRange: belts };
+  if (belts) return upToDan({ ...named, rankRange: belts });
   // Dan candidates are the kyu grades preparing for it: those with the last
   // kyu's belt in the club's belts, or else 1. kyu. "Dan kandidater",
   // "Dan-gradueringsforberedelse"
@@ -1617,8 +1617,14 @@ export function getAgeAndRankFromClassName(
       },
     };
   }
-  return named;
+  return upToDan(named);
 }
+// Grades up to black belt are open above: "Brun/Sort bælter", "1. kyu - 1.
+// dan", "Sortbæltehold"
+const upToDan = (grades: { ageRange: Range; rankRange: Range }) =>
+  grades.rankRange.max === 0
+    ? { ...grades, rankRange: { ...grades.rankRange, max: null } }
+    : grades;
 function getAgeAndRankFromGrades(
   className: string,
   {
