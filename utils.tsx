@@ -417,13 +417,14 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
       (!!label && (knownLabelRE.test(label) || (!timed && !!value)))
     );
   },
-  // Descriptive sentences: "Vi fokuserer særligt på kata.", not "… ca.",
-  // or a schedule's full stop: "kl. 17.30-18.30 CROSSGYM & Cardio."
+  // Descriptive sentences: "Vi fokuserer særligt på kata.", "Forældre skal
+  // træne sammen med deres børn.", but not a name with a full stop:
+  // "Træning for 9. kyu.", "CROSSGYM & Cardio."
   (_, line, timed) =>
     !timed &&
-    /[a-zæøå]\.$/i.test(line) &&
-    line.includes(" ") &&
-    !/\b(?:etc|inkl|osv|mm|ca|evt)\.$/i.test(line),
+    /^(?:vi|der|det|du|man|her|hvis|når)\b.*[a-zæøå]\.$|\b(?:skal|kan|må)\b.*[a-zæøå]\.$/i.test(
+      line,
+    ),
   // Notes: "(opvarming fra 19:00)"
   (rest) => isNote(rest),
   // Venues: "Faxehallen Hallen", "VUC Hallen", "Faxehallerne (Den lille
@@ -1270,6 +1271,8 @@ export function getAgeAndRankFromClassName(
     .trim()
     .toLowerCase()
     .replace("kyu junior", "mon")
+    // "1. kyu. og Dan"
+    .replace(/\b(kyu|mon|dan)\./g, "$1")
     // Mon grades: "9.monkyu-1.kyu", "9. mon/kyu", "9. mon-kyu"
     .replace(/mon\s*[/-]?\s*kyu/g, "mon")
     // Beginners carrying on aren't beginners: "videregående begyndere (9.-7.
@@ -1370,8 +1373,12 @@ export function getAgeAndRankFromClassName(
   if (/mini bushi|\bkidzz?\b|\bkids\b/.test(lClassName)) {
     Object.assign(rankRange, { min: null, max: -21 });
   }
-  // Parents with their kids, but not "børn og evt. forældre"
-  if (/forældre/.test(lClassName) && !/\bevt\.? forældre/.test(lClassName)) {
+  // Parents with their kids, but not "børn og evt. forældre", or a class for
+  // adults too: "Begynderhold for voksne, forældre og børn"
+  if (
+    /forældre/.test(lClassName) &&
+    !/\bevt\.? forældre|voksne/.test(lClassName)
+  ) {
     rankRange.max = -21;
   }
 
@@ -1394,6 +1401,11 @@ export function getAgeAndRankFromClassName(
     rankRange.min = Math.min(...grades);
     rankRange.max = Math.max(...grades);
   }
+  // Up through the dan grades: "4.-1. kyu og Dan"
+  if (/kyu\s*(?:og|-)\s*dan/.test(lClassName)) rankRange.max = null;
+  // One grade: "Træning for 9. kyu"
+  const onlyKyu = /\bfor (10|[1-9])\.? ?kyu$/.exec(lClassName)?.[1];
+  if (onlyKyu) rankRange.min = rankRange.max = -Number(onlyKyu);
 
   const monMax = /til.*(10|[1-9])\. mon/i.exec(lClassName)?.[1];
   if (monMax) rankRange.max = -Number(monMax) - 10;

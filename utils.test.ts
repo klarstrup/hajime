@@ -7515,6 +7515,16 @@ describe("parseClassesSchedulesTree", async () => {
         instructors: ["Lea", "Asker", "Gabriel"],
       },
       {
+        className: "Kata og kihon for 8-1. kyu",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T12:30:00.000Z"),
+        nextEnd: new Date("2026-12-05T14:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kata",
+        rankRange: { min: -8, max: -1 },
+        instructors: ["Mark"],
+      },
+      {
         className: "Kumite begynder",
         weekday: "SU",
         nextStart: new Date("2026-12-06T08:45:00.000Z"),
@@ -7613,6 +7623,16 @@ describe("parseClassesSchedulesTree", async () => {
         type: "kata",
         rankRange: { min: -10.5, max: null },
         instructors: ["Aske"],
+      },
+      {
+        className: "Dangradueringstræning hver 2. mandag i lige uger",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T18:45:00.000Z"),
+        nextEnd: new Date("2026-12-07T20:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+        instructors: ["Tonny", "Mads Sensei"],
       },
     ]);
   });
@@ -7938,6 +7958,101 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: null, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
+  it("should handle braedstrup-shotokan.dk HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("braedstrup-shotokan.dk.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Træning for 9. kyu",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -9, max: -9 },
+      },
+      {
+        className: "Træning for 8-5. kyu",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -8, max: -5 },
+      },
+      {
+        className: "Træning for 1. kyu. og Dan",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T18:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -1, max: null },
+      },
+      {
+        className: "Minikarate for børn, fra 5 år",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T15:45:00.000Z"),
+        nextEnd: new Date("2026-12-02T16:45:00.000Z"),
+        ageRange: { min: 5, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Træning for 8-5. kyu",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -8, max: -5 },
+      },
+      {
+        className: "Træning for 4.-1. kyu. og Dan",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -4, max: null },
+      },
+      {
+        className:
+          "Begynderhold for børn (Nybegynder – 9. mon kyu II), fra 8 år",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:00:00.000Z"),
+        ageRange: { min: 8, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className:
+          "Begynderhold for voksne, forældre og børn fra 7 år (Nybegynder – 9. mon kyu II)",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T18:00:00.000Z"),
+        ageRange: { min: 7, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Træning for 4.-1. kyu. og Dan",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T18:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -4, max: null },
       },
     ]);
   });

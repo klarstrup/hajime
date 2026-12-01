@@ -515,6 +515,8 @@ export const dkarfSources = [
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://www.braedstrup-shotokan.dk", loadParams),
     classesUrl: "https://www.braedstrup-shotokan.dk/information",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.braedstrup-shotokan.dk/information", now),
   },
   {
     sourceId: "kalundborg-karateklub-dokan",
