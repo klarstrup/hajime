@@ -16,6 +16,7 @@ import {
   getRankRangeFromBeltColors,
   jkaRanks,
   jksRanks,
+  renderClasses,
   skifRanks,
 } from "../../utils";
 
@@ -622,10 +623,52 @@ export const dkarfSources = [
     name: "Saiko",
     zip: "5230",
     type: "club",
-    federation: ["dkarf", "skif"],
+    federation: ["skif", "dkarf"],
     calendarUrl: "https://saikoodense.dk/kalender/",
     // calendarUrl: https://saikoodense.dk/staevnekalender/
-    classesUrl: "https://www.saiko.dk/traeningstider",
+    classesUrl: "https://saikoodense.dk/",
+    // Each team has its own page, linked from a card on the front page that
+    // gives its days, which Kampteknik's page leaves out. Classes a page
+    // names are its team's: "Orangebælter (B3)" on Børnehold 8-14 år. Kids
+    // grade in kyu, by the adults' belts
+    loadClasses: async ({ now }: { now: Date }) => {
+      const $ = await fetch$("https://saikoodense.dk/");
+      const days = new Map<string, string>();
+      for (const card of $(".elementor-cta").toArray()) {
+        const href = $(card).find("a").attr("href");
+        if (href && !days.has(href)) {
+          days.set(href, $(card).find(".elementor-cta__description").text());
+        }
+      }
+      const teams = await Promise.all(
+        [...days].map(async ([href, day]) => {
+          const page$ = await fetch$(href);
+          const team = page$("title")
+            .text()
+            .replace(/ - Saiko Odense$/, "");
+          page$("body").prepend(page$("<p>").text(day));
+          return renderClasses(page$("body"), now, {
+            unnamed: team,
+            monGrades: false,
+          }).map((c) => {
+            const className =
+              c.className === team ? team : `${team}, ${c.className}`;
+            const { ageRange, rankRange } = getAgeAndRankFromClassName(
+              className,
+              { monGrades: false },
+            );
+            return {
+              ...c,
+              className,
+              ageRange,
+              rankRange:
+                getRankRangeFromBeltColors(className, skifRanks) ?? rankRange,
+            };
+          });
+        }),
+      );
+      return teams.flat();
+    },
   },
   {
     sourceId: "gribskov-karate",

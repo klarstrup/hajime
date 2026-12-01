@@ -8185,6 +8185,309 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle saikoodense.dk-minikarate-5-7-aar HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("saikoodense.dk-minikarate-5-7-aar.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { unnamed: "MiniKarate 5-7 år", monGrades: false },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "MiniKarate 5-7 år",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T15:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T15:45:00.000Z"),
+        ageRange: { min: 5, max: 7 },
+        type: null,
+        rankRange: { min: null, max: null },
+      },
+      {
+        className: "MiniKarate 5-7 år",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T15:15:00.000Z"),
+        nextEnd: new Date("2026-12-03T16:00:00.000Z"),
+        ageRange: { min: 5, max: 7 },
+        type: null,
+        rankRange: { min: null, max: null },
+      },
+      {
+        className: "MiniKarate 5-7 år",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T15:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T15:45:00.000Z"),
+        ageRange: { min: 5, max: 7 },
+        type: null,
+        rankRange: { min: null, max: null },
+      },
+    ]);
+  });
+  it("should handle saikoodense.dk-boernehold-8-14-aar HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("saikoodense.dk-boernehold-8-14-aar.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { unnamed: "Børnehold 8-14 år", monGrades: false },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Begyndere under 10 år (B1)",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T15:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T16:25:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Begyndere over 10 år & gulbælter (B2)",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T15:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T16:25:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Orangebælter (B3)",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Grønbælter (B4)",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Violet- og brunbælter (B5)",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -3, max: null },
+      },
+      {
+        className: "Begyndere under 10 år (B1)",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T15:30:00.000Z"),
+        nextEnd: new Date("2026-12-07T16:25:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Begyndere over 10 år & gulbælter (B2)",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T15:30:00.000Z"),
+        nextEnd: new Date("2026-12-07T16:25:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Orangebælter (B3)",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Grønbælter (B4)",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Violet- og brunbælter (B5)",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -3, max: null },
+      },
+    ]);
+  });
+  it("should handle saikoodense.dk-voksenhold-fra-15-aar HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("saikoodense.dk-voksenhold-fra-15-aar.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { unnamed: "Voksenhold fra 15 år", monGrades: false },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Voksne",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:45:00.000Z"),
+        nextEnd: new Date("2026-12-02T19:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksne",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T17:45:00.000Z"),
+        nextEnd: new Date("2026-12-07T19:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
+  it("should handle saikoodense.dk-karate-og-kaffe-fra-65-aar HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("saikoodense.dk-karate-og-kaffe-fra-65-aar.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { unnamed: "Karate og Kaffe fra 65 år", monGrades: false },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Træning + kaffehygge bagefter",
+        weekday: "FR",
+        nextStart: new Date("2026-12-04T13:30:00.000Z"),
+        nextEnd: new Date("2026-12-04T14:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Træning + kaffehygge bagefter",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T13:30:00.000Z"),
+        nextEnd: new Date("2026-12-07T14:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
+  it("should handle saikoodense.dk-ekstra-traening HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("saikoodense.dk-ekstra-traening.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { unnamed: "Ekstra træning", monGrades: false },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Selvtræning",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-01T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Stævnehold",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T15:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Selvtræning",
+        weekday: "FR",
+        nextStart: new Date("2026-12-04T14:30:00.000Z"),
+        nextEnd: new Date("2026-12-04T16:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
+  it("should handle saikoodense.dk-kampteknik-og-sparringshold-fra-15-aar HTML structure", async () => {
+    // The page leaves out its day, which the front page's card gives
+    const $ = cheerio.load(
+      fixture("saikoodense.dk-kampteknik-og-sparringshold-fra-15-aar.html"),
+    );
+    $("body").prepend($("<p>").text("Lørdag"));
+    const parsedSchedules = renderClasses(
+      $("body"),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { unnamed: "Kampteknik og Sparringshold fra 15 år", monGrades: false },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Kampteknik og Sparringshold fra 15 år",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T09:30:00.000Z"),
+        nextEnd: new Date("2026-12-05T11:00:00.000Z"),
+        ageRange: { min: 15, max: null },
+        type: "kamp",
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
+  it("should handle saikoodense.dk-elitehold HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("saikoodense.dk-elitehold.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { unnamed: "Elitehold", monGrades: false },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Talent stævnehold – kumite",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T15:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kamp",
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Talent stævnehold – kata",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kata",
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),

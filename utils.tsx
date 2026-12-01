@@ -418,11 +418,12 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
     );
   },
   // Descriptive sentences: "Vi fokuserer særligt på kata.", "Forældre skal
-  // træne sammen med deres børn.", but not a name with a full stop:
-  // "Træning for 9. kyu.", "CROSSGYM & Cardio."
+  // træne sammen med deres børn.", "Der er tre separate hold som træner:",
+  // but not a name with a full stop: "Træning for 9. kyu.", "CROSSGYM &
+  // Cardio."
   (_, line, timed) =>
     !timed &&
-    /^(?:vi|der|det|du|man|her|hvis|når)\b.*[a-zæøå]\.$|\b(?:skal|kan|må)\b.*[a-zæøå]\.$/i.test(
+    /^(?:vi|der|det|du|man|her|hvis|når)\b.*[a-zæøå][.:]$|\b(?:skal|kan|må)\b.*[a-zæøå]\.$/i.test(
       line,
     ),
   // Notes: "(opvarming fra 19:00)"
@@ -2131,6 +2132,7 @@ const beltColors: Record<string, string> = {
   grøn: "#217821",
   blå: "#04a",
   lilla: "purple",
+  violet: "purple",
   brun: "#784421",
   sort: "#333",
 };
