@@ -26,6 +26,7 @@ import {
   fetchJson,
   fetchKlubModul,
   fetchKlubmodulClasses,
+  fetchText,
 } from "./sourceUtils";
 
 export const eventsSources = (
@@ -138,6 +139,22 @@ export const eventsSources = (
       federation: ["ogkk"],
       calendarUrl: "https://broederupkarate.dk/index.php/arrangementer/",
       classesUrl: "https://broederupkarate.dk/index.php/programs/",
+      // Each team has its own page
+      loadClasses: ({ now }: { now: Date }) =>
+        Promise.all(
+          ["kidshold", "juniorhold", "voksenhold"].map((page) =>
+            fetchClasses(
+              `https://broederupkarate.dk/index.php/services/${page}/`,
+              now,
+            ),
+          ),
+        ).then((teams) =>
+          teams.flat().map((c) => ({
+            ...c,
+            rankRange:
+              getRankRangeFromBeltColors(c.className, ogkkRanks) ?? c.rankRange,
+          })),
+        ),
     },
     {
       sourceId: "vester-hjermitslev-karate-klub",
@@ -146,6 +163,14 @@ export const eventsSources = (
       type: "club",
       federation: ["ogkk"],
       classesUrl: "https://vhjermitslev.dk/idraetsforening/kreaklubben/",
+      // The one class is named by a sentence: "Vi træner i Lunden onsdage kl.
+      // 17.00 - 18.30"
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses(
+          "https://vhjermitslev.dk/idraetsforening/kreaklubben/",
+          now,
+          { className: "Træning" },
+        ),
     },
     {
       sourceId: "karatestævner",
@@ -233,6 +258,11 @@ export const eventsSources = (
       type: "club",
       federation: ["jsmaf"],
       classesUrl: "https://www.jeffspeakman.dk/2021/05/09/traeningstider/",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses(
+          "https://www.jeffspeakman.dk/2021/05/09/traeningstider/",
+          now,
+        ),
     },
     {
       sourceId: "amager-karateskole",
@@ -242,6 +272,12 @@ export const eventsSources = (
       federation: ["kwo-smo"],
       calendarUrl:
         "https://www.amagerkarateskole.dk/klub/jinzen-do/sider/h1-style-text-align-center-kalender-h1",
+      classesUrl:
+        "https://www.amagerkarateskole.dk/klub/jinzen-do/sider/traeningstider-og-info",
+      // The site's times leave out when Sunday's class ends: "kl. 16:
+      // Fælles kamptræning – Øvede"
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchHoldsportClasses({ clubId: 27671, contentId: 703630 }, now),
       loadEvents: (loadParams: LoadParams) =>
         fetchHoldsportEvents(
           { clubId: 27671, contentId: 703630 },
@@ -257,6 +293,11 @@ export const eventsSources = (
       type: "club",
       federation: ["kwo-smo"],
       classesUrl: "https://kyokushin-karate.dk/cms/TeamOverviewAlt.aspx/",
+      // Passive members have teams too, with times: "Passive Børn"
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchKlubmodulClasses("https://kyokushin-karate.dk/cms/", now).then(
+          (classes) => classes.filter((c) => !/^passive\b/i.test(c.className)),
+        ),
     },
     {
       sourceId: "tst-karate-skole",
@@ -582,6 +623,8 @@ export const eventsSources = (
       federation: ["skif"],
       websiteUrl: "https://karatedokyohan.dk/",
       classesUrl: "https://karatedokyohan.dk/vores-hold",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://karatedokyohan.dk/vores-hold", now),
     },
     {
       sourceId: "enso-shotokan-karate-dojo",
@@ -600,6 +643,19 @@ export const eventsSources = (
       type: "club",
       federation: ["jka"],
       websiteUrl: "https://www.hoyokarate-horsens.dk/",
+      // The schedule is in the footer, its times unnamed: "Tirsdag:
+      // 18:15-21:00", over a note that reads as a class: "Henvendelse i
+      // klubben er det på tirsdage kl. 18:15"
+      classesUrl: "https://www.hoyokarate-horsens.dk/",
+      loadClasses: async ({ now }: { now: Date }) =>
+        renderClasses(
+          (await fetchText("https://www.hoyokarate-horsens.dk/")).replace(
+            /Henvendelse i klubben[^<]*/,
+            "",
+          ),
+          now,
+          { unnamed: "Træning" },
+        ),
     },
     {
       sourceId: "gilleleje-karate",

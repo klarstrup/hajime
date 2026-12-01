@@ -8604,6 +8604,702 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle broederupkarate.dk-kidshold HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("broederupkarate.dk-kidshold.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Kids",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T15:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T16:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: null, max: -21 },
+      },
+    ]);
+  });
+  it("should handle broederupkarate.dk-juniorhold HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("broederupkarate.dk-juniorhold.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Juniorer, Begynder",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Juniorer, Øvet",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+      },
+    ]);
+  });
+  it("should handle broederupkarate.dk-voksenhold HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("broederupkarate.dk-voksenhold.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Voksenhold, Begynder + øvet",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksenhold, Øvet",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+      },
+      {
+        className: "Voksenhold, Sortbælte",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T17:30:00.000Z"),
+        nextEnd: new Date("2026-12-07T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
+  it("should handle vhjermitslev.dk HTML structure", async () => {
+    // The one class is named by a sentence: "Vi træner i Lunden onsdage kl.
+    // 17.00 - 18.30"
+    const parsedSchedules = renderClasses(
+      fixture("vhjermitslev.dk.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { className: "Træning" },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Træning",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+        instructors: ["Brian Dalstrøm"],
+      },
+    ]);
+  });
+  it("should handle jeffspeakman.dk HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("jeffspeakman.dk.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Børnehold",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Voksenhold",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Kenpo 5.0 Danish Berserkers",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T11:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T13:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børnehold",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Voksenhold",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
+  it("should handle amagerkarateskole.dk Holdsport activities", async () => {
+    const parsedSchedules = parseHoldsportActivities(
+      JSON.parse(fixture("amagerkarateskole.dk-activities.json")),
+      new Date("2026-12-01T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Fælles Træning",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Kamp Træning",
+        weekday: "SU",
+        nextStart: new Date("2026-12-06T15:00:00.000Z"),
+        nextEnd: new Date("2026-12-06T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kamp",
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Fælles Træning",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
+  it("should handle kyokushin-karate.dk-teamoverviewplan HTML structure", async () => {
+    const parsedSchedules = parseKlubmodulTeamPlan(
+      fixture("kyokushin-karate.dk-teamoverviewplan.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Passive Børn",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T07:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T07:30:00.000Z"),
+        ageRange: { min: 0, max: 14 },
+        type: null,
+        rankRange: { min: null, max: -11 },
+        instructors: ["Line Friis"],
+      },
+      {
+        className: "Passive Voksne",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T07:15:00.000Z"),
+        nextEnd: new Date("2026-12-01T07:30:00.000Z"),
+        ageRange: { min: 14, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+        instructors: ["Line Friis"],
+      },
+      {
+        className: "Børn / Begynder",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-01T17:30:00.000Z"),
+        ageRange: { min: 7, max: 15 },
+        type: null,
+        rankRange: { min: null, max: -11 },
+        instructors: ["Line Friis", "Torben Allan Jensen"],
+      },
+      {
+        className: "Voksen / Øvede",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T18:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T19:30:00.000Z"),
+        ageRange: { min: 13, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+        instructors: [
+          "Søren Sandersen",
+          "Brian Pfeffer",
+          "Torben Allan Jensen",
+        ],
+      },
+      {
+        className: "Passive Voksne",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T07:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T07:30:00.000Z"),
+        ageRange: { min: 14, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+        instructors: ["Line Friis"],
+      },
+      {
+        className: "Børn / Øvede",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:30:00.000Z"),
+        ageRange: { min: 8, max: 13 },
+        type: null,
+        rankRange: { min: -20, max: -11 },
+        instructors: [
+          "Søren Sandersen",
+          "Brian Pfeffer",
+          "Torben Allan Jensen",
+        ],
+      },
+      {
+        className: "Børn / Erfarne",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:30:00.000Z"),
+        ageRange: { min: 7, max: 13 },
+        type: null,
+        rankRange: { min: null, max: -11 },
+        instructors: [
+          "Søren Sandersen",
+          "Brian Pfeffer",
+          "Torben Allan Jensen",
+        ],
+      },
+      {
+        className: "Voksen / Begynder",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T18:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T19:30:00.000Z"),
+        ageRange: { min: 12, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+        instructors: [
+          "Søren Sandersen",
+          "Brian Pfeffer",
+          "Torben Allan Jensen",
+        ],
+      },
+      {
+        className: "Voksen / Øvede",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T18:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T19:30:00.000Z"),
+        ageRange: { min: 13, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+        instructors: [
+          "Søren Sandersen",
+          "Brian Pfeffer",
+          "Torben Allan Jensen",
+        ],
+      },
+      {
+        className: "Børn / Begynder",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T10:00:00.000Z"),
+        ageRange: { min: 7, max: 15 },
+        type: null,
+        rankRange: { min: null, max: -11 },
+        instructors: ["Line Friis", "Torben Allan Jensen"],
+      },
+      {
+        className: "Børn / Øvede",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T10:00:00.000Z"),
+        ageRange: { min: 8, max: 13 },
+        type: null,
+        rankRange: { min: -20, max: -11 },
+        instructors: [
+          "Søren Sandersen",
+          "Brian Pfeffer",
+          "Torben Allan Jensen",
+        ],
+      },
+      {
+        className: "Børn / Erfarne",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T10:00:00.000Z"),
+        ageRange: { min: 7, max: 13 },
+        type: null,
+        rankRange: { min: null, max: -11 },
+        instructors: [
+          "Søren Sandersen",
+          "Brian Pfeffer",
+          "Torben Allan Jensen",
+        ],
+      },
+      {
+        className: "Voksen / Begynder",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T10:00:00.000Z"),
+        ageRange: { min: 12, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+        instructors: [
+          "Søren Sandersen",
+          "Brian Pfeffer",
+          "Torben Allan Jensen",
+        ],
+      },
+      {
+        className: "Voksen / Øvede",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T10:00:00.000Z"),
+        ageRange: { min: 13, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+        instructors: [
+          "Søren Sandersen",
+          "Brian Pfeffer",
+          "Torben Allan Jensen",
+        ],
+      },
+    ]);
+  });
+  it("should handle karatedokyohan.dk HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("karatedokyohan.dk.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Ninjavennerne - øvede",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+      },
+      {
+        className: "Åbent hold - øvede",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T18:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+      },
+      {
+        className: "Ninjavennerne",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T09:30:00.000Z"),
+        nextEnd: new Date("2026-12-05T10:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Åbent hold",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T11:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T12:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
+  it("should handle hoyokarate-horsens.dk HTML structure", async () => {
+    // The schedule's times are unnamed: "Tirsdag: 18:15-21:00", over a note
+    // that reads as a class: "Henvendelse i klubben er det på tirsdage kl.
+    // 18:15"
+    const parsedSchedules = renderClasses(
+      fixture("hoyokarate-horsens.dk.html").replace(
+        /Henvendelse i klubben[^<]*/,
+        "",
+      ),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { unnamed: "Træning" },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Træning",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T17:15:00.000Z"),
+        nextEnd: new Date("2026-12-01T20:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Træning",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T17:15:00.000Z"),
+        nextEnd: new Date("2026-12-03T20:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
+  it("should handle bushi.dk HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("bushi.dk.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: 'Børn / Ungdom III - Begynder (Hvid / Orange) "INTROHOLD"',
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "FIGHTCLUB - Avanceret Kata / Kumite",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kata",
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Åben træning (Stræk / skadesforebyggende)",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T18:30:00.000Z"),
+        nextEnd: new Date("2026-12-01T19:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børn / Ungdom II - Øvet (Grøn / Violet)",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+      },
+      {
+        className: 'Brazilian Jiu-Jitsu (Fra 14. år) "No-Gi" Primært',
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børn / Ungdom I - Avanceret (Brun / Sort)",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -3, max: null },
+      },
+      {
+        className: "Voksenhold I & II - Kyu / Dan (Begynder / Let-Øvet / Øvet)",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T18:30:00.000Z"),
+        nextEnd: new Date("2026-12-02T20:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: 'Børn / Ungdom III - Begynder (Hvid / Orange) "INTROHOLD"',
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Avanceret katatræning - Kata til stævnebrug",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kata",
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "FIGHTCLUB - Avanceret Kata / Kumite",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T18:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T19:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kata",
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className:
+          "FIGHTCLUB (Fri træning) - Fællestræning – Alle (Kata, Kumite & BJJ – åbnes op til TKD arena – 410 m2)",
+        weekday: "FR",
+        nextStart: new Date("2026-12-04T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-04T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kata",
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className:
+          "Fællestræning - For alle - (Undervisning på skift alle instruktører - åbnes op til TKD arena – 410 m2)",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T11:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Karabata - Styrke for ryg - Coretræning - Ikke aktivt",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T11:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T12:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Karabata - Kredsløbstræning - Ikke aktivt",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T12:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T13:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Shotokids / Minikarate 4-7 år (hold for børn under 8 år)",
+        weekday: "SU",
+        nextStart: new Date("2026-12-06T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-06T10:00:00.000Z"),
+        ageRange: { min: 4, max: 8 },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Familiehold (Forældre & Barn) - Start januar 2027",
+        weekday: "SU",
+        nextStart: new Date("2026-12-06T10:00:00.000Z"),
+        nextEnd: new Date("2026-12-06T11:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -20.5, max: -21 },
+      },
+      {
+        className: 'Brazilian Jiu-Jitsu (Fra 14. år) "No-Gi" Primært',
+        weekday: "SU",
+        nextStart: new Date("2026-12-06T10:00:00.000Z"),
+        nextEnd: new Date("2026-12-06T12:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Pause",
+        weekday: "SU",
+        nextStart: new Date("2026-12-06T11:00:00.000Z"),
+        nextEnd: new Date("2026-12-06T12:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Åben træning - Alle hold",
+        weekday: "SU",
+        nextStart: new Date("2026-12-06T12:00:00.000Z"),
+        nextEnd: new Date("2026-12-06T14:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børn / Ungdom II - Øvet (Grøn / Violet)",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+      },
+      {
+        className: "Børn / Ungdom I - Avanceret (Brun / Sort)",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -3, max: null },
+      },
+      {
+        className: "Voksenhold I & II - Kyu / Dan (Begynder / Let-Øvet / Øvet)",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T18:30:00.000Z"),
+        nextEnd: new Date("2026-12-07T20:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),

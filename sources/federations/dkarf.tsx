@@ -138,6 +138,27 @@ export const dkarfSources = [
     type: "club",
     federation: ["jks", "dkarf"],
     calendarUrl: "https://www.bushi.dk/kalender--events/kalender",
+    classesUrl: "https://www.bushi.dk/om-bushi/traeningstider",
+    // Times not in use are listed too: "Pause", "Karabata - … - Ikke aktivt",
+    // "Familiehold … - Start januar 2027". A budo club: the jiu-jitsu classes
+    // aren't karate
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.bushi.dk/om-bushi/traeningstider", now).then(
+        (classes) =>
+          classes
+            .filter(
+              (c) =>
+                !/^pause$|ikke aktivt|\bstart \p{L}+ \d{4}\b|jiu-jitsu/iu.test(
+                  c.className,
+                ),
+            )
+            .map((c) => ({
+              ...c,
+              rankRange:
+                getRankRangeFromBeltColors(c.className, jksRanks) ??
+                c.rankRange,
+            })),
+      ),
     loadEvents: () =>
       fetchIcsEvents(
         "https://calendar.google.com/calendar/ical/890f871f68c1185a2c3eb0c2f7ce3c52fd4724be39afae0c1f2f5f598e051548%40group.calendar.google.com/public/basic.ics",

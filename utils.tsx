@@ -398,9 +398,12 @@ const knownLabelRE =
   /^(?:tid|tider|tidspunkt|alder|sted|pris|dag|dage|hvornår|hvor|niveau|instruktør|instruktører|underviser|undervisere|træner|trænere|træning|adresse|kontakt)$/i;
 // Several sentences, or very long: a note, not schedule data. A full stop
 // after a number or an initial doesn't end a sentence: "Hold 1. Lille
-// børnehold", "Tonny N. Sensei"
+// børnehold", "Tonny N. Sensei". A note in brackets doesn't make a class's
+// line long: "kl.: 10.00 - 12.00 Fællestræning - For alle - (Undervisning på
+// skift alle instruktører - åbnes op til TKD arena – 410 m2)"
 const isProse = (line: string) =>
-  line.length > 120 || /(?<!\b(?:\d+|\p{Lu}))[.!?]\s+[A-ZÆØÅ]/u.test(line);
+  line.replace(/\s*\([^)]*\)/g, "").length > 120 ||
+  /(?<!\b(?:\d+|\p{Lu}))[.!?]\s+[A-ZÆØÅ]/u.test(line);
 // Only something in brackets: "(opvarming fra 19:00)"
 const isNote = (text: string) => /^\(.*\)$/.test(text);
 
@@ -419,13 +422,16 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
   },
   // Descriptive sentences: "Vi fokuserer særligt på kata.", "Forældre skal
   // træne sammen med deres børn.", "Der er tre separate hold som træner:",
-  // but not a name with a full stop: "Træning for 9. kyu.", "CROSSGYM &
-  // Cardio."
+  // and long ones: "På vores voksenhold er der plads til alle, også selvom
+  // man har et par skavanker.", but not a name with a full stop: "Træning
+  // for 9. kyu.", "CROSSGYM & Cardio.", "Begynderhold for børn (Nybegynder –
+  // 9. mon kyu II), fra 8 år."
   (_, line, timed) =>
     !timed &&
-    /^(?:vi|der|det|du|man|her|hvis|når)\b.*[a-zæøå][.:]$|\b(?:skal|kan|må)\b.*[a-zæøå]\.$/i.test(
+    (/^(?:vi|der|det|du|man|her|hvis|når)\b.*[a-zæøå][.:]$|\b(?:skal|kan|må)\b.*[a-zæøå]\.$/i.test(
       line,
-    ),
+    ) ||
+      /^(?:[^\s\d()]+\s+){7}[^\d()]*[a-zæøå]\.$/.test(line)),
   // Notes: "(opvarming fra 19:00)"
   (rest) => isNote(rest),
   // Venues: "Faxehallen Hallen", "VUC Hallen", "Faxehallerne (Den lille
@@ -574,45 +580,67 @@ function readLine(entry: string, now: Date) {
   const [beforeTime, afterTime] = time
     ? [line.slice(0, time.start), line.slice(time.end)]
     : [line, ""];
-  const before = beforeTime.replace(leadingDaysRE, "");
-  let rest = (
-    (time ? before.replace(trailingDaysRE, "") : before) +
-    " " +
-    (danishWeekDayRE.test(beforeTime)
-      ? afterTime
-      : afterTime.replace(leadingDaysRE, ""))
-  )
-    .replace(/\bkl\.?(?=\s|$)/gi, "")
-    .replace(/\s+/g, " ")
-    // Connectors left dangling once weekdays and times are removed:
-    // "Voksne træner mandag og torsdag kl. 18-19" -> "Voksne træner og"
-    // Brackets emptied by it: "Kamptræning (lørdag 10:00 - 11:30)"
-    .replace(/\(\s*[,/&]?\s*\)/g, "")
-    // A note after the name: "Voksne/Børn Alle grader: børn vurderes
-    // individuelt for modenhed", but not a name after the schedule:
-    // "Mandag kl. 17.30-18.30: nye og let øvede – 8-7 kyu"
-    .replace(/(\p{L}|\))\s*:\s+[a-zæøå].*$/u, "$1")
-    // …or after a bar or an asterisk: "Kamphold | Træning med henblik på
-    // deltagelse i kumite", "Avanceret Kata *Deltagelse efter aftale"
-    .replace(/\s+(?:\|\s|\*).*$/, "")
-    .replace(/^(?:[\s:,.–/&-]|(?:og|samt|hver|træner)\b)+/i, "")
-    // "Børn fra 17.15 -18.15" -> "Børn fra"
-    .replace(
-      /(?:[\s:,.–/&-]|\b(?:og|samt|hver|træner|foregår|på|om|i|fra)\b)+$/i,
-      "",
-    )
-    // A note running on to the next line: "Kata træning (kom 15 min før til"
-    .replace(/\s*\([^)]*$/, "")
-    // The room: "Begynder (Dojo 2)", "Børnehold (lille sal i stueetagen)",
-    // "VOKSEN 10. kyu-Dan, Dojo 1+2", "Multisal 2 - Miniputter (6-7 år)",
-    // "Kata B (for 9-15-årige) Dojo B"
-    .replace(
-      /\s*\([^)]*\b(?:dojo|sal|hal(?:len)?)\b[^)]*\)|,?\s*\bdojo\s+(?:[a-z]|\d+(?:\+\d+)?)\b|^(?:multi)?(?:sal|dojo)\s*\d+\s*[-–]\s*/gi,
-      "",
-    )
+  // A level in brackets right after the time: "Mandag kl. 17.00-19.00
+  // (øvet)", "Mandag 18.30- 20.00 (Voksen farvet bælter)", of the team named
+  // before it, if any: "Juniorer træner Onsdag kl. 17.30-19.00 (begynder)".
+  // Not a room, "17.00 - 18.00 (dojo A)", or a pointer: "(se
+  // træningsplanen)"
+  const bracketed = /^\s*\(([^()\d]+)\)$/
+    .exec(afterTime)?.[1]
     .trim()
-    // A name in brackets after a time: "Lørdag: 10:00 - 11:00 (kamptræning)"
-    .replace(/^\((\p{L}+)\)$/u, "$1");
+    .replace(/^(?:se\s.*|.*\b(?:dojo|sal|hal(?:len)?)\b.*)$/i, "");
+  const before = beforeTime.replace(leadingDaysRE, "");
+  const nameWith = (after: string) =>
+    ((time ? before.replace(trailingDaysRE, "") : before) + " " + after)
+      .replace(/\bkl\.?(?=\s|$)/gi, "")
+      .replace(/\s+/g, " ")
+      // Connectors left dangling once weekdays and times are removed:
+      // "Voksne træner mandag og torsdag kl. 18-19" -> "Voksne træner og"
+      // Brackets emptied by it: "Kamptræning (lørdag 10:00 - 11:30)"
+      .replace(/\(\s*[,/&]?\s*\)/g, "")
+      // A note after the name: "Voksne/Børn Alle grader: børn vurderes
+      // individuelt for modenhed", but not a name after the schedule:
+      // "Mandag kl. 17.30-18.30: nye og let øvede – 8-7 kyu"
+      .replace(/(\p{L}|\))\s*:\s+[a-zæøå].*$/u, "$1")
+      // …or after a bar or an asterisk: "Kamphold | Træning med henblik på
+      // deltagelse i kumite", "Avanceret Kata *Deltagelse efter aftale"
+      .replace(/\s+(?:\|\s|\*).*$/, "")
+      .replace(/^(?:[\s:,.–/&-]|(?:og|samt|hver|træner)\b)+/i, "")
+      // "Børn fra 17.15 -18.15" -> "Børn fra"
+      .replace(
+        /(?:[\s:,.–/&-]|\b(?:og|samt|hver|træner|foregår|på|om|i|fra)\b)+$/i,
+        "",
+      )
+      // A note running on to the next line: "Kata træning (kom 15 min før til"
+      .replace(/\s*\([^)]*$/, "")
+      // The room: "Begynder (Dojo 2)", "Børnehold (lille sal i stueetagen)",
+      // "VOKSEN 10. kyu-Dan, Dojo 1+2", "Multisal 2 - Miniputter (6-7 år)",
+      // "Kata B (for 9-15-årige) Dojo B"
+      .replace(
+        /\s*\([^)]*\b(?:dojo|sal|hal(?:len)?)\b[^)]*\)|,?\s*\bdojo\s+(?:[a-z]|\d+(?:\+\d+)?)\b|^(?:multi)?(?:sal|dojo)\s*\d+\s*[-–]\s*/gi,
+        "",
+      )
+      .trim();
+  // The team is a name, not a sentence: "Herefter er der instruktørmøde kl.
+  // 19.30 - 21.00 (senest)"
+  const leveled = bracketed ? nameWith("") : "";
+  const levelOf =
+    leveled && leveled.split(" ").length <= 3 ? leveled : undefined;
+  const level = bracketed && (!leveled || levelOf) ? bracketed : undefined;
+  // On its own, one word names its class: "Lørdag: 10:00 - 11:00
+  // (kamptræning)". Longer, it's a level only beside its team (see visit):
+  // "Onsdag 16.15-17.15 (hold I)" under "Mini (5-7 år)" is a note
+  let rest = !level
+    ? nameWith(
+        danishWeekDayRE.test(beforeTime)
+          ? afterTime
+          : afterTime.replace(leadingDaysRE, ""),
+      )
+    : levelOf
+      ? `${levelOf}, ${capitalise(level)}`
+      : /^\p{L}+$/u.test(level)
+        ? level
+        : "";
   // A name right after the schedule is a name, not what's left of a
   // sentence: "Mandag kl. 17.30-18.30: nye og let øvede", "Fredag 18:00 til
   // 18:45 våbentræning"
@@ -648,6 +676,8 @@ function readLine(entry: string, now: Date) {
     // The name came after the time and a full stop, giving the level of the
     // team named above: "Kl. 16.00 – 16.45. Begynder (Dojo 2)"
     levelAfterTime: !!afterStop && !trailing,
+    level,
+    levelOf,
   };
 }
 
@@ -892,11 +922,15 @@ export function parseClassesSchedulesTree(
         continue;
       }
       if (line.ignored) continue;
+      // A level in brackets with its team named above: "Voksen træner" >
+      // "Onsdag kl. 17.30-19.00 (begynder + øvet)"
+      const lineName =
+        line.name ?? (line.level && team ? capitalise(line.level) : undefined);
 
       // A team training with another for now: "Børn (8-17 år) øvede Pt.
       // fællestræning med voksne øvede", or under "Voksne begyndere":
       // "Onsdag pt. fællestræning med voksne øvede"
-      const sharer = line.name ?? data.className;
+      const sharer = lineName ?? data.className;
       if (line.trainsWith && sharer) {
         sharing.push({
           team: sharer,
@@ -924,11 +958,14 @@ export function parseClassesSchedulesTree(
         nameUnused &&
         !line.timeRange &&
         !line.introduces &&
-        !/^(?:voksne?|børn|junior|senior|unge)\b/i.test(line.name ?? "");
-      const named = !!line.name && !options.className && !isSubtitle;
+        !/^(?:voksne?|børn|junior|senior|unge)\b/i.test(lineName ?? "");
+      const named = !!lineName && !options.className && !isSubtitle;
       // The team a level names: "Kl. 16.00 – 16.45. Begynder (Dojo 2)"
+      // …or in brackets: "Voksen træner" > "Mandag kl. 17.00-18.30 (øvet)"
       const teamOf =
-        line.timeRange && (team?.introduces || line.levelAfterTime)
+        line.timeRange &&
+        !line.levelOf &&
+        (team?.introduces || line.levelAfterTime || line.level)
           ? team
           : undefined;
       if (named) {
@@ -940,14 +977,22 @@ export function parseClassesSchedulesTree(
           inherited.classNameWeekdays === data.weekdays
             ? inherited.className
             : undefined;
+        // …unless the heading already says it: "Voksenhold" > "Voksen træner"
         const above = teamOf?.name ?? qualified;
-        data.className = above ? `${above}, ${line.name}` : line.name;
+        data.className =
+          above && !keyName(above).startsWith(keyName(lineName!))
+            ? `${above}, ${lineName}`
+            : (above ?? lineName);
         if (!line.timeRange) {
           team = {
             name: data.className!,
             introduces: line.introduces && !line.weekdays,
           };
         }
+        // The team named before a level has the levels after it: "Juniorer
+        // træner Onsdag kl. 17.30-19.00 (begynder)" > "Mandag kl.
+        // 17.00-19.00 (øvet)"
+        if (line.levelOf) team = { name: line.levelOf };
         data.classNameWeekdays = data.weekdays;
         namedHere = true;
         nameUnused = true;
