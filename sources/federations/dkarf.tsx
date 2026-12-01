@@ -10,6 +10,7 @@ import {
   fetchKlubModul,
   fetchKlubmodulClasses,
   fetchMentoclub,
+  fetchMentoclubClasses,
 } from "../../sources/sourceUtils";
 import { getAgeAndRankFromClassName, renderClasses } from "../../utils";
 
@@ -663,6 +664,11 @@ export const dkarfSources = [
     federation: ["skif", "dkarf", "dif"],
     calendarUrl: "https://www.musashi.dk/calendar",
     classesUrl: "https://www.musashi.dk/bliv-medlem/hold-beskrivelser",
+    // The site's timetable is an image; its calendar has the teams' trainings
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchMentoclubClasses("https://www.musashi.dk", now, {
+        federation: "skif",
+      }),
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://www.musashi.dk", loadParams),
   },

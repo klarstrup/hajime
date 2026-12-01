@@ -1,3 +1,4 @@
+import { TZDate } from "@date-fns/tz";
 import type { CheerioAPI } from "cheerio";
 import * as cheerio from "cheerio";
 import type { AnyNode } from "domhandler";
@@ -1205,23 +1206,21 @@ export function parseKlubmodulTeamPlan(
   return classes;
 }
 
-// Weekly classes from Holdsport's activities (/activities?club_id=…): each
-// training session is an activity naming its team, and a team's sessions
-// recurring on a weekday at the same times make a class. A session that
-// doesn't recur is a one-off, not a class
-export function parseHoldsportActivities(
-  activities: {
-    start: string | Date;
-    end: string | Date | null;
-    title: string;
-    event_type: number;
-  }[],
+// A training session in a club's calendar, for the teams it names
+interface Session {
+  className: string;
+  teams: string[];
+  start: Date;
+  end: Date;
+}
+
+// Weekly classes from a club's calendar: a class's sessions recurring on a
+// weekday at the same times make a class. A session that doesn't recur is a
+// one-off, not a class
+function parseRecurringSessions(
+  sessions: Session[],
   now: Date,
-  {
-    // Holdsport's training type is 2, but clubs can define their own
-    trainingTypes = [2],
-    ...options
-  }: ParseClassesOptions & { trainingTypes?: number[] } = {},
+  options: ParseClassesOptions,
 ): ParsedClass[] {
   const local = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Copenhagen",
@@ -1229,7 +1228,7 @@ export function parseHoldsportActivities(
     hour: "2-digit",
     minute: "2-digit",
   });
-  const sessions = new Map<
+  const recurring = new Map<
     string,
     {
       className: string;
@@ -1240,32 +1239,8 @@ export function parseHoldsportActivities(
       count: number;
     }
   >();
-  for (const activity of activities) {
-    // Training, not events
-    if (!trainingTypes.includes(activity.event_type) || !activity.end) continue;
-    const $ = cheerio.load(activity.title);
-    const text = (selector: string) =>
-      $(selector).first().text().replace(/\s+/g, " ").trim();
-    // A session can be for several teams, in any order: "GKK Børnehold 9-15
-    // år, GKK Voksenhold 15+ år"
-    const teams = text(".team_names")
-      .split(/\s*,\s*/)
-      .filter(Boolean)
-      .sort();
-    // What the session is, besides training: "Øvede - Træning"
-    const label = text(".inner_event_wrapper > div")
-      .replace(text(".event_time"), "")
-      .trim()
-      // A reminder after it: "Fri træning - tilmelding pårkævet!"
-      .replace(/\s+-\s+[^-]*!$/, "")
-      // …but not from a name: "Fri træning", "Kobudo - Selvforsvar - kamptræning"
-      .replace(/(?:^|\s*-\s*)træning\s*$/i, "")
-      .trim();
-    // Named by what the session is, or else by its teams
-    const className = label || teams.join(" + ");
-    const start = new Date(activity.start);
-    const end = new Date(activity.end);
-    if (!teams.length || start < now) continue;
+  for (const { className, teams, start, end } of sessions) {
+    if (start < now) continue;
     const [day, startTime] = local.format(start).split(" ");
     // "Kobudo ALLE" and "Kobudo Alle" are one class
     const key = [
@@ -1274,12 +1249,12 @@ export function parseHoldsportActivities(
       startTime,
       local.format(end),
     ].join("|");
-    const known = sessions.get(key);
+    const known = recurring.get(key);
     if (known) {
       known.count++;
       if (start < known.start) Object.assign(known, { start, end });
     } else {
-      sessions.set(key, {
+      recurring.set(key, {
         className,
         teams,
         weekday: rruleWeekdaysByFullDanishName[day.toLowerCase()],
@@ -1289,7 +1264,7 @@ export function parseHoldsportActivities(
       });
     }
   }
-  return [...sessions.values()]
+  return [...recurring.values()]
     .filter((session) => session.count > 1 && session.weekday)
     .map(({ className, teams, weekday, start, end }) => {
       const byTeam = teams.map((team) =>
@@ -1314,6 +1289,82 @@ export function parseHoldsportActivities(
         rankRange,
       };
     });
+}
+
+// Weekly classes from Holdsport's activities (/activities?club_id=…): each
+// training session is an activity naming its teams
+export function parseHoldsportActivities(
+  activities: {
+    start: string | Date;
+    end: string | Date | null;
+    title: string;
+    event_type: number;
+  }[],
+  now: Date,
+  {
+    // Holdsport's training type is 2, but clubs can define their own
+    trainingTypes = [2],
+    ...options
+  }: ParseClassesOptions & { trainingTypes?: number[] } = {},
+): ParsedClass[] {
+  const sessions = activities
+    // Training, not events
+    .filter(
+      (activity) => trainingTypes.includes(activity.event_type) && activity.end,
+    )
+    .map((activity): Session => {
+      const $ = cheerio.load(activity.title);
+      const text = (selector: string) =>
+        $(selector).first().text().replace(/\s+/g, " ").trim();
+      // A session can be for several teams, in any order: "GKK Børnehold
+      // 9-15 år, GKK Voksenhold 15+ år"
+      const teams = text(".team_names")
+        .split(/\s*,\s*/)
+        .filter(Boolean)
+        .sort();
+      // What the session is, besides training: "Øvede - Træning"
+      const label = text(".inner_event_wrapper > div")
+        .replace(text(".event_time"), "")
+        .trim()
+        // A reminder after it: "Fri træning - tilmelding pårkævet!"
+        .replace(/\s+-\s+[^-]*!$/, "")
+        // …but not from a name: "Fri træning", "Kobudo - Selvforsvar -
+        // kamptræning"
+        .replace(/(?:^|\s*-\s*)træning\s*$/i, "")
+        .trim();
+      return {
+        // Named by what the session is, or else by its teams
+        className: label || teams.join(" + "),
+        teams,
+        start: new Date(activity.start),
+        end: new Date(activity.end!),
+      };
+    })
+    .filter((session) => session.teams.length);
+  return parseRecurringSessions(sessions, now, options);
+}
+
+// Weekly classes from mento.club's trainings (/cms/gettrainings): each team's
+// sessions, named by the team, in local time: "2026-12-02 17:00:00". Events
+// have no team (-1)
+export function parseMentoclubTrainings(
+  trainings: { title: string; start: string; end: string; teamid: number }[],
+  now: Date,
+  options: ParseClassesOptions = {},
+): ParsedClass[] {
+  const local = (time: string) => {
+    const [y, mo, d, h, mi] = time.split(/\D+/).map(Number);
+    return new Date(+new TZDate(y, mo - 1, d, h, mi, "Europe/Copenhagen"));
+  };
+  const sessions = trainings
+    .filter((training) => training.teamid !== -1)
+    .map((training) => ({
+      className: training.title,
+      teams: [training.title],
+      start: local(training.start),
+      end: local(training.end),
+    }));
+  return parseRecurringSessions(sessions, now, options);
 }
 
 // A grade's tier, as a word of its own: "1kyu", "Kyu/Dan", not

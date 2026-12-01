@@ -19,6 +19,7 @@ import {
   fuseCompare,
   parseHoldsportActivities,
   parseKlubmodulTeamPlan,
+  parseMentoclubTrainings,
   renderClasses,
 } from "../utils";
 import { eventsSources } from "./sources";
@@ -124,6 +125,23 @@ const holdsportActivitiesUrl = (
   url.searchParams.set("end", end.toISOString());
   url.searchParams.set("timeZone", "Europe/Copenhagen");
   return url;
+};
+
+// Weekly classes from the team trainings in a mento.club site's calendar
+// over the next five weeks
+export const fetchMentoclubClasses = async (
+  baseUrl: string,
+  now: Date,
+  options?: ParseClassesOptions,
+) => {
+  const url = new URL("/cms/gettrainings", baseUrl);
+  url.searchParams.set("start", now.toISOString());
+  url.searchParams.set("end", addDays(now, 35).toISOString());
+  return parseMentoclubTrainings(
+    await fetchJson<Mentoclub.GettrainingsTraining[]>(url),
+    now,
+    options,
+  );
 };
 
 // Weekly classes from the training sessions in a Holdsport club's calendar

@@ -12,6 +12,7 @@ import {
   parseClassesSchedulesTree,
   parseHoldsportActivities,
   parseKlubmodulTeamPlan,
+  parseMentoclubTrainings,
   renderClasses,
   renderTextTree,
   safeParseTimeRange,
@@ -9300,6 +9301,102 @@ describe("parseClassesSchedulesTree", async () => {
         ageRange: { min: null, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
+  it("should handle musashi.dk mento.club trainings", async () => {
+    // Five weeks of team trainings, recurring weekly per team; events (team
+    // -1) aren't classes
+    const parsedSchedules = parseMentoclubTrainings(
+      JSON.parse(fixture("musashi.dk-trainings.json")),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { federation: "skif" },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Begyndere",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Familie",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Barn fortsætter",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Brun/Sort bælte",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -3, max: 0 },
+      },
+      {
+        className: "Mini Karate",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T08:30:00.000Z"),
+        nextEnd: new Date("2026-12-05T09:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Begyndere",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Familie",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Barn fortsætter",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Brun/Sort bælte",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -3, max: 0 },
       },
     ]);
   });
