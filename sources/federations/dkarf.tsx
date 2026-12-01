@@ -17,7 +17,7 @@ export const dkarfSources = [
   {
     sourceId: "tokon-hjorring-karate",
     name: "TOKON Hjørring Karate",
-    zip: "9800",
+    zip: "9760", // Vrå
     type: "club",
     federation: ["dkarf"],
     classesUrl: "https://tokon.mento.club/traening/traeningstider", // http://tokon.dk/
