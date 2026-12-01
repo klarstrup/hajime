@@ -6448,6 +6448,108 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle halsnaeskaratedo.mento.club HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("halsnaeskaratedo.mento.club.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "JUNIOR",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "FUNKTIONEL & Styrke",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:15:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "CROSSGYM & Cardio",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:45:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:45:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "JUNIORER",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "VVOKSEN 10. kyu-Dan",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+      },
+      {
+        className: "CROSSGYM & Cardio",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T08:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T09:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "FUNKTIONEL & styrke",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T09:15:00.000Z"),
+        nextEnd: new Date("2026-12-05T10:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "CROSSGYM & Cardio",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T15:15:00.000Z"),
+        nextEnd: new Date("2026-12-07T16:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "CROSSGYM & Cardio",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "VOKSEN 10. kyu-Dan",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T17:35:00.000Z"),
+        nextEnd: new Date("2026-12-07T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),

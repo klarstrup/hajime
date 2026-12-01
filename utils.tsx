@@ -406,8 +406,10 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
       (!!label && (knownLabelRE.test(label) || (!timed && !!value)))
     );
   },
-  // Descriptive sentences: "Vi fokuserer særligt på kata.", not "… ca."
-  (_, line) =>
+  // Descriptive sentences: "Vi fokuserer særligt på kata.", not "… ca.",
+  // or a schedule's full stop: "kl. 17.30-18.30 CROSSGYM & Cardio."
+  (_, line, timed) =>
+    !timed &&
     /[a-zæøå]\.$/i.test(line) &&
     line.includes(" ") &&
     !/\b(?:etc|inkl|osv|mm|ca|evt)\.$/i.test(line),
@@ -559,9 +561,12 @@ function readLine(entry: string, now: Date) {
     .replace(/(?:[\s:,.–/&-]|\b(?:og|samt|hver|træner|på|om|i|fra)\b)+$/i, "")
     // A note running on to the next line: "Kata træning (kom 15 min før til"
     .replace(/\s*\([^)]*$/, "")
-    // The room: "Begynder (Dojo 2)"
-    // …or "Børnehold (lille sal i stueetagen)"
-    .replace(/\s*\([^)]*\b(?:dojo|sal|hal(?:len)?)\b[^)]*\)/gi, "")
+    // The room: "Begynder (Dojo 2)", "Børnehold (lille sal i stueetagen)",
+    // "VOKSEN 10. kyu-Dan, Dojo 1+2"
+    .replace(
+      /\s*\([^)]*\b(?:dojo|sal|hal(?:len)?)\b[^)]*\)|,\s*dojo\b[^,]*$/gi,
+      "",
+    )
     .trim()
     // A name in brackets after a time: "Lørdag: 10:00 - 11:00 (kamptræning)"
     .replace(/^\((\p{L}+)\)$/u, "$1");

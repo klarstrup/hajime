@@ -400,6 +400,14 @@ export const dkarfSources = [
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://halsnaeskaratedo.mento.club", loadParams),
     classesUrl: "https://halsnaeskaratedo.mento.club/traeningstider-2023",
+    // Frederiksværk CrossGym & Kampsport: its fitness classes aren't karate
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses(
+        "https://halsnaeskaratedo.mento.club/traeningstider-2023",
+        now,
+      ).then((classes) =>
+        classes.filter((c) => !/crossgym|funktionel/i.test(c.className)),
+      ),
   },
   {
     sourceId: "holbaek-karate-do",
