@@ -7924,15 +7924,6 @@ describe("parseClassesSchedulesTree", async () => {
         rankRange: { min: -10.5, max: null },
       },
       {
-        className: "Herefter er der instruktørmøde (senest)",
-        weekday: "TH",
-        nextStart: new Date("2026-12-03T18:30:00.000Z"),
-        nextEnd: new Date("2026-12-03T20:00:00.000Z"),
-        ageRange: { min: null, max: null },
-        type: null,
-        rankRange: { min: -10.5, max: null },
-      },
-      {
         className: "ÅBENT STÆVNEHOLD",
         weekday: "FR",
         nextStart: new Date("2026-12-04T15:30:00.000Z"),
@@ -9047,14 +9038,9 @@ describe("parseClassesSchedulesTree", async () => {
     ]);
   });
   it("should handle hoyokarate-horsens.dk HTML structure", async () => {
-    // The schedule's times are unnamed: "Tirsdag: 18:15-21:00", over a note
-    // that reads as a class: "Henvendelse i klubben er det på tirsdage kl.
-    // 18:15"
+    // The schedule's times are unnamed: "Tirsdag: 18:15-21:00"
     const parsedSchedules = renderClasses(
-      fixture("hoyokarate-horsens.dk.html").replace(
-        /Henvendelse i klubben[^<]*/,
-        "",
-      ),
+      fixture("hoyokarate-horsens.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
       { unnamed: "Træning" },
     );

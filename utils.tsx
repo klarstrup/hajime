@@ -551,11 +551,14 @@ function readLine(entry: string, now: Date) {
   // isn't part of the class
   line = line.replace(/(?:^|\s)@\S.*$/, "").trim();
   // A class that isn't running: "Mandag kl. 17:00 til 18:00 – midlertidigt
-  // lukket", a note: "(mandage og onsdage fra 16.30 - 18.30)", or opening
-  // hours: "hverdage 17.00-18.00"
+  // lukket", a note: "(mandage og onsdage fra 16.30 - 18.30)", opening
+  // hours: "hverdage 17.00-18.00", or a sentence, by its word order:
+  // "Henvendelse i klubben er det på tirsdage kl. 18:15"
   if (
     !line ||
-    /\bmidlertidigt lukket\b|\baflyst\b|\bhverdage\b/i.test(line) ||
+    /\bmidlertidigt lukket\b|\baflyst\b|\bhverdage\b|\b(?:er|kan|skal|må|vil)\s+(?:det|der|du|man|vi|de)\b/i.test(
+      line,
+    ) ||
     isNote(line)
   ) {
     return { team, ignored: true };

@@ -26,7 +26,6 @@ import {
   fetchJson,
   fetchKlubModul,
   fetchKlubmodulClasses,
-  fetchText,
 } from "./sourceUtils";
 
 export const eventsSources = (
@@ -644,18 +643,12 @@ export const eventsSources = (
       federation: ["jka"],
       websiteUrl: "https://www.hoyokarate-horsens.dk/",
       // The schedule is in the footer, its times unnamed: "Tirsdag:
-      // 18:15-21:00", over a note that reads as a class: "Henvendelse i
-      // klubben er det på tirsdage kl. 18:15"
+      // 18:15-21:00"
       classesUrl: "https://www.hoyokarate-horsens.dk/",
-      loadClasses: async ({ now }: { now: Date }) =>
-        renderClasses(
-          (await fetchText("https://www.hoyokarate-horsens.dk/")).replace(
-            /Henvendelse i klubben[^<]*/,
-            "",
-          ),
-          now,
-          { unnamed: "Træning" },
-        ),
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://www.hoyokarate-horsens.dk/", now, {
+          unnamed: "Træning",
+        }),
     },
     {
       sourceId: "gilleleje-karate",
