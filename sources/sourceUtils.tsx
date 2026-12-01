@@ -6,13 +6,17 @@ import {
   addYears,
   areIntervalsOverlapping,
   endOfDay,
+  format,
   isDate,
   isEqual,
   startOfDay,
+  startOfMonth,
   startOfToday,
   startOfTomorrow,
   startOfYesterday,
 } from "date-fns";
+import { cacheLife } from "next/cache";
+import { lookup, reverse } from "node:dns/promises";
 import { convertIcsCalendar } from "ts-ics";
 import type { ParseClassesOptions } from "../utils";
 import {
@@ -50,17 +54,71 @@ const browserHeaders = {
   "Accept-Language": "da-DK,da;q=0.9,en;q=0.8",
 };
 
-export const fetch1 = async (url: string | URL) => {
-  const res = await fetch(url, { headers: browserHeaders });
-
-  if (!res.ok) {
-    throw new FetchError(
-      `Failed to fetch ${url}: ${res.status} ${res.statusText}`,
-      res.status,
-    );
+// A few requests at a time for each key, the rest waiting their turn
+const slots = new Map<string, { free: number; waiting: (() => void)[] }>();
+const inSlot = async <T,>(key: string, task: () => Promise<T>) => {
+  const slot = slots.get(key) ?? { free: 2, waiting: [] };
+  slots.set(key, slot);
+  if (slot.free > 0) slot.free--;
+  else await new Promise<void>((go) => slot.waiting.push(go));
+  try {
+    return await task();
+  } finally {
+    const next = slot.waiting.shift();
+    if (next) next();
+    else slot.free++;
   }
+};
 
-  return res;
+// Clubs' sites share web hotels (One.com, UnoEuro), which turn away a client
+// asking for many of their sites at once. A site's web hotel is its server's
+// domain, "linux149.unoeuro.com" being UnoEuro's, or else the server itself
+const webHotels = new Map<string, Promise<string>>();
+const webHotelOf = (hostname: string) => {
+  const known = webHotels.get(hostname);
+  if (known) return known;
+  const hotel = lookup(hostname)
+    .then(({ address }) =>
+      reverse(address).then(
+        ([name]) => (name ? name.split(".").slice(-2).join(".") : address),
+        () => address,
+      ),
+    )
+    .catch(() => hostname);
+  webHotels.set(hostname, hotel);
+  return hotel;
+};
+
+// Turned away for asking too much: "429 Too Many Requests", "503 Service
+// Unavailable", "508 Loop Detected", or the connection closed on us
+const isTurnedAway = (err: unknown) =>
+  (err instanceof FetchError && [429, 503, 508].includes(err.status)) ||
+  (err instanceof TypeError &&
+    (err.cause as { code?: string } | undefined)?.code === "UND_ERR_SOCKET");
+
+// A couple of requests at a time to each web hotel, and those turned away
+// wait longer each time and try again, within the cache's 300 s
+export const fetch1 = async (url: string | URL) => {
+  const hotel = await webHotelOf(new URL(url).hostname);
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await inSlot(hotel, () =>
+        fetch(url, { headers: browserHeaders }),
+      );
+      if (!res.ok) {
+        throw new FetchError(
+          `Failed to fetch ${url}: ${res.status} ${res.statusText}`,
+          res.status,
+        );
+      }
+      return res;
+    } catch (err) {
+      if (!isTurnedAway(err) || attempt === 4) throw err;
+      await new Promise((wait) =>
+        setTimeout(wait, [10, 30, 60][attempt - 1] * 1000),
+      );
+    }
+  }
 };
 export const fetchText = async (url: string | URL) =>
   (await fetch1(url)).text();
@@ -134,14 +192,15 @@ export const fetchMentoclubClasses = async (
   now: Date,
   options?: ParseClassesOptions,
 ) => {
-  const url = new URL("/cms/gettrainings", baseUrl);
-  url.searchParams.set("start", now.toISOString());
-  url.searchParams.set("end", addDays(now, 35).toISOString());
-  return parseMentoclubTrainings(
-    await fetchJson<Mentoclub.GettrainingsTraining[]>(url),
+  const trainings = await getMentoclubTrainings(
+    baseUrl,
     now,
-    options,
-  );
+    addDays(now, 35),
+  ).catch((err) => {
+    if (bannedFromMentoclub) return [];
+    throw err;
+  });
+  return parseMentoclubTrainings(trainings, now, options);
 };
 
 // Weekly classes from the training sessions in a Holdsport club's calendar
@@ -214,45 +273,144 @@ export const fetchKlubModul = (
   );
 };
 
+// mento.club's sites are one service, behind Cloudflare, which turns away a
+// client asking for many at once (429) as one web hotel
+const fetchMentoclubTrainings = async (
+  baseUrl: string,
+  start: string,
+  end: string,
+) => {
+  const url = new URL("/cms/gettrainings", baseUrl);
+  url.searchParams.set("start", start);
+  url.searchParams.set("end", end);
+  return inSlot("mento.club", () =>
+    fetchJson<Mentoclub.GettrainingsTraining[]>(url),
+  );
+};
+
+// Outside Next.js (scripts, tests) there's no cache to keep things in
+const keepFor = (profile: "minutes" | "max") => {
+  try {
+    if (profile === "max") cacheLife("max");
+    else cacheLife("minutes");
+  } catch {}
+};
+
+// One window of a site's calendar, cached: events and classes ask for the
+// same windows. A window that's over doesn't change. The cache is shared by
+// all server instances, which would each ask mento.club otherwise. A failure
+// is kept only for minutes, to be asked again (no shorter: the classes and
+// events caching it last longer), and is thrown outside the cache: thrown
+// inside, it would fail the page
+async function cachedMentoclubWindow(
+  baseUrl: string,
+  start: string,
+  end: string,
+): Promise<
+  | { trainings: Mentoclub.GettrainingsTraining[] }
+  | { error: string; status?: number }
+> {
+  "use cache: remote";
+  try {
+    const trainings = await fetchMentoclubTrainings(baseUrl, start, end);
+    if (new Date(end) < new Date()) keepFor("max");
+    return { trainings };
+  } catch (err) {
+    keepFor("minutes");
+    return {
+      error: err instanceof Error ? err.message : String(err),
+      status: err instanceof FetchError ? err.status : undefined,
+    };
+  }
+}
+
+// mento.club blocks clients it doesn't like, with a 403, or a 410 from some
+// networks. Every site it serves would then fail the same way, so it isn't
+// asked again
 let bannedFromMentoclub = false;
+// A window, fetched once while it's being fetched
+const pendingMentoclubWindows = new Map<
+  string,
+  Promise<Mentoclub.GettrainingsTraining[]>
+>();
+const fetchMentoclubWindow = (baseUrl: string, start: string, end: string) => {
+  if (bannedFromMentoclub) throw new Error("Blocked by mento.club");
+  const key = [baseUrl, start, end].join(" ");
+  const pending =
+    pendingMentoclubWindows.get(key) ??
+    cachedMentoclubWindow(baseUrl, start, end)
+      .then((result) => {
+        if ("trainings" in result) return result.trainings;
+        if (result.status === 403 || result.status === 410) {
+          if (!bannedFromMentoclub) {
+            console.error("Blocked by mento.club, not asking it again");
+          }
+          bannedFromMentoclub = true;
+        }
+        throw new FetchError(result.error, result.status ?? 0);
+      })
+      .finally(() => pendingMentoclubWindows.delete(key));
+  pendingMentoclubWindows.set(key, pending);
+  return pending;
+};
+
+// A site's calendar between two dates. It gives about two months at a time,
+// asked for in whole pairs of months (January–February, March–April, …) so
+// that any two ranges share their windows. Times are local: "2026-12-02
+// 17:00:00"
+const getMentoclubTrainings = async (baseUrl: string, from: Date, to: Date) => {
+  const copenhagen = { in: tz("Europe/Copenhagen") };
+  const first = startOfMonth(from, copenhagen);
+  const windows: string[] = [];
+  for (
+    let start = addMonths(first, -(first.getMonth() % 2), copenhagen);
+    start < to;
+    start = addMonths(start, 2, copenhagen)
+  ) {
+    windows.push(new Date(+start).toISOString());
+  }
+  windows.push(
+    new Date(+addMonths(windows.at(-1)!, 2, copenhagen)).toISOString(),
+  );
+  const trainings = (
+    await Promise.all(
+      windows
+        .slice(0, -1)
+        .map((start, i) =>
+          fetchMentoclubWindow(baseUrl, start, windows[i + 1]),
+        ),
+    )
+  ).flat();
+  const [after, before] = [from, to].map((date) =>
+    format(date, "yyyy-MM-dd HH:mm:ss", copenhagen),
+  );
+  const keys = trainings.map((training) =>
+    [training.teamid, training.title, training.start].join(" "),
+  );
+  return trainings.filter(
+    (training, i) =>
+      training.start >= after &&
+      training.start < before &&
+      // A session in two windows, across their boundary
+      keys.indexOf(keys[i]) === i,
+  );
+};
+
 export const fetchMentoclub = async (
   baseUrl: string,
   { cotemporality, now }: LoadParams,
 ) => {
-  if (bannedFromMentoclub || !process.env.VERCEL) return [];
+  if (!process.env.VERCEL) return [];
 
   const from = cotemporality === "future" ? now : new Date(2019, 0);
   const to = cotemporality === "past" ? now : addYears(now, 1);
 
-  // mentoclub gettraining API only allows fetching ~2 months at a time, so
-  // we need to split the request into multiple 2-month intervals if the range is larger than that.
-  const intervals = [];
-  let currentStart = from;
-  while (currentStart < to) {
-    const currentEnd = addMonths(currentStart, 2);
-    intervals.push({ start: currentStart, end: currentEnd });
-    currentStart = currentEnd;
-  }
-
-  const responses = (
-    await Promise.all(
-      intervals.map(({ start, end }) => {
-        const gettrainingsUrl = new URL("/cms/gettrainings", baseUrl);
-        gettrainingsUrl.searchParams.set("start", start.toISOString());
-        gettrainingsUrl.searchParams.set("end", end.toISOString());
-
-        try {
-          return fetchJson<Mentoclub.GettrainingsTraining[]>(gettrainingsUrl);
-        } catch (err) {
-          if (err instanceof FetchError && err.status === 403) {
-            bannedFromMentoclub = true;
-          }
-          throw err;
-        }
-      }),
-    )
+  return (
+    await getMentoclubTrainings(baseUrl, from, to).catch((err) => {
+      if (bannedFromMentoclub) return [];
+      throw err;
+    })
   )
-    .flat()
     .map((training) => ({
       ...training,
       id: training.id + "-" + training.ident,
@@ -263,8 +421,6 @@ export const fetchMentoclub = async (
         : undefined,
     }))
     .filter((training) => training.teamid === -1);
-
-  return responses;
 };
 
 const farPast = new Date(2010, 0, 1);
