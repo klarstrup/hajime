@@ -60,8 +60,19 @@ export const eventsSources = (
       zip: "4720",
       type: "club",
       federation: ["ogkk"],
-      calendarUrl: "https://praestoekarate.dk/beg ivenheder/",
+      calendarUrl: "https://praestoekarate.dk/begivenheder/",
       classesUrl: "https://praestoekarate.dk/traeningstider/",
+      // Sunday's time has no name; the black-belt class is named by its belt
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://praestoekarate.dk/traeningstider/", now, {
+          unnamed: "Træning",
+        }).then((classes) =>
+          classes.map((c) => ({
+            ...c,
+            rankRange:
+              getRankRangeFromBeltColors(c.className, ogkkRanks) ?? c.rankRange,
+          })),
+        ),
       /* // Only classes, no events on their calendar
     loadEvents: () =>
       fetchIcsEvents(

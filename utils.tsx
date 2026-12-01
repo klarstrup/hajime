@@ -367,6 +367,9 @@ export interface ParseClassesOptions {
   // Use this name for every class, for pages that don't name their classes:
   // "mandag fra 18.00 til 19.30 i lokale 1.1"
   className?: string;
+  // A name for times the page leaves unnamed: "Søndag træner vi i
+  // Præstøhallen" > "Kl 12:30-14:00,"
+  unnamed?: string;
   // Whether kids grade in mon. Genseiryu clubs don't: their kids' "kyu" is
   // kyu
   monGrades?: boolean;
@@ -496,6 +499,11 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
   // What's left of a sentence: "mødes Junior holdet". Names start with a
   // capital or a digit
   (rest, line) => /^[a-zæøå]/.test(rest) && rest !== line,
+  // A sentence running on to the next line: "I nogle perioder kan der være
+  // træning på"
+  (_, line) => /\s(?:på|i|ved|hos|til|med)$/i.test(line),
+  // An address: "4H Gården – Rosagervej 34, DK 4720 Præstø"
+  (rest) => /\b\d{4}\s+\p{Lu}\p{Ll}/u.test(rest),
   // Contact details: "john.lindevang@live.dk"
   (rest) => /\S@\S/.test(rest),
 ];
@@ -505,7 +513,7 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
 function readLine(entry: string, now: Date) {
   // "fra 18.00 til 19.30" -> "18.00-19.30"
   const item = entry.replace(
-    /\b(?:fra\s+)?(\d{1,2}[:.]\d{2})\s+til\s+(?:kl\.?\s*)?(\d{1,2}[:.]\d{2})\b/gi,
+    /\b(?:fra\s+)?(\d{1,2}[:.]\d{2})(?:\s+til\s+(?:kl\.?\s*)?|\s*[-–]\s*kl\.?\s*)(\d{1,2}[:.]\d{2})\b/gi,
     "$1-$2",
   );
 
@@ -560,6 +568,14 @@ function readLine(entry: string, now: Date) {
     line =
       line.slice(0, timeEnd) +
       line.slice(timeEnd).replace(/,.*\b\d{4}\s+\p{Lu}.*$/u, "");
+  }
+  // Who the time is for names the class: "Kl 18.00 – kl 19.00 er for alle
+  // grader."
+  const forWhom =
+    timeRange && /^\s*er\s+for\s+(.+?)\.?$/i.exec(line.slice(timeEnd));
+  if (forWhom) {
+    const [first, ...others] = forWhom[1];
+    line = `${line.slice(0, timeEnd)} ${first.toUpperCase()}${others.join("")}`;
   }
 
   // A venue ("… @Bokselokalet, Nørrebrohallen", or "@Rört" on its own)
@@ -904,7 +920,12 @@ export function parseClassesSchedulesTree(
       }
 
       const { weekdays: days, timeRange: range } = data;
-      const className = options.className ?? data.className;
+      const className =
+        options.className ??
+        data.className ??
+        (line.timeRange && !isPlainName(items[index + 1], now)
+          ? options.unnamed
+          : undefined);
       if ((!line.timeRange && !named) || !days || !range || !className) {
         continue;
       }
