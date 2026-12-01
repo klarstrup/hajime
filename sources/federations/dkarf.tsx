@@ -79,6 +79,20 @@ export const dkarfSources = [
     federation: ["jks", "dkarf", "dif"],
     calendarUrl: "https://horsholmkarate.dk/kalender.html",
     classesUrl: "https://horsholmkarate.dk/klubben/tr%25c3%25a6ningstider.html",
+    // Without a grade of its own, a class can name belts: "Øvede – sortbælter"
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses(
+        "https://horsholmkarate.dk/klubben/tr%25c3%25a6ningstider.html",
+        now,
+      ).then((classes) =>
+        classes.map((c) => ({
+          ...c,
+          rankRange:
+            (!/kyu|dan/i.test(c.className) &&
+              getRankRangeFromBeltColors(c.className, jksRanks)) ||
+            c.rankRange,
+        })),
+      ),
   },
   {
     sourceId: "juelsminde-shotokan-karate-do-kai",

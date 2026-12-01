@@ -1227,8 +1227,8 @@ export function getAgeAndRankFromClassName(
     .toLowerCase()
     .replace("kyu junior", "mon")
     // Mon for kids, kyu for the rest, as the kids' rule below decides:
-    // "9.monkyu-1.kyu", "9. mon/kyu"
-    .replace(/mon\s*\/?\s*kyu/g, "kyu")
+    // "9.monkyu-1.kyu", "9. mon/kyu", "9. mon-kyu"
+    .replace(/mon\s*[/-]?\s*kyu/g, "kyu")
     // Beginners carrying on aren't beginners: "videregående begyndere (9.-7.
     // kyu)"
     .replace(/videregående begyndere/g, "videregående")
@@ -1284,12 +1284,15 @@ export function getAgeAndRankFromClassName(
       : { min: null, max: null };
 
   // An age and up: "Voksne (14-)", "15 år og opefter", "+13 år", "fra 15
-  // år", "40+"
+  // år", "40+", "9 år+"
   const minAge =
     /\b([1-9][0-9]?)\s*-\s*(?:\)|$)/.exec(lClassName)?.[1] ??
     /([1-9][0-9]?) år og op/.exec(lClassName)?.[1] ??
     /(?:\+|minimum|fra) ?(?:ca\. ?)?([1-9][0-9]?) ?år/.exec(lClassName)?.[1] ??
-    /([1-9][0-9])\+/.exec(lClassName)?.[1];
+    /([1-9][0-9]?) ?år ?\+|([1-9][0-9])\+/
+      .exec(lClassName)
+      ?.slice(1)
+      .find(Boolean);
   if (minAge) ageRange.min = Number(minAge);
   const maxAge = /til og med ([1-9][0-9]) år/.exec(lClassName)?.[1];
   if (maxAge) ageRange.max = Number(maxAge);
@@ -1339,9 +1342,9 @@ export function getAgeAndRankFromClassName(
     /^(\d+)\. kyu/.exec(lClassName)?.[1];
   if (minKyu) rankRange.min = -Number(minKyu);
   // Up to one: "Begynder – 9. kyu", "Nye-5kyu" (but not "Øvede – 6. kyu og
-  // op"), "til og med graduerede 4. kyu"
+  // op" or "Øvede – 2. kyu - sortbælter"), "til og med graduerede 4. kyu"
   const maxKyu =
-    /[-–] ?(\d+)\.? ?kyu(?! ?(?:og op|\+))/.exec(lClassName)?.[1] ??
+    /[-–] ?(\d+)\.? ?kyu(?! ?(?:og op|\+|[-–]))/.exec(lClassName)?.[1] ??
     /til og med (?:\p{L}+ )?(\d+)\. kyu/u.exec(lClassName)?.[1];
   if (maxKyu) rankRange.max = -Number(maxKyu);
   if (grades.length > 1) {
