@@ -184,143 +184,91 @@ describe("parseClassesSchedulesTree", async () => {
       renderTextTree(fixture("farumkyokushin.dk.html")),
       new Date("2026-11-27T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle kenzoku-karate.dk HTML structure", async () => {
     const parsedSchedules = parseClassesSchedulesTree(
       renderTextTree(fixture("kenzoku-karate.dk.html")),
       new Date("2026-11-27T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle roskildekarateklub.dk HTML structure", async () => {
     const parsedSchedules = parseClassesSchedulesTree(
       renderTextTree(fixture("roskildekarateklub.dk.html")),
       new Date("2026-11-28T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle nansensgadekarate.dk HTML structure", async () => {
     const parsedSchedules = parseClassesSchedulesTree(
       renderTextTree(fixture("nansensgadekarate.dk.html")),
       new Date("2026-11-28T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle risskovkarateskole.dk HTML structure", async () => {
     const parsedSchedules = parseClassesSchedulesTree(
       renderTextTree(fixture("risskovkarateskole.dk.html")),
       new Date("2026-11-28T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle aarhus.ashihara.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("aarhus.ashihara.dk.html"),
       new Date("2026-11-28T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle svendborg-karateskole.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("svendborg-karateskole.dk.html"),
       new Date("2026-11-28T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle ensopeople.org HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("ensopeople.org.html"),
       new Date("2026-11-28T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle middelfartkarate.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("middelfartkarate.dk.html"),
       new Date("2026-11-28T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle aabenraakarateklub.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("aabenraakarateklub.dk.html"),
       new Date("2026-11-28T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle graastenkarateklub.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("graastenkarateklub.dk.html"),
       new Date("2026-11-28T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle ballerupkyokushin.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("ballerupkyokushin.dk.html"),
       new Date("2026-11-28T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle billund-if.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("billund-if.dk.html"),
       new Date("2026-11-28T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle aarhusshinkyokushinkarate.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -328,44 +276,28 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-11-28T00:30:00.000Z"),
       { className: "Træning" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle karateklub.com-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("karateklub.com-teamoverviewplan.html"),
       new Date("2026-11-28T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle rkos2020.wixsite.com HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("rkos2020.wixsite.com.html"),
       new Date("2026-11-28T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle saxkarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("saxkarate.dk-teamoverviewplan.html"),
       new Date("2026-11-28T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle jutsu.dk HTML structure", async () => {
     // The full schedule; the newcomers' summary above it repeats parts of it
@@ -377,22 +309,14 @@ describe("parseClassesSchedulesTree", async () => {
       schedule,
       new Date("2026-11-28T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle gladsaxekarateklub.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("gladsaxekarateklub.dk-teamoverviewplan.html"),
       new Date("2026-11-29T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle egedalkarate.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -400,22 +324,14 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-11-29T00:30:00.000Z"),
       { monGrades: false },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle hillerodkarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("hillerodkarate.dk-teamoverviewplan.html"),
       new Date("2026-11-29T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle odensesportscentrum.dk-karate HTML structure", async () => {
     const $ = cheerio.load(fixture("odensesportscentrum.dk-karate.html"));
@@ -423,11 +339,7 @@ describe("parseClassesSchedulesTree", async () => {
       $(".traeningstider-section").first(),
       new Date("2026-11-30T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle kalundborgkarate.mento.club HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -435,33 +347,21 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-11-30T00:30:00.000Z"),
       { federation: "skif" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle odder-karate.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("odder-karate.dk.html"),
       new Date("2026-11-30T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle ak-kbh.dk-holdplan HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("ak-kbh.dk-holdplan.html"),
       new Date("2026-11-30T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle faxekarate.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -469,22 +369,14 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-11-30T00:30:00.000Z"),
       { federation: "ogkk" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle juelsmindekarate.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("juelsmindekarate.dk.html"),
       new Date("2026-11-30T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle skovbokarate.dk schedule cards", async () => {
     // As Skovbo's loadClasses reads them: the heading names the team, and the
@@ -501,33 +393,21 @@ describe("parseClassesSchedulesTree", async () => {
           className: name,
         }).map((c) => ({ ...c, ageRange, rankRange }));
       });
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle gentoftekarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("gentoftekarate.dk-teamoverviewplan.html"),
       new Date("2026-11-30T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle itosukaidragoer.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("itosukaidragoer.dk-teamoverviewplan.html"),
       new Date("2026-11-30T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle amagerkarate.dk HTML structure", async () => {
     // A timetable grid: weekdays across the top, times down the side
@@ -536,11 +416,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-11-30T00:30:00.000Z"),
       { monGrades: false },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle hongkarate.dk HTML structure", async () => {
     // Weekdays across the top, each cell a class with its grades and time
@@ -549,11 +425,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-11-30T00:30:00.000Z"),
       { monGrades: false },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle hokuto.dk HTML structure", async () => {
     // Teams down the side, weekdays across the top, a time and instructor in
@@ -562,11 +434,7 @@ describe("parseClassesSchedulesTree", async () => {
       fixture("hokuto.dk.html"),
       new Date("2026-11-30T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle ringstedshotokan-jka.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -574,11 +442,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-11-30T00:30:00.000Z"),
       { federation: "jka" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle helsingorkarate.dk HTML structure", async () => {
     // Hold 1 is "midlertidigt lukket", so it's left out
@@ -586,22 +450,14 @@ describe("parseClassesSchedulesTree", async () => {
       fixture("helsingorkarate.dk.html"),
       new Date("2026-11-30T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle undloesekickboxing.klub-modul.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("undloesekickboxing.klub-modul.dk-teamoverviewplan.html"),
       new Date("2026-11-30T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle skanderborgkarateakademi.dk Holdsport activities", async () => {
     // Six weeks of training sessions, recurring weekly per team
@@ -609,11 +465,7 @@ describe("parseClassesSchedulesTree", async () => {
       JSON.parse(fixture("skanderborgkarateakademi.dk-activities.json")),
       new Date("2026-11-30T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle gilleleje-karate.dk Holdsport activities", async () => {
     // The club's own training type, and sessions shared by two teams
@@ -622,11 +474,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { trainingTypes: [2, 148927], monGrades: false },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle keikokan.dk Holdsport activities", async () => {
     // Sessions for several teams, whose grades come from the team names:
@@ -635,11 +483,7 @@ describe("parseClassesSchedulesTree", async () => {
       JSON.parse(fixture("keikokan.dk-activities.json")),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle taifu.dk Holdsport activities", async () => {
     // One-off seminars and the New Year's training don't recur, so they're
@@ -648,11 +492,7 @@ describe("parseClassesSchedulesTree", async () => {
       JSON.parse(fixture("taifu.dk-activities.json")),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle tstkarateskole.dk Holdsport activities", async () => {
     // Reminders after a session's name are dropped: "Fri træning -
@@ -662,11 +502,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "dwk" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle roedovrekarateskole.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -674,11 +510,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { monGrades: false },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle aarhus-karate-skole.dk HTML structure", async () => {
     // "Lørdag: 10:00 - 11:00 (kamptræning)" names its own class
@@ -687,11 +519,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { monGrades: false },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle silkeborgkarateklub.dk HTML structure", async () => {
     // "Mandag kl. 17.30 til kl. 18.30: nye og let øvede – 8-7 kyu": the
@@ -701,11 +529,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { monGrades: false },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle karate-akademi.dk HTML structure", async () => {
     // A team, then its times with the level after a full stop: "Mini karate
@@ -714,13 +538,7 @@ describe("parseClassesSchedulesTree", async () => {
       fixture("karate-akademi.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) =>
-          a.nextStart.getTime() - b.nextStart.getTime() ||
-          a.className.localeCompare(b.className),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle mujin-kai.dk HTML structure", async () => {
     // A team introducing its times: "Børnehold (lille sal i stueetagen):" >
@@ -729,24 +547,14 @@ describe("parseClassesSchedulesTree", async () => {
       fixture("mujin-kai.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) =>
-          a.nextStart.getTime() - b.nextStart.getTime() ||
-          a.className.localeCompare(b.className),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle shinken.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("shinken.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle hgfhammel.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -754,22 +562,14 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { monGrades: false },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle nbudo.klub-modul.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("nbudo.klub-modul.dk-teamoverviewplan.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle hkk.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -777,22 +577,14 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { monGrades: false, federation: "jks" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle karatekbh.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("karatekbh.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle praestoekarate.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -800,33 +592,21 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { unnamed: "Træning", federation: "ogkk" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle ashiharahadsund.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("ashiharahadsund.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle ashihara-sonderborg.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("ashihara-sonderborg.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle viborgkampsport.dk-boern HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -834,11 +614,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { unnamed: "Børnehold" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle viborgkampsport.dk-juniorer HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -846,11 +622,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { unnamed: "Juniorhold" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle viborgkampsport.dk-voksne HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -858,11 +630,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { unnamed: "Voksenhold" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle budo-city.dk HTML structure", async () => {
     // Only the timetable widget: the page has offers and opening hours too
@@ -870,44 +638,28 @@ describe("parseClassesSchedulesTree", async () => {
       cheerio.load(fixture("budo-city.dk.html"))(".qodef-qi-business-hours"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle nippon-karate.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("nippon-karate.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle tokon.mento.club HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("tokon.mento.club.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle halsnaeskaratedo.mento.club HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("halsnaeskaratedo.mento.club.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle budokan-solrod.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -915,11 +667,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "jka" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle holbaek-karate.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -927,11 +675,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "skif" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle ishojkarateklub.dk-29825 HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -939,11 +683,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { className: "Børn Grp. 1" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle ishojkarateklub.dk-87742 HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -951,22 +691,14 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { className: "Karate for alle" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle kaigankarate.net HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("kaigankarate.net.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle horsholmkarate.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -974,22 +706,14 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "jks" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle karate-do-gentofte.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("karate-do-gentofte.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle 2100-shotokan.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -997,22 +721,14 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "skif" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle akd.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("akd.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle bosatsu.dk-mellemholdet HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -1020,11 +736,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { unnamed: "Mellemholdet" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle bosatsu.dk-juniorholdet HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -1032,44 +744,28 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { unnamed: "Juniorholdet" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle shotokan.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("shotokan.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle vordingborg-karate.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("vordingborg-karate.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle braedstrup-shotokan.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("braedstrup-shotokan.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle glostrupkarateklub.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -1077,11 +773,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "skif" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle saikoodense.dk-minikarate-5-7-aar HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -1089,11 +781,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { unnamed: "MiniKarate 5-7 år", monGrades: false, federation: "skif" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle saikoodense.dk-boernehold-8-14-aar HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -1101,11 +789,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { unnamed: "Børnehold 8-14 år", monGrades: false, federation: "skif" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle saikoodense.dk-voksenhold-fra-15-aar HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -1113,11 +797,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { unnamed: "Voksenhold fra 15 år", monGrades: false, federation: "skif" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle saikoodense.dk-karate-og-kaffe-fra-65-aar HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -1129,11 +809,7 @@ describe("parseClassesSchedulesTree", async () => {
         federation: "skif",
       },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle saikoodense.dk-ekstra-traening HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -1141,11 +817,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { unnamed: "Ekstra træning", monGrades: false, federation: "skif" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle saikoodense.dk-kampteknik-og-sparringshold-fra-15-aar HTML structure", async () => {
     // The page leaves out its day, which the front page's card gives
@@ -1162,11 +834,7 @@ describe("parseClassesSchedulesTree", async () => {
         federation: "skif",
       },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle saikoodense.dk-elitehold HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -1174,11 +842,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { unnamed: "Elitehold", monGrades: false, federation: "skif" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle gribskovkarate.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -1186,11 +850,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "skif" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle broederupkarate.dk-kidshold HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -1198,11 +858,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "ogkk" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle broederupkarate.dk-juniorhold HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -1210,11 +866,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "ogkk" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle broederupkarate.dk-voksenhold HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -1222,11 +874,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "ogkk" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle vhjermitslev.dk HTML structure", async () => {
     // The one class is named by a sentence: "Vi træner i Lunden onsdage kl.
@@ -1236,55 +884,35 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { className: "Træning" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle jeffspeakman.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("jeffspeakman.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle amagerkarateskole.dk Holdsport activities", async () => {
     const parsedSchedules = parseHoldsportActivities(
       JSON.parse(fixture("amagerkarateskole.dk-activities.json")),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle kyokushin-karate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("kyokushin-karate.dk-teamoverviewplan.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle karatedokyohan.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("karatedokyohan.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle hoyokarate-horsens.dk HTML structure", async () => {
     // The schedule's times are unnamed: "Tirsdag: 18:15-21:00"
@@ -1293,11 +921,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { unnamed: "Træning" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle bushi.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
@@ -1305,11 +929,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "jks" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle musashi.dk mento.club trainings", async () => {
     // Five weeks of team trainings, recurring weekly per team; events (team
@@ -1319,11 +939,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "skif" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle slagelsekarate.dk mento.club trainings", async () => {
     // Cancelled sessions over the holidays are struck out ("fc-vacation"):
@@ -1332,22 +948,14 @@ describe("parseClassesSchedulesTree", async () => {
       JSON.parse(fixture("slagelsekarate.dk-trainings.json")),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle tokon.mento.club mento.club trainings", async () => {
     const parsedSchedules = parseMentoclubTrainings(
       JSON.parse(fixture("tokon.mento.club-trainings.json")),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle budokankaratesolroed.mento.club mento.club trainings", async () => {
     const parsedSchedules = parseMentoclubTrainings(
@@ -1355,11 +963,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "jka" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle 2100-shotokan.dk mento.club trainings", async () => {
     const parsedSchedules = parseMentoclubTrainings(
@@ -1367,11 +971,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "skif" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle akd.dk mento.club trainings", async () => {
     const parsedSchedules = parseMentoclubTrainings(
@@ -1379,22 +979,14 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "skif" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle bosatsu.dk mento.club trainings", async () => {
     const parsedSchedules = parseMentoclubTrainings(
       JSON.parse(fixture("bosatsu.dk-trainings.json")),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle shotokan.dk mento.club trainings", async () => {
     const parsedSchedules = parseMentoclubTrainings(
@@ -1402,22 +994,14 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "skif" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle vordingborg-karate.dk mento.club trainings", async () => {
     const parsedSchedules = parseMentoclubTrainings(
       JSON.parse(fixture("vordingborg-karate.dk-trainings.json")),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle braedstrup-shotokan.dk mento.club trainings", async () => {
     const parsedSchedules = parseMentoclubTrainings(
@@ -1425,11 +1009,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "skif" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle kalundborgkarate.mento.club mento.club trainings", async () => {
     const parsedSchedules = parseMentoclubTrainings(
@@ -1437,11 +1017,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "skif" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle halsnaeskaratedo.mento.club mento.club trainings", async () => {
     const parsedSchedules = parseMentoclubTrainings(
@@ -1449,11 +1025,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "skif" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle holbaek-karate.dk mento.club trainings", async () => {
     const parsedSchedules = parseMentoclubTrainings(
@@ -1461,11 +1033,7 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "skif" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle glostrupkarateklub.dk mento.club trainings", async () => {
     const parsedSchedules = parseMentoclubTrainings(
@@ -1473,22 +1041,14 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "skif" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle aarhus-karateklub.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("aarhus-karateklub.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle roendekarate.dk HTML structure", async () => {
     // The weekly times, not the dated sessions above them: "02. dec 2026 -
@@ -1497,11 +1057,7 @@ describe("parseClassesSchedulesTree", async () => {
       fixture("roendekarate.dk.html"),
       new Date("2026-12-01T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle silkeborgkarateskole.dk HTML structure", async () => {
     // A card per class, of labelled rows: ["Tid", "17:30 - 18:45"], ["Karate
@@ -1512,55 +1068,35 @@ describe("parseClassesSchedulesTree", async () => {
       new Date("2026-12-01T00:30:00.000Z"),
       { federation: "iogkf" },
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),
       new Date("2026-11-28T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle odensekarate.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("odensekarate.dk.html"),
       new Date("2026-11-28T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle randerskarateskole.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("randerskarateskole.dk.html"),
       new Date("2026-11-28T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
   it("should handle ashihara-frederiksberg.dk HTML structure", async () => {
     const parsedSchedules = renderClasses(
       fixture("ashihara-frederiksberg.dk.html"),
       new Date("2026-11-28T00:30:00.000Z"),
     );
-    expect(
-      parsedSchedules.sort(
-        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
-      ),
-    ).toMatchSnapshot();
+    expect(parsedSchedules).toMatchSnapshot();
   });
 });
 
