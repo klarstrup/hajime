@@ -5263,6 +5263,65 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle hkk.dk HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("hkk.dk.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { monGrades: false },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Basis – Ugehold (Hvid-rødt bælte – børn og voksne)",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Øvede – Ugehold (grønt-brunt bælte – børn og voksne)",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+      },
+      {
+        className: "Basis – Ugehold (Hvid-rødt bælte – børn og voksne)",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Øvede – Ugehold (grønt-brunt bælte – børn og voksne)",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10, max: null },
+      },
+      {
+        className:
+          "ShoNi – Holdet for dem der træner mod sort bælte eller Dan-grader",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T15:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T16:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: 0, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),

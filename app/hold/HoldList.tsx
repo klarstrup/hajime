@@ -355,8 +355,9 @@ export default async function HoldList({
                                     >
                                       {getRanksFromRankRange(
                                         ranksByFederation[
-                                          c
-                                            .federation[0] as keyof typeof ranksByFederation
+                                          c.federation.find(
+                                            (f) => f in ranksByFederation,
+                                          ) as keyof typeof ranksByFederation
                                         ],
                                         c.rankRange,
                                       )

@@ -388,6 +388,8 @@ const genericHeadings = new Set([
   "sted",
   "tid og sted",
   "hold og tider",
+  "hold og kontingent",
+  "træning og tider",
   "tider og priser",
   "schedule",
   "timetable",
@@ -488,6 +490,8 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
   // Venues: "Faxehallen Hallen", "VUC Hallen", "Faxehallerne (Den lille
   // gymnastiksal)"
   (rest) => /hall(?:en|erne)\b|gymnastiksal/i.test(rest),
+  // Training on the days not listed: "Andre dage – fri træning i Dojo"
+  (rest) => /^(?:andre|øvrige) dage\b/i.test(rest),
   // What's left of a sentence: "mødes Junior holdet". Names start with a
   // capital or a digit
   (rest) => /^[a-zæøå]/.test(rest),
@@ -546,6 +550,14 @@ function readLine(entry: string, now: Date) {
       ? afterStop
       : undefined;
   let line = trailing ? item.slice(0, timeEnd) : item;
+
+  // An address after the time isn't part of the class: "Tirsdage 17.00 –
+  // 18.00, Lindehøjskolen, Borgerdiget 105, 2730 Herlev."
+  if (timeRange) {
+    line =
+      line.slice(0, timeEnd) +
+      line.slice(timeEnd).replace(/,.*\b\d{4}\s+\p{Lu}.*$/u, "");
+  }
 
   // A venue ("… @Bokselokalet, Nørrebrohallen", or "@Rört" on its own)
   // isn't part of the class

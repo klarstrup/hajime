@@ -11,7 +11,7 @@ import {
   fetchKlubmodulClasses,
   fetchMentoclub,
 } from "../../sources/sourceUtils";
-import { getRankRangeFromBeltColors, skifRanks } from "../../utils";
+import { getRankRangeFromBeltColors, jksRanks, skifRanks } from "../../utils";
 
 export const dkarfSources = [
   {
@@ -260,6 +260,20 @@ export const dkarfSources = [
     federation: ["ijka", "jks"],
     websiteUrl: "https://hkk.dk/da/",
     classesUrl: "https://hkk.dk/da/?page_id=53",
+    // ShoNi's name only says it trains towards black belt; the page says it's
+    // from 3. kyu
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://hkk.dk/da/?page_id=53", now, {
+        monGrades: false,
+      }).then((classes) =>
+        classes.map((c) => ({
+          ...c,
+          rankRange: c.className.startsWith("ShoNi")
+            ? { min: -3, max: null }
+            : (getRankRangeFromBeltColors(c.className, jksRanks) ??
+              c.rankRange),
+        })),
+      ),
   },
   {
     sourceId: "gentofte-shotokan-karate-do-kai",
