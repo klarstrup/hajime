@@ -1351,7 +1351,8 @@ export function parseHoldsportActivities(
 }
 
 // The names under a tooltip's instructor and coach labels, one a line:
-// "Instruktør:" > "Mathias", "Hjælpetræner:" > "Nicklas"
+// "Instruktør:" > "Mathias", "Hjælpetræner:" > "Nicklas", but not a team
+// without any: "Ukendt"
 const mentoclubInstructors = (tip: string) => {
   const $ = cheerio.load(tip);
   return $(".font-weight-600")
@@ -1365,7 +1366,9 @@ const mentoclubInstructors = (tip: string) => {
     )
     .flat()
     .flatMap(splitInstructors)
-    .filter((name, i, names) => names.indexOf(name) === i);
+    .filter(
+      (name, i, names) => names.indexOf(name) === i && !/^ukendt$/i.test(name),
+    );
 };
 
 // Weekly classes from mento.club's trainings (/cms/gettrainings): each team's
@@ -1397,8 +1400,8 @@ export function parseMentoclubTrainings(
         !training.classNames?.split(" ").includes("fc-vacation"),
     )
     .map((training) => ({
-      className: training.title,
-      teams: [training.title],
+      className: training.title.trim(),
+      teams: [training.title.trim()],
       start: local(training.start),
       end: local(training.end),
       instructors: mentoclubInstructors(training.tip ?? ""),

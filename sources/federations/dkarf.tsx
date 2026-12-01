@@ -22,8 +22,9 @@ export const dkarfSources = [
     type: "club",
     federation: ["dkarf"],
     classesUrl: "https://tokon.mento.club/traening/traeningstider", // http://tokon.dk/
+    // From the teams' trainings in its calendar
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses("https://tokon.mento.club/traening/traeningstider", now),
+      fetchMentoclubClasses("https://tokon.mento.club", now),
   },
   {
     sourceId: "ishoj-karate-klub",
@@ -256,32 +257,12 @@ export const dkarfSources = [
     zip: "2680",
     federation: ["jka", "dkc", "dkarf"],
     classesUrl: "https://www.budokan-solrod.dk/traening/",
-    // The plan's page moves every half year ("holdplan-2026-2-halvaar"), so
-    // it's followed from the menu. Each class ends with its instructors in
-    // brackets: "6-3. kyu (Gitte, Kenny, Benjamin)". Without grades of its
-    // own, a class can name belts: "for alle farvede bælter"
+    // From the teams' trainings in its calendar. Without grades of its own, a
+    // class can name belts: "for alle farvede bælter"
     loadClasses: ({ now }: { now: Date }) =>
-      fetch$("https://www.budokan-solrod.dk/traening/")
-        .then(($) => {
-          const plan = $("a")
-            .filter((_, a) => /^holdplan/i.test($(a).text().trim()))
-            .attr("href");
-          if (!plan) throw new Error("No Holdplan link in the menu");
-          return fetchClasses(plan, now, { federation: "jka" });
-        })
-        .then((classes) =>
-          classes.map((c) => {
-            const [, className, names] =
-              /^(.*?)\s*\(([^()]+)\)$/.exec(c.className) ?? [];
-            return {
-              ...c,
-              ...(names && {
-                className,
-                instructors: names.split(/\s*,\s*|\s+og\s+/),
-              }),
-            };
-          }),
-        ),
+      fetchMentoclubClasses("https://budokankaratesolroed.mento.club", now, {
+        federation: "jka",
+      }),
     calendarUrl: "https://www.budokan-solrod.dk/events/",
     loadEvents: ({ cotemporality }: LoadParams) =>
       fetchIcsEvents(
@@ -374,13 +355,11 @@ export const dkarfSources = [
     federation: ["dkarf", "skif"],
     calendarUrl: "https://www.2100-shotokan.dk/calendar",
     classesUrl: "https://www.2100-shotokan.dk/information/traeningstider",
-    // Classes can name belts: "KATA (grøn+)"
+    // From the teams' trainings in its calendar
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses(
-        "https://www.2100-shotokan.dk/information/traeningstider",
-        now,
-        { federation: "skif" },
-      ),
+      fetchMentoclubClasses("https://www.2100-shotokan.dk", now, {
+        federation: "skif",
+      }),
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://www.2100-shotokan.dk", loadParams),
   },
@@ -392,10 +371,13 @@ export const dkarfSources = [
     federation: ["skif", "dkarf", "dif"],
     calendarUrl: "https://www.akd.dk/traening/calendar",
     classesUrl: "https://www.akd.dk/traening/traeningstider-og-holdoversigt",
+    // From the teams' trainings in its calendar, which also has the halls'
+    // bookings by others: "FOF (ikke AKD)"
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses(
-        "https://www.akd.dk/traening/traeningstider-og-holdoversigt",
-        now,
+      fetchMentoclubClasses("https://www.akd.dk", now, {
+        federation: "skif",
+      }).then((classes) =>
+        classes.filter((c) => !/\(ikke AKD\)/i.test(c.className)),
       ),
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://www.akd.dk", loadParams),
@@ -422,31 +404,9 @@ export const dkarfSources = [
     federation: ["dkarf"],
     calendarUrl: "https://www.bosatsu.dk/calendar",
     classesUrl: "https://www.bosatsu.dk/hold/loerdagstraening",
-    // Each team has a page of its own in the menu, naming its times. The
-    // Saturday training is repeated on several; Lørdagstræning's is the one
+    // From the teams' trainings in its calendar
     loadClasses: ({ now }: { now: Date }) =>
-      fetch$("https://www.bosatsu.dk/").then(($) => {
-        const teams = new Map(
-          $('a[href^="/hold/"]')
-            .toArray()
-            .map((a) => [$(a).attr("href")!, $(a).text().trim()] as const)
-            .filter(([href]) => !href.includes("skifte-hold")),
-        );
-        return Promise.all(
-          [...teams].map(([href, team]) =>
-            fetchClasses(new URL(href, "https://www.bosatsu.dk/"), now, {
-              unnamed: team,
-            }).then((classes) =>
-              classes.filter(
-                (c) =>
-                  c.weekday !== "SA" ||
-                  c.className === team ||
-                  href.includes("loerdag"),
-              ),
-            ),
-          ),
-        ).then((classes) => classes.flat());
-      }),
+      fetchMentoclubClasses("https://www.bosatsu.dk", now),
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://www.bosatsu.dk", loadParams),
   },
@@ -460,24 +420,11 @@ export const dkarfSources = [
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://www.shotokan.dk", loadParams),
     classesUrl: "https://www.shotokan.dk/hold/traeningstider",
-    // "Stævnetræning / Gradueringstræning-selvtræning (fredag & søndag)" is
-    // two classes: Stævnetræning on the other days
+    // From the teams' trainings in its calendar
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses("https://www.shotokan.dk/hold/traeningstider", now).then(
-        (classes) =>
-          classes.map((c) => {
-            const [, first, second] =
-              /^(.+?) \/ (.+?) \(fredag & søndag\)$/.exec(c.className) ?? [];
-            if (!first) return c;
-            const className = ["FR", "SU"].includes(c.weekday) ? second : first;
-            return {
-              ...c,
-              className,
-              ...getAgeAndRankFromClassName(className),
-              type: null,
-            };
-          }),
-      ),
+      fetchMentoclubClasses("https://www.shotokan.dk", now, {
+        federation: "skif",
+      }),
   },
   {
     sourceId: "vordingborg-karateklub",
@@ -489,18 +436,9 @@ export const dkarfSources = [
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://www.vordingborg-karate.dk", loadParams),
     classesUrl: "https://www.vordingborg-karate.dk/traeningen/traeningstider",
-    // Instructor training isn't a class: "INSTRUKTØR TRÆNING med
-    // efterfølgende instruktørmøde", "Følgende torsdage … Datoer kommer
-    // senere"
+    // From the teams' trainings in its calendar
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses(
-        "https://www.vordingborg-karate.dk/traeningen/traeningstider",
-        now,
-      ).then((classes) =>
-        classes.filter(
-          (c) => !/instruktør|datoer kommer senere/i.test(c.className),
-        ),
-      ),
+      fetchMentoclubClasses("https://www.vordingborg-karate.dk", now),
   },
   {
     sourceId: "braedstrup-shotokan-karate-klub",
@@ -512,8 +450,11 @@ export const dkarfSources = [
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://www.braedstrup-shotokan.dk", loadParams),
     classesUrl: "https://www.braedstrup-shotokan.dk/information",
+    // From the teams' trainings in its calendar
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses("https://www.braedstrup-shotokan.dk/information", now),
+      fetchMentoclubClasses("https://www.braedstrup-shotokan.dk", now, {
+        federation: "skif",
+      }),
   },
   {
     sourceId: "kalundborg-karateklub-dokan",
@@ -525,9 +466,10 @@ export const dkarfSources = [
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://kalundborgkarate.mento.club/", loadParams),
     classesUrl: "https://kalundborgkarate.mento.club/hold-tidersted",
-    // Grades given as belt colours: "Hvid-grøn bælter", "Brun/Sort-bælter"
+    // From the teams' trainings in its calendar. Grades given as belt
+    // colours: "Brun/Sort bælter gradueringsforberedelse"
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses("https://kalundborgkarate.mento.club/hold-tidersted", now, {
+      fetchMentoclubClasses("https://kalundborgkarate.mento.club", now, {
         federation: "skif",
       }),
   },
@@ -541,12 +483,12 @@ export const dkarfSources = [
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://halsnaeskaratedo.mento.club", loadParams),
     classesUrl: "https://halsnaeskaratedo.mento.club/traeningstider-2023",
-    // Frederiksværk CrossGym & Kampsport: its fitness classes aren't karate
+    // From the teams' trainings in its calendar. Frederiksværk CrossGym &
+    // Kampsport: its fitness classes aren't karate
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses(
-        "https://halsnaeskaratedo.mento.club/traeningstider-2023",
-        now,
-      ).then((classes) =>
+      fetchMentoclubClasses("https://halsnaeskaratedo.mento.club", now, {
+        federation: "skif",
+      }).then((classes) =>
         classes.filter((c) => !/crossgym|funktionel/i.test(c.className)),
       ),
   },
@@ -560,13 +502,11 @@ export const dkarfSources = [
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://www.holbaek-karate.dk/kalender", loadParams),
     classesUrl: "https://www.holbaek-karate.dk/traening-54/traeningstider-hkd",
-    // Beginners are named by their belt: "Begyndere (10. kyu/hvidt bælte)"
+    // From the teams' trainings in its calendar
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses(
-        "https://www.holbaek-karate.dk/traening-54/traeningstider-hkd",
-        now,
-        { federation: "skif" },
-      ),
+      fetchMentoclubClasses("https://www.holbaek-karate.dk", now, {
+        federation: "skif",
+      }),
   },
   {
     sourceId: "hoeng-karate-klub",
@@ -586,13 +526,12 @@ export const dkarfSources = [
     federation: ["skif", "dkarf", "dif"],
     classesUrl:
       "https://www.glostrupkarateklub.dk/info-om-klubben/traeningstider",
-    // Teams are named by their belts: "Hvidbæltehold", "Brunbæltehold"
+    // From the teams' trainings in its calendar. Teams are named by their
+    // belts: "Hvid og Orange", "Brun og sortbælter"
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses(
-        "https://www.glostrupkarateklub.dk/info-om-klubben/traeningstider",
-        now,
-        { federation: "skif" },
-      ),
+      fetchMentoclubClasses("https://www.glostrupkarateklub.dk", now, {
+        federation: "skif",
+      }),
     calendarUrl: "https://www.glostrupkarateklub.dk/medlemsinfo/calendar",
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://www.glostrupkarateklub.dk", loadParams),
