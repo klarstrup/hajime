@@ -1,0 +1,1137 @@
+<!doctype html>
+<html class="no-js" lang="en">
+
+<script>
+    function vis_postnr() {
+	    postnr = document.getElementById("postkode").value;
+	    vispostnr = 'p' + postnr;
+	    vaerdi = '';
+
+	    if (document.getElementById(vispostnr)) {
+	        vaerdi = document.getElementById(vispostnr).value;
+	    }
+
+	    document.getElementById("postdistrikt").value = vaerdi;
+    }
+</script>
+
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+
+<title>Karate for alle ~  Ishøj Karate Klub</title>
+
+		<link rel="canonical" href="https://www.ishojkarateklub.dk/side.asp?ID=87742"/> 
+
+<link rel="apple-touch-icon-precomposed" sizes="144x144" href="/xdoc/307/icon144x144.png">
+<link rel="apple-touch-icon-precomposed" sizes="114x114" href="/xdoc/307/icon144x144.png">
+<link rel="apple-touch-icon-precomposed" sizes="72x72" href="/xdoc/307/icon144x144.png">
+<link rel="apple-touch-icon-precomposed" href="/xdoc/307/touch-icon.png">
+	
+<link rel="shortcut icon" media="all" type="image/x-icon" href="//www.ishojkarateklub.dk/xdoc/307/favicon.ico  ">
+<link rel="icon" type="image/x-icon" href="//www.ishojkarateklub.dk/xdoc/307/favicon.ico  ">
+
+
+<script type="text/javascript">
+   WebFontConfig = {
+     google: { families: [ 'Source+Sans+Pro:300:latin', 'Open+Sans:300:latin' ] }
+   };
+   (function() {
+     var wf = document.createElement('script');
+     wf.src = ('https:' == document.location.protocol ? 'https' : 'http') +
+       '://ajax.googleapis.com/ajax/libs/webfont/1/webfont.js';
+     wf.type = 'text/javascript';
+     wf.async = 'true';
+     var s = document.getElementsByTagName('script')[0];
+     s.parentNode.insertBefore(wf, s);
+   })(); </script>
+<link href='//fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,500,600' rel='stylesheet' type='text/css'>
+<link href='//fonts.googleapis.com/css?family=Open+Sans:300italic,400italic,600,500,400,300' rel='stylesheet' type='text/css'>
+<link rel="stylesheet" type="text/css" href="/css/style307.asp?custID=307&01-12-2026 10:15:54" />
+<style type="text/css" rel="stylesheet">
+header{display:block}
+#header{color:#FFFFFF;height:70px;width:100%;background:rgba(254,0,2,1.0);top:0;left:0;z-index:500}
+
+@media only screen and (min-width: 700px){#header{height:90px;position:fixed}
+}
+#header hr{display:block;position:relative;top:-35px;z-index:501;height:1px;border:1px solid #000;}
+#header .glyphicons {font-size:1.7rem;line-height:1.8rem;color:#ffffff;position:relative;top:1px;display:inline-block;font-style:normal;font-weight:normal;line-height:1;vertical-align:top;}
+#header .glyphicons a {color:#ffffff;}
+#header .glyphicons a:hover{color:#ffffff;}
+@media only screen and (min-width: 700px){#header .glyphicons{font-size:1.7rem;line-height:1.8rem;color:#ffffff;}
+#header .glyphicons a {color:#ffffff;}
+#header .glyphicons a:hover {color:#ffffff;}
+}
+#header a.home{padding:0;position:absolute;z-index:502;left:20px;top:5px;width:60px}
+@media only screen and (min-width: 700px){#header a.home{left:35px;top:12px;width:100px}
+}
+#header a.home:active,#header a.home:focus,#header a.home:visited{outline:none}
+#header .header-title {position:absolute;top:34px;left:92px;width:auto}
+#header .header-title .slogan{display:none;text-transform:uppercase;font-weight:700;color:#ffffff;font-size:1.325rem;font-style:bold;}
+@media only screen and (min-width: 700px){#header .header-title{top:30px;left:141px;width:auto;}
+#header .header-title .slogan{display:block;width:auto}
+}
+#header .menu-tab{float:right;position:relative;height:70px}
+@media only screen and (min-width: 700px){#header .menu-tab{display:block;width:150px;height:90px}
+}
+#header .menu-tab a{display:block;color:#ffffff;line-height:1.8rem;font-size:1.5rem;padding:24px 10px 26px 20px;text-decoration:none;}
+#header .menu-tab a:hover{color:#FFFFFF;}
+@media only screen and (min-width: 700px){#header .menu-tab a{padding:24px 10px 26px 20px;text-decoration:none;}
+}
+#header .menu-tab .mainmenu{display:none;position:absolute;top:20px;left:-200px;z-index:1000009;width:300px;border-radius:10px;margin:0;padding:10px 0 10px 0;list-style:none outside none;background:#333;background-color:rgba(0,0,0,0.9);-webkit-transform:scale(0);-ms-transform:scale(0);transform:scale(0);transition:.25s -webkit-transform;transition:.25s transform;-webkit-transform-origin:top right;-ms-transform-origin:top right;transform-origin:top right}
+#header .menu-tab .mainmenu.open{z-index:1000000000;display:block;-webkit-transform:scale(1);-ms-transform:scale(1);transform:scale(1);transition:-webkit-transform 0.5s cubic-bezier(0.25, 0.1, 0.3, 1.5);transition:transform 0.5s cubic-bezier(0.25, 0.1, 0.3, 1.5)}
+#header .menu-tab .mainmenu .mainmenu-close{padding:0 20px 10px 0;display:block;text-align:right}
+#header .menu-tab .mainmenu li{margin:0;padding:0}
+#header .menu-tab .mainmenu li a{display:block;text-transform:uppercase;color:#a5a5a5;font-size:0.875rem;border-top:1px solid #737373;padding:10px 20px 10px 20px;text-decoration:none;}
+#header .menu-tab .mainmenu li a:hover{background-color:rgba(216,216,216,0.5);color:#000}
+#header a.search-tab {color:#ffffff;line-height:1.8rem;font-size:1.3rem;float:right;height:70px;padding:24px 20px 0 10px;text-decoration:none;}
+@media only screen and (min-width: 700px){#header a.search-tab{display:block;width:140px;margin-right:20px;height:90px;padding:24px 20px 0 10px;;text-decoration:none;}}
+#header a.search-tab:hover{outline:none;color:#ffffff;text-decoration:none;}
+#header a.menu-tab:hover{outline:none;color:#ffffff;text-decoration:none;}
+#header.menu-open{position:absolute}
+#header .menu-label{display:none}
+@media only screen and (min-width: 700px){#header .menu-label{display:inline}
+}
+#fi-topnav {font-size:1.8rem;position:relative;top:1px;display:inline-block;font-style:normal;font-weight:normal;line-height:1;vertical-align:top;}
+#fi-topnav a {color:#ffffff;}
+#fi-topnav a:hover {color:#ffffff;}
+
+/**
+ * Menu overview.
+ */
+.o-wrapper {
+  -webkit-transition: -webkit-transform 0.3s;
+          transition: transform 0.3s;
+}
+.c-menu {
+  position: fixed;
+  z-index: 9999999;
+  background-color: #000000;
+  -webkit-transition: -webkit-transform 0.3s;
+          transition: transform 0.3s;
+}
+
+.c-menu__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.c-menu--slide-right,
+.c-menu--push-right {
+  width: 100%;
+  height: 100%;
+  overflow-y: scroll;
+}
+@media all and (min-width: 420px) {
+  .c-menu--slide-right,
+  .c-menu--push-right {
+    width: 400px;
+  }
+}
+.c-menu--slide-right .c-menu__item,
+.c-menu--push-right .c-menu__item {
+  display: block;text-align: left;border-top: solid 1px #737373;border-bottom: solid 1px #404040;color:#FFFFFF;font-size:0.925rem;text-decoration:none;text-transform:uppercase;}
+
+.c-menu--slide-right .c-menu__item:first-child,
+.c-menu--push-right .c-menu__item:first-child {border-top: none;}
+.c-menu--slide-right .c-menu__item:last-child,
+.c-menu--push-right .c-menu__item:last-child {border-bottom: none;}
+.c-menu--slide-right .c-menu__link,
+.c-menu--push-right .c-menu__link {display: block;padding: 12px 24px;color: #ffffff;}
+.c-menu--slide-right .c-menu__close,
+.c-menu--push-right .c-menu__close {display: block;padding: 12px 24px;width: 100%;}
+.c-menu--slide-right .c-menu__item a,
+.c-menu--push-right .c-menu__item a {text-decoration:none;}
+
+/**
+ * Slide/Push Menu Right.
+ */
+.c-menu--slide-right,
+.c-menu--push-right {
+  top: 0;
+  right: 0;
+  -webkit-transform: translateX(100%);
+      -ms-transform: translateX(100%);
+          transform: translateX(100%);
+}
+@media all and (min-width: 420px) {
+.c-menu--slide-right,
+  .c-menu--push-right {
+    -webkit-transform: translateX(400px);
+        -ms-transform: translateX(400px);
+            transform: translateX(400px);
+  }
+}
+.c-menu--slide-right.is-active,
+.c-menu--push-right.is-active {
+  -webkit-transform: translateX(0);
+      -ms-transform: translateX(0);
+          transform: translateX(0);
+}
+
+
+
+.o-wrapper.has-push-right {
+  -webkit-transform: translateX(-100%);
+      -ms-transform: translateX(-100%);
+          transform: translateX(-100%);
+}
+@media all and (min-width: 420px) {
+  .o-wrapper.has-push-right {
+    -webkit-transform: translateX(-400px);
+        -ms-transform: translateX(-400px);
+            transform: translateX(-400px);
+  }
+}
+
+body.has-active-menu {
+  overflow: hidden;
+}
+
+/**
+ * Close button resets.
+ */
+.c-menu__close {
+  color: #ffffff;
+  background-color: #000000;
+  font-size: 1.4rem;
+  border: none;
+  box-shadow: none;
+  border-radius: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.c-menu__close:focus {
+  outline: none;
+}
+
+.c-mask {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  width: 0;
+  height: 0;
+  background-color: #000;
+  opacity: 0;
+  -webkit-transition: opacity 0.3s, width 0s 0.3s, height 0s 0.3s;
+          transition: opacity 0.3s, width 0s 0.3s, height 0s 0.3s;
+}
+
+.c-mask.is-active {
+  width: 100%;
+  height: 100%;
+  opacity: 0.7;
+  -webkit-transition: opacity 0.3s;
+          transition: opacity 0.3s;
+}
+
+.c-buttons {
+  margin-bottom: 48px;
+  text-align: center;
+}
+
+.c-button {
+  display: inline-block;
+  margin: 4px;
+  padding: 12px 24px;
+  color: #ffffff;
+  background: none;
+  font-size: 1.2rem;
+  border: solid 2px #737373;
+  box-shadow: none;
+  border-radius: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.c-button:focus {
+  outline: none;
+}
+
+.c-button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+</style>
+
+
+
+
+  
+  
+
+ 
+
+
+  
+
+ 
+
+<link rel="stylesheet" type="text/css" href="/css/foundation_icons_general_enclosed/stylesheets/general_enclosed_foundicons.css" />
+<link rel="stylesheet" type="text/css" href="/css/iconmoonstyle.css" />
+<link rel="stylesheet" type="text/css" href="/css/foundation-icons.css" />
+<link rel="stylesheet" href="/js/flexislider/flexslider.css" type="text/css" media="screen" />
+
+<link rel="stylesheet" type="text/css" href="/js/pwgslider/pgwslider220.css" />
+
+		<link rel="stylesheet" type="text/css" href="/js/mobilmenu/css/component.css" />
+	
+		<link rel="stylesheet" type="text/css" href="/js/datepicker/foundation-datepicker.css" />
+
+        <link href="/js/lightgal/lightgallery.css" rel="stylesheet">
+        <style type="text/css">
+            .demo-gallery > ul {
+              margin-bottom: 0;
+            }
+            .demo-gallery > ul > li {
+                float: left;
+                margin-bottom: 15px;
+                margin-right: 20px;
+                width: 200px;
+            }
+            .demo-gallery > ul > li a {
+              border: 3px solid #FFF;
+              border-radius: 3px;
+              display: block;
+              overflow: hidden;
+              position: relative;
+              float: left;
+            }
+            .demo-gallery > ul > li a > img {
+              -webkit-transition: -webkit-transform 0.15s ease 0s;
+              -moz-transition: -moz-transform 0.15s ease 0s;
+              -o-transition: -o-transform 0.15s ease 0s;
+              transition: transform 0.15s ease 0s;
+              -webkit-transform: scale3d(1, 1, 1);
+              transform: scale3d(1, 1, 1);
+              height: 100%;
+              width: 100%;
+            }
+            .demo-gallery > ul > li a:hover > img {
+              -webkit-transform: scale3d(1.1, 1.1, 1.1);
+              transform: scale3d(1.1, 1.1, 1.1);
+            }
+            .demo-gallery > ul > li a:hover .demo-gallery-poster > img {
+              opacity: 1;
+            }
+            .demo-gallery > ul > li a .demo-gallery-poster {
+              background-color: rgba(0, 0, 0, 0.1);
+              bottom: 0;
+              left: 0;
+              position: absolute;
+              right: 0;
+              top: 0;
+              -webkit-transition: background-color 0.15s ease 0s;
+              -o-transition: background-color 0.15s ease 0s;
+              transition: background-color 0.15s ease 0s;
+            }
+            .demo-gallery > ul > li a .demo-gallery-poster > img {
+              left: 50%;
+              margin-left: -10px;
+              margin-top: -10px;
+              opacity: 0;
+              position: absolute;
+              top: 50%;
+              -webkit-transition: opacity 0.3s ease 0s;
+              -o-transition: opacity 0.3s ease 0s;
+              transition: opacity 0.3s ease 0s;
+            }
+            .demo-gallery > ul > li a:hover .demo-gallery-poster {
+              background-color: rgba(0, 0, 0, 0.5);
+            }
+            .demo-gallery .justified-gallery > a > img {
+              -webkit-transition: -webkit-transform 0.15s ease 0s;
+              -moz-transition: -moz-transform 0.15s ease 0s;
+              -o-transition: -o-transform 0.15s ease 0s;
+              transition: transform 0.15s ease 0s;
+              -webkit-transform: scale3d(1, 1, 1);
+              transform: scale3d(1, 1, 1);
+              height: 100%;
+              width: 100%;
+            }
+            .demo-gallery .justified-gallery > a:hover > img {
+              -webkit-transform: scale3d(1.1, 1.1, 1.1);
+              transform: scale3d(1.1, 1.1, 1.1);
+            }
+            .demo-gallery .justified-gallery > a:hover .demo-gallery-poster > img {
+              opacity: 1;
+            }
+            .demo-gallery .justified-gallery > a .demo-gallery-poster {
+              background-color: rgba(0, 0, 0, 0.1);
+              bottom: 0;
+              left: 0;
+              position: absolute;
+              right: 0;
+              top: 0;
+              -webkit-transition: background-color 0.15s ease 0s;
+              -o-transition: background-color 0.15s ease 0s;
+              transition: background-color 0.15s ease 0s;
+            }
+            .demo-gallery .justified-gallery > a .demo-gallery-poster > img {
+              left: 50%;
+              margin-left: -10px;
+              margin-top: -10px;
+              opacity: 0;
+              position: absolute;
+              top: 50%;
+              -webkit-transition: opacity 0.3s ease 0s;
+              -o-transition: opacity 0.3s ease 0s;
+              transition: opacity 0.3s ease 0s;
+            }
+            .demo-gallery .justified-gallery > a:hover .demo-gallery-poster {
+              background-color: rgba(0, 0, 0, 0.5);
+            }
+            .demo-gallery .video .demo-gallery-poster img {
+              height: 48px;
+              margin-left: -24px;
+              margin-top: -24px;
+              opacity: 0.8;
+              width: 48px;
+            }
+            .demo-gallery.dark > ul > li a {
+              border: 3px solid #04070a;
+            }
+            .home .demo-gallery {
+              padding-bottom: 80px;
+            }
+        </style>
+
+
+<script src="/js/vendor/modernizr.js"></script>
+<!--<script src="/js/foundation.min.js"></script>-->
+<script src="/js/vendor/jquery.js"></script>
+
+
+<script src="/js/ticker/ticker.js"></script>
+<link href="/js/flexisel/css/style.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="/js/flexisel/jquery.flexisel.js"></script>
+
+<link rel="stylesheet" type="text/css" href="/js/slickslider/slick.css"/>
+
+<link rel="stylesheet" type="text/css" href="/js/slickslider/slick-theme.css"/>
+
+<style type="text/css" rel="stylesheet">
+.slick-slide {
+  position: relative;
+}
+.caption {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 10px;
+  width:100%; text-align:center;
+  min-height: 38px; font-size:1rem;color:#FFFFFF;
+  background-color: rgba(40, 40, 40, 0.5);
+  z-index: 50;
+}
+</style>
+<script type="text/javascript">
+  $(document).ready(function(){
+    
+$('.bxsliderforside').bxSlider({
+
+	adaptiveWidth: false,
+	infiniteLoop: true,
+	autoStart: true,
+	auto: true,
+	autoControls: false,
+	captions: true,
+	pager: true,
+	responsive: true,
+	pagerCustom: '#bx-pager',
+	autoHover: true,
+	pause: 4000,
+  ticker: true,
+	tickerHover: true,
+  minSlides: 1,
+  maxSlides: 2,
+  slideWidth: 300,
+  slideMargin: 15,
+	speed: 8100
+
+});
+$('.bxsliderforsideSmall').bxSlider({
+
+	adaptiveWidth: false,
+
+	infiniteLoop: true,
+	autoStart: true,
+	auto: true,
+	autoControls: false,
+	pager: false,
+	responsive: true,
+	xpagerCustom: '#bx-pager',
+	autoHover: true,
+	pause: 6000,
+	speed: 2500
+});
+$('.bxsliderticker').bxSlider({
+	useCSS: false,
+  minSlides: 6,
+  maxSlides: 10,
+  slideWidth: 140,
+  slideMargin: 15,
+  ticker: true,
+	tickerHover: true,
+	autoHover: true,
+	speed: 32000
+});
+});
+</script>
+ <script> 	
+ 	$(document).ready(function(){
+		$('#tpcheck').change(function(){
+	        	var checked = $(this).attr('checked');
+	        	if (checked) { 
+		           $('.other').show();             
+        		} else {
+		            $('.other').hide();
+		       	}
+		});
+	});
+</script>
+
+<script> 
+$(document).ready(function(){
+    $("#flipshow").click(function(){
+        $("#showpanel").slideToggle("slow");
+    });
+    $("#flipshowsmall").click(function(){
+        $("#showpanelsmall").slideToggle("slow");
+    });
+});
+</script>
+
+<link rel="stylesheet" type="text/css" href="/js/datetime/jquery.datetimepicker.css"/>
+
+
+<script src="editor/ckeditor/ckeditor.js"></script>
+
+</head>
+<body style="background:#FFFFFF;">
+<div class="show-for-large-up" style="float:left;"><a href="https://www.mobillos.dk/backweb" target=_blank><img src=gfx/1x1.gif width=30 height=30 alt="" style="float:left;border:0;z-index:999998;"></a></div>
+<style type="text/css" rel="stylesheet">
+	.sticky-cookie{padding:0px;margin:0px;position:fixed;right:-145px;top:60px;width:200px;z-index: 1100;}
+	.stickycook li{list-style-type:none;background-color:#30C1F3;color:#FFFFFF;height:43px;padding:0px;margin:0px 0px 1px 0px;-webkit-transition:all 0.25s ease-in-out;-moz-transition:all 0.25s ease-in-out;-o-transition:all 0.25s ease-in-out;transition:all 0.25s ease-in-out;cursor:pointer;}
+	.stickycook li:hover{margin-left:-105px;}
+	.stickycook li img{float:left;margin:5px 4px;margin-right:5px;}
+	.stickycook li p{padding-top:5px;margin:0px;line-height:16px;font-size:11px;}
+	.stickycook li p a{text-decoration:none;color:#FFFFFF;}
+	.stickycook li p a:hover{text-decoration:underline;}
+	.sticky-cookie-mobil{padding:0px;margin:0px;position:absolute;
+right: 140px;top:0px;
+width:24px;z-index: 1100;}
+	.stickycookm li{list-style-type:none;background-color:#30C1F3;color:#FFFFFF;height:24px;width:24px;padding:0px;margin:0px 0px 0px 0px;cursor:pointer;}
+	.stickycookm li img{margin:0px 4px;margin-right:0px;}
+	.stickycookm li p{padding-top:5px;margin:0px;line-height:16px;font-size:11px;}
+	.stickycookm li p a{text-decoration:none;color:#FFFFFF;}
+	.stickycookm li p a:hover{text-decoration:underline;}
+	</style>
+	<div class="sticky-cookie show-for-large-up">
+	    <ul class="stickycook"><li><img src="/xdoc/cookieicon.png" width="32" height="32"><p><a href="/cookies.asp" target="_top">Cookiepolitik<br>Læs mere her</a></p></li></ul></div>
+	<div class="sticky-cookie-mobil show-for-medium-down">
+	    <ul class="stickycookm"><li><a href="/cookies.asp" target="_top"><img src="/xdoc/cookieicon.png" width="24" height="24"></a></li></ul></div>
+<div id="fb-root"></div>
+<script>(function(d, s, id) {
+  var js, fjs = d.getElementsByTagName(s)[0];
+  if (d.getElementById(id)) return;
+  js = d.createElement(s); js.id = id;
+  js.src = "//connect.facebook.net/da_DK/sdk.js#xfbml=1&version=v2.5";
+  fjs.parentNode.insertBefore(js, fjs);
+}(document, 'script', 'facebook-jssdk'));</script>
+<div id="o-wrapper" class="o-wrapper">
+<div id="header" class="hide-for-small-only">
+  <div class="row collapse">
+    <div class="small-12 columns">
+      <a href="#" data-reveal-id="myModalPopSearch" class="search-tab"><span class="menu-label">SØG </span><span class="glyphicons fi-magnifying-glass"></span></a>
+      <div class="menu-tab">
+        <a href="#" class="menu-link" id="c-button--slide-right"><span class="menu-label">MENU </span><span class="glyphicons fi-list"></span></a>
+      </div>
+    </div>
+  </div>
+  <hr class="header-line" />
+</div>
+<div class="row hide-for-small-only" style="margin-bottom:0.1rem;padding-bottom:0px;">
+	<div class="large-6 columns">
+        	<a href="/default.asp"><img src="/xdoc/307/toplogo.png" ID=fixedlogo style="border-radius: 8px;border:2px solid #000000;background:#FFFFFF;z-index:999;" /></a></div><div class="large-3 columns"><img src="/xdoc/307/paymentcards.png" ID=fixedlogo2 style="z-index:999;">
+	</div>
+	<div class="large-3 columns hide-for-small-only pull-right">
+	</div>
+</div>
+	
+		<div id="myModalPopSearch" class="reveal-modal small modalopacity" data-reveal role="dialog" style="z-index:10000;">
+		<div style="padding-top:85px;"><form method="post" action="/search.asp"><h3><b>Søg på ISHØJ KARATE KLUB</b></h3><br>
+<div class="row">
+<div class="small-12 columns">
+<label>Indtast søgeord<input type="text" name="Keyword" placeholder=""></label>
+</div></div>
+<div class="row">
+<div class="small-12 columns">
+<p><input type="submit" class="button small radius" style="width:100%;font-weight:bold;font-size:1.2rem;" value="SØG"></p>
+</div></div></form></div>
+
+		<a class="close-reveal-modal" aria-label="Luk søgning">&#215;</a></div>
+<div class="show-for-small-only" style="width:100%;background:#000000;height:80px;top:0;left:0;">
+<div id="dl-menu" class="dl-menuwrapper" style="z-index:996;background:#000000;">
+<a href="/default.asp?flush=cache"><img src="/xdoc/307/toplogosmall.png" border="0" height="90" style="max-height:90px;margin:4px;"></a>
+<a href="#" class="dl-trigger" style="color:#ffffff;font-size:3rem;text-decoration:none;position:absolute;top:6px;right:80px;z-index:999;font-weight:normal;"><span class="glyphicons fi-list"></span></a>
+<a href="#" data-reveal-id="myModalPopSearchBlack" style="color:#ffffff;font-size:2.8rem;text-decoration:none;position:absolute;top:12px;right:20px;z-index:999;font-weight:normal;"><span class="glyphicons fi-magnifying-glass"></span></a>
+		<ul class="dl-menu" style="text-align:left;padding-top:25px;">
+			<li><br></li>
+			<li><a href="/side.asp?ID=29746"  target="_top" style="text-decoration:none;">Klubben</a><ul class="dl-submenu"><li><a href="/side.asp?ID=29746"  target="_top" style="text-decoration:none;"><b>Klubben</b></a></li><li><a href="/side.asp?ID=29755"  target="_top" style="text-decoration:none;">Her bor vi</a></li>
+<li><a href="/side.asp?ID=29757"  target="_top" style="text-decoration:none;">Bestyrelsen</a><ul class="dl-submenu"><li><a href="/side.asp?ID=29757"  target="_top" style="text-decoration:none;"><b>Bestyrelsen</b></a></li><li><a href="/side.asp?ID=29797"  target="_top" style="text-decoration:none;">Referater bestyrelsesmøder</a></li>
+<li><a href="/side.asp?ID=29798"  target="_top" style="text-decoration:none;">Generalforsamlings referater</a></li>
+</ul></li><li><a href="/side.asp?ID=29756"  target="_top" style="text-decoration:none;">Trænere</a></li>
+<li><a href="/side.asp?ID=29759"  target="_top" style="text-decoration:none;">Holdledere</a></li>
+<li><a href="/side.asp?ID=29758"  target="_top" style="text-decoration:none;">Coaches</a></li>
+<li><a href="/side.asp?ID=29795"  target="_top" style="text-decoration:none;">Kontingent</a></li>
+<li><a href="/side.asp?ID=29796"  target="_top" style="text-decoration:none;">Vedtægter</a></li>
+</ul></li><li><a href="/side.asp?ID=29741"  target="_top" style="text-decoration:none;">Bliv medlem</a><ul class="dl-submenu"><li><a href="/side.asp?ID=29741"  target="_top" style="text-decoration:none;"><b>Bliv medlem</b></a></li><li><a href="http://www.intra-kom.dk/klubnet/indmeld.asp?ID=141"  target="_blank" style="text-decoration:none;">Tilmelding</a></li>
+</ul></li><li><a href="/side.asp?ID=76411"  target="_top" style="text-decoration:none;">Velkommen til Ishøj Karate Klub</a><ul class="dl-submenu"><li><a href="/side.asp?ID=76411"  target="_top" style="text-decoration:none;"><b>Velkommen til Ishøj Karate Klub</b></a></li><li><a href="http://www.ishojkarateklub.dk/side.asp?ID=39839"  target="_blank" style="text-decoration:none;">Betaling af kontingent</a></li>
+<li><a href="http://www.ishojkarateklub.dk/side.asp?ID=29822"  target="_blank" style="text-decoration:none;">Træningstider</a></li>
+<li><a href="http://www.ishojkarateklub.dk/side.asp?ID=40108"  target="_blank" style="text-decoration:none;">Aflyste træningstider</a></li>
+<li><a href="http://www.ishojkarateklub.dk/side.asp?ID=29759"  target="_blank" style="text-decoration:none;">Holdledere i klubben</a></li>
+<li><a href="http://www.ishojkarateklub.dk/side.asp?ID=29756"  target="_blank" style="text-decoration:none;">Trænere i klubben</a></li>
+<li><a href="http://www.ishojkarateklub.dk/calendar.asp"  target="_blank" style="text-decoration:none;">Kalender, hvor der deles information om kommende arrangementer, stævner mm.</a></li>
+</ul></li><li><a href="/side.asp?ID=29740"  target="_top" style="text-decoration:none;">Ny i klubben</a><ul class="dl-submenu"><li><a href="/side.asp?ID=29740"  target="_top" style="text-decoration:none;"><b>Ny i klubben</b></a></li><li><a href="/side.asp?ID=29818"  target="_top" style="text-decoration:none;">Påklædning</a></li>
+<li><a href="/side.asp?ID=41449"  target="_top" style="text-decoration:none;">Bæltegrader</a></li>
+<li><a href="/side.asp?ID=29819"  target="_top" style="text-decoration:none;">Hverdagen i klubben</a></li>
+<li><a href="http://www.ishojkarateklub.dk/side.asp?ID=29805"  target="_top" style="text-decoration:none;">Omgangsform</a></li>
+<li><a href="/side.asp?ID=29820"  target="_top" style="text-decoration:none;">Ordliste</a></li>
+</ul></li><li><a href="/side.asp?ID=39839"  target="_top" style="text-decoration:none;">Intra / Klubnet / Betaling</a></li>
+<li><a href="/side.asp?ID=29822"  target="_top" style="text-decoration:none;">Træningstider</a><ul class="dl-submenu"><li><a href="/side.asp?ID=29822"  target="_top" style="text-decoration:none;"><b>Træningstider</b></a></li><li><a href="/side.asp?ID=86458"  target="_top" style="text-decoration:none;">Indslusningsholdet (børn 7 år og opefter)</a></li>
+<li><a href="/side.asp?ID=29823"  target="_top" style="text-decoration:none;">Minikarateholdet (børn 4-6 år)</a></li>
+<li><a href="/side.asp?ID=37634"  target="_top" style="text-decoration:none;">Nybegynder</a></li>
+<li><a href="/side.asp?ID=29824"  target="_top" style="text-decoration:none;">Let øvet</a></li>
+<li><a href="/side.asp?ID=29825"  target="_top" style="text-decoration:none;">Børn Grp. 1</a></li>
+<li><a href="/side.asp?ID=29826"  target="_top" style="text-decoration:none;">Børn Grp. 2</a></li>
+<li><a href="/side.asp?ID=87742"  target="_top" style="text-decoration:none;">Karate for alle</a></li>
+<li><a href="/side.asp?ID=29827"  target="_top" style="text-decoration:none;">Ambitionsholdet Voksen</a></li>
+<li><a href="/side.asp?ID=29828"  target="_top" style="text-decoration:none;">Konkurrenceholdet</a></li>
+<li><a href="/side.asp?ID=29829"  target="_top" style="text-decoration:none;">Motionsholdet</a></li>
+<li><a href="/side.asp?ID=37635"  target="_top" style="text-decoration:none;">Kamp og teknik</a></li>
+<li><a href="http://www.ishojkarateklub.dk/side.asp?ID=40108"  target="_top" style="text-decoration:none;">Aflyste træninger</a></li>
+</ul></li><li><a href="/side.asp?ID=40108"  target="_top" style="text-decoration:none;">Aflyste træningstider</a></li>
+<li><a href="http://www.ishojkarateklub.dk/news.asp"  target="_top" style="text-decoration:none;">Nyheder & nyhedsarkiv</a></li>
+<li><a href="http://www.ishojkarateklub.dk/calendar.asp"  target="_top" style="text-decoration:none;">Kalender</a></li>
+<li><a href="/side.asp?ID=29742"  target="_top" style="text-decoration:none;">MiniKarate</a><ul class="dl-submenu"><li><a href="/side.asp?ID=29742"  target="_top" style="text-decoration:none;"><b>MiniKarate</b></a></li><li><a href="http://www.ishojkarateklub.dk/side.asp?ID=29822"  target="_top" style="text-decoration:none;">Træningstider</a></li>
+<li><a href="http://www.danskkarateforbund.dk"  target="_blank" style="text-decoration:none;">Dansk Karate Forbund</a></li>
+<li><a href="http://www.dif.dk/"  target="_blank" style="text-decoration:none;">Dansk Idtrætsforbund</a></li>
+</ul></li><li><a href="/side.asp?ID=29743"  target="_top" style="text-decoration:none;">Motionskarate</a><ul class="dl-submenu"><li><a href="/side.asp?ID=29743"  target="_top" style="text-decoration:none;"><b>Motionskarate</b></a></li><li><a href="http://www.ishojkarateklub.dk/side.asp?ID=29805"  target="_top" style="text-decoration:none;">Omgangsform</a></li>
+<li><a href="/side.asp?ID=29810"  target="_top" style="text-decoration:none;">Bælteprøver/graduering</a></li>
+<li><a href="http://www.ishojkarateklub.dk/side.asp?ID=29829"  target="_top" style="text-decoration:none;">Hold</a></li>
+</ul></li><li><a href="/side.asp?ID=29744"  target="_top" style="text-decoration:none;">Konkurrencekarate</a><ul class="dl-submenu"><li><a href="/side.asp?ID=29744"  target="_top" style="text-decoration:none;"><b>Konkurrencekarate</b></a></li><li><a href="http://www.danskkarateforbund.dk/side.asp?ID=11954"  target="_top" style="text-decoration:none;">Regler</a></li>
+<li><a href="/side.asp?ID=29802"  target="_top" style="text-decoration:none;">Kamparealet</a></li>
+<li><a href="/side.asp?ID=29803"  target="_top" style="text-decoration:none;">Deltagerliste</a></li>
+<li><a href="/side.asp?ID=29804"  target="_top" style="text-decoration:none;">Opgavefordeling og klubregler</a></li>
+<li><a href="/side.asp?ID=29805"  target="_top" style="text-decoration:none;">Omgangsform</a></li>
+<li><a href="/side.asp?ID=29806"  target="_top" style="text-decoration:none;">Gode råd</a></li>
+<li><a href="/side.asp?ID=29808"  target="_top" style="text-decoration:none;">Den Gode Forælder</a></li>
+</ul></li><li><a href="/side.asp?ID=29925"  target="_top" style="text-decoration:none;">Links</a></li>
+<li><a href="/side.asp?ID=66364"  target="_top" style="text-decoration:none;">GDPR</a></li>
+
+		</ul>
+</div>
+</div>
+
+		<div id="myModalPopSearchBlack" class="reveal-modal small modalopacity" data-reveal role="dialog" style="background:#333333;border:0;z-index:10000;background-color:rgba(0,0,0,0.7);">
+		<div style="padding-top:70px;"><form method="post" action="/search.asp">
+<div class="row">
+<div class="small-12 columns"><h3 style="color:#FFFFFF"><b>Søg på ISHØJ KARATE KLUB</b></h3>
+<label style="color:#efefef;"><input type="text" name="Keyword" placeholder="" style="border:0;background:#ececec;color:#121212;font-size:1.0rem;"></label>
+</div></div>
+<div class="row">
+<div class="small-12 columns">
+<input type="submit" class="button small radius" style="width:100%;font-weight:bold;font-size:1.2rem;background:#545454;border:0;color:#FFFFFF;" value="SØG">
+</div></div></form></div>
+
+		<a class="close-reveal-modal" aria-label="Luk søgning" style="text-decoration:none;"><font color=#efefef>&#215;</font> <span style="font-size:1.0rem;color:#efefef;">LUK</span></font></a></div>
+
+		<div id="myModalPopSearch" class="reveal-modal small modalopacity" data-reveal role="dialog" style="z-index:10000;">
+		<div style="padding-top:85px;"><form method="post" action="/search.asp"><h3><b>Søg på ISHØJ KARATE KLUB</b></h3><br>
+<div class="row">
+<div class="small-12 columns">
+<label>Indtast søgeord<input type="text" name="Keyword" placeholder=""></label>
+</div></div>
+<div class="row">
+<div class="small-12 columns">
+<p><input type="submit" class="button small radius" style="width:100%;font-weight:bold;font-size:1.2rem;" value="SØG"></p>
+</div></div></form></div>
+
+		<a class="close-reveal-modal" aria-label="Luk søgning">&#215;</a></div>
+<div class="row" style="background:#FFFFFF;min-height:15rem;">
+<div class="medium-12 large-12 columns">
+<div class="hide-for-small-only" style="margin-top:4.0rem"><br></div><nav class="breadcrumbs hide-for-small-only">
+<a href="default.asp" style="text-transform:uppercase;">Forside</a>
+<a href="/side.asp?ID=29822">Træningstider</a>
+<a class="current" href="/side.asp?ID=87742">Karate for alle</a>
+</nav><div class="row" style="margin-top:1.0rem;">
+<div class="small-12 medium-8 large-9 columns">
+<h3>Karate for alle</h3><p><p class="MsoNormal" style="box-sizing: border-box; margin: 0px 0px 0cm; padding: 0px; line-height: normal; text-rendering: optimizelegibility; color: rgb(34, 34, 34);"><b style="box-sizing: border-box; line-height: inherit;"><xspan style="color: rgb(0, 0, 0); font-weight: 400;">"Karate for alle" er for dem, som er udtaget til dette hold.</xspan><font size="3" style="" face="Open Sans"><br><br>Træningstid og sted:</font></b></p><p class="MsoNormal" style="box-sizing: border-box; margin: 0px 0px 0cm; padding: 0px; line-height: normal; text-rendering: optimizelegibility; color: rgb(34, 34, 34);"><xspan open="" sans",="" sans-serif;"="" style="box-sizing: border-box;"><font size="3" style="" face="Open Sans">Træning onsdag kl. 16:15 - 17:00<xspan style="box-sizing: border-box;">&nbsp;</xspan><xspan style="box-sizing: border-box;">i den gamle gymnastiksal</xspan><xspan style="box-sizing: border-box;">, Ishøj Fritids- og Idrætscenter, Vejledalen 17, 2635 Ishøj.<br></xspan><br>Dette hold optager nye medlemmer efter aftale med Carsten Alberg. Han kan træffes på tlf. nr. 29763065<br><br><xspan style="box-sizing: border-box;"><b style="box-sizing: border-box; line-height: inherit;">Involverede trænere:<br style="box-sizing: border-box;"></b></xspan><xspan style="box-sizing: border-box;">C</xspan></font></xspan><xspan style="font-family: " open="" sans";="" font-size:="" medium;"="">arsten Alberg &amp; Betina Nielsen med assistance fra hjælpetrænere:</xspan></p><p class="MsoNormal" style="box-sizing: border-box; margin: 0px 0px 0cm; padding: 0px; line-height: normal; text-rendering: optimizelegibility;"><font color="#222222" face="Open Sans" size="3">Mathilde Nielsen &amp;&nbsp;Aneeq Qayyum</font></p><p class="MsoNormal" style="box-sizing: border-box; margin: 0px 0px 0cm; padding: 0px; line-height: normal; text-rendering: optimizelegibility; color: rgb(34, 34, 34);"><xspan open="" sans",="" sans-serif;"="" style="box-sizing: border-box;"><font size="3" style="" face="Open Sans"></font><br><br></xspan></p></p>
+</div>
+<div class="medium-3 large-3 columns hide-for-small-only">
+
+<div class="row panelmenuleft hide-for-small-only" style="margin-top:0rem;">
+<div class="medium-12 columns">
+<ul class="side-nav"><li class="current"><a href="side.asp?ID=29822" target="_top"><b>Træningstider</b></a></li><li ><a href="side.asp?ID=86458" target="_top">Indslusningsholdet (børn 7 år og opefter)</a></li><li ><a href="side.asp?ID=29823" target="_top">Minikarateholdet (børn 4-6 år)</a></li><li ><a href="side.asp?ID=37634" target="_top">Nybegynder</a></li><li ><a href="side.asp?ID=29824" target="_top">Let øvet</a></li><li ><a href="side.asp?ID=29825" target="_top">Børn Grp. 1</a></li><li ><a href="side.asp?ID=29826" target="_top">Børn Grp. 2</a></li><li  class="subCurrent"><a href="side.asp?ID=87742" target="_top"><B>Karate for alle</B></a></li><li ><a href="side.asp?ID=29827" target="_top">Ambitionsholdet Voksen</a></li><li ><a href="side.asp?ID=29828" target="_top">Konkurrenceholdet</a></li><li ><a href="side.asp?ID=29829" target="_top">Motionsholdet</a></li><li ><a href="side.asp?ID=37635" target="_top">Kamp og teknik</a></li><li ><a href="http://www.ishojkarateklub.dk/side.asp?ID=40108" target="_top">Aflyste træninger</a></li></ul>
+</div>
+</div><br>
+<div class="row"><div class="panel question small-12 columns"><div style="padding:0.2rem;padding-top:0px;padding-bottom:0px;"><a href="https://budoland.dk/ishoej-karate-klub-435/" target="_top" style="text-decoration:none;"><h3><b>Udstyr - Budoland</b></h3></a><a href="https://budoland.dk/ishoej-karate-klub-435/" target="_top" style="text-decoration:none;"><img src="/xdoc/307/4362/307_budoland_hvidt_uden_ramme_skygge400px.png" border="0" width="100%"></a><a href="https://budoland.dk/ishoej-karate-klub-435/" target="_top" style="text-decoration:none;"><p><br>Køb dit udstyr her. Har du brug for rådgivning, så ring på tlf.: 20 20 03 69</p></a></div></div></div><br><div class="row"><div class="panel question small-12 columns"><div style="padding:0.2rem;padding-top:0px;padding-bottom:0px;"><a href="https://www.ishojkarateklub.dk/side.asp?ID=66582" target="_top" style="text-decoration:none;"><h3><b>Webshop</b></h3></a><a href="https://www.ishojkarateklub.dk/side.asp?ID=66582" target="_top" style="text-decoration:none;"><img src="/xdoc/307/3566/307_webshop_logo.png" border="0" width="100%"></a><a href="https://www.ishojkarateklub.dk/side.asp?ID=66582" target="_top" style="text-decoration:none;"><p><div style="text-align: center;">Køb klubdragt og andet udstyr<br><b>LÆS MERE HER</b></div></p></a></div></div></div><br><div class="row"><div class="panel question small-12 columns"><div style="padding:0.2rem;padding-top:0px;padding-bottom:0px;"><a href="/side.asp?ID=40108" target="_top" style="text-decoration:none;"><h3><b>Aflyste træninger</b></h3></a><a href="/side.asp?ID=40108" target="_top" style="text-decoration:none;"><img src="/xdoc/307/3566/307_aflyst.png" border="0" width="100%"></a><a href="/side.asp?ID=40108" target="_top" style="text-decoration:none;"><p>Direkte link til oversigt over aflyste træninger -&nbsp;<b>Klik her</b></p></a></div></div></div><br>
+</div>
+</div>
+	<!-- outerbottom -->
+	<!--BUND-->
+</div>
+</div>
+<style type="text/css" rel="stylesheet">
+#fi-footericons {color: #efefef;font-size:1.0rem;text-decoration:none;margin-right:5px;}
+#fi-footericons hover {color: #c8c8c8;font-size:1.0rem;text-decoration:none;}
+a:hover #fi-footericons {color: #c8c8c8;font-size:1.0rem;text-decoration:none;}
+a #fi-footericons {color: #efefef;font-size:1.0rem;text-decoration:none;}</style>
+<section class="featuredbottom" style="margin-top:0px;padding-bottom:0px;margin-bottom:0px;">
+<div class="row"><div class="footer">
+	<div class="large-12 columns" style="padding:10px;">
+		<div class="hide-for-small-only">
+			<div class="row" style="margin-top:0.6rem;padding-top:0.6rem;padding-bottom:1rem;margin-bottom:0px;">
+				<div class="medium-5 columns">
+					<div style="padding:0.5rem;">
+						<div id="adrBundHeader">ISHØJ KARATE KLUB</div>
+						<div id="adrBund">
+							<p>Ishøj Idræts- og Fritidscenter<br>Medlem af Dansk Karate Forbund og DIF<br></p>
+<p>
+<a href="/default.asp"><img src="/xdoc/307/bundlogo.png"  style="z-index:999;" /></a>
+</p><p><img src=/xdoc/307/3557/307_boblberg.jpg border="0"><br>Boblberg<br><br></p>
+						</div>
+					</div>
+				</div>
+				<div class="medium-3 columns left">
+					<div style="padding:0.5rem;">
+						<div id="adrBundHeader">Genveje</div>
+						<div id="adrBund">
+							<ul xxID="arrowlistmenu">
+							<a href="/default.asp" target="_top"><i class="fi-page" ID="fi-footericons"></i>Forsiden</a><br><a href="/side.asp?ID=29746" target="_top"><i class="fi-page" ID="fi-footericons"></i>Klubben</a><br><a href="/side.asp?ID=29745" target="_top"><i class="fi-page" ID="fi-footericons"></i>Kalender</a><br><a href="/side.asp?ID=29744" target="_top"><i class="fi-page" ID="fi-footericons"></i>Konkurrencekarate</a><br><a href="/side.asp?ID=29743" target="_top"><i class="fi-page" ID="fi-footericons"></i>Motionskarate</a><br><a href="/side.asp?ID=29742" target="_top"><i class="fi-page" ID="fi-footericons"></i>Minikarate</a><br><a href="/side.asp?ID=29822" target="_top"><i class="fi-page" ID="fi-footericons"></i>Træningstider</a><br><a href="https://budoland.dk/ishoej-karate-klub-435/" target="_blank"><i class="fi-page" ID="fi-footericons"></i>Udstyr</a><br><a href="/side.asp?ID=29741" target="_top"><i class="fi-page" ID="fi-footericons"></i>Bliv medlem</a><br><a href="https://www.intra-kom.dk/klubnet/default.asp?foreningID=141" target="_blank"><i class="fi-page" ID="fi-footericons"></i>Intra / Klubnet</a><br>
+							</ul>
+						</div>
+					</div>
+				</div>
+				<div class="medium-4 columns left">
+					<div style="padding:0.5rem;">
+						<div id="adrBundHeader">Kontakt</div>
+						<div id="adrBund">
+							<p>ISHØJ KARATE KLUB<br>Vejledalen 17<br>2635 Ishøj<br></p><p>E-mail: <a href="mailto:peter@ishojkarateklub.dk">peter@ishojkarateklub.dk</a></p>
+							<p>CVR 29 90 00 27<p><p>Danske Bank<br>Regnr: 1551<br>Kontonr: 11317197</p><p>
+							<a href="https://www.facebook.com/groups/165436663493111/?fref=ts" target="_blank"><img src="http://www.ishojkarateklub.dk/xdoc/307/facebook_bottom.png" border="0"></a></p>
+											</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="show-for-small-only" style="padding:0px;margin:0px;">
+			<div class="row" style="margin-top:0.5rem;padding-top:0.5rem;padding-bottom:1rem;margin-bottom:0px;background:#000000;">
+				<div class="small-12 columns">
+					<div style="padding:0.5rem;">
+						<div id="adrBundHeaderSmall">Genveje</div>
+				<div id="adrBundSmall">
+					<ul ID="arrowlistmenu">
+					<a href="/default.asp" target="_top"><i class="fi-page" ID="fi-footericons"></i>Forsiden</a><br><a href="/side.asp?ID=29746" target="_top"><i class="fi-page" ID="fi-footericons"></i>Klubben</a><br><a href="/side.asp?ID=29745" target="_top"><i class="fi-page" ID="fi-footericons"></i>Kalender</a><br><a href="/side.asp?ID=29744" target="_top"><i class="fi-page" ID="fi-footericons"></i>Konkurrencekarate</a><br><a href="/side.asp?ID=29743" target="_top"><i class="fi-page" ID="fi-footericons"></i>Motionskarate</a><br><a href="/side.asp?ID=29742" target="_top"><i class="fi-page" ID="fi-footericons"></i>Minikarate</a><br><a href="/side.asp?ID=29822" target="_top"><i class="fi-page" ID="fi-footericons"></i>Træningstider</a><br><a href="https://budoland.dk/ishoej-karate-klub-435/" target="_blank"><i class="fi-page" ID="fi-footericons"></i>Udstyr</a><br><a href="/side.asp?ID=29741" target="_top"><i class="fi-page" ID="fi-footericons"></i>Bliv medlem</a><br><a href="https://www.intra-kom.dk/klubnet/default.asp?foreningID=141" target="_blank"><i class="fi-page" ID="fi-footericons"></i>Intra / Klubnet</a><br>
+					</ul>
+				</div>
+					</div>
+					<hr style="color:#cdcdcd;border:1px #cdcdcd solid;">
+					<div style="padding:0.5rem;">
+						<div id="adrBundHeader">Kontakt</div>
+						<div id="adrBundSmall">
+							<p>ISHØJ KARATE KLUB<br>Vejledalen 17<br>2635 Ishøj<br></p><p>E-mail: <a href="mailto:peter@ishojkarateklub.dk">peter@ishojkarateklub.dk</a></p>
+							<p>CVR 29 90 00 27<p><p>Danske Bank<br>Regnr: 1551<br>Kontonr: 11317197</p>
+						</div>
+					</div>
+					<hr style="color:#cdcdcd;border:1px #cdcdcd solid;">
+					<div style="padding:0.5rem;">
+						<div id="adrBundSmall">
+							<p>Ishøj Idræts- og Fritidscenter<br>Medlem af Dansk Karate Forbund og DIF<br></p>
+<p><a href="https://www.facebook.com/groups/165436663493111/?fref=ts" target="_blank"><img src="http://www.ishojkarateklub.dk/xdoc/307/facebook_bottom.png" border="0"></a></p>
+<p>
+<a href="/default.asp"><img src="/xdoc/307/bundlogo.png"  style="z-index:999;" /></a>
+</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div></div>
+</section>
+
+</div>
+<nav id="c-menu--slide-right" class="c-menu c-menu--slide-right hide-for-small-only">
+  <button class="c-menu__close hide-for-small-only">LUK MENU &rarr;</button>
+	<ul class="c-menu__items hide-for-small-only">
+<li class="c-menu__item"><a href="/side.asp?ID=29746"  target="_top" class="c-menu__link">Klubben</a></li>
+<li class="c-menu__item"><a href="/side.asp?ID=29741"  target="_top" class="c-menu__link">Bliv medlem</a></li>
+<li class="c-menu__item"><a href="/side.asp?ID=76411"  target="_top" class="c-menu__link">Velkommen til Ishøj Karate Klub</a></li>
+<li class="c-menu__item"><a href="/side.asp?ID=29740"  target="_top" class="c-menu__link">Ny i klubben</a></li>
+<li class="c-menu__item"><a href="/side.asp?ID=39839"  target="_top" class="c-menu__link">Intra / Klubnet / Betaling</a></li>
+<li class="c-menu__item"><a href="/side.asp?ID=29822"  target="_top" class="c-menu__link">Træningstider</a></li>
+<li class="c-menu__item"><a href="/side.asp?ID=40108"  target="_top" class="c-menu__link">Aflyste træningstider</a></li>
+<li class="c-menu__item"><a href="http://www.ishojkarateklub.dk/news.asp"  target="_top" class="c-menu__link">Nyheder & nyhedsarkiv</a></li>
+<li class="c-menu__item"><a href="http://www.ishojkarateklub.dk/calendar.asp"  target="_top" class="c-menu__link">Kalender</a></li>
+<li class="c-menu__item"><a href="/side.asp?ID=29742"  target="_top" class="c-menu__link">MiniKarate</a></li>
+<li class="c-menu__item"><a href="/side.asp?ID=29743"  target="_top" class="c-menu__link">Motionskarate</a></li>
+<li class="c-menu__item"><a href="/side.asp?ID=29744"  target="_top" class="c-menu__link">Konkurrencekarate</a></li>
+<li class="c-menu__item"><a href="/side.asp?ID=29925"  target="_top" class="c-menu__link">Links</a></li>
+<li class="c-menu__item"><a href="/side.asp?ID=66364"  target="_top" class="c-menu__link">GDPR</a></li>
+</ul>
+
+</nav>
+<div id="c-mask" class="c-mask hide-for-small-only"></div>
+
+
+
+<script src="/js/foundation/foundation.js"></script>
+<script src="/js/foundation/foundation.orbit.js"></script>
+<script src="/js/foundation/foundation.topbar.js"></script>
+<script src="/js/foundation/foundation.accordion.js"></script>
+<script src="/js/foundation/foundation.dropdown.js"></script>
+<script src="/js/foundation/foundation.offcanvas.js"></script>
+<script src="/js/foundation/foundation.tab.js"></script>
+<script src="/js/foundation/foundation.tooltip.js"></script>
+<script src="/js/foundation/foundation.abide.js"></script>
+<script src="/js/foundation/foundation.alert.js"></script>
+<script src="/js/foundation/foundation.equalizer.js"></script>
+<script src="/js/foundation/foundation.reveal.js"></script>
+<script src="/js/foundation/foundation.interchange.js"></script>
+<script src="/js/foundation/foundation.slider.js"></script>
+<script src="/js/foundation/foundation.magellan.js"></script>
+<script src="/js/foundation/foundation.clearing.js"></script>
+<script type="text/javascript" src="/js/pwgslider/pgwslider.js"></script>
+<script src="/js/bxresponsive/jquery.bxslider.js"></script>
+
+
+        <script type="text/javascript">
+        $(document).ready(function(){
+		$('#aniimated-thumbnials').lightGallery({
+		thumbnail:true,
+		animateThumb: true,
+		showThumbByDefault: false
+        });
+        });
+        </script>
+        <script src="https://cdn.jsdelivr.net/picturefill/2.3.1/picturefill.min.js"></script>
+        <script src="/js/lightgal/lightgallery.js"></script>
+        <script src="/js/lightgal/lg-fullscreen.js"></script>
+        <script src="/js/lightgal/lg-thumbnail.js"></script>
+        <script src="/js/lightgal/lg-video.js"></script>
+        <script src="/js/lightgal/lg-autoplay.js"></script>
+        <script src="/js/lightgal/lg-zoom.js"></script>
+        <script src="/js/lightgal/lg-hash.js"></script>
+        <script src="/js/lightgal/lg-pager.js"></script>
+        <script src="/js/lightgal/jquery.mousewheel.min.js"></script>
+
+<script src="ticker.js"></script>
+<script type="text/javascript">
+$(window).load(function() {
+    $("#flexiselDemo2").flexisel({
+        visibleItems: 3,
+        itemsToScroll: 1,
+        infinite: true,
+        navigationTargetSelector: null,
+        autoPlay: {
+            enable: true,
+        animationSpeed: 500,
+            interval: 1500,
+            pauseOnHover: true
+        },
+        responsiveBreakpoints: { 
+            portrait: { 
+                changePoint:480,
+                visibleItems: 1,
+                itemsToScroll: 1
+            }, 
+            landscape: { 
+                changePoint:640,
+                visibleItems: 3,
+                itemsToScroll: 1
+            },
+            tablet: { 
+                changePoint:768,
+                visibleItems: 4,
+                itemsToScroll: 1
+            }
+        }
+    });
+});
+</script>
+
+
+<script type="text/javascript">
+$(document).ready(function(){
+
+	$('.pgwSlider').pgwSlider();
+
+});
+</script>
+<script type="text/javascript">
+(function() {
+
+    var quotes = $(".quotes");
+    var quoteIndex = -1;
+    
+    function showNextQuote() {
+        ++quoteIndex;
+        quotes.eq(quoteIndex % quotes.length)
+            .fadeIn(1000)
+            .delay(10500)
+            .fadeOut(1000, showNextQuote);
+    }
+    
+    showNextQuote();
+    
+})();
+</script>
+
+		<script src="/js/masonry/masonry.pkgd.js"></script>
+		<script>
+$(document).ready( function() {
+  $('.grid').masonry({
+    itemSelector: '.grid-item',
+    columnWidth: '.grid-sizer',
+    percentPosition: true
+  });
+
+$(document).ready(function() {
+  $(window).load(function() {
+    boxes = $('.cat-product');
+    maxHeight = Math.max.apply(
+    Math, boxes.map(function() {
+      return $(this).height();
+    }).get());
+    boxes.height(maxHeight);
+  });
+});
+  
+});
+</script>
+
+		<script src="/js/mobilmenu/js/jquery.dlmenu.js"></script>
+		<script>
+			$(function() {
+				$( '#dl-menu' ).dlmenu();
+			});
+		</script>
+
+<script type="text/javascript" src="/js/slickslider/slick.min.js"></script>
+<script>
+$(document).ready(function(){
+  $('.slickslide').slick({
+	variableWidth: false,
+	adaptiveHeight: false,
+	autoplay: true,
+	autoplaySpeed: 3000,
+	dots: false,
+	infinite: true,
+	arrows: true,
+	focusOnSelect: true,
+	pauseOnHover: true,
+	speed: 300,
+        slidesToShow: 6,
+        slidesToScroll: 6,
+	swipe: true,
+	swipeToSlide: true,
+	touchMove: true,
+  responsive: [
+    {
+      breakpoint: 1024,
+      settings: {
+        slidesToShow: 6,
+        slidesToScroll: 6,
+        infinite: true,
+        dots: true
+      }
+    },
+    {
+      breakpoint: 600,
+      settings: {
+        slidesToShow: 3,
+        slidesToScroll: 3
+      }
+    },
+    {
+      breakpoint: 480,
+      settings: {
+        slidesToShow: 2,
+        slidesToScroll: 2
+      }
+    }
+    // You can unslick at a given breakpoint now by adding:
+    // settings: "unslick"
+    // instead of a settings object
+  ]
+});
+  $('.slickslide1').slick({
+	variableWidth: true,
+	adaptiveHeight: false,
+	autoplay: true,
+	autoplaySpeed: 1800,
+	dots: false,
+	infinite: true,
+	arrows: true,
+	focusOnSelect: true,
+	pauseOnHover: true,
+	speed: 3000,
+        slidesToShow: 4,
+        slidesToScroll: 2,
+	swipe: true,
+	swipeToSlide: true,
+	touchMove: true,
+  responsive: [
+    {
+      breakpoint: 1024,
+      settings: {
+        slidesToShow: 5,
+        slidesToScroll: 1,
+        infinite: true,
+        dots: true
+      }
+    },
+    {
+      breakpoint: 600,
+      settings: {
+        slidesToShow: 4,
+        slidesToScroll: 1
+      }
+    },
+    {
+      breakpoint: 480,
+      settings: {
+        slidesToShow: 1,
+        slidesToScroll: 1
+      }
+    }
+  ]
+});
+});
+</script>
+
+
+<script src="/js/menuslide/menu.js"></script>
+<script>
+  var slideRight = new Menu({
+    wrapper: '#o-wrapper',
+    type: 'slide-right',
+    menuOpenerClass: '.c-button',
+    maskId: '#c-mask'
+  });
+
+  var slideRightBtn = document.querySelector('#c-button--slide-right');
+  
+  slideRightBtn.addEventListener('click', function(e) {
+    e.preventDefault;
+    slideRight.open();
+  });
+</script>
+<script type="text/javascript">
+      $(document).foundation();
+
+var menu = $('.left-off-canvas-menu');
+	$(document).on('resize', function() {
+	  menu.height($(this).height());  
+	});
+	$(document).trigger('resize');
+equalizer : {
+// Specify if Equalizer should make elements equal height once they become stacked.
+equalize_on_stack: true
+}
+
+document.addEventListener('touchstart', function(e) {
+    // Do sth.
+}, true);
+
+</script>
+  <script defer src="/js/flexislider/jquery.flexslider.js"></script>
+
+  <script type="text/javascript">
+$(window).load(function() {
+  // The slider being synced must be initialized first
+  $('#carousel').flexslider({
+    animation: "slide",
+    controlNav: false,
+    animationLoop: true,
+    slideshow: true,
+    itemWidth: 100,
+    itemMargin: 5,
+    asNavFor: '#slider'
+  });
+ 
+  $('#slider').flexslider({
+    animation: "slide",
+    controlNav: false,
+    animationLoop: true,
+    slideshow: true,
+    sync: "#carousel"
+  });
+});
+  </script>
+
+
+<script src="js/datepicker/foundation-datepicker.js"></script>
+<script src="js/datepicker/foundation-datepicker-dk.js"></script>
+<script>
+$(function(){
+	$('#dtpick').fdatepicker({
+		initialDate: '01-12-2026',
+		format: 'dd-mm-yyyy',
+		disableDblClickSelection: true,
+		leftArrow:'<<',
+		rightArrow:'>>',
+		closeIcon:'X',
+		closeButton: true
+	});
+});
+</script>
+<script src="/js/datetime/jquery.datetimepicker.js"></script>
+<script>
+jQuery('#datetimepicker').datetimepicker({
+ dayOfWeekStart : 1,
+ lang:'da',
+ timepicker: false,
+ weeks: true,
+ theme: 'default',
+ rangeSelect: true,
+ selectWeek:true,
+ closeOnDateSelect:true,
+ minDate: '-1970/01/07',
+ format:'d-m-Y'
+});
+jQuery('#datetimepicker2').datetimepicker({
+ dayOfWeekStart : 1,
+ lang:'da',
+ timepicker: false,
+ weeks: true,
+ theme: 'default',
+ rangeSelect: true,
+ selectWeek:true,
+ closeOnDateSelect:true,
+ minDate: '-1970/01/07',
+ format:'d-m-Y'
+});
+</script>	<script>
+		CKEDITOR.replace( 'editor' );
+	</script>
+
+<script src="/cookies/cookiesamtykke.js"></script><!-- No Stat -->
+</body>
+</html>
+
+
+<!--  -->
+<!--  //  //  //  -->

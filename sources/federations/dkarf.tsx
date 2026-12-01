@@ -36,6 +36,28 @@ export const dkarfSources = [
     type: "club",
     federation: ["dkarf"],
     classesUrl: "https://www.ishojkarateklub.dk/side.asp?ID=29822",
+    // Each team has a page of its own, linked from the list: "Børn Grp. 1 >"
+    loadClasses: ({ now }: { now: Date }) =>
+      fetch$("https://www.ishojkarateklub.dk/side.asp?ID=29822").then(($) => {
+        const teams = new Map(
+          $("a")
+            .toArray()
+            .map((a) => [$(a).attr("href"), $(a).text().trim()] as const)
+            .filter(
+              (link): link is [string, string] =>
+                !!link[0] && link[1].endsWith(">") && !/aflyst/i.test(link[1]),
+            ),
+        );
+        return Promise.all(
+          [...teams].map(([href, team]) =>
+            fetchClasses(
+              new URL(href, "https://www.ishojkarateklub.dk/"),
+              now,
+              { className: team.replace(/\s*>$/, "") },
+            ),
+          ),
+        ).then((classes) => classes.flat());
+      }),
     calendarUrl: "https://www.ishojkarateklub.dk/calendar.asp", // klubnet
   },
   {

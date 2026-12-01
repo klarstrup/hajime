@@ -6796,6 +6796,59 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle ishojkarateklub.dk-29825 HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("ishojkarateklub.dk-29825.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { className: "Børn Grp. 1" },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Børn Grp. 1",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Børn Grp. 1",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+    ]);
+  });
+  it("should handle ishojkarateklub.dk-87742 HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("ishojkarateklub.dk-87742.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+      { className: "Karate for alle" },
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Karate for alle",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T15:15:00.000Z"),
+        nextEnd: new Date("2026-12-02T16:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),
