@@ -622,7 +622,13 @@ function readLine(entry: string, now: Date) {
 
   return {
     team,
-    weekdays: getRRuleWeekdaysByFullDanishName(line) ?? undefined,
+    // …but not a note's without a time: "Stævnetræning (fredag & søndag)"
+    weekdays:
+      getRRuleWeekdaysByFullDanishName(
+        line.replace(/\([^()]*\)/g, (note) =>
+          timeRangeRE.test(note) ? note : "",
+        ),
+      ) ?? undefined,
     timeRange: time?.timeRange,
     instructors,
     heading,

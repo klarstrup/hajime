@@ -12,6 +12,7 @@ import {
   fetchMentoclub,
 } from "../../sources/sourceUtils";
 import {
+  getAgeAndRankFromClassName,
   getRankRangeFromBeltColors,
   jkaRanks,
   jksRanks,
@@ -463,6 +464,24 @@ export const dkarfSources = [
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://www.shotokan.dk", loadParams),
     classesUrl: "https://www.shotokan.dk/hold/traeningstider",
+    // "Stævnetræning / Gradueringstræning-selvtræning (fredag & søndag)" is
+    // two classes: Stævnetræning on the other days
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.shotokan.dk/hold/traeningstider", now).then(
+        (classes) =>
+          classes.map((c) => {
+            const [, first, second] =
+              /^(.+?) \/ (.+?) \(fredag & søndag\)$/.exec(c.className) ?? [];
+            if (!first) return c;
+            const className = ["FR", "SU"].includes(c.weekday) ? second : first;
+            return {
+              ...c,
+              className,
+              ...getAgeAndRankFromClassName(className),
+              type: null,
+            };
+          }),
+      ),
   },
   {
     sourceId: "vordingborg-karateklub",
