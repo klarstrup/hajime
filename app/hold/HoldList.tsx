@@ -4,7 +4,14 @@ import type { ComponentProps } from "react";
 import { eventsSources } from "../../sources/sources";
 import { SourcesList } from "../../sources/SourcesList";
 import { getClasses, ignoredFederations } from "../../sources/sourceUtils";
-import { ranksByFederation } from "../../utils";
+import { danishWeekDayRE, ranksByFederation } from "../../utils";
+
+// Weekdays ending a class's name repeat the day it's listed under: "Kamphold
+// torsdag", "Børnehold – mandag og onsdag"
+const trailingWeekdaysRE = new RegExp(
+  `(?:[\\s,/&–-]|\\bog\\b|${danishWeekDayRE.source})*${danishWeekDayRE.source}$`,
+  "i",
+);
 
 const getRanksFromRankRange = (
   ranks: (typeof ranksByFederation)[keyof typeof ranksByFederation],
@@ -238,9 +245,15 @@ export default async function HoldList({
                             .map((c) => {
                               let className = c.className
                                 .replace("(alle aldre)", "")
+                                .replace("(alle grader)", "")
+                                .replace("(alle niveauer)", "")
                                 .replace(/[-–,] alle grader/, "")
+                                .replace(/[-–,] Åben for alle/, "")
                                 .replace(/^Karate, /, "")
                                 .replace(/^Kyokushin Karate /, "");
+                              className =
+                                className.replace(trailingWeekdaysRE, "") ||
+                                className;
 
                               className =
                                 className[0].toUpperCase() + className.slice(1);
@@ -325,7 +338,7 @@ export default async function HoldList({
                                       rel="noopener noreferrer"
                                       className=" text-red-500 leading-none hover:underline font-bold text-xl"
                                     >
-                                      {className}
+                                      {className || "Træning"}
                                     </a>{" "}
                                     {"instructors" in c &&
                                       Array.isArray(c.instructors) &&
