@@ -1,3 +1,4 @@
+import { TZDate } from "@date-fns/tz";
 import * as cheerio from "cheerio";
 import { readFileSync } from "fs";
 import { RRule } from "rrule";
@@ -5,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   dwkRanks,
   getAgeAndRankFromClassName,
+  getNextStartAndEnd,
   getRankRangeFromBeltColors,
   getRRuleWeekdaysByFullDanishName,
   jkaRanks,
@@ -12280,7 +12282,31 @@ describe("getAgeAndRankFromClassName", () => {
   }
 });
 
-const timeToParts = (d: Date) => [d.getHours(), d.getMinutes(), d.getSeconds()];
+describe("getNextStartAndEnd", () => {
+  it("keeps a class's Danish time across the end of summer time", () => {
+    // Friday in summer time; the class is on Mondays at 17:00, after the
+    // clocks go back on Sunday 25 October
+    const now = new Date("2026-10-23T10:00:00.000Z");
+    const timeRange = safeParseTimeRange("17:00-18:30", now)!;
+    expect(getNextStartAndEnd(timeRange, RRule.MO, now)).toEqual({
+      nextStart: new Date("2026-10-26T16:00:00.000Z"),
+      nextEnd: new Date("2026-10-26T17:30:00.000Z"),
+    });
+  });
+  it("is the next week's class once today's has started", () => {
+    const now = new Date("2026-12-07T16:30:00.000Z");
+    const timeRange = safeParseTimeRange("17:00-18:30", now)!;
+    expect(getNextStartAndEnd(timeRange, RRule.MO, now).nextStart).toEqual(
+      new Date("2026-12-14T16:00:00.000Z"),
+    );
+  });
+});
+
+// The time of day in Danish time, as clubs give it
+const timeToParts = (date: Date) => {
+  const d = new TZDate(date, "Europe/Copenhagen");
+  return [d.getHours(), d.getMinutes(), d.getSeconds()];
+};
 describe("safeParseTimeRange should parse correctly", () => {
   const now = new Date();
   const cases = {

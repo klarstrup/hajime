@@ -1,10 +1,14 @@
-import { getWeek } from "date-fns";
+import { tz } from "@date-fns/tz";
+import { getDay, getWeek } from "date-fns";
 import Link from "next/link";
 import type { ComponentProps } from "react";
 import { eventsSources } from "../../sources/sources";
 import { SourcesList } from "../../sources/SourcesList";
 import { getClasses, ignoredFederations } from "../../sources/sourceUtils";
 import { danishWeekDayRE, ranksByFederation } from "../../utils";
+
+// Classes are at Danish times, whatever the server's time zone
+const copenhagen = tz("Europe/Copenhagen");
 
 // Weekdays ending a class's name repeat the day it's listed under: "Kamphold
 // torsdag", "Børnehold – mandag og onsdag"
@@ -65,8 +69,8 @@ export default async function HoldList({
 
   const classesByWeekAndWeekday = nextWeekOfClasses.reduce(
     (acc, classItem) => {
-      const weekNo = getWeek(classItem.nextStart);
-      const weekDay = classItem.nextStart.getDay();
+      const weekNo = getWeek(classItem.nextStart, { in: copenhagen });
+      const weekDay = getDay(classItem.nextStart, { in: copenhagen });
       if (!acc[weekNo]) acc[weekNo] = {};
       if (!acc[weekNo][weekDay]) acc[weekNo][weekDay] = [];
       acc[weekNo][weekDay].push(classItem);
@@ -295,6 +299,7 @@ export default async function HoldList({
                                         <span className="whitespace-nowrap font-semibold">
                                           {new Intl.DateTimeFormat("da-DK", {
                                             timeStyle: "short",
+                                            timeZone: "Europe/Copenhagen",
                                           }).formatRange(
                                             c.nextStart,
                                             c.nextEnd,

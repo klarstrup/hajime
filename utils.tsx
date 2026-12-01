@@ -1689,31 +1689,34 @@ export const safeParseTimeRange = (text: string, now: Date) => {
   const [startHour, startMinute = "0", endHour, endMinute = "0"] = match
     .slice(1)
     .map((part) => part?.replace(/^[:.]/, ""));
+  // Clubs give their times in Danish time, whatever the server's time zone
   const at = (hour: string, minute: string) => {
-    const date = new Date(now);
+    const date = new TZDate(now, "Europe/Copenhagen");
     date.setHours(Number(hour), Number(minute), 0, 0);
-    return date;
+    return new Date(+date);
   };
   return { start: at(startHour, startMinute), end: at(endHour, endMinute) };
 };
 
+// The next time a class starts after now, at its time of day in Danish time,
+// also across a change to or from summer time
 export function getNextStartAndEnd(
   timeRange: { start: Date; end: Date },
   weekday: Weekday,
   now: Date,
 ) {
-  const nextStart = new RRule({
-    byweekday: weekday,
-    freq: RRule.WEEKLY,
-    dtstart: timeRange.start,
-  }).after(now);
-
-  if (!nextStart) throw new Error("Could not determine next start date");
-
+  const start = new TZDate(timeRange.start, "Europe/Copenhagen");
+  const next = new TZDate(now, "Europe/Copenhagen");
+  next.setHours(start.getHours(), start.getMinutes(), 0, 0);
+  // RRule's weekdays start on Monday (0), Date's on Sunday (0)
+  while (next.getDay() !== (weekday.weekday + 1) % 7 || next <= now) {
+    next.setDate(next.getDate() + 1);
+  }
   const duration = timeRange.end.getTime() - timeRange.start.getTime();
-  const nextEnd = new Date(nextStart.getTime() + duration);
-
-  return { nextStart, nextEnd };
+  return {
+    nextStart: new Date(+next),
+    nextEnd: new Date(+next + duration),
+  };
 }
 
 export const dkuRanks = [

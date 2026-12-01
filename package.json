@@ -6,12 +6,12 @@
   "scripts": {
     "dev": "bunx npm-run-all --parallel dev:next dev:test",
     "dev:next": "next dev",
-    "dev:test": "vitest --silent=passed-only --clearScreen=false --exclude '.next/*'",
+    "dev:test": "TZ=UTC vitest --silent=passed-only --clearScreen=false --exclude '.next/*'",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
     "ts": "bun check",
-    "test": "vitest --run",
+    "test": "TZ=UTC vitest --run",
     "ci": "bun run build && bunx npm-run-all --parallel ts lint test"
   },
   "dependencies": {
