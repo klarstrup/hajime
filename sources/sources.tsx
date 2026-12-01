@@ -451,6 +451,8 @@ export const eventsSources = (
       websiteUrl: "https://www.shinken.dk/",
       calendarUrl: "https://www.shinken.dk/kalender/",
       classesUrl: "https://www.shinken.dk/shinken/traeningstider/",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://www.shinken.dk/shinken/traeningstider/", now),
     },
     {
       sourceId: "copenhagen-budo-academy",
