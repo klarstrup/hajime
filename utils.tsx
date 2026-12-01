@@ -437,9 +437,11 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
     /\s(?:på|i|ved|hos|til|med)$/i.test(line.replace(/\s*\([^)]*$/, "")),
   // An address: "Lindehøjskolen, Borgerdiget 105, 2730 Herlev"
   (rest) => /\b\d{4}\s+\p{Lu}\p{Ll}/u.test(rest),
-  // Contact details: "john.lindevang@live.dk", "Kontakt chefinstruktør
-  // K.Hansen:"
-  (rest) => /\S@\S|^kontakt\b/i.test(rest),
+  // Contact details: "john.lindevang@live.dk"
+  (rest) => /\S@\S/.test(rest),
+  // Notes on joining: "Efter aftale med instruktør", "Kampudstyr
+  // obligatorisk (tandbeskytter og kamphandsker)"
+  (rest) => /^(?:efter aftale|\p{L}+ obligatorisk)\b/iu.test(rest),
 ];
 
 // The line's time: its first time range that isn't an age range ("4 – 10
@@ -2110,8 +2112,8 @@ export function getRankRangeFromBeltColors(
     );
   }
   if (!indices.length) return null;
-  // "Fra gult bælte og opefter": and every grade above
-  const andUp = /\bog\s+op(?:efter)?\b/i.test(className);
+  // "Fra gult bælte og opefter", "KATA (grøn+)": and every grade above
+  const andUp = /\bog\s+op(?:efter)?\b|\p{L}\+/iu.test(className);
   return {
     min: Math.min(...indices),
     max: andUp

@@ -7173,6 +7173,117 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle 2100-shotokan.dk HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("2100-shotokan.dk.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Børnehold (8-9 år)",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T15:45:00.000Z"),
+        nextEnd: new Date("2026-12-01T16:30:00.000Z"),
+        ageRange: { min: 8, max: 9 },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Mini-karate (6 - 7 år) - Træning foregår i NY SAL",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T16:45:00.000Z"),
+        ageRange: { min: 6, max: 7 },
+        type: null,
+        rankRange: { min: null, max: null },
+      },
+      {
+        className: "Juniorhold (10-15 år)",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:50:00.000Z"),
+        nextEnd: new Date("2026-12-01T18:05:00.000Z"),
+        ageRange: { min: 10, max: 15 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksne (16 år+)",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T18:30:00.000Z"),
+        nextEnd: new Date("2026-12-01T20:00:00.000Z"),
+        ageRange: { min: 16, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "KATA (grøn+)",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kata",
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børnehold (8-9 år)",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T15:45:00.000Z"),
+        nextEnd: new Date("2026-12-03T16:30:00.000Z"),
+        ageRange: { min: 8, max: 9 },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Mini-karate (6 - 7 år) - Træning foregår i NY SAL",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T16:45:00.000Z"),
+        ageRange: { min: 6, max: 7 },
+        type: null,
+        rankRange: { min: null, max: null },
+      },
+      {
+        className: "Juniorhold (10-15 år)",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:50:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:05:00.000Z"),
+        ageRange: { min: 10, max: 15 },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksne (16 år+)",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T18:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T20:00:00.000Z"),
+        ageRange: { min: 16, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Voksne (16 år+)",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T11:00:00.000Z"),
+        ageRange: { min: 16, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Kumite (10 år+)",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T17:30:00.000Z"),
+        nextEnd: new Date("2026-12-07T19:00:00.000Z"),
+        ageRange: { min: 10, max: null },
+        type: "kamp",
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),

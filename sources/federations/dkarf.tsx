@@ -376,6 +376,18 @@ export const dkarfSources = [
     federation: ["dkarf", "skif"],
     calendarUrl: "https://www.2100-shotokan.dk/calendar",
     classesUrl: "https://www.2100-shotokan.dk/information/traeningstider",
+    // Classes can name belts: "KATA (grøn+)"
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses(
+        "https://www.2100-shotokan.dk/information/traeningstider",
+        now,
+      ).then((classes) =>
+        classes.map((c) => ({
+          ...c,
+          rankRange:
+            getRankRangeFromBeltColors(c.className, skifRanks) ?? c.rankRange,
+        })),
+      ),
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://www.2100-shotokan.dk", loadParams),
   },
