@@ -11,6 +11,18 @@ import {
 
 export const iogkfSources = [
   {
+    sourceId: "aarhus-karateklub",
+    name: "Aarhus Karateklub",
+    zip: "8000",
+    type: "club",
+    federation: ["iogkf"],
+    websiteUrl: "https://www.aarhus-karateklub.dk/",
+    // The times are on the practical info page, not the training page
+    classesUrl: "https://www.aarhus-karateklub.dk/praktisk/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.aarhus-karateklub.dk/praktisk/", now),
+  },
+  {
     sourceId: "risskov-karate-skole",
     name: "Risskov Karate Skole",
     zip: "8240",

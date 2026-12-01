@@ -9,6 +9,7 @@ import {
   getNextStartAndEnd,
   getRankRangeFromBeltColors,
   getRRuleWeekdaysByFullDanishName,
+  iogkfRanks,
   jkaRanks,
   ogkkRanks,
   parseClassesSchedulesTree,
@@ -142,6 +143,19 @@ describe("getRankRangeFromBeltColors with SKIF belts", () => {
     ["Brun/Sort-bælter Voksne/Børn", { min: -3, max: 0 }],
   ])("%s", (className, expected) => {
     expect(getRankRangeFromBeltColors(className, skifRanks)).toEqual(expected);
+  });
+});
+
+describe("getRankRangeFromBeltColors with IOGKF belts", () => {
+  // Each colour's ho kyu, with red tabs, is its own: yellow is 8. kyu to 6. ho
+  // kyu
+  it.each([
+    ["Gul", { min: -8, max: -6.5 }],
+    ["Hvidt bælte", { min: -10.5, max: -8.5 }],
+    ["Brun/Sort bælter", { min: -2, max: 0 }],
+    ["Fra grønt bælte og opefter", { min: -4, max: 0 }],
+  ])("%s", (className, expected) => {
+    expect(getRankRangeFromBeltColors(className, iogkfRanks)).toEqual(expected);
   });
 });
 
@@ -11308,6 +11322,108 @@ describe("parseClassesSchedulesTree", async () => {
         weekday: "SU",
         nextStart: new Date("2026-12-06T09:00:00.000Z"),
         nextEnd: new Date("2026-12-06T12:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
+  it("should handle aarhus-karateklub.dk HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("aarhus-karateklub.dk.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Børn 7–10 år, alle grader",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T16:30:00.000Z"),
+        ageRange: { min: 7, max: 10 },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Børn 11+ år, alle grader",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-01T17:15:00.000Z"),
+        ageRange: { min: 11, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Alle voksne samt børn fra 5. kyu og op",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T17:15:00.000Z"),
+        nextEnd: new Date("2026-12-01T18:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -15, max: null },
+      },
+      {
+        className: "Voksne 5. kyu og op",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T18:15:00.000Z"),
+        nextEnd: new Date("2026-12-01T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -5, max: null },
+      },
+      {
+        className: "Børn 7–16 år, 8. kyu og op",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:15:00.000Z"),
+        ageRange: { min: 7, max: 16 },
+        type: null,
+        rankRange: { min: -18, max: -11 },
+      },
+      {
+        className: "Alle voksne",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T17:15:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børn 5. kyu og op",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T17:15:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -15, max: -11 },
+      },
+      {
+        className: "Voksne 5. kyu og op",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T18:15:00.000Z"),
+        nextEnd: new Date("2026-12-03T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -5, max: null },
+      },
+      {
+        className: "Selvtræning",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T11:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Tematræning (efter skema)",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T11:00:00.000Z"),
         ageRange: { min: null, max: null },
         type: null,
         rankRange: { min: -10.5, max: null },

@@ -2210,6 +2210,169 @@ export const hdkiRanks = [
 // Jundokan Danmark's belts: https://karatekbh.dk/en/baeltegrader/ and, for
 // the ho (provisional) grades between them,
 // https://sites.google.com/view/jdkno/artikler/b%C3%A6ltegrader
+// IOGKF Danmark's belts, from its chart (Bælte Farver, 2020): a "ho kyu"
+// between each kyu, its belt with red tabs, and juniors' black belts until 18
+// (ka-kyu shodan 10-13 år, chu-kyu 14-15 år, jo-kyu 16-17 år)
+export const iogkfRanks = [
+  {
+    index: -10.5,
+    name: "white belt",
+    slug: "white-belt-kyu",
+    colors: ["#fff"],
+  },
+  {
+    index: -10,
+    name: "10. kyu",
+    slug: "10-kyu",
+    colors: ["#fff", "#d00", "#fff"],
+  },
+  {
+    index: -9.5,
+    name: "9. ho kyu",
+    slug: "9-ho-kyu",
+    colors: ["#fff", "#d00", "#fff"],
+    stripes: ["#d00", "#d00"],
+  },
+  {
+    index: -9,
+    name: "9. kyu",
+    slug: "9-kyu",
+    colors: ["#fff", "#ff0", "#fff"],
+  },
+  {
+    index: -8.5,
+    name: "8. ho kyu",
+    slug: "8-ho-kyu",
+    colors: ["#fff", "#ff0", "#fff"],
+    stripes: ["#d00", "#d00"],
+  },
+  {
+    index: -8,
+    name: "8. kyu",
+    slug: "8-kyu",
+    colors: ["#ff0"],
+  },
+  {
+    index: -7.5,
+    name: "7. ho kyu",
+    slug: "7-ho-kyu",
+    colors: ["#ff0"],
+    stripes: ["#d00", "#d00"],
+  },
+  {
+    index: -7,
+    name: "7. kyu",
+    slug: "7-kyu",
+    colors: ["#ff0", "#f60", "#ff0"],
+  },
+  {
+    index: -6.5,
+    name: "6. ho kyu",
+    slug: "6-ho-kyu",
+    colors: ["#ff0", "#f60", "#ff0"],
+    stripes: ["#d00", "#d00"],
+  },
+  {
+    index: -6,
+    name: "6. kyu",
+    slug: "6-kyu",
+    colors: ["#f60"],
+  },
+  {
+    index: -5.5,
+    name: "5. ho kyu",
+    slug: "5-ho-kyu",
+    colors: ["#f60"],
+    stripes: ["#d00", "#d00"],
+  },
+  {
+    index: -5,
+    name: "5. kyu",
+    slug: "5-kyu",
+    colors: ["#04a"],
+  },
+  {
+    index: -4.5,
+    name: "4. ho kyu",
+    slug: "4-ho-kyu",
+    colors: ["#04a"],
+    stripes: ["#d00", "#d00"],
+  },
+  {
+    index: -4,
+    name: "4. kyu",
+    slug: "4-kyu",
+    colors: ["#217821"],
+  },
+  {
+    index: -3.5,
+    name: "3. ho kyu",
+    slug: "3-ho-kyu",
+    colors: ["#217821"],
+    stripes: ["#d00", "#d00"],
+  },
+  {
+    index: -3,
+    name: "3. kyu",
+    slug: "3-kyu",
+    colors: ["purple"],
+  },
+  {
+    index: -2.5,
+    name: "2. ho kyu",
+    slug: "2-ho-kyu",
+    colors: ["purple"],
+    stripes: ["#d00", "#d00"],
+  },
+  {
+    index: -2,
+    name: "2. kyu",
+    slug: "2-kyu",
+    colors: ["#784421"],
+  },
+  {
+    index: -1.5,
+    name: "1. ho kyu",
+    slug: "1-ho-kyu",
+    colors: ["#784421"],
+    stripes: ["#d00", "#d00"],
+  },
+  {
+    index: -1,
+    name: "1. kyu",
+    slug: "1-kyu",
+    colors: ["#784421"],
+    stripes: ["#d00", "#d00", "#d00"],
+  },
+  /*
+  {
+    index: -0.75,
+    name: "ka-kyu shodan",
+    slug: "ka-kyu-shodan",
+    colors: ["#333", "#fff", "#333"],
+  },
+  {
+    index: -0.5,
+    name: "chu-kyu shodan",
+    slug: "chu-kyu-shodan",
+    colors: ["#333", "#d00", "#333"],
+  },
+  {
+    index: -0.25,
+    name: "jo-kyu shodan",
+    slug: "jo-kyu-shodan",
+    colors: ["#333"],
+    stripes: ["#d00"],
+  },
+  */
+  {
+    index: 0,
+    name: "dan",
+    slug: "dan",
+    colors: ["#333"],
+  },
+];
+
 export const ogkkRanks = [
   {
     index: -10,
@@ -2511,6 +2674,7 @@ export const ranksByFederation = {
   gkif: gkifRanks,
   hdki: hdkiRanks,
   ogkk: ogkkRanks,
+  iogkf: iogkfRanks,
   jks: jksRanks,
   dwk: dwkRanks,
   skif: skifRanks,
