@@ -324,6 +324,8 @@ export const dkarfSources = [
     type: "club",
     federation: ["dkarf", "ijka"],
     classesUrl: "https://karate-do-gentofte.dk/traeningstider",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://karate-do-gentofte.dk/traeningstider", now),
     calendarUrl: "https://karate-do-gentofte.dk/cms/Activity.aspx",
     loadEvents: (loadParams: LoadParams) =>
       fetchKlubModul("https://karate-do-gentofte.dk/cms/", loadParams),

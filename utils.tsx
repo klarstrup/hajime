@@ -586,9 +586,9 @@ function readLine(entry: string, now: Date) {
     // A note running on to the next line: "Kata træning (kom 15 min før til"
     .replace(/\s*\([^)]*$/, "")
     // The room: "Begynder (Dojo 2)", "Børnehold (lille sal i stueetagen)",
-    // "VOKSEN 10. kyu-Dan, Dojo 1+2"
+    // "VOKSEN 10. kyu-Dan, Dojo 1+2", "Multisal 2 - Miniputter (6-7 år)"
     .replace(
-      /\s*\([^)]*\b(?:dojo|sal|hal(?:len)?)\b[^)]*\)|,\s*dojo\b[^,]*$/gi,
+      /\s*\([^)]*\b(?:dojo|sal|hal(?:len)?)\b[^)]*\)|,\s*dojo\b[^,]*$|^(?:multi)?(?:sal|dojo)\s*\d+\s*[-–]\s*/gi,
       "",
     )
     .trim()
@@ -1226,9 +1226,8 @@ export function getAgeAndRankFromClassName(
     .trim()
     .toLowerCase()
     .replace("kyu junior", "mon")
-    // Mon for kids, kyu for the rest, as the kids' rule below decides:
-    // "9.monkyu-1.kyu", "9. mon/kyu", "9. mon-kyu"
-    .replace(/mon\s*[/-]?\s*kyu/g, "kyu")
+    // Mon grades: "9.monkyu-1.kyu", "9. mon/kyu", "9. mon-kyu"
+    .replace(/mon\s*[/-]?\s*kyu/g, "mon")
     // Beginners carrying on aren't beginners: "videregående begyndere (9.-7.
     // kyu)"
     .replace(/videregående begyndere/g, "videregående")
@@ -1430,6 +1429,14 @@ export function getAgeAndRankFromClassName(
     rankRange.max === null
   ) {
     rankRange.min = -10;
+  }
+  // Beginners up to a mon grade start as kids: "Begynder til og med 9. mon"
+  if (
+    rankRange.min === -10.5 &&
+    rankRange.max !== null &&
+    rankRange.max < -10
+  ) {
+    rankRange.min = -20.5;
   }
   // "15 - 109 år": booking systems' way of saying no upper limit
   if (ageRange.max !== null && ageRange.max >= 99) ageRange.max = null;
