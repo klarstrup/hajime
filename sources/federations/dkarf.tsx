@@ -399,6 +399,11 @@ export const dkarfSources = [
     federation: ["skif", "dkarf", "dif"],
     calendarUrl: "https://www.akd.dk/traening/calendar",
     classesUrl: "https://www.akd.dk/traening/traeningstider-og-holdoversigt",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses(
+        "https://www.akd.dk/traening/traeningstider-og-holdoversigt",
+        now,
+      ),
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://www.akd.dk", loadParams),
   },

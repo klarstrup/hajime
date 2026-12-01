@@ -183,7 +183,7 @@ function weekdayGrid(node: AnyNode): TextTree | null {
     if (rows.every(([time]) => time?.length === 1 && isTime(time[0]))) {
       lines = rows.flatMap(([[time], ...cells]) =>
         cells.flatMap((cell, i) =>
-          cell.length ? [`${days[i + 1]} ${time} ${cell.join(" ")}`] : [],
+          cell.length ? `${days[i + 1]} ${time} ${cell.join(" ")}` : [],
         ),
       );
     } else if (
@@ -200,13 +200,15 @@ function weekdayGrid(node: AnyNode): TextTree | null {
     ) {
       // Each cell a time and maybe its instructors
       lines = rows.flatMap(([team, ...cells]) =>
-        cells.flatMap((cell, i): TextTree[] => {
-          const time = cell.find(isTime);
-          if (!time) return [];
-          const line = `${days[i + 1]} ${time} ${team.join(", ")}`;
-          const rest = without(cell, time);
-          return [rest.length ? ([line, ...rest] as TextTree) : line];
-        }),
+        cells
+          .map((cell, i): TextTree | undefined => {
+            const time = cell.find(isTime);
+            if (!time) return undefined;
+            const line = `${days[i + 1]} ${time} ${team.join(", ")}`;
+            const rest = without(cell, time);
+            return rest.length ? [line, ...rest] : line;
+          })
+          .filter((line) => line !== undefined),
       );
     }
   }
@@ -217,19 +219,21 @@ function weekdayGrid(node: AnyNode): TextTree | null {
     rows.every((row) => row.every((cell) => !cell.length || cell.some(isTime)))
   ) {
     lines = rows.flatMap((row) =>
-      row.flatMap((cell, i): TextTree[] => {
-        const time = cell.find(isTime);
-        if (!time) return [];
-        // Its trainers go on a line of their own: "Træner:", "Laura og Emma"
-        const rest = without(cell, time);
-        const at = rest.findIndex((line) => /^trænere?:/i.test(line));
-        const name = (at < 0 ? rest : rest.slice(0, at))
-          .join(", ")
-          // "Hvid m. snip 1-4", "+", "Nybegyndere"
-          .replace(/, \+, /g, " + ");
-        const line = `${days[i]} ${time} ${name}`;
-        return [at < 0 ? line : [line, rest.slice(at).join(" ")]];
-      }),
+      row
+        .map((cell, i): TextTree | undefined => {
+          const time = cell.find(isTime);
+          if (!time) return undefined;
+          // Its trainers go on a line of their own: "Træner:", "Laura og Emma"
+          const rest = without(cell, time);
+          const at = rest.findIndex((line) => /^trænere?:/i.test(line));
+          const name = (at < 0 ? rest : rest.slice(0, at))
+            .join(", ")
+            // "Hvid m. snip 1-4", "+", "Nybegyndere"
+            .replace(/, \+, /g, " + ");
+          const line = `${days[i]} ${time} ${name}`;
+          return at < 0 ? line : [line, rest.slice(at).join(" ")];
+        })
+        .filter((line) => line !== undefined),
     );
   }
   return lines.length ? (lines as TextTree) : null;
@@ -343,8 +347,9 @@ const genericHeadings = new Set(
   videre til indhold`.split(/\s*,\s*/),
 );
 // Also with a date: "Træningstider gældende fra 2/9-2019", "Trænings- og
-// holdplan for sæsonen 26/27"
+// holdplan for sæsonen 26/27", and the season alone: "SÆSON 26/27"
 const isGenericHeading = (text: string) =>
+  /^sæson(?:en)?\s+\d/i.test(text) ||
   genericHeadings.has(
     text
       .toLowerCase()
@@ -444,12 +449,16 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
   (rest) => /^(?:efter aftale|\p{L}+ obligatorisk)\b/iu.test(rest),
 ];
 
-// The line's time: its first time range that isn't an age range ("4 – 10
-// år"), or else a start time beside a weekday, "onsdag kl 19:00 i VUC
-// Hallen", which ends as it starts until the page's usual length is known
+// The line's time: its first time range that isn't an age or grade range
+// ("4 – 10 år", "2-3. kyu"), or else a start time beside a weekday, "onsdag
+// kl 19:00 i VUC Hallen", which ends as it starts until the page's usual
+// length is known
 function findTime(line: string, now: Date) {
   const range = [...line.matchAll(timeRangesRE)].find(
-    (m) => !/^\s*(?:år|years?|yrs?)\b/i.test(line.slice(m.index + m[0].length)),
+    (m) =>
+      !/^[.-]?\s*(?:år|(?:years?|yrs?|kyu|mon|dan)\b)/i.test(
+        line.slice(m.index + m[0].length),
+      ),
   );
   const startOnly =
     range || !danishWeekDayRE.test(line)
@@ -588,9 +597,10 @@ function readLine(entry: string, now: Date) {
     // A note running on to the next line: "Kata træning (kom 15 min før til"
     .replace(/\s*\([^)]*$/, "")
     // The room: "Begynder (Dojo 2)", "Børnehold (lille sal i stueetagen)",
-    // "VOKSEN 10. kyu-Dan, Dojo 1+2", "Multisal 2 - Miniputter (6-7 år)"
+    // "VOKSEN 10. kyu-Dan, Dojo 1+2", "Multisal 2 - Miniputter (6-7 år)",
+    // "Kata B (for 9-15-årige) Dojo B"
     .replace(
-      /\s*\([^)]*\b(?:dojo|sal|hal(?:len)?)\b[^)]*\)|,\s*dojo\b[^,]*$|^(?:multi)?(?:sal|dojo)\s*\d+\s*[-–]\s*/gi,
+      /\s*\([^)]*\b(?:dojo|sal|hal(?:len)?)\b[^)]*\)|,?\s*\bdojo\s+(?:[a-z]|\d+(?:\+\d+)?)\b|^(?:multi)?(?:sal|dojo)\s*\d+\s*[-–]\s*/gi,
       "",
     )
     .trim()
@@ -655,6 +665,7 @@ const splitSchedules = (line: string): string[] => {
   return [parts[0], ...parts.slice(1).map((part) => name + part)];
 };
 
+const instructorsHeadingRE = /^(?:instruktør(?:er)?|trænere?|undervisere?)$/i;
 const weekdayCellRE = new RegExp(`^${danishWeekDayRE.source}$`, "i");
 const isAll = (
   item: TextTree | undefined,
@@ -665,27 +676,34 @@ const isAll = (
 // A node's items, one schedule a line
 function normalize(node: TextTree[]): TextTree[] {
   const items: TextTree[] = [];
-  // A table's column headed "Instruktør": ["Tid", "Hold", "Instruktør"]
-  let instructors = { column: -1, of: 0 };
+  // A table's header: ["Tid", "Hold", "Dojo", "Instruktør"]
+  let header: string[] = [];
   for (let i = 0; i < node.length; i++) {
     let item = node[i];
     const [next, previous] = [node[i + 1], items.at(-1)];
     if (Array.isArray(item)) {
-      const column = item.findIndex(
-        (cell) =>
-          typeof cell === "string" &&
-          /^(?:instruktør(?:er)?|trænere?|undervisere?)$/i.test(cell),
-      );
-      if (column >= 0) {
-        instructors = { column, of: item.length };
-      } else if (
-        item.length === instructors.of &&
-        typeof item[instructors.column] === "string"
-      ) {
-        // …holds each row's instructors: "Ricky/Kassander/Mellisa"
-        item = item.map((cell, j) =>
-          j === instructors.column ? `Instruktør: ${cell}` : cell,
-        ) as TextTree;
+      if (item.some((cell) => instructorsHeadingRE.test(String(cell)))) {
+        header = item.map(String);
+      } else if (header.length && item.length > 2) {
+        // Its rows: the room isn't the class, and the instructors are
+        // labelled, also in the last column when a cell before is blank
+        const instructorsAt = header.findIndex((cell) =>
+          instructorsHeadingRE.test(cell),
+        );
+        const roomAt = header.findIndex((cell) =>
+          /^(?:dojo|sal|sted|lokale)$/i.test(cell),
+        );
+        const aligned = item.length === header.length;
+        const at = aligned
+          ? instructorsAt
+          : instructorsAt === header.length - 1
+            ? item.length - 1
+            : -1;
+        item = item
+          .map((cell, j) =>
+            j === at && typeof cell === "string" ? `Instruktør: ${cell}` : cell,
+          )
+          .filter((_, j) => !aligned || j !== roomAt) as TextTree;
       }
     }
     if (typeof item === "string") {
@@ -1042,7 +1060,7 @@ export function parseKlubmodulTeamPlan(
       return $(day)
         .find(".team-item-wrapper")
         .toArray()
-        .flatMap((card): ParsedClass[] => {
+        .flatMap((card): ParsedClass | [] => {
           const text = (selector: string) =>
             $(card).find(selector).first().text().replace(/\s+/g, " ").trim();
           // "Tiger | TIG": the team code isn't part of the name
@@ -1072,17 +1090,15 @@ export function parseKlubmodulTeamPlan(
               ? getAgeAndRankFromClassName(description).rankRange
               : null;
 
-          return [
-            {
-              className,
-              weekday: weekday.toString(),
-              ...getNextStartAndEnd(timeRange, weekday, now),
-              ageRange: isBounded(named.ageRange) ? named.ageRange : cardAge,
-              type: classType(className),
-              rankRange: descriptionGrades ?? named.rankRange,
-              ...(instructors.length && { instructors }),
-            },
-          ];
+          return {
+            className,
+            weekday: weekday.toString(),
+            ...getNextStartAndEnd(timeRange, weekday, now),
+            ageRange: isBounded(named.ageRange) ? named.ageRange : cardAge,
+            type: classType(className),
+            rankRange: descriptionGrades ?? named.rankRange,
+            ...(instructors.length && { instructors }),
+          };
         });
     });
 
