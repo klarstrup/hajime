@@ -684,6 +684,22 @@ const isAll = (
   Array.isArray(item) && item.every((s) => typeof s === "string" && re.test(s));
 
 // A node's items, one schedule a line
+// A weekday ending a group of blocks names nothing in it, but heads the
+// blocks after: [["Mandag", [["Karate Fitness", …], "Tirsdag"]], [["ABERNE",
+// …], …]]. Not in a column of them: ["Tirsdag", "Torsdag"]
+function hoistWeekdays(node: TextTree[]): TextTree[] {
+  return node.flatMap((item) => {
+    if (!Array.isArray(item)) return [item];
+    const children = hoistWeekdays(item);
+    const last = children.at(-1);
+    return typeof last === "string" &&
+      weekdayCellRE.test(last) &&
+      Array.isArray(children.at(-2))
+      ? [children.slice(0, -1) as TextTree, last]
+      : [children as TextTree];
+  });
+}
+
 function normalize(node: TextTree[]): TextTree[] {
   const items: TextTree[] = [];
   // A table's header: ["Tid", "Hold", "Dojo", "Instruktør"]
@@ -978,7 +994,7 @@ export function parseClassesSchedulesTree(
     return beside;
   }
 
-  visit(tree, {});
+  visit(hoistWeekdays(tree), {});
 
   // Classes given only a start time last as long as most others on the page
   const durations = classes.map(length).filter(Boolean);

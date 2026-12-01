@@ -493,6 +493,17 @@ export const dkarfSources = [
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://www.vordingborg-karate.dk", loadParams),
     classesUrl: "https://www.vordingborg-karate.dk/traeningen/traeningstider",
+    // Instructor training and meetings aren't classes: "Følgende torsdage …
+    // Datoer kommer senere", "Herefter er der instruktørmøde …"
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses(
+        "https://www.vordingborg-karate.dk/traeningen/traeningstider",
+        now,
+      ).then((classes) =>
+        classes.filter(
+          (c) => !/instruktør|datoer kommer senere/i.test(c.className),
+        ),
+      ),
   },
   {
     sourceId: "braedstrup-shotokan-karate-klub",
