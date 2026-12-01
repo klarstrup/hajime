@@ -21,7 +21,8 @@ export const dkarfSources = [
     type: "club",
     federation: ["dkarf"],
     classesUrl: "https://tokon.mento.club/traening/traeningstider", // http://tokon.dk/
-    // loadClasses: () => // should be possible its an html table
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://tokon.mento.club/traening/traeningstider", now),
   },
   {
     sourceId: "ishoj-karate-klub",

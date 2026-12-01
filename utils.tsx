@@ -217,11 +217,18 @@ function weekdayGrid(node: AnyNode): TextTree | null {
     rows.every((row) => row.every((cell) => !cell.length || cell.some(isTime)))
   ) {
     lines = rows.flatMap((row) =>
-      row.flatMap((cell, i) => {
+      row.flatMap((cell, i): TextTree[] => {
         const time = cell.find(isTime);
-        return time
-          ? [`${days[i]} ${time} ${without(cell, time).join(", ")}`]
-          : [];
+        if (!time) return [];
+        // Its trainers go on a line of their own: "Træner:", "Laura og Emma"
+        const rest = without(cell, time);
+        const at = rest.findIndex((line) => /^trænere?:/i.test(line));
+        const name = (at < 0 ? rest : rest.slice(0, at))
+          .join(", ")
+          // "Hvid m. snip 1-4", "+", "Nybegyndere"
+          .replace(/, \+, /g, " + ");
+        const line = `${days[i]} ${time} ${name}`;
+        return [at < 0 ? line : [line, rest.slice(at).join(" ")]];
       }),
     );
   }
@@ -355,9 +362,10 @@ const parseInstructors = (line: string): string[] | null => {
       .split(/\s*(?:&|,|\bog\b)\s*/)
       .map((name) => `${name} ${titledAfter[2]}`);
   }
-  const labeled = /^(?:instruktø(?:r|rer)|undervisere?)\s*:\s*(.+)$/i.exec(
-    line,
-  )?.[1];
+  const labeled =
+    /^(?:instruktø(?:r|rer)|undervisere?|trænere?)\s*:\s*(.+)$/i.exec(
+      line,
+    )?.[1];
   // A title before a capitalised name ("Senpai hold" is a class), or
   // "Forskellige instruktører", but not a heading: "Vores andre instruktører"
   const initial = new RegExp(`^(?:${titles})\\s+(\\S)`, "i").exec(line)?.[1];
@@ -1165,6 +1173,9 @@ export function getAgeAndRankFromClassName(
     .trim()
     .toLowerCase()
     .replace("kyu junior", "mon")
+    // Mon for kids, kyu for the rest, as the kids' rule below decides:
+    // "9.monkyu-1.kyu", "9. mon/kyu"
+    .replace(/mon\s*\/?\s*kyu/g, "kyu")
     // "6-16 year old", "16+ years old"
     .replace(/\b(?:years?|yrs?)(?: old)?\b/g, "år")
     // A team's number isn't an age or a grade: "Hold 10, Begyndere 6–7 år"
@@ -1181,15 +1192,22 @@ export function getAgeAndRankFromClassName(
     lClassName = lClassName.replace(/kyu/g, "mon");
   }
 
-  // The numbers before each "år", and before each "kyu", "mon" or "dan",
-  // back to the mention before: "8-14 år, 10.-9. mon"
-  const ages: number[] = [];
+  // Ages: the numbers right before "år", "7-13år", "3 & 4 årige", "7- ca. 10
+  // år", but not the stripes in "Hvid m. snip 1-4 + Nybegyndere 7-13år"
+  const ages = [
+    ...lClassName.matchAll(
+      /\d+(?:(?:\s*(?:[-–,&+]|til|og|ca\.))+\s*\d+)*[\s-]*(?=år)/g,
+    ),
+  ].flatMap(([run]) => run.match(/\d+/g)!.map(Number));
+  // Grades: the numbers before each "kyu", "mon" or "dan", back to the
+  // mention before: "8-14 år, 10.-9. mon"
   const gradeNumbers = new Set<number>();
   let from = 0;
   for (const { 0: mention, index } of lClassName.matchAll(/år|kyu|mon|dan/g)) {
-    for (const n of lClassName.slice(from, index).match(/\d+/g) ?? []) {
-      if (mention === "år") ages.push(Number(n));
-      else gradeNumbers.add(Number(n));
+    if (mention !== "år") {
+      for (const n of lClassName.slice(from, index).match(/\d+/g) ?? []) {
+        gradeNumbers.add(Number(n));
+      }
     }
     from = index + mention.length;
   }
