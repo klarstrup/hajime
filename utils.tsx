@@ -448,13 +448,18 @@ const splitInstructors = (names: string) =>
 // "Alder: 10-13 år", "Tid: Mandag kl. 17-18", "Pris: …": the label itself is
 // never a class name. On its own, only a known label is one: "Tid:", but
 // "Voksentræning:" introduces a class
-const isLabel = (line: string) => {
+const knownLabelRE =
+  /^(?:tid|tider|tidspunkt|alder|sted|pris|dag|dage|hvornår|hvor|niveau|instruktør|instruktører|underviser|undervisere|træner|trænere)$/i;
+// With a time, only a known label is one: "Nybegyndere: kl. 18.00-19.00
+// Onsdag" names the class
+const isLabel = (line: string, timed = false) => {
   const label = (/^([a-zæøå][^\s:]*):\s*\S/i.exec(line) ??
-    /^((?:tid|tider|tidspunkt|alder|sted|pris|dag|dage|hvornår|hvor|niveau|instruktør|instruktører|underviser|undervisere|træner|trænere)):$/i.exec(
-      line,
-    ))?.[1];
+    /^([^\s:]+):$/i.exec(line))?.[1];
   return (
-    (!!label && !danishWeekDayRE.test(label)) ||
+    (!!label &&
+      !danishWeekDayRE.test(label) &&
+      ((!timed && /\S\s*$/.test(line.slice(label.length + 1))) ||
+        knownLabelRE.test(label))) ||
     // "Alder fra 6 -10 år", without the colon
     /^alder\b/i.test(line)
   );
@@ -473,9 +478,9 @@ const isNote = (text: string) => /^\(.*\)$/.test(text);
 
 // What's left of a line once its weekdays and times are removed names a
 // class, unless it's one of these
-const notNames: ((rest: string, line: string) => boolean)[] = [
+const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
   // Labels: "Alder: 10-13 år", "Pris: …"
-  (_, line) => isLabel(line),
+  (_, line, timed) => isLabel(line, timed),
   // Descriptive sentences: "Vi fokuserer særligt på kata."
   (_, line) => isSentence(line),
   // Notes: "(opvarming fra 19:00)"
@@ -631,7 +636,9 @@ function readLine(entry: string, now: Date) {
     instructors,
     heading,
     name:
-      !heading && rest && !notNames.some((test) => test(rest, line))
+      !heading &&
+      rest &&
+      !notNames.some((test) => test(rest, line, !!timeRange))
         ? rest
         : undefined,
     introduces: item.endsWith(":"),

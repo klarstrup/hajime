@@ -255,6 +255,9 @@ export const eventsSources = (
       federation: ["dwk"],
       websiteUrl: "https://hgfhammel.dk/karate/",
       calendarUrl: "https://hgfhammel.dk/karate/",
+      classesUrl: "https://hgfhammel.dk/karate/",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://hgfhammel.dk/karate/", now, { monGrades: false }),
       loadEvents: () =>
         fetchIcsEvents(
           "https://calendar.google.com/calendar/ical/6a59a68fd34ed21d65dcd8e287f7ea0ac024dad0918733cc5a6a01a1d6b959d7%40group.calendar.google.com/public/basic.ics",
