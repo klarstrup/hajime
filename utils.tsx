@@ -1346,9 +1346,16 @@ export function parseHoldsportActivities(
 
 // Weekly classes from mento.club's trainings (/cms/gettrainings): each team's
 // sessions, named by the team, in local time: "2026-12-02 17:00:00". Events
-// have no team (-1)
+// have no team (-1), and cancelled sessions are marked as holidays
+// ("fc-vacation"), struck out in the calendar
 export function parseMentoclubTrainings(
-  trainings: { title: string; start: string; end: string; teamid: number }[],
+  trainings: {
+    title: string;
+    start: string;
+    end: string;
+    teamid: number;
+    classNames?: string;
+  }[],
   now: Date,
   options: ParseClassesOptions = {},
 ): ParsedClass[] {
@@ -1357,7 +1364,11 @@ export function parseMentoclubTrainings(
     return new Date(+new TZDate(y, mo - 1, d, h, mi, "Europe/Copenhagen"));
   };
   const sessions = trainings
-    .filter((training) => training.teamid !== -1)
+    .filter(
+      (training) =>
+        training.teamid !== -1 &&
+        !training.classNames?.split(" ").includes("fc-vacation"),
+    )
     .map((training) => ({
       className: training.title,
       teams: [training.title],

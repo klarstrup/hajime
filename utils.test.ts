@@ -9400,6 +9400,110 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle slagelsekarate.dk mento.club trainings", async () => {
+    // Cancelled sessions over the holidays are struck out ("fc-vacation"):
+    // "Basishold (ferie)"
+    const parsedSchedules = parseMentoclubTrainings(
+      JSON.parse(fixture("slagelsekarate.dk-trainings.json")),
+      new Date("2026-12-01T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Børnehold A",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-01T16:45:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Stævnehold kata elite",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:45:00.000Z"),
+        nextEnd: new Date("2026-12-01T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kata",
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Basishold",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T17:30:00.000Z"),
+        nextEnd: new Date("2026-12-01T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Øvet (kumite)",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T18:30:00.000Z"),
+        nextEnd: new Date("2026-12-01T19:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kamp",
+        rankRange: { min: -10, max: null },
+      },
+      {
+        className: "Brun- og sortbælter",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T19:15:00.000Z"),
+        nextEnd: new Date("2026-12-01T20:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -3, max: null },
+      },
+      {
+        className: "Børnehold B",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T16:45:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Stævnehold kata",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T16:45:00.000Z"),
+        nextEnd: new Date("2026-12-03T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kata",
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Basishold",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T17:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T18:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Øvet (kata, 6. kyu+ pensum)",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T18:30:00.000Z"),
+        nextEnd: new Date("2026-12-03T19:15:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: "kata",
+        rankRange: { min: -6, max: null },
+      },
+      {
+        className: "Brun- og sortbælter",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T19:15:00.000Z"),
+        nextEnd: new Date("2026-12-03T20:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -3, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),

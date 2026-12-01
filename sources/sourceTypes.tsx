@@ -311,6 +311,8 @@ export namespace Mentoclub {
 
   enum ClassNames {
     CursorPointer = "cursor-pointer",
+    // A cancelled session, struck out in the calendar
+    Vacation = "fc-vacation",
     Empty = "",
   }
 }

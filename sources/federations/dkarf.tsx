@@ -409,6 +409,10 @@ export const dkarfSources = [
     calendarUrl: "https://slagelsekarate.dk/calendar",
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://slagelsekarate.dk", loadParams),
+    // The teams' trainings are in its calendar
+    classesUrl: "https://slagelsekarate.dk/calendar",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchMentoclubClasses("https://slagelsekarate.dk", now),
   },
   {
     sourceId: "bosatsu-itosu-kai-karatedo",
