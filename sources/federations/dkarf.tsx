@@ -213,32 +213,38 @@ export const dkarfSources = [
     name: "Budokan Karate Solrød",
     zip: "2680",
     federation: ["jka", "dkc", "dkarf"],
-    classesUrl:
-      "https://www.budokan-solrod.dk/traening/holdplan-2026-2-halvaar/",
-    // Each class ends with its instructors in brackets: "6-3. kyu (Gitte, Kenny,
-    // Benjamin)". Without grades of its own, a class can name belts: "for
-    // alle farvede bælter"
+    classesUrl: "https://www.budokan-solrod.dk/traening/",
+    // The plan's page moves every half year ("holdplan-2026-2-halvaar"), so
+    // it's followed from the menu. Each class ends with its instructors in
+    // brackets: "6-3. kyu (Gitte, Kenny, Benjamin)". Without grades of its
+    // own, a class can name belts: "for alle farvede bælter"
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses(
-        "https://www.budokan-solrod.dk/traening/holdplan-2026-2-halvaar/",
-        now,
-      ).then((classes) =>
-        classes.map((c) => {
-          const [, className, names] =
-            /^(.*?)\s*\(([^()]+)\)$/.exec(c.className) ?? [];
-          const anyGrade = c.rankRange.min === -10.5 && !c.rankRange.max;
-          return {
-            ...c,
-            ...(names && {
-              className,
-              instructors: names.split(/\s*,\s*|\s+og\s+/),
-            }),
-            rankRange:
-              (anyGrade && getRankRangeFromBeltColors(c.className, jkaRanks)) ||
-              c.rankRange,
-          };
-        }),
-      ),
+      fetch$("https://www.budokan-solrod.dk/traening/")
+        .then(($) => {
+          const plan = $("a")
+            .filter((_, a) => /^holdplan/i.test($(a).text().trim()))
+            .attr("href");
+          if (!plan) throw new Error("No Holdplan link in the menu");
+          return fetchClasses(plan, now);
+        })
+        .then((classes) =>
+          classes.map((c) => {
+            const [, className, names] =
+              /^(.*?)\s*\(([^()]+)\)$/.exec(c.className) ?? [];
+            const anyGrade = c.rankRange.min === -10.5 && !c.rankRange.max;
+            return {
+              ...c,
+              ...(names && {
+                className,
+                instructors: names.split(/\s*,\s*|\s+og\s+/),
+              }),
+              rankRange:
+                (anyGrade &&
+                  getRankRangeFromBeltColors(c.className, jkaRanks)) ||
+                c.rankRange,
+            };
+          }),
+        ),
     calendarUrl: "https://www.budokan-solrod.dk/events/",
     loadEvents: ({ cotemporality }: LoadParams) =>
       fetchIcsEvents(
