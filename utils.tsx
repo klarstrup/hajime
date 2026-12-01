@@ -489,12 +489,15 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
   (rest) => isNote(rest),
   // Venues: "Faxehallen Hallen", "VUC Hallen", "Faxehallerne (Den lille
   // gymnastiksal)"
-  (rest) => /hall(?:en|erne)\b|gymnastiksal/i.test(rest),
+  (rest) =>
+    /hall(?:en|erne)\b|gymnastiksal|skolen\b|salen\b|huset\b/i.test(rest),
   // Training on the days not listed: "Andre dage – fri træning i Dojo"
   (rest) => /^(?:andre|øvrige) dage\b/i.test(rest),
   // What's left of a sentence: "mødes Junior holdet". Names start with a
   // capital or a digit
-  (rest) => /^[a-zæøå]/.test(rest),
+  (rest, line) => /^[a-zæøå]/.test(rest) && rest !== line,
+  // Contact details: "john.lindevang@live.dk"
+  (rest) => /\S@\S/.test(rest),
 ];
 
 // What one line of a schedule says on its own. How lines combine, with the
@@ -651,7 +654,8 @@ function readLine(entry: string, now: Date) {
       !heading &&
       rest &&
       !notNames.some((test) => test(rest, line, !!timeRange))
-        ? rest
+        ? // A table cell's name is the whole cell: "børnehold (fra 7 år)"
+          rest.charAt(0).toUpperCase() + rest.slice(1)
         : undefined,
     introduces: item.endsWith(":"),
     age:
@@ -730,7 +734,8 @@ interface Context {
 }
 
 // Details a node gives for the classes beside it, not just inside it
-type Beside = Pick<Context, "ageRange" | "instructors">;
+// A row's weekday carries on to the rows after it that leave theirs blank
+type Beside = Pick<Context, "ageRange" | "instructors" | "weekdays">;
 
 // A line that only names a class, with no time or weekday of its own
 const isPlainName = (item: TextTree | undefined, now: Date) => {
@@ -791,22 +796,41 @@ export function parseClassesSchedulesTree(
     // "Alder: …" and instructor lines in this node also apply beside it
     const beside: Beside = {};
     let previousWasInstructors = false;
+    // The weekday the row just before gave its classes
+    let rowWeekdays: Weekday[] | undefined;
 
     const items = splitSchedules(zipColumns(node));
     for (const [index, entry] of items.entries()) {
       const previous = justAdded;
       justAdded = [];
 
+      const previousRowWeekdays = rowWeekdays;
+      rowWeekdays = undefined;
       if (Array.isArray(entry)) {
         previousWasInstructors = false;
         const classCount = classes.length;
-        const childBeside = visit(entry, data);
+        // A table row starting with its time takes the weekday of the row
+        // above, whose cell it leaves blank: ["Onsdag", "16:15-16:45", …],
+        // ["17:00-18:00", "børnehold (fra 7 år)", …]
+        const [first] = entry;
+        const blankWeekday =
+          previousRowWeekdays &&
+          typeof first === "string" &&
+          timeRangeRE.test(first) &&
+          !entry.some((e) => typeof e === "string" && danishWeekDayRE.test(e));
+        const childBeside = visit(
+          entry,
+          blankWeekday ? { ...data, weekdays: previousRowWeekdays } : data,
+        );
         // Details given beside the times rather than above them:
         // [["Alder: 6-15 år", "Underviser: Senpai Jesper"], ["MANDAG", "…"]]
         if (classes.length === classCount) {
           data.ageRange = childBeside.ageRange ?? data.ageRange;
           data.instructors = childBeside.instructors ?? data.instructors;
         }
+        rowWeekdays =
+          childBeside.weekdays ??
+          (blankWeekday ? previousRowWeekdays : undefined);
         continue;
       }
 
@@ -833,7 +857,7 @@ export function parseClassesSchedulesTree(
 
       if (line.prose) continue;
 
-      if (line.weekdays) data.weekdays = line.weekdays;
+      if (line.weekdays) data.weekdays = beside.weekdays = line.weekdays;
       if (line.timeRange) data.timeRange = line.timeRange;
       if (line.heading) {
         // A new section starts: nothing named above it applies

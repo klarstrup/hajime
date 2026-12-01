@@ -5322,6 +5322,81 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle karatekbh.dk HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("karatekbh.dk.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "Mini-karate (4-6 år), forældre velkomne",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T15:15:00.000Z"),
+        nextEnd: new Date("2026-12-02T15:45:00.000Z"),
+        ageRange: { min: 4, max: 6 },
+        type: null,
+        rankRange: { min: null, max: -21 },
+      },
+      {
+        className: "Ungdomshold (fra 11 år)",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:00:00.000Z"),
+        ageRange: { min: 11, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børnehold (fra 7 år)",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T17:00:00.000Z"),
+        ageRange: { min: 7, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "Voksenhold/ungdomshold",
+        weekday: "WE",
+        nextStart: new Date("2026-12-02T17:00:00.000Z"),
+        nextEnd: new Date("2026-12-02T18:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Ungdomshold/voksenhold",
+        weekday: "TH",
+        nextStart: new Date("2026-12-03T18:00:00.000Z"),
+        nextEnd: new Date("2026-12-03T20:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Fællestræning",
+        weekday: "SU",
+        nextStart: new Date("2026-12-06T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-06T11:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "Børne/ungdomshold (begyndere/øvede)",
+        weekday: "MO",
+        nextStart: new Date("2026-12-07T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-07T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -20.5, max: -11 },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),

@@ -44,6 +44,9 @@ export const eventsSources = (
       type: "club",
       federation: ["ogkk", "dkarf"],
       calendarUrl: "https://karatekbh.dk/events/",
+      classesUrl: "https://karatekbh.dk/traeningstider/",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://karatekbh.dk/traeningstider/", now),
       /* // Only classes, no events on their calendar
     loadEvents: () =>
       fetchIcsEvents(
