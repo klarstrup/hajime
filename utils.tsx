@@ -2135,9 +2135,10 @@ const beltColors: Record<string, string> = {
   sort: "#333",
 };
 
-// A colour word: "gult", "brune", "sortbælter", but not "Rødovre"
+// A colour word: "gult", "brune", "sortbælter", "Hvidbæltehold", but not
+// "Rødovre"
 const beltColorWordRE = new RegExp(
-  `^(${Object.keys(beltColors).join("|")})(?:t|e|ne)?(?:bælter?|bæltet)?$`,
+  `^(${Object.keys(beltColors).join("|")})(?:t|e|ne)?(?:bælter?|bæltet)?(?:hold)?$`,
 );
 
 /**

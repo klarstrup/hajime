@@ -601,6 +601,18 @@ export const dkarfSources = [
     federation: ["skif", "dkarf", "dif"],
     classesUrl:
       "https://www.glostrupkarateklub.dk/info-om-klubben/traeningstider",
+    // Teams are named by their belts: "Hvidbæltehold", "Brunbæltehold"
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses(
+        "https://www.glostrupkarateklub.dk/info-om-klubben/traeningstider",
+        now,
+      ).then((classes) =>
+        classes.map((c) => ({
+          ...c,
+          rankRange:
+            getRankRangeFromBeltColors(c.className, skifRanks) ?? c.rankRange,
+        })),
+      ),
     calendarUrl: "https://www.glostrupkarateklub.dk/medlemsinfo/calendar",
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://www.glostrupkarateklub.dk", loadParams),
