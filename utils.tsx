@@ -1293,6 +1293,9 @@ export function parseHoldsportActivities(
     });
 }
 
+// Kids' classes: "Børnehold", "Mini-budo (5 - 7 år)", "Minibudo"
+const kidsRE = /børn|\bmini-?budo\b|\bminibudo\b/i;
+
 export function getAgeAndRankFromClassName(
   className: string,
   { monGrades = true }: { monGrades?: boolean } = {},
@@ -1313,7 +1316,7 @@ export function getAgeAndRankFromClassName(
   // Kids' kyu grades are mon grades: "Børn 5 - 4kyu-2kyu"
   if (
     monGrades &&
-    /børn/i.test(className) &&
+    kidsRE.test(className) &&
     !/\bung(?:e|dom)\b/i.test(className)
   ) {
     className = className.replace(/kyu/gi, "mon");
@@ -1419,7 +1422,7 @@ export function getAgeAndRankFromClassName(
 
   if (
     monGrades &&
-    lClassName.includes("børn") &&
+    kidsRE.test(lClassName) &&
     !/\bung(?:e|dom)\b/.test(lClassName) &&
     // "Voksne/Børn", "Børnehold + Voksenhold": adults and kids together
     !/voks(?:e)?n/.test(lClassName) &&
@@ -1463,6 +1466,9 @@ export function getAgeAndRankFromClassName(
   const minPrefixedKyuMatch =
     /(minimum|min\.|fra|over).*(10|[1-9])\.? ?kyu/i.exec(lClassName)?.[2];
   if (minPrefixedKyuMatch) rankRange.min = -parseInt(minPrefixedKyuMatch, 10);
+  // "Katahold (+ 7 KYU)": that grade and up
+  const plusKyuMatch = /\+\s*(10|[1-9])\.? ?kyu/i.exec(lClassName)?.[1];
+  if (plusKyuMatch) rankRange.min = -parseInt(plusKyuMatch, 10);
   const minSuffixedKyuMatch = /(\d+)\.? ?kyu ?[-+|og op]/i.exec(
     lClassName,
   )?.[1];
@@ -1490,7 +1496,9 @@ export function getAgeAndRankFromClassName(
     // "1mon-dan"
     /(10|[1-9])\.? ?mon ?[-+]\s*dan/i.exec(lClassName)?.[1] ??
     // "Børn, over 5 kyu" (kids' kyu grades are mon grades)
-    /(?:minimum|min\.|fra|over) (10|[1-9])\.? ?mon/i.exec(lClassName)?.[1];
+    /(?:minimum|min\.|fra|over) (10|[1-9])\.? ?mon/i.exec(lClassName)?.[1] ??
+    // "Katahold for børn (+ 7 KYU)"
+    /\+\s*(10|[1-9])\.? ?mon/i.exec(lClassName)?.[1];
   if (monMin) rankRange.min = -parseInt(monMin, 10) - 10;
   // Dan grades only: "Dan-hold", "2. dan og op". Not "1 kyu-Dan", which
   // starts at 1. kyu, or "1.-3. dan", a range above
@@ -1507,7 +1515,7 @@ export function getAgeAndRankFromClassName(
   }
   if (
     monGrades &&
-    lClassName.includes("børn") &&
+    kidsRE.test(lClassName) &&
     lClassName.includes("begyndere")
   ) {
     rankRange.min = -20.5;

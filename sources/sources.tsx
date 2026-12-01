@@ -503,6 +503,16 @@ export const eventsSources = (
       federation: ["jka"], //????
       websiteUrl: "https://budo-city.dk/",
       classesUrl: "https://budo-city.dk/",
+      // The front page has offers, prices and the reception's hours besides
+      // the timetable, which is the one "business hours" widget
+      loadClasses: async ({ now }: { now: Date }) =>
+        renderClasses(
+          (await fetch$("https://budo-city.dk/"))(".qodef-qi-business-hours"),
+          now,
+        ).map((c) => ({
+          ...c,
+          className: c.className.replace(/\s*-\s*åben for tilmelding$/i, ""),
+        })),
     },
     {
       sourceId: "skanderborg-karate-akademi",
