@@ -162,6 +162,10 @@ export const eventsSources = (
       type: "club",
       federation: ["dao", "dif", "dai"],
       calendarUrl: "https://ashiharahadsund.dk/kalender/",
+      // The schedule is in the footer of every page
+      classesUrl: "https://ashiharahadsund.dk/undervisning/",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://ashiharahadsund.dk/undervisning/", now),
       loadEvents: () =>
         fetchIcsEvents(
           `https://calendar.google.com/calendar/ical/ashiharakaratehadsund@gmail.com/public/basic.ics`,

@@ -5437,6 +5437,63 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ]);
   });
+  it("should handle ashiharahadsund.dk HTML structure", async () => {
+    const parsedSchedules = renderClasses(
+      fixture("ashiharahadsund.dk.html"),
+      new Date("2026-12-01T00:30:00.000Z"),
+    );
+    expect(
+      parsedSchedules.sort(
+        (a, b) => a.nextStart.getTime() - b.nextStart.getTime(),
+      ),
+    ).toEqual([
+      {
+        className: "BØRN",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T16:30:00.000Z"),
+        nextEnd: new Date("2026-12-01T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "VOKSNE",
+        weekday: "TU",
+        nextStart: new Date("2026-12-01T17:30:00.000Z"),
+        nextEnd: new Date("2026-12-01T19:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "BØRN",
+        weekday: "FR",
+        nextStart: new Date("2026-12-04T15:00:00.000Z"),
+        nextEnd: new Date("2026-12-04T16:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: null, max: -11 },
+      },
+      {
+        className: "VOKSNE",
+        weekday: "FR",
+        nextStart: new Date("2026-12-04T16:00:00.000Z"),
+        nextEnd: new Date("2026-12-04T17:30:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+      {
+        className: "FÆLLES",
+        weekday: "SA",
+        nextStart: new Date("2026-12-05T09:00:00.000Z"),
+        nextEnd: new Date("2026-12-05T11:00:00.000Z"),
+        ageRange: { min: null, max: null },
+        type: null,
+        rankRange: { min: -10.5, max: null },
+      },
+    ]);
+  });
   it("should handle sportskarate.dk-teamoverviewplan HTML structure", async () => {
     const parsedSchedules = parseKlubmodulTeamPlan(
       fixture("sportskarate.dk-teamoverviewplan.html"),

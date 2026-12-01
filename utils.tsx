@@ -719,7 +719,7 @@ const zipColumns = (node: TextTree[]): TextTree[] => {
 const scheduleSeparatorRE = (() => {
   const weekday = danishWeekDayRE.source.replace("(", "(?:");
   return new RegExp(
-    `\\s*[,;]\\s*(?=${weekday})|(?<=\\d)\\s+(?=${weekday})`,
+    `\\s*[,;/]\\s*(?=${weekday})|(?<=\\d)\\s+(?=${weekday})`,
     "i",
   );
 })();
@@ -1016,7 +1016,14 @@ export function parseClassesSchedulesTree(
     }
   }
 
-  return classes;
+  // The same schedule shown twice, as in a footer repeated for mobile
+  const seen = new Set<string>();
+  return classes.filter((parsed) => {
+    const key = JSON.stringify(parsed);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 export const renderClasses = (
   node: Parameters<typeof renderTextTree>[0],
