@@ -67,6 +67,8 @@ export const dkarfSources = [
     type: "club",
     federation: ["dkarf", "dif"],
     classesUrl: "https://kaigankarate.net/index.php?id=default",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://kaigankarate.net/index.php?id=default", now),
     calendarUrl: "https://kaigankarate.net/info.php",
   },
   {

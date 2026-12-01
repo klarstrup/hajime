@@ -390,7 +390,7 @@ const splitInstructors = (names: string) =>
 
 // Labels never naming a class: "Tid:", "Tid: Mandag kl. 17-18"
 const knownLabelRE =
-  /^(?:tid|tider|tidspunkt|alder|sted|pris|dag|dage|hvornår|hvor|niveau|instruktør|instruktører|underviser|undervisere|træner|trænere)$/i;
+  /^(?:tid|tider|tidspunkt|alder|sted|pris|dag|dage|hvornår|hvor|niveau|instruktør|instruktører|underviser|undervisere|træner|trænere|træning|adresse|kontakt)$/i;
 // Several sentences, or very long: a note, not schedule data. A full stop
 // after a number or an initial doesn't end a sentence: "Hold 1. Lille
 // børnehold", "Tonny N. Sensei"
@@ -437,8 +437,9 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
     /\s(?:på|i|ved|hos|til|med)$/i.test(line.replace(/\s*\([^)]*$/, "")),
   // An address: "Lindehøjskolen, Borgerdiget 105, 2730 Herlev"
   (rest) => /\b\d{4}\s+\p{Lu}\p{Ll}/u.test(rest),
-  // Contact details: "john.lindevang@live.dk"
-  (rest) => /\S@\S/.test(rest),
+  // Contact details: "john.lindevang@live.dk", "Kontakt chefinstruktør
+  // K.Hansen:"
+  (rest) => /\S@\S|^kontakt\b/i.test(rest),
 ];
 
 // The line's time: its first time range that isn't an age range ("4 – 10
@@ -529,10 +530,11 @@ function readLine(entry: string, now: Date) {
   // isn't part of the class
   line = line.replace(/(?:^|\s)@\S.*$/, "").trim();
   // A class that isn't running: "Mandag kl. 17:00 til 18:00 – midlertidigt
-  // lukket", or a note: "(mandage og onsdage fra 16.30 - 18.30)"
+  // lukket", a note: "(mandage og onsdage fra 16.30 - 18.30)", or opening
+  // hours: "hverdage 17.00-18.00"
   if (
     !line ||
-    /\bmidlertidigt lukket\b|\baflyst\b/i.test(line) ||
+    /\bmidlertidigt lukket\b|\baflyst\b|\bhverdage\b/i.test(line) ||
     isNote(line)
   ) {
     return { team, ignored: true };
