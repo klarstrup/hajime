@@ -296,6 +296,9 @@ describe("parseClassesSchedulesTree", async () => {
     // Several classes to a line: "16:15-17:00 - Mini Karate Børn fra 4 år
     // til 7 år 17:00-18:00 - Begyndere børn fra 8 år"
     ["sedokan-karate.dk.html", { federation: "skif", monGrades: false }],
+    // A card per team: its name block, then a block of its times:
+    // [["Minikarate", ["Børn 6-8 år"]], [["Tirsdag", "Kl. 17:30 - 18:30"], …]]
+    ["lystrup-shotokan.dk.html", { federation: "skif", monGrades: false }],
   ])("page %s", (name, options = {}) => {
     expect(renderClasses(fixture(name), now, options)).toMatchSnapshot();
   });

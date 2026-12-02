@@ -534,6 +534,22 @@ export const dkarfSources = [
       }),
   },
   {
+    sourceId: "lystrup-shotokan-karate-do",
+    name: "Lystrup Shotokan Karate-Do",
+    zip: "8520",
+    type: "club",
+    federation: ["skif"],
+    websiteUrl: "https://www.lystrup-shotokan.dk/",
+    // A card per team: its name, ages and belts, then its days and times.
+    // Kids grade in kyu, by the adults' belts
+    classesUrl: "https://www.lystrup-shotokan.dk/hold/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.lystrup-shotokan.dk/hold/", now, {
+        federation: "skif",
+        monGrades: false,
+      }),
+  },
+  {
     sourceId: "taastrup-karate",
     name: "Taastrup Karate",
     zip: "2630",

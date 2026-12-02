@@ -20206,3 +20206,128 @@ exports[`parseClassesSchedulesTree should handle saikoodense.dk-kampteknik-og-sp
   },
 ]
 `;
+
+exports[`parseClassesSchedulesTree page lystrup-shotokan.dk.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Minikarate",
+    "nextEnd": 2026-12-01T17:30:00.000Z,
+    "nextStart": 2026-12-01T16:30:00.000Z,
+    "rankRange": {
+      "max": -21,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børnehold begynder/let øvet",
+    "nextEnd": 2026-12-07T17:30:00.000Z,
+    "nextStart": 2026-12-07T16:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børnehold begynder/let øvet",
+    "nextEnd": 2026-12-02T18:00:00.000Z,
+    "nextStart": 2026-12-02T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børnehold øvet",
+    "nextEnd": 2026-12-07T19:00:00.000Z,
+    "nextStart": 2026-12-07T18:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børnehold øvet",
+    "nextEnd": 2026-12-03T17:30:00.000Z,
+    "nextStart": 2026-12-03T16:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksenhold",
+    "nextEnd": 2026-12-01T19:00:00.000Z,
+    "nextStart": 2026-12-01T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksenhold",
+    "nextEnd": 2026-12-03T19:00:00.000Z,
+    "nextStart": 2026-12-03T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Gratis ekstra træning for medlemmer",
+    "nextEnd": 2026-12-04T16:30:00.000Z,
+    "nextStart": 2026-12-04T15:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "FR",
+  },
+]
+`;

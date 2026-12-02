@@ -865,6 +865,8 @@ interface Context {
   // Inside a card of labelled rows: ["Tid", "17:30 - 18:45"], ["Karate
   // Tweens II", "Børn (11 – 15 år.)"], ["Instruktør", "Cliff Bak"]
   card?: boolean;
+  // The name of the block before, for times with none of their own
+  blockName?: string;
 }
 
 // Details a node gives for the classes beside it, not just inside it,
@@ -937,6 +939,8 @@ export function parseClassesSchedulesTree(
     let described: ParsedClass[] = [];
     // The unused name of the block just before, for blockNamed
     let blockName: string | undefined;
+    // The last name this node gave, as it gave it, not as qualified
+    let ownName: string | undefined;
     // "Alder: …" and instructor lines in this node also apply beside it
     const beside: Beside = {};
 
@@ -951,8 +955,22 @@ export function parseClassesSchedulesTree(
 
       if (Array.isArray(entry)) {
         const classCount = classes.length;
+        // A block's unused name is the next block's too: [["Minikarate",
+        // ["Børn 6-8 år"]], [["Tirsdag", "Kl. 17:30 - 18:30"], …]]
+        // …when that block starts with its times
+        const opensWithTimes = (block: TextTree): boolean =>
+          typeof block === "string"
+            ? timeRangeRE.test(block) || danishWeekDayRE.test(block)
+            : block.length > 0 && opensWithTimes(block[0]);
+        // …and on into that block's first, where its times are: [["Tirsdag",
+        // "Kl. 17:30 - 18:30"], …]
+        const fromBlock = opensWithTimes(entry)
+          ? (blockName ?? (index === 0 ? data.blockName : undefined))
+          : undefined;
+        blockName = undefined;
         const childBeside = visit(entry, {
           ...data,
+          blockName: fromBlock,
           // A name its own times have used doesn't qualify names after it:
           // "Voksne øvede" > ["Mandag 17:30-18:30"], ["Fællestræning", …]
           classNameUsed: namedHere ? !nameUnused : data.classNameUsed,
@@ -1107,6 +1125,7 @@ export function parseClassesSchedulesTree(
         // træner Onsdag kl. 17.30-19.00 (begynder)" > "Mandag kl.
         // 17.00-19.00 (øvet)"
         if (line.levelOf) team = { name: line.levelOf };
+        ownName = lineName;
         data.classNameWeekdays = data.weekdays;
         namedHere = true;
         nameUnused = true;
@@ -1125,6 +1144,7 @@ export function parseClassesSchedulesTree(
         options.className ??
         blockNamed ??
         data.className ??
+        (line.timeRange && !lineName ? data.blockName : undefined) ??
         (line.timeRange && !nameFollows ? options.unnamed : undefined);
       if ((!line.timeRange && !named) || !days || !range || !className) {
         continue;
@@ -1156,7 +1176,7 @@ export function parseClassesSchedulesTree(
     if (nameUnused && /hold(?:et)?$/i.test(data.className ?? "")) {
       beside.className = data.className;
     }
-    if (nameUnused) beside.unusedName = data.className;
+    if (nameUnused) beside.unusedName = ownName;
     return beside;
   }
 
