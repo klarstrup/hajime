@@ -1321,20 +1321,29 @@ export function parseKlubmodulTeamPlan(
               ? description
               : team;
           const named = getAgeAndRankFromClassName(className, options);
-          // Listed even when the club hides them: "Per Hansen / Lars Nielsen"
-          const instructors = splitInstructors(text(".team-instruk"));
+          // Listed even when the club hides them, once each: "Per Hansen / Lars
+          // Nielsen"
+          const instructors = [
+            ...new Set(splitInstructors(text(".team-instruk"))),
+          ];
           const ageFrom = Number($(card).attr("agefrom"));
           const ageTo = Number($(card).attr("ageto"));
+          // The description can give them before the card does: "Børn 8-13
+          // årTræning mandag og onsdag …" on a card for 7 - 60 år
+          const leadingAge = /^\p{L}+\s+\d+\s*-\s*\d+\s*år/u.exec(description);
           const cardAge = getAgeAndRankFromClassName(
-            `${ageFrom} - ${ageTo} år`,
+            leadingAge ? leadingAge[0] : `${ageFrom} - ${ageTo} år`,
           ).ageRange;
           // The description can give the grades: "RIKAI +13 år 3-2-1kyu",
           // unless the name does
           const nameHasGrades =
             named.rankRange.min !== -10.5 || named.rankRange.max !== null;
+          // (as words: not the "dan" of "Sådan")
           const descriptionGrades =
             !nameHasGrades &&
-            /(?:\d|\b)(?:kyu|mon|dan)\b|\bnye\b|øvede/i.test(description)
+            /(?:\d|(?<!\p{L}))(?:kyu|mon|dan)(?!\p{L})|(?<!\p{L})nye(?!\p{L})|øvede/iu.test(
+              description,
+            )
               ? getAgeAndRankFromClassName(description, options).rankRange
               : null;
 
@@ -1712,11 +1721,13 @@ function getAgeAndRankFromGrades(
       : { min: null, max: null };
 
   // An age and up: "Voksne (14-)", "15 år og opefter", "+13 år", "fra 15
-  // år", "40+", "9 år+"
+  // år", "over 15 år", "40+", "9 år+"
   const minAge =
     /\b([1-9][0-9]?)\s*-\s*(?:\)|$)/.exec(lClassName)?.[1] ??
     /([1-9][0-9]?) år og op/.exec(lClassName)?.[1] ??
-    /(?:\+|minimum|fra) ?(?:ca\. ?)?([1-9][0-9]?) ?år/.exec(lClassName)?.[1] ??
+    /(?:\+|minimum|fra|over) ?(?:ca\. ?)?([1-9][0-9]?) ?år/.exec(
+      lClassName,
+    )?.[1] ??
     /([1-9][0-9]?) ?år ?\+|([1-9][0-9])\+/
       .exec(lClassName)
       ?.slice(1)

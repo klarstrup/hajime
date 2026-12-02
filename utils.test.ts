@@ -293,6 +293,9 @@ describe("parseClassesSchedulesTree", async () => {
     // A block naming each team before its times: [["brun-sort", "(fra 8/10
     // år)"], "mandag+onsdag 19:30-21:00"]
     ["taastrup-karate.tik.dk.html", { federation: "skif" }],
+    // Several classes to a line: "16:15-17:00 - Mini Karate Børn fra 4 år
+    // til 7 år 17:00-18:00 - Begyndere børn fra 8 år"
+    ["sedokan-karate.dk.html", { federation: "skif", monGrades: false }],
   ])("page %s", (name, options = {}) => {
     expect(renderClasses(fixture(name), now, options)).toMatchSnapshot();
   });
@@ -310,6 +313,12 @@ describe("parseClassesSchedulesTree", async () => {
     ["sportskarate.dk-teamoverviewplan.html"],
     // The description spells out the name: "Børn" > "Børn, 9. ho - 8.kyu"
     ["kbhkarateklub.dk-teamoverviewplan.html", { federation: "iogkf" }],
+    // The description gives the ages before the card does: "Børn 8-13
+    // årTræning …" on a card for 7 - 60 år
+    [
+      "sedokan-karate.dk-teamoverviewplan.html",
+      { federation: "skif", monGrades: false },
+    ],
   ])("Klubmodul team plan %s", (name, options = {}) => {
     expect(
       parseKlubmodulTeamPlan(fixture(name), now, options),

@@ -8340,7 +8340,7 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-boernehold-8-14-aar.html 
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 10,
     },
     "className": "Begyndere over 10 år & gulbælter (B2)",
     "nextEnd": 2026-12-07T16:25:00.000Z,
@@ -8355,7 +8355,7 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-boernehold-8-14-aar.html 
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 10,
     },
     "className": "Begyndere over 10 år & gulbælter (B2)",
     "nextEnd": 2026-12-02T16:25:00.000Z,
@@ -10984,6 +10984,206 @@ exports[`parseClassesSchedulesTree page taastrup-karate.tik.dk.html 1`] = `
 ]
 `;
 
+exports[`parseClassesSchedulesTree page sedokan-karate.dk.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": 7,
+      "min": 4,
+    },
+    "className": "Mini Karate Børn fra 4 år til 7 år",
+    "nextEnd": 2026-12-07T16:00:00.000Z,
+    "nextStart": 2026-12-07T15:15:00.000Z,
+    "rankRange": {
+      "max": -21,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 8,
+    },
+    "className": "Begyndere børn fra 8 år",
+    "nextEnd": 2026-12-07T17:00:00.000Z,
+    "nextStart": 2026-12-07T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 15,
+    },
+    "className": "Over 15 år samt Master",
+    "nextEnd": 2026-12-07T18:15:00.000Z,
+    "nextStart": 2026-12-07T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Åben træning, forudsat at der er aftale om oplåsning af dør",
+    "nextEnd": 2026-12-01T16:00:00.000Z,
+    "nextStart": 2026-12-01T15:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børn 6.– 4. kyu",
+    "nextEnd": 2026-12-01T17:15:00.000Z,
+    "nextStart": 2026-12-01T16:00:00.000Z,
+    "rankRange": {
+      "max": -4,
+      "min": -6,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Alle 3. kyu og over",
+    "nextEnd": 2026-12-01T19:00:00.000Z,
+    "nextStart": 2026-12-01T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -3,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": 7,
+      "min": 4,
+    },
+    "className": "Mini Karate Børn fra 4 år til 7 år",
+    "nextEnd": 2026-12-02T16:00:00.000Z,
+    "nextStart": 2026-12-02T15:15:00.000Z,
+    "rankRange": {
+      "max": -21,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 8,
+    },
+    "className": "Begyndere børn fra 8 år",
+    "nextEnd": 2026-12-02T17:00:00.000Z,
+    "nextStart": 2026-12-02T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 15,
+    },
+    "className": "Over 15 år samt Master",
+    "nextEnd": 2026-12-02T18:15:00.000Z,
+    "nextStart": 2026-12-02T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børn 6.– 4. kyu unge op til ca. 14 år",
+    "nextEnd": 2026-12-03T17:15:00.000Z,
+    "nextStart": 2026-12-03T16:00:00.000Z,
+    "rankRange": {
+      "max": -4,
+      "min": -6,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Alle 3. kyu og over",
+    "nextEnd": 2026-12-03T19:00:00.000Z,
+    "nextStart": 2026-12-03T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -3,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "KATA træning hver anden uge, høre mere i klubben",
+    "nextEnd": 2026-12-04T16:30:00.000Z,
+    "nextStart": 2026-12-04T15:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kata",
+    "weekday": "FR",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "KUMITE træning hver anden uge, høre mere i klubben",
+    "nextEnd": 2026-12-06T10:30:00.000Z,
+    "nextStart": 2026-12-06T09:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kamp",
+    "weekday": "SU",
+  },
+]
+`;
+
 exports[`parseClassesSchedulesTree Klubmodul team plan karateklub.com-teamoverviewplan.html 1`] = `
 [
   {
@@ -11451,7 +11651,6 @@ exports[`parseClassesSchedulesTree Klubmodul team plan saxkarate.dk-teamoverview
     },
     "className": "Karate Tigere",
     "instructors": [
-      "Peter Stahlschmidt",
       "Peter Stahlschmidt",
     ],
     "nextEnd": 2026-12-03T17:00:00.000Z,
@@ -13422,7 +13621,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan sportskarate.dk-teamoverv
 [
   {
     "ageRange": {
-      "max": 15,
+      "max": 13,
       "min": 7,
     },
     "className": "Future Team",
@@ -13467,8 +13666,8 @@ exports[`parseClassesSchedulesTree Klubmodul team plan sportskarate.dk-teamoverv
   },
   {
     "ageRange": {
-      "max": 10,
-      "min": 5,
+      "max": 8,
+      "min": 6,
     },
     "className": "Børn & unge",
     "nextEnd": 2026-12-07T17:30:00.000Z,
@@ -13587,8 +13786,8 @@ exports[`parseClassesSchedulesTree Klubmodul team plan sportskarate.dk-teamoverv
   },
   {
     "ageRange": {
-      "max": 10,
-      "min": 5,
+      "max": 8,
+      "min": 6,
     },
     "className": "Børn & unge",
     "nextEnd": 2026-12-01T16:30:00.000Z,
@@ -13662,7 +13861,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan sportskarate.dk-teamoverv
   },
   {
     "ageRange": {
-      "max": 15,
+      "max": 13,
       "min": 7,
     },
     "className": "Future Team",
@@ -13707,8 +13906,8 @@ exports[`parseClassesSchedulesTree Klubmodul team plan sportskarate.dk-teamoverv
   },
   {
     "ageRange": {
-      "max": 10,
-      "min": 5,
+      "max": 8,
+      "min": 6,
     },
     "className": "Børn & unge",
     "nextEnd": 2026-12-02T17:30:00.000Z,
@@ -13827,8 +14026,8 @@ exports[`parseClassesSchedulesTree Klubmodul team plan sportskarate.dk-teamoverv
   },
   {
     "ageRange": {
-      "max": 10,
-      "min": 5,
+      "max": 8,
+      "min": 6,
     },
     "className": "Børn & unge",
     "nextEnd": 2026-12-03T16:30:00.000Z,
@@ -13932,7 +14131,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan sportskarate.dk-teamoverv
   },
   {
     "ageRange": {
-      "max": 15,
+      "max": 13,
       "min": 7,
     },
     "className": "Future Team",
@@ -14012,7 +14211,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan kbhkarateklub.dk-teamover
   },
   {
     "ageRange": {
-      "max": 12,
+      "max": 13,
       "min": 6,
     },
     "className": "Begyndere",
@@ -14265,7 +14464,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan kbhkarateklub.dk-teamover
   },
   {
     "ageRange": {
-      "max": 12,
+      "max": 13,
       "min": 6,
     },
     "className": "Begyndere",
@@ -14458,6 +14657,213 @@ exports[`parseClassesSchedulesTree Klubmodul team plan kbhkarateklub.dk-teamover
     },
     "type": null,
     "weekday": "FR",
+  },
+]
+`;
+
+exports[`parseClassesSchedulesTree Klubmodul team plan sedokan-karate.dk-teamoverviewplan.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": 7,
+      "min": 4,
+    },
+    "className": "Mini Karate 4-7 år",
+    "instructors": [
+      "Claus Hansen",
+      "Lærke Hansen",
+    ],
+    "nextEnd": 2026-12-07T16:00:00.000Z,
+    "nextStart": 2026-12-07T15:15:00.000Z,
+    "rankRange": {
+      "max": -21,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": 13,
+      "min": 8,
+    },
+    "className": "Begyndere Børn 8-13",
+    "instructors": [
+      "Claus Hansen",
+      "Katrine Kviesgaard Kristensen",
+      "Magnus Kviesgaard Kristensen",
+      "Maria Kviesgaard Kristensen",
+      "Rojda Sheikho",
+    ],
+    "nextEnd": 2026-12-07T17:00:00.000Z,
+    "nextStart": 2026-12-07T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 15,
+    },
+    "className": "Begyndere/ Øvede over 15 år samt Master",
+    "instructors": [
+      "Jens Hornshøj",
+      "Jesper Madsen",
+      "Per Lapholm Christoffersen",
+    ],
+    "nextEnd": 2026-12-07T18:15:00.000Z,
+    "nextStart": 2026-12-07T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": 15,
+      "min": 8,
+    },
+    "className": "Øvede børn 6.-4. kyu 8-15 år",
+    "instructors": [
+      "Peter Dalby",
+    ],
+    "nextEnd": 2026-12-01T17:15:00.000Z,
+    "nextStart": 2026-12-01T16:00:00.000Z,
+    "rankRange": {
+      "max": -4,
+      "min": -6,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 15,
+    },
+    "className": "Brun og Sort over 15 år",
+    "instructors": [
+      "Jens Hornshøj",
+      "Jesper Madsen",
+      "Per Lapholm Christoffersen",
+      "Peter Dalby",
+      "Stephen Harpøth",
+    ],
+    "nextEnd": 2026-12-01T19:00:00.000Z,
+    "nextStart": 2026-12-01T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -3,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": 7,
+      "min": 4,
+    },
+    "className": "Mini Karate 4-7 år",
+    "instructors": [
+      "Claus Hansen",
+      "Lærke Hansen",
+    ],
+    "nextEnd": 2026-12-02T16:00:00.000Z,
+    "nextStart": 2026-12-02T15:15:00.000Z,
+    "rankRange": {
+      "max": -21,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": 13,
+      "min": 8,
+    },
+    "className": "Begyndere Børn 8-13",
+    "instructors": [
+      "Claus Hansen",
+      "Katrine Kviesgaard Kristensen",
+      "Magnus Kviesgaard Kristensen",
+      "Maria Kviesgaard Kristensen",
+      "Rojda Sheikho",
+    ],
+    "nextEnd": 2026-12-02T17:00:00.000Z,
+    "nextStart": 2026-12-02T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 15,
+    },
+    "className": "Begyndere/ Øvede over 15 år samt Master",
+    "instructors": [
+      "Jens Hornshøj",
+      "Jesper Madsen",
+      "Per Lapholm Christoffersen",
+    ],
+    "nextEnd": 2026-12-02T18:15:00.000Z,
+    "nextStart": 2026-12-02T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": 15,
+      "min": 8,
+    },
+    "className": "Øvede børn 6.-4. kyu 8-15 år",
+    "instructors": [
+      "Peter Dalby",
+    ],
+    "nextEnd": 2026-12-03T17:15:00.000Z,
+    "nextStart": 2026-12-03T16:00:00.000Z,
+    "rankRange": {
+      "max": -4,
+      "min": -6,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 15,
+    },
+    "className": "Brun og Sort over 15 år",
+    "instructors": [
+      "Jens Hornshøj",
+      "Jesper Madsen",
+      "Per Lapholm Christoffersen",
+      "Peter Dalby",
+      "Stephen Harpøth",
+    ],
+    "nextEnd": 2026-12-03T19:00:00.000Z,
+    "nextStart": 2026-12-03T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -3,
+    },
+    "type": null,
+    "weekday": "TH",
   },
 ]
 `;
@@ -17674,7 +18080,7 @@ exports[`parseClassesSchedulesTree mento.club trainings kalundborgkarate.mento.c
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 10,
     },
     "className": "Voksne og børn over 10 år, i Spiralen",
     "instructors": [
@@ -17712,7 +18118,7 @@ exports[`parseClassesSchedulesTree mento.club trainings kalundborgkarate.mento.c
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 12,
     },
     "className": "Begynder voksne og børn over 12 år",
     "instructors": [
@@ -17787,7 +18193,7 @@ exports[`parseClassesSchedulesTree mento.club trainings kalundborgkarate.mento.c
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 10,
     },
     "className": "Voksne og børn over 10 år, i Spiralen",
     "instructors": [

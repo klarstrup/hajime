@@ -519,6 +519,21 @@ export const dkarfSources = [
       fetchClasses("https://www.hongkarate.dk/", now, { monGrades: false }),
   },
   {
+    sourceId: "sedokan-karate-do-kai",
+    name: "Sedokan Karate Do-Kai",
+    zip: "7500",
+    type: "club",
+    federation: ["skif", "dkarf", "dif"],
+    websiteUrl: "https://sedokan-karate.dk/",
+    // Kids grade in kyu, by the adults' belts
+    classesUrl: "https://sedokan-karate.dk/cms/teamoverviewplan.aspx",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchKlubmodulClasses("https://sedokan-karate.dk/cms/", now, {
+        federation: "skif",
+        monGrades: false,
+      }),
+  },
+  {
     sourceId: "taastrup-karate",
     name: "Taastrup Karate",
     zip: "2630",
