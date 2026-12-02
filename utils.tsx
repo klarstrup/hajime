@@ -156,11 +156,11 @@ function getHiddenNodes(node: AnyNode) {
 //   10, Begyndere 6–7 år", then the cell's other lines, its instructors
 // - or with each cell giving a class and its time: "Mandag kl. 17:00 - 18:00
 //   Børn (fra ca. 5 år), åben for alle grader"
-// Not with merged cells, which can't be lined up
+// Not with cells merged across columns, which can't be lined up
 function weekdayGrid(node: AnyNode): TextTree | null {
   if (node.type !== "tag" || node.tagName !== "table") return null;
   const $ = cheerio.load(node);
-  if ($("[rowspan], [colspan]").length) return null;
+  if ($("[colspan]").length) return null;
   // A cell's lines, split on <br>
   const cellLines = (cell: AnyNode) =>
     cheerio
@@ -169,9 +169,30 @@ function weekdayGrid(node: AnyNode): TextTree | null {
       .split("\n")
       .map((line) => line.replace(/\s+/g, " ").trim())
       .filter(Boolean);
+  // A cell spanning rows is in each of them: Sunday's "Se kalenderen og
+  // Facebook for aktuelle søndags aktiviteter." beside three teams
+  const spanning: { lines: string[]; rows: number }[] = [];
   const [header = [], ...rows] = $("tr")
     .toArray()
-    .map((row) => $(row).children("td, th").toArray().map(cellLines));
+    .map((row) => {
+      const cells = $(row).children("td, th").toArray();
+      const lines: string[][] = [];
+      for (let column = 0; cells.length || spanning[column]?.rows; column++) {
+        const spanned = spanning[column];
+        if (spanned?.rows) {
+          spanned.rows--;
+          lines.push(spanned.lines);
+          continue;
+        }
+        const cell = cells.shift()!;
+        lines.push(cellLines(cell));
+        const span = Number($(cell).attr("rowspan") ?? 1);
+        if (span > 1) {
+          spanning[column] = { lines: lines.at(-1)!, rows: span - 1 };
+        }
+      }
+      return lines;
+    });
   const days = header.map(([day, ...more]) =>
     !more.length && danishWeekDayRE.test(day ?? "") ? day : undefined,
   );
@@ -191,12 +212,9 @@ function weekdayGrid(node: AnyNode): TextTree | null {
       rows.every(
         ([team, ...cells]) =>
           team?.length &&
-          cells.every(
-            (cell) =>
-              !cell.length ||
-              cell.some(isTime) ||
-              /^[—–-]$/.test(cell.join("")),
-          ),
+          // A time on some day, and any others notes: "Se kalenderen og
+          // Facebook for aktuelle søndags aktiviteter."
+          cells.some((cell) => cell.some(isTime)),
       )
     ) {
       // Each cell a time and maybe its instructors
@@ -470,6 +488,10 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
   (rest) => /\S@\S/.test(rest),
   // Opening hours closed that day: "Lukket"
   (rest) => /^lukket$/i.test(rest),
+  // Offers and welcomes: "Gratis ekstra træning for medlemmer", "Medlemmer fra
+  // andre Shotokan klubber er velkomne" (but not a class's "forældre
+  // velkomne")
+  (rest) => /^gratis\b|\ber velkomn/i.test(rest),
   // Notes on joining: "Efter aftale med instruktør", "Kampudstyr
   // obligatorisk (tandbeskytter og kamphandsker)"
   (rest) => /^(?:efter aftale|\p{L}+ obligatorisk)\b/iu.test(rest),
@@ -957,11 +979,22 @@ export function parseClassesSchedulesTree(
         const classCount = classes.length;
         // A block's unused name is the next block's too: [["Minikarate",
         // ["Børn 6-8 år"]], [["Tirsdag", "Kl. 17:30 - 18:30"], …]]
-        // …when that block starts with its times
-        const opensWithTimes = (block: TextTree): boolean =>
+        // …when that block starts with its times, maybe after notes:
+        // [["Gratis ekstra træning for medlemmer", "Fredag Kl. 16:30 - 17:30"]]
+        const hasTimes = (block: TextTree): boolean =>
           typeof block === "string"
             ? timeRangeRE.test(block) || danishWeekDayRE.test(block)
-            : block.length > 0 && opensWithTimes(block[0]);
+            : block.some(hasTimes);
+        const opensWithTimes = (block: TextTree): boolean =>
+          typeof block === "string"
+            ? hasTimes(block)
+            : block.length > 0 &&
+              (typeof block[0] !== "string"
+                ? hasTimes(block[0])
+                : // A group of lines, its times after any notes
+                  block.every((item) => typeof item === "string")
+                  ? hasTimes(block)
+                  : opensWithTimes(block[0]));
         // …and on into that block's first, where its times are: [["Tirsdag",
         // "Kl. 17:30 - 18:30"], …]
         const fromBlock = opensWithTimes(entry)
@@ -1176,7 +1209,11 @@ export function parseClassesSchedulesTree(
     if (nameUnused && /hold(?:et)?$/i.test(data.className ?? "")) {
       beside.className = data.className;
     }
-    if (nameUnused) beside.unusedName = ownName;
+    // …a team's name, not a sentence: "Barnet kan starte i det kalenderår,
+    // det bliver 6 år gammelt"
+    if (nameUnused && ownName && ownName.split(/\s+/).length <= 5) {
+      beside.unusedName = ownName;
+    }
     return beside;
   }
 

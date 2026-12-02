@@ -299,6 +299,8 @@ describe("parseClassesSchedulesTree", async () => {
     // A card per team: its name block, then a block of its times:
     // [["Minikarate", ["Børn 6-8 år"]], [["Tirsdag", "Kl. 17:30 - 18:30"], …]]
     ["lystrup-shotokan.dk.html", { federation: "skif", monGrades: false }],
+    // A weekday table, Sunday's note spanning its rows
+    ["vejen-karate.dk.html", { federation: "skif", monGrades: false }],
   ])("page %s", (name, options = {}) => {
     expect(renderClasses(fixture(name), now, options)).toMatchSnapshot();
   });

@@ -550,6 +550,22 @@ export const dkarfSources = [
       }),
   },
   {
+    sourceId: "vejen-shotokan-karate-do-kai",
+    name: "Vejen Shotokan Karate-Do Kai",
+    zip: "6600",
+    type: "club",
+    federation: ["skif"],
+    websiteUrl: "https://vejen-karate.dk/",
+    // A table of its teams by weekday, named by their grades: "10-9 Kyu
+    // (begyndere/gul)". Kids grade in kyu, by the adults' belts
+    classesUrl: "https://vejen-karate.dk/klubben-2/klubben/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://vejen-karate.dk/klubben-2/klubben/", now, {
+        federation: "skif",
+        monGrades: false,
+      }),
+  },
+  {
     sourceId: "taastrup-karate",
     name: "Taastrup Karate",
     zip: "2630",

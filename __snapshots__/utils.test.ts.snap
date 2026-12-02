@@ -11184,6 +11184,226 @@ exports[`parseClassesSchedulesTree page sedokan-karate.dk.html 1`] = `
 ]
 `;
 
+exports[`parseClassesSchedulesTree page lystrup-shotokan.dk.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Minikarate",
+    "nextEnd": 2026-12-01T17:30:00.000Z,
+    "nextStart": 2026-12-01T16:30:00.000Z,
+    "rankRange": {
+      "max": -21,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børnehold begynder/let øvet",
+    "nextEnd": 2026-12-07T17:30:00.000Z,
+    "nextStart": 2026-12-07T16:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børnehold begynder/let øvet",
+    "nextEnd": 2026-12-02T18:00:00.000Z,
+    "nextStart": 2026-12-02T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børnehold øvet",
+    "nextEnd": 2026-12-07T19:00:00.000Z,
+    "nextStart": 2026-12-07T18:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børnehold øvet",
+    "nextEnd": 2026-12-03T17:30:00.000Z,
+    "nextStart": 2026-12-03T16:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksenhold",
+    "nextEnd": 2026-12-01T19:00:00.000Z,
+    "nextStart": 2026-12-01T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksenhold",
+    "nextEnd": 2026-12-03T19:00:00.000Z,
+    "nextStart": 2026-12-03T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kumite",
+    "nextEnd": 2026-12-04T16:30:00.000Z,
+    "nextStart": 2026-12-04T15:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kamp",
+    "weekday": "FR",
+  },
+]
+`;
+
+exports[`parseClassesSchedulesTree page vejen-karate.dk.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "10-9 Kyu, (begyndere/gul)",
+    "nextEnd": 2026-12-01T17:25:00.000Z,
+    "nextStart": 2026-12-01T16:30:00.000Z,
+    "rankRange": {
+      "max": -9,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "10-9 Kyu, (begyndere/gul)",
+    "nextEnd": 2026-12-03T17:25:00.000Z,
+    "nextStart": 2026-12-03T16:30:00.000Z,
+    "rankRange": {
+      "max": -9,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "8-5 Kyu, (orange/grøn/violet)",
+    "nextEnd": 2026-12-01T18:25:00.000Z,
+    "nextStart": 2026-12-01T17:30:00.000Z,
+    "rankRange": {
+      "max": -5,
+      "min": -8,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "8-5 Kyu, (orange/grøn/violet)",
+    "nextEnd": 2026-12-03T18:25:00.000Z,
+    "nextStart": 2026-12-03T17:30:00.000Z,
+    "rankRange": {
+      "max": -5,
+      "min": -8,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "4 Kyu – Dan, (violet/brun/sort )",
+    "nextEnd": 2026-12-01T19:25:00.000Z,
+    "nextStart": 2026-12-01T18:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -4,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "4 Kyu – Dan, (violet/brun/sort )",
+    "nextEnd": 2026-12-03T19:25:00.000Z,
+    "nextStart": 2026-12-03T18:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -4,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+]
+`;
+
 exports[`parseClassesSchedulesTree Klubmodul team plan karateklub.com-teamoverviewplan.html 1`] = `
 [
   {
@@ -20203,131 +20423,6 @@ exports[`parseClassesSchedulesTree should handle saikoodense.dk-kampteknik-og-sp
     },
     "type": "kamp",
     "weekday": "SA",
-  },
-]
-`;
-
-exports[`parseClassesSchedulesTree page lystrup-shotokan.dk.html 1`] = `
-[
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Minikarate",
-    "nextEnd": 2026-12-01T17:30:00.000Z,
-    "nextStart": 2026-12-01T16:30:00.000Z,
-    "rankRange": {
-      "max": -21,
-      "min": null,
-    },
-    "type": null,
-    "weekday": "TU",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Børnehold begynder/let øvet",
-    "nextEnd": 2026-12-07T17:30:00.000Z,
-    "nextStart": 2026-12-07T16:30:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "MO",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Børnehold begynder/let øvet",
-    "nextEnd": 2026-12-02T18:00:00.000Z,
-    "nextStart": 2026-12-02T17:00:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "WE",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Børnehold øvet",
-    "nextEnd": 2026-12-07T19:00:00.000Z,
-    "nextStart": 2026-12-07T18:00:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10,
-    },
-    "type": null,
-    "weekday": "MO",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Børnehold øvet",
-    "nextEnd": 2026-12-03T17:30:00.000Z,
-    "nextStart": 2026-12-03T16:30:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10,
-    },
-    "type": null,
-    "weekday": "TH",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Voksenhold",
-    "nextEnd": 2026-12-01T19:00:00.000Z,
-    "nextStart": 2026-12-01T17:30:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "TU",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Voksenhold",
-    "nextEnd": 2026-12-03T19:00:00.000Z,
-    "nextStart": 2026-12-03T17:30:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "TH",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Gratis ekstra træning for medlemmer",
-    "nextEnd": 2026-12-04T16:30:00.000Z,
-    "nextStart": 2026-12-04T15:30:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "FR",
   },
 ]
 `;
