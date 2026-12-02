@@ -13564,42 +13564,6 @@ exports[`parseClassesSchedulesTree Klubmodul team plan kyokushin-karate.dk-teamo
 [
   {
     "ageRange": {
-      "max": 14,
-      "min": 0,
-    },
-    "className": "Passive Børn",
-    "instructors": [
-      "Line Friis",
-    ],
-    "nextEnd": 2026-12-01T07:30:00.000Z,
-    "nextStart": 2026-12-01T07:00:00.000Z,
-    "rankRange": {
-      "max": -11,
-      "min": null,
-    },
-    "type": null,
-    "weekday": "TU",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": 14,
-    },
-    "className": "Passive Voksne",
-    "instructors": [
-      "Line Friis",
-    ],
-    "nextEnd": 2026-12-01T07:30:00.000Z,
-    "nextStart": 2026-12-01T07:15:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "TU",
-  },
-  {
-    "ageRange": {
       "max": 15,
       "min": 7,
     },
@@ -13636,24 +13600,6 @@ exports[`parseClassesSchedulesTree Klubmodul team plan kyokushin-karate.dk-teamo
     },
     "type": null,
     "weekday": "TU",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": 14,
-    },
-    "className": "Passive Voksne",
-    "instructors": [
-      "Line Friis",
-    ],
-    "nextEnd": 2026-12-03T07:30:00.000Z,
-    "nextStart": 2026-12-03T07:00:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "TH",
   },
   {
     "ageRange": {
@@ -15084,6 +15030,161 @@ exports[`parseClassesSchedulesTree Klubmodul team plan sedokan-karate.dk-teamove
     },
     "type": null,
     "weekday": "TH",
+  },
+]
+`;
+
+exports[`parseClassesSchedulesTree Klubmodul team plan aarhus-shotokan.dk-teamoverviewplan.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": 18,
+      "min": 7,
+    },
+    "className": "Børn begyndere",
+    "instructors": [
+      "Lasse Holmen Møller",
+    ],
+    "nextEnd": 2026-12-07T16:00:00.000Z,
+    "nextStart": 2026-12-07T15:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": 16,
+      "min": 7,
+    },
+    "className": "Børn videregående",
+    "instructors": [
+      "Frank Aude",
+      "Jan Reher",
+    ],
+    "nextEnd": 2026-12-07T17:00:00.000Z,
+    "nextStart": 2026-12-07T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 7,
+    },
+    "className": "Brun og sort",
+    "instructors": [
+      "Halil Erdogan",
+      "Morten Kristiansen",
+    ],
+    "nextEnd": 2026-12-07T18:30:00.000Z,
+    "nextStart": 2026-12-07T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -3,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 15,
+    },
+    "className": "Voksne",
+    "instructors": [
+      "Christian Weidel",
+      "Simon Hjorth Hansen",
+    ],
+    "nextEnd": 2026-12-07T18:30:00.000Z,
+    "nextStart": 2026-12-07T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": 16,
+      "min": 7,
+    },
+    "className": "Børn videregående",
+    "instructors": [
+      "Frank Aude",
+      "Jan Reher",
+    ],
+    "nextEnd": 2026-12-02T17:00:00.000Z,
+    "nextStart": 2026-12-02T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 7,
+    },
+    "className": "Brun og sort",
+    "instructors": [
+      "Halil Erdogan",
+      "Morten Kristiansen",
+    ],
+    "nextEnd": 2026-12-02T18:30:00.000Z,
+    "nextStart": 2026-12-02T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -3,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 15,
+    },
+    "className": "Voksne",
+    "instructors": [
+      "Christian Weidel",
+      "Simon Hjorth Hansen",
+    ],
+    "nextEnd": 2026-12-02T20:00:00.000Z,
+    "nextStart": 2026-12-02T18:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": 7,
+      "min": 5,
+    },
+    "className": "Minibørn",
+    "instructors": [
+      "Ingrid Vestergaard Dahl",
+    ],
+    "nextEnd": 2026-12-06T11:00:00.000Z,
+    "nextStart": 2026-12-06T10:00:00.000Z,
+    "rankRange": {
+      "max": -21,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "SU",
   },
 ]
 `;

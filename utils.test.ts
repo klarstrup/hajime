@@ -324,6 +324,10 @@ describe("parseClassesSchedulesTree", async () => {
       "sedokan-karate.dk-teamoverviewplan.html",
       { federation: "skif", monGrades: false },
     ],
+    [
+      "aarhus-shotokan.dk-teamoverviewplan.html",
+      { federation: "skif", monGrades: false },
+    ],
   ])("Klubmodul team plan %s", (name, options = {}) => {
     expect(
       parseKlubmodulTeamPlan(fixture(name), now, options),

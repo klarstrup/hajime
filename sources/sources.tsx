@@ -271,11 +271,8 @@ export const eventsSources = (
       type: "club",
       federation: ["kwo-smo"],
       classesUrl: "https://kyokushin-karate.dk/cms/TeamOverviewAlt.aspx/",
-      // Passive members have teams too, with times: "Passive Børn"
       loadClasses: ({ now }: { now: Date }) =>
-        fetchKlubmodulClasses("https://kyokushin-karate.dk/cms/", now).then(
-          (classes) => classes.filter((c) => !/^passive\b/i.test(c.className)),
-        ),
+        fetchKlubmodulClasses("https://kyokushin-karate.dk/cms/", now),
     },
     {
       sourceId: "tst-karate-skole",

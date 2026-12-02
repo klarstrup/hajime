@@ -1361,7 +1361,14 @@ export function parseKlubmodulTeamPlan(
           const team = text(".team-header > span.bold");
           const time = timeRangeRE.exec(text(".team-time"));
           const timeRange = time && safeParseTimeRange(time[0], now);
-          if (!team || !timeRange || timeRange.end <= timeRange.start) {
+          // Memberships and prices set up as teams aren't classes:
+          // "Studierabat", "Passive Børn"
+          if (
+            !team ||
+            !timeRange ||
+            timeRange.end <= timeRange.start ||
+            /rabat|kontingent|medlemskab|^passiv/i.test(team)
+          ) {
             return [];
           }
 
@@ -1820,8 +1827,10 @@ function getAgeAndRankFromGrades(
     Object.assign(rankRange, { min: null, max: -11 });
   }
   // Too young for grades: "Mini bushi", "Kidzz", "Karate Kids", "Kids Hold 1",
-  // "Minikarate (4-5 år)", "Mini-karate"
-  if (/mini bushi|mini[- ]?karate|\bkidzz?\b|\bkids\b/.test(lClassName)) {
+  // "Minikarate (4-5 år)", "Mini-karate", "Minibørn"
+  if (
+    /mini bushi|mini[- ]?(?:karate|børn)|\bkidzz?\b|\bkids\b/.test(lClassName)
+  ) {
     Object.assign(rankRange, { min: null, max: -21 });
   }
   // Parents with their kids, but not "børn og evt. forældre", or a class for

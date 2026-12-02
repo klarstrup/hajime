@@ -566,6 +566,21 @@ export const dkarfSources = [
       }),
   },
   {
+    sourceId: "aarhus-shotokan",
+    name: "Aarhus Shotokan",
+    zip: "8000",
+    type: "club",
+    federation: ["skif"],
+    websiteUrl: "https://aarhus-shotokan.dk/",
+    // Kids grade in kyu, by the adults' belts
+    classesUrl: "https://aarhus-shotokan.dk/cms/teamoverviewplan.aspx",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchKlubmodulClasses("https://aarhus-shotokan.dk/cms/", now, {
+        federation: "skif",
+        monGrades: false,
+      }),
+  },
+  {
     sourceId: "taastrup-karate",
     name: "Taastrup Karate",
     zip: "2630",
