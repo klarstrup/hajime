@@ -7,6 +7,7 @@ import {
   fetchKlubmodulClasses,
   fetchHoldsportEvents,
   fetchKlubModul,
+  fetchKlubmodulCalendarClasses,
   fetchText,
 } from "../sourceUtils";
 
@@ -89,6 +90,21 @@ export const iogkfSources = [
       "https://kbhkarateklub.klub-modul.dk/cms/TeamOverviewplan.aspx#schematic",
     loadClasses: ({ now }: { now: Date }) =>
       fetchKlubmodulClasses("https://kbhkarateklub.klub-modul.dk/cms/", now, {
+        federation: "iogkf",
+      }),
+  },
+  {
+    sourceId: "karlslunde-karate-skole",
+    name: "Karlslunde Karate Skole",
+    zip: "2690",
+    type: "club",
+    federation: ["iogkf"],
+    websiteUrl: "https://karlslundekarate.dk/",
+    // Its trainings are in its Klubmodul calendar; its team plan only lists
+    // memberships
+    classesUrl: "https://karlslundekarate.dk/cms/Activity.aspx",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchKlubmodulCalendarClasses("https://karlslundekarate.dk/cms/", now, {
         federation: "iogkf",
       }),
   },

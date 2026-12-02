@@ -22,6 +22,7 @@ import type { ParseClassesOptions } from "../utils";
 import {
   fuseCompare,
   parseHoldsportActivities,
+  parseKlubmodulCalendar,
   parseKlubmodulTeamPlan,
   parseMentoclubTrainings,
   renderClasses,
@@ -253,6 +254,29 @@ export const fetchHoldsportEvents = async (
       .has(".fa-location-pin")
       .text(),
   }));
+};
+
+// Weekly classes from a Klubmodul site's calendar over the next five weeks,
+// for clubs whose team plan only lists memberships
+export const fetchKlubmodulCalendarClasses = async (
+  cmsUrl: string,
+  now: Date,
+  options?: ParseClassesOptions,
+) => {
+  const url = new URL("/cms/include/api/calendarj.aspx", cmsUrl);
+  url.searchParams.set("start", now.toISOString());
+  url.searchParams.set("end", addDays(now, 35).toISOString());
+  return parseKlubmodulCalendar(
+    // As the JSON has them: "2026-12-01T18:30"
+    await fetchJson<
+      (Omit<KlubModul.Event, "start" | "end"> & {
+        start: string;
+        end: string;
+      })[]
+    >(url),
+    now,
+    options,
+  );
 };
 
 export const fetchKlubModul = (

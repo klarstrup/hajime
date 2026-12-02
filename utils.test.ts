@@ -14,6 +14,7 @@ import {
   ogkkRanks,
   parseFitplan,
   parseHoldsportActivities,
+  parseKlubmodulCalendar,
   parseKlubmodulTeamPlan,
   parseMentoclubTrainings,
   renderClasses,
@@ -362,6 +363,15 @@ describe("parseClassesSchedulesTree", async () => {
     ["odensekarateskole.dk.html", { federation: "iogkf" }],
   ])("Fitplan %s", (name, options = {}) => {
     expect(parseFitplan(fixture(name), now, options)).toMatchSnapshot();
+  });
+  // Klubmodul calendars (/cms/include/api/calendarj.aspx), for clubs whose
+  // team plan only lists memberships
+  it.each<[string, ParseClassesOptions?]>([
+    ["karlslundekarate.dk-calendar.json", { federation: "iogkf" }],
+  ])("Klubmodul calendar %s", (name, options = {}) => {
+    expect(
+      parseKlubmodulCalendar(JSON.parse(fixture(name)), now, options),
+    ).toMatchSnapshot();
   });
   // mento.club's trainings (/cms/gettrainings)
   it.each<[string, ParseClassesOptions?]>([

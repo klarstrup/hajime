@@ -1610,6 +1610,39 @@ const mentoclubInstructors = (tip: string) => {
 // ("fc-vacation"), struck out in the calendar. The tooltip names the
 // instructors under labels: "Instruktør:" > "Mathias", "Hjælpetræner:" >
 // "Nicklas"
+// A time in Danish time, as calendars give it: "2026-12-02 17:00:00",
+// "2026-12-01T18:30"
+const danishTime = (time: string) => {
+  const [y, mo, d, h, mi] = time.split(/\D+/).map(Number);
+  return new Date(+new TZDate(y, mo - 1, d, h, mi, "Europe/Copenhagen"));
+};
+
+// Weekly classes from a Klubmodul site's calendar (/cms/include/api/
+// calendarj.aspx), for clubs that keep their trainings there rather than in
+// a team plan: "Børnetræning - Øvede" Thursdays 17-18. Not all-day events or
+// days the club is closed
+export function parseKlubmodulCalendar(
+  events: {
+    title: string;
+    start: string;
+    end: string;
+    allDay?: boolean;
+    isClosingDay?: boolean;
+  }[],
+  now: Date,
+  options: ParseClassesOptions = {},
+): ParsedClass[] {
+  const sessions = events
+    .filter((event) => !event.allDay && !event.isClosingDay)
+    .map((event) => ({
+      className: event.title.trim(),
+      teams: [event.title.trim()],
+      start: danishTime(event.start),
+      end: danishTime(event.end),
+    }));
+  return parseRecurringSessions(sessions, now, options);
+}
+
 export function parseMentoclubTrainings(
   trainings: {
     title: string;
@@ -1622,10 +1655,6 @@ export function parseMentoclubTrainings(
   now: Date,
   options: ParseClassesOptions = {},
 ): ParsedClass[] {
-  const local = (time: string) => {
-    const [y, mo, d, h, mi] = time.split(/\D+/).map(Number);
-    return new Date(+new TZDate(y, mo - 1, d, h, mi, "Europe/Copenhagen"));
-  };
   const sessions = trainings
     .filter(
       (training) =>
@@ -1635,8 +1664,8 @@ export function parseMentoclubTrainings(
     .map((training) => ({
       className: training.title.trim(),
       teams: [training.title.trim()],
-      start: local(training.start),
-      end: local(training.end),
+      start: danishTime(training.start),
+      end: danishTime(training.end),
       instructors: mentoclubInstructors(training.tip ?? ""),
     }));
   return parseRecurringSessions(sessions, now, options);
