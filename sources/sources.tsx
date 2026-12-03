@@ -1,6 +1,10 @@
 import { TZDate } from "@date-fns/tz";
 import * as cheerio from "cheerio";
-import { getAgeAndRankFromClassName, renderClasses } from "../utils";
+import {
+  ageFromAgeGroups,
+  getAgeAndRankFromClassName,
+  renderClasses,
+} from "../utils";
 import { dkarfSources } from "./federations/dkarf";
 import { dkuSources } from "./federations/dku";
 import { iogkfSources } from "./federations/iogkf";
@@ -39,7 +43,16 @@ export const eventsSources = (
       calendarUrl: "https://karatekbh.dk/events/",
       classesUrl: "https://karatekbh.dk/traeningstider/",
       loadClasses: ({ now }: { now: Date }) =>
-        fetchClasses("https://karatekbh.dk/traeningstider/", now),
+        fetchClasses("https://karatekbh.dk/traeningstider/", now, {
+          // "Mini-karate (4-6 år)", "børnehold (fra 7 år)", "ungdomshold (fra
+          // 11 år)", "Voksne, over 18 år"
+          ages: {
+            mini: { min: 4, max: 6 },
+            børn: { min: 7, max: 10 },
+            ungdom: { min: 11, max: 17 },
+            voksne: { min: 18, max: null },
+          },
+        }),
       /* // Only classes, no events on their calendar
     loadEvents: () =>
       fetchIcsEvents(
@@ -60,6 +73,11 @@ export const eventsSources = (
         fetchClasses("https://praestoekarate.dk/traeningstider/", now, {
           unnamed: "Træning",
           federation: "ogkk",
+          // Its fees: "8år-15år", "Fra 16år og op"
+          ages: {
+            børn: { min: 8, max: 15 },
+            voksne: { min: 16, max: null },
+          },
         }),
       /* // Only classes, no events on their calendar
     loadEvents: () =>
@@ -87,7 +105,17 @@ export const eventsSources = (
               const { ageRange, rankRange } = getAgeAndRankFromClassName(label);
               return renderClasses($(row).find(".schedule-times"), now, {
                 className: name,
-              }).map((c) => ({ ...c, ageRange, rankRange }));
+              }).map((c) => ({
+                ...c,
+                // "Børneholdet er for børn og unge i alderen 8–12 år"; the
+                // other team is "unge & voksne"
+                ageRange: ageFromAgeGroups(name, ageRange, {
+                  børn: { min: 8, max: 12 },
+                  ungdom: { min: 13, max: 17 },
+                  voksne: { min: 18, max: null },
+                }),
+                rankRange,
+              }));
             }),
         ),
     },
@@ -129,7 +157,16 @@ export const eventsSources = (
             fetchClasses(
               `https://broederupkarate.dk/index.php/services/${page}/`,
               now,
-              { federation: "ogkk" },
+              {
+                federation: "ogkk",
+                // "Holdene er for børn fra ca. 6-9 år" (Kids), "fra ca. 10-16
+                // år" (juniors); the adults are older
+                ages: {
+                  kids: { min: 6, max: 9 },
+                  junior: { min: 10, max: 16 },
+                  voksne: { min: 17, max: null },
+                },
+              },
             ),
           ),
         ).then((teams) => teams.flat()),
@@ -168,7 +205,13 @@ export const eventsSources = (
       // The schedule is in the footer of every page
       classesUrl: "https://ashiharahadsund.dk/undervisning/",
       loadClasses: ({ now }: { now: Date }) =>
-        fetchClasses("https://ashiharahadsund.dk/undervisning/", now),
+        fetchClasses("https://ashiharahadsund.dk/undervisning/", now, {
+          // Its fees: children "under 14 år", adults "over 14 år"
+          ages: {
+            børn: { min: null, max: 13 },
+            voksne: { min: 14, max: null },
+          },
+        }),
       loadEvents: () =>
         fetchIcsEvents(
           `https://calendar.google.com/calendar/ical/ashiharakaratehadsund@gmail.com/public/basic.ics`,
@@ -195,22 +238,27 @@ export const eventsSources = (
       // Friday's classes are shared, listed under both teams: "Kata træning
       // fælles med voksenholdet", "Kata træning fælles med børneholdet"
       loadClasses: ({ now }: { now: Date }) =>
-        fetchClasses("https://www.ashihara-sonderborg.dk/teams", now).then(
-          (classes) =>
-            classes
-              .map((c) => ({
-                ...c,
-                className: c.className.replace(/\s*fælles med \S+$/i, ""),
-              }))
-              .filter(
-                (c, i, all) =>
-                  all.findIndex(
-                    (o) =>
-                      o.className === c.className &&
-                      o.weekday === c.weekday &&
-                      o.nextStart.getTime() === c.nextStart.getTime(),
-                  ) === i,
-              ),
+        fetchClasses("https://www.ashihara-sonderborg.dk/teams", now, {
+          // Its teams: children "mellem 10 og 14 år", adults "fra 15 år og op"
+          ages: {
+            børn: { min: 10, max: 14 },
+            voksne: { min: 15, max: null },
+          },
+        }).then((classes) =>
+          classes
+            .map((c) => ({
+              ...c,
+              className: c.className.replace(/\s*fælles med \S+$/i, ""),
+            }))
+            .filter(
+              (c, i, all) =>
+                all.findIndex(
+                  (o) =>
+                    o.className === c.className &&
+                    o.weekday === c.weekday &&
+                    o.nextStart.getTime() === c.nextStart.getTime(),
+                ) === i,
+            ),
         ),
       calendarUrl: "https://www.ashihara-sonderborg.dk/",
       loadEvents: () =>
@@ -289,6 +337,12 @@ export const eventsSources = (
         fetchHoldsportClasses({ clubId: 19717, contentId: 709571 }, now, {
           monGrades: false,
           federation: "dwk",
+          // Its teams: "Aldersgrænse: 9-13 år", juniors 14-17 år, "18 år og op"
+          ages: {
+            børn: { min: 9, max: 13 },
+            junior: { min: 14, max: 17 },
+            voksne: { min: 18, max: null },
+          },
         }),
       loadEvents: (loadParams: LoadParams) =>
         fetchHoldsportEvents(
@@ -358,7 +412,16 @@ export const eventsSources = (
         fetchClasses(
           "https://www.silkeborgkarateklub.dk/traeningstider/",
           now,
-          { monGrades: false },
+          {
+            monGrades: false,
+            // "Børneholdene er for børn fra 8 år til 13 år. Derudover har vi
+            // Junior (14-17 år) og senior (18-? år)"
+            ages: {
+              børn: { min: 8, max: 13 },
+              junior: { min: 14, max: 17 },
+              voksne: { min: 18, max: null },
+            },
+          },
         ),
     },
     {
@@ -408,7 +471,12 @@ export const eventsSources = (
       calendarUrl: "https://www.helsingorkarate.dk/kalender",
       classesUrl: "https://www.helsingorkarate.dk/tr%C3%A6ning.html",
       loadClasses: ({ now }: { now: Date }) =>
-        fetchClasses("https://www.helsingorkarate.dk/tr%C3%A6ning.html", now),
+        fetchClasses("https://www.helsingorkarate.dk/tr%C3%A6ning.html", now, {
+          // "Børn/unge 9 år og op"; "Voksne" and "Børn under 15 år" pay apart
+          ages: {
+            voksne: { min: 15, max: null },
+          },
+        }),
     },
     {
       sourceId: "hokuto-kai",
@@ -434,6 +502,14 @@ export const eventsSources = (
         fetchClasses(
           "https://www.nippon-karate.dk/index.php/traeningstider",
           now,
+          {
+            // "Mini (5-7 år)", "Børn (8-17 år)", "voksenholdet (til ca. 99 år)"
+            ages: {
+              mini: { min: 5, max: 7 },
+              børn: { min: 8, max: 17 },
+              voksne: { min: 18, max: null },
+            },
+          },
         ),
     },
     {
@@ -449,7 +525,15 @@ export const eventsSources = (
         fetchClasses(
           "https://www.ringstedshotokan-jka.dk/traeningstider/",
           now,
-          { federation: "jka" },
+          {
+            federation: "jka",
+            // "Børnehold fra 7 år"; "unge over 15 år og voksne"
+            ages: {
+              børn: { min: 7, max: 14 },
+              ungdom: { min: 15, max: 17 },
+              voksne: { min: 18, max: null },
+            },
+          },
         ),
     },
     {
@@ -492,7 +576,14 @@ export const eventsSources = (
       websiteUrl: "https://www.mujin-kai.dk/",
       classesUrl: "https://mujin-kai.dk/traening/",
       loadClasses: ({ now }: { now: Date }) =>
-        fetchClasses("https://mujin-kai.dk/traening/", now),
+        fetchClasses("https://mujin-kai.dk/traening/", now, {
+          // Its fees: "Børn (8 -18 år)", "Unge og studerende (18 – 25 år)",
+          // "Voksne (25+ år)"
+          ages: {
+            børn: { min: 8, max: 17 },
+            voksne: { min: 18, max: null },
+          },
+        }),
     },
     {
       sourceId: "shinken-karate-do-kai",
@@ -504,7 +595,13 @@ export const eventsSources = (
       calendarUrl: "https://www.shinken.dk/kalender/",
       classesUrl: "https://www.shinken.dk/shinken/traeningstider/",
       loadClasses: ({ now }: { now: Date }) =>
-        fetchClasses("https://www.shinken.dk/shinken/traeningstider/", now),
+        fetchClasses("https://www.shinken.dk/shinken/traeningstider/", now, {
+          // Its fees: "Børn (under 15 år)", "Voksen (over 15 år)"
+          ages: {
+            børn: { min: null, max: 14 },
+            voksne: { min: 15, max: null },
+          },
+        }),
     },
     {
       sourceId: "copenhagen-budo-academy",
@@ -520,6 +617,15 @@ export const eventsSources = (
         renderClasses(
           (await fetch$("https://budo-city.dk/"))(".qodef-qi-business-hours"),
           now,
+          {
+            // "Mini budo - børn 5, 6 og 7 år", "Begynder karate for børn (8 til
+            // 12 år)", "Voksne begynder fra 13 år og op"
+            ages: {
+              mini: { min: 5, max: 7 },
+              børn: { min: 8, max: 12 },
+              voksne: { min: 13, max: null },
+            },
+          },
         ).map((c) => ({
           ...c,
           className: c.className.replace(/\s*-\s*åben for tilmelding$/i, ""),
@@ -650,6 +756,14 @@ export const eventsSources = (
         fetchClasses(
           "https://www.ak-kbh.dk/klub/ashihara-karate-kobenhavn/sider/holdplan",
           now,
+          {
+            // "Børnehold 6-9 år", "Juniorhold 10-14 år"; the adults are older
+            ages: {
+              børn: { min: 6, max: 9 },
+              junior: { min: 10, max: 14 },
+              voksne: { min: 15, max: null },
+            },
+          },
         ),
       calendarUrl:
         "https://www.ak-kbh.dk/klub/ashihara-karate-kobenhavn/sider/aktiviteter",
@@ -686,7 +800,13 @@ export const eventsSources = (
       calendarUrl: "https://aarhus.ashihara.dk/kalender/",
       classesUrl: "https://aarhus.ashihara.dk/traening-og-hold/",
       loadClasses: ({ now }: { now: Date }) =>
-        fetchClasses("https://aarhus.ashihara.dk/traening-og-hold/", now),
+        fetchClasses("https://aarhus.ashihara.dk/traening-og-hold/", now, {
+          // "Børnehold 6-10 år", "Juniorhold 11-14 år"
+          ages: {
+            børn: { min: 6, max: 10 },
+            junior: { min: 11, max: 14 },
+          },
+        }),
     },
     {
       sourceId: "ashihara-karate-frederiksberg",
@@ -700,7 +820,19 @@ export const eventsSources = (
         "https://ashiharafrederiksberg.klub-modul.dk/cms/Activity.aspx",
       classesUrl: "https://www.ashihara-frederiksberg.dk/tr%C3%A6ning",
       loadClasses: ({ now }: { now: Date }) =>
-        fetchClasses("https://www.ashihara-frederiksberg.dk/tr%C3%A6ning", now),
+        fetchClasses(
+          "https://www.ashihara-frederiksberg.dk/tr%C3%A6ning",
+          now,
+          {
+            // Its teams: "Børnehold, 6-10 årige", "Junior Begynder 10-15 År";
+            // "Unge fra ca. 15 år og voksne" start on the adults' team
+            ages: {
+              børn: { min: 6, max: 10 },
+              junior: { min: 10, max: 15 },
+              voksne: { min: 15, max: null },
+            },
+          },
+        ),
     },
     {
       sourceId: "ashihara-karate-grenaa",
@@ -722,6 +854,15 @@ export const eventsSources = (
         fetchClasses(
           "http://randerskarateskole.dk/om-rks/traeningstider/",
           now,
+          {
+            // "Børn- og juniorhold er fra 8 - 14 år", "Voksenhold er fra 15 år
+            // og op"
+            ages: {
+              børn: { min: 8, max: 14 },
+              junior: { min: 8, max: 14 },
+              voksne: { min: 15, max: null },
+            },
+          },
         ),
     },
     {

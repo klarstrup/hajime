@@ -22,7 +22,12 @@ export const iogkfSources = [
     // The times are on the practical info page, not the training page
     classesUrl: "https://www.aarhus-karateklub.dk/praktisk/",
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses("https://www.aarhus-karateklub.dk/praktisk/", now),
+      fetchClasses("https://www.aarhus-karateklub.dk/praktisk/", now, {
+        // Its children's classes: "Børn 7–10 år", "Børn 11+ år", "Børn 7–16 år"
+        ages: {
+          børn: { min: 7, max: 16 },
+        },
+      }),
   },
   {
     sourceId: "ronde-karateklub",
@@ -59,7 +64,16 @@ export const iogkfSources = [
       return renderClasses(
         page.startsWith("{") ? JSON.parse(page).maincontent : page,
         now,
-        { federation: "iogkf" },
+        {
+          federation: "iogkf",
+          // Its fees: "Børn (7-10år)", "Junior (11-14år)", "Junior (15-17år)";
+          // the adults are older
+          ages: {
+            børn: { min: 7, max: 10 },
+            junior: { min: 11, max: 17 },
+            voksne: { min: 18, max: null },
+          },
+        },
       );
     },
   },
@@ -106,6 +120,11 @@ export const iogkfSources = [
     loadClasses: ({ now }: { now: Date }) =>
       fetchKlubmodulCalendarClasses("https://karlslundekarate.dk/cms/", now, {
         federation: "iogkf",
+        // From its memberships: "Børn 7 - 14 år", "Voksen 15 - 99 år"
+        ages: {
+          børn: { min: 7, max: 14 },
+          voksne: { min: 15, max: null },
+        },
       }),
   },
   {
@@ -154,6 +173,15 @@ export const iogkfSources = [
             .filter((_, el) => $(el).text().includes("ØVRIGE TRÆNINGSTIDER"))
             .nextAll(),
           now,
+          {
+            // "Børn 5-7 år", "Unge 8-12 år", "Unge 13-17 år", "Voksen (14-99
+            // år)"
+            ages: {
+              børn: { min: 5, max: 7 },
+              ungdom: { min: 8, max: 17 },
+              voksne: { min: 14, max: null },
+            },
+          },
         ).filter(
           (c) =>
             !/lukket hold/i.test(c.className) && !/kobudo/i.test(c.className),

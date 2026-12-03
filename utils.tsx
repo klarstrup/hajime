@@ -355,6 +355,9 @@ export interface ParseClassesOptions {
   // The federation whose belts the club wears, for classes named by their
   // colours: "Voksen (brun/sort bælter)", "KATA (grøn+)"
   federation?: keyof typeof ranksByFederation;
+  // The club's age groups, for classes named by them without the ages their
+  // page gives elsewhere: "Børnehold" for the club's "Børn 7-14 år"
+  ages?: AgeGroups;
 }
 type BeltScale = readonly { index: number; colors: readonly string[] }[];
 
@@ -1285,13 +1288,75 @@ export function parseClassesSchedulesTree(
 
   // The same schedule shown twice, as in a footer repeated for mobile
   const keys = classes.map((parsed) => JSON.stringify(parsed));
-  return classes.filter((_, i) => keys.indexOf(keys[i]) === i);
+  return classes
+    .filter((_, i) => keys.indexOf(keys[i]) === i)
+    .map(withAgeGroups(options));
 }
 export const renderClasses = (
   node: Parameters<typeof renderTextTree>[0],
   now: Date,
   options?: ParseClassesOptions,
 ) => parseClassesSchedulesTree(renderTextTree(node), now, options);
+
+export type AgeGroups = Partial<
+  Record<
+    "mini" | "kids" | "børn" | "junior" | "ungdom" | "voksne" | "master",
+    Range
+  >
+>;
+const ageGroupREs: Record<keyof AgeGroups, RegExp> = {
+  mini: /\bmini/i,
+  // A club's "Kids" team, named apart from its children: "TOKON Kids"
+  kids: /\bkids\b/i,
+  // "Minibørn" are the minis. …and Klubmodul's team codes: "Fri træning VOK"
+  børn: /(?<!mini[- ]?)børn|\bbør\b|\bbarn\b/i,
+  junior: /junior/i,
+  ungdom: /\bung(?:e|dom)\b|ungdoms/i,
+  voksne: /voks(?:e)?n|\bvok\b|senior/i,
+  master: /master|veteran/i,
+};
+// The ages a class's name and page leave out, from the club's groups it
+// names: "Voksentræning" is the club's adults, "Børn og voksne" its children
+// and adults together, "Børn 11+ år" a child still. A class naming a group
+// the club's ages leave out, or families, stays as it is
+export function ageFromAgeGroups(
+  className: string,
+  ageRange: Range,
+  ageGroups: AgeGroups,
+): Range {
+  // Who a class is shared with isn't who it's for: "Kata træning fælles med
+  // voksenholdet" is the children's too
+  const name = className.replace(/\s*\bfælles(?:træning)? med\b.*$/i, "");
+  if (/famili|forældre/i.test(name)) return ageRange;
+  const ranges = (Object.keys(ageGroupREs) as (keyof AgeGroups)[])
+    .filter((group) => ageGroupREs[group].test(name))
+    .map((group) => ageGroups[group]);
+  if (
+    !ranges.length ||
+    !ranges.every((range): range is Range => range !== undefined)
+  ) {
+    return ageRange;
+  }
+  const group = union(ranges);
+  // The group's bound where the class's own ages don't give one, and it fits
+  // them: "Børn 15+ år" isn't capped at a børn group of 7-14
+  const fits = (min: number | null, max: number | null) =>
+    min === null || max === null || min <= max;
+  return {
+    min: ageRange.min ?? (fits(group.min, ageRange.max) ? group.min : null),
+    max: ageRange.max ?? (fits(ageRange.min, group.max) ? group.max : null),
+  };
+}
+// …for each of a parse's classes
+const withAgeGroups =
+  ({ ages }: ParseClassesOptions) =>
+  (parsed: ParsedClass): ParsedClass =>
+    ages
+      ? {
+          ...parsed,
+          ageRange: ageFromAgeGroups(parsed.className, parsed.ageRange, ages),
+        }
+      : parsed;
 
 // Fitplan, a WordPress timetable: each class an item with its title, hours
 // and coach, and a pop-up giving its weekday: "tirsdag"
@@ -1334,7 +1399,8 @@ export function parseFitplan(
         ...(instructors.length && { instructors }),
       };
     })
-    .filter((parsed) => parsed !== null);
+    .filter((parsed) => parsed !== null)
+    .map(withAgeGroups(options));
 }
 
 // Klubmodul's team plan (/cms/teamoverviewplan.aspx): a column per weekday
@@ -1436,7 +1502,7 @@ export function parseKlubmodulTeamPlan(
   ) {
     for (const c of classes) delete c.instructors;
   }
-  return classes;
+  return classes.map(withAgeGroups(options));
 }
 
 // A training session in a club's calendar, for the teams it names
@@ -1505,9 +1571,17 @@ function parseRecurringSessions(
   return [...recurring.values()]
     .filter((session) => session.count > 1 && session.weekday)
     .map(({ className, teams, weekday, start, end, instructors }) => {
-      const byTeam = teams.map((team) =>
-        getAgeAndRankFromClassName(team, options),
-      );
+      // Each team's ages and grades, its ages by the club's groups too:
+      // "Basis børn" is the club's children
+      const byTeam = teams.map((team) => {
+        const named = getAgeAndRankFromClassName(team, options);
+        return options.ages
+          ? {
+              ...named,
+              ageRange: ageFromAgeGroups(team, named.ageRange, options.ages),
+            }
+          : named;
+      });
       // Each team's ages: "9-15 år" with "15+ år" is 9 and up
       const ageRange = union(byTeam.map((team) => team.ageRange));
       // Open to all its teams' grades, or if that's every grade, to what the

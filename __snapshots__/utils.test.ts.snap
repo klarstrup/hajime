@@ -4590,8 +4590,8 @@ exports[`parseClassesSchedulesTree page karatekbh.dk.html 1`] = `
 [
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 17,
+      "min": 7,
     },
     "className": "Børne/ungdomshold (begyndere/øvede)",
     "nextEnd": 2026-12-07T17:30:00.000Z,
@@ -4620,7 +4620,7 @@ exports[`parseClassesSchedulesTree page karatekbh.dk.html 1`] = `
   },
   {
     "ageRange": {
-      "max": null,
+      "max": 17,
       "min": 11,
     },
     "className": "Ungdomshold (fra 11 år)",
@@ -4635,7 +4635,7 @@ exports[`parseClassesSchedulesTree page karatekbh.dk.html 1`] = `
   },
   {
     "ageRange": {
-      "max": null,
+      "max": 10,
       "min": 7,
     },
     "className": "Børnehold (fra 7 år)",
@@ -4651,7 +4651,7 @@ exports[`parseClassesSchedulesTree page karatekbh.dk.html 1`] = `
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 11,
     },
     "className": "Voksenhold/ungdomshold",
     "nextEnd": 2026-12-02T18:00:00.000Z,
@@ -4666,7 +4666,7 @@ exports[`parseClassesSchedulesTree page karatekbh.dk.html 1`] = `
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 11,
     },
     "className": "Ungdomshold/voksenhold",
     "nextEnd": 2026-12-03T20:00:00.000Z,
@@ -15508,8 +15508,8 @@ exports[`parseClassesSchedulesTree Holdsport activities taifu.dk-activities.json
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 14,
+      "min": 6,
     },
     "className": "Basis børn",
     "nextEnd": 2026-12-02T17:00:00.000Z,
@@ -15539,7 +15539,7 @@ exports[`parseClassesSchedulesTree Holdsport activities taifu.dk-activities.json
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 15,
     },
     "className": "Basis voksne",
     "nextEnd": 2026-12-02T18:00:00.000Z,
@@ -15598,8 +15598,8 @@ exports[`parseClassesSchedulesTree Holdsport activities taifu.dk-activities.json
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 6,
+      "min": 4,
     },
     "className": "Minikarate",
     "nextEnd": 2026-12-05T10:45:00.000Z,
@@ -15613,8 +15613,8 @@ exports[`parseClassesSchedulesTree Holdsport activities taifu.dk-activities.json
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 14,
+      "min": 6,
     },
     "className": "Basis børn",
     "nextEnd": 2026-12-07T17:00:00.000Z,
@@ -15880,6 +15880,101 @@ exports[`parseClassesSchedulesTree Fitplan odensekarateskole.dk.html 1`] = `
     },
     "type": null,
     "weekday": "TH",
+  },
+]
+`;
+
+exports[`parseClassesSchedulesTree Klubmodul calendar karlslundekarate.dk-calendar.json 1`] = `
+[
+  {
+    "ageRange": {
+      "max": null,
+      "min": 15,
+    },
+    "className": "Fri træning VOK",
+    "nextEnd": 2026-12-01T20:00:00.000Z,
+    "nextStart": 2026-12-01T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": 14,
+      "min": 7,
+    },
+    "className": "Børnetræning - Øvede",
+    "nextEnd": 2026-12-03T17:00:00.000Z,
+    "nextStart": 2026-12-03T16:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": -20,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 15,
+    },
+    "className": "Voksentræning",
+    "nextEnd": 2026-12-03T18:30:00.000Z,
+    "nextStart": 2026-12-03T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 15,
+    },
+    "className": "Fri træning VOK",
+    "nextEnd": 2026-12-05T11:00:00.000Z,
+    "nextStart": 2026-12-05T08:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "SA",
+  },
+  {
+    "ageRange": {
+      "max": 14,
+      "min": 7,
+    },
+    "className": "Børnetræning - alle",
+    "nextEnd": 2026-12-07T17:00:00.000Z,
+    "nextStart": 2026-12-07T16:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 15,
+    },
+    "className": "Voksentræning",
+    "nextEnd": 2026-12-07T18:30:00.000Z,
+    "nextStart": 2026-12-07T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
   },
 ]
 `;
@@ -16353,8 +16448,8 @@ exports[`parseClassesSchedulesTree mento.club trainings tokon.mento.club-trainin
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 6,
+      "min": 4,
     },
     "className": "TOKON Kids (TK)",
     "nextEnd": 2026-12-07T17:15:00.000Z,
@@ -20524,101 +20619,6 @@ exports[`parseClassesSchedulesTree should handle saikoodense.dk-kampteknik-og-sp
     },
     "type": "kamp",
     "weekday": "SA",
-  },
-]
-`;
-
-exports[`parseClassesSchedulesTree Klubmodul calendar karlslundekarate.dk-calendar.json 1`] = `
-[
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Fri træning VOK",
-    "nextEnd": 2026-12-01T20:00:00.000Z,
-    "nextStart": 2026-12-01T17:30:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "TU",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Børnetræning - Øvede",
-    "nextEnd": 2026-12-03T17:00:00.000Z,
-    "nextStart": 2026-12-03T16:00:00.000Z,
-    "rankRange": {
-      "max": -11,
-      "min": -20,
-    },
-    "type": null,
-    "weekday": "TH",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Voksentræning",
-    "nextEnd": 2026-12-03T18:30:00.000Z,
-    "nextStart": 2026-12-03T17:00:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "TH",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Fri træning VOK",
-    "nextEnd": 2026-12-05T11:00:00.000Z,
-    "nextStart": 2026-12-05T08:00:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "SA",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Børnetræning - alle",
-    "nextEnd": 2026-12-07T17:00:00.000Z,
-    "nextStart": 2026-12-07T16:00:00.000Z,
-    "rankRange": {
-      "max": -11,
-      "min": null,
-    },
-    "type": null,
-    "weekday": "MO",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Voksentræning",
-    "nextEnd": 2026-12-07T18:30:00.000Z,
-    "nextStart": 2026-12-07T17:00:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "MO",
   },
 ]
 `;

@@ -102,7 +102,14 @@ export const dkuSources = [
     federation: ["dku"],
     classesUrl: "https://www.aabenraakarateklub.dk/traeningstider/",
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses("https://www.aabenraakarateklub.dk/traeningstider/", now),
+      fetchClasses("https://www.aabenraakarateklub.dk/traeningstider/", now, {
+        // "Kids 6 – 10 år", "Junior (MON) 10 -13 år", "Senior fra 14 år"
+        ages: {
+          kids: { min: 6, max: 10 },
+          junior: { min: 10, max: 13 },
+          voksne: { min: 14, max: null },
+        },
+      }),
     calendarUrl: "https://www.aabenraakarateklub.dk/aktiviteter/",
   },
   {
@@ -291,7 +298,13 @@ export const dkuSources = [
     },
     classesUrl: "https://www.nansensgadekarate.dk/traeningstider",
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses("https://www.nansensgadekarate.dk/traeningstider", now),
+      fetchClasses("https://www.nansensgadekarate.dk/traeningstider", now, {
+        // "BØRNEHOLD (8-13 år)", "JUNIORHOLD (13-18 år)"
+        ages: {
+          børn: { min: 8, max: 13 },
+          junior: { min: 13, max: 18 },
+        },
+      }),
   },
   {
     sourceId: "frederiksberg-karateskole",
@@ -304,6 +317,13 @@ export const dkuSources = [
       fetchClasses(
         "https://www.frederiksbergkarateskole.dk/tr%C3%A6ningstider",
         now,
+        {
+          // "Barnet skal være min. 9 år for at starte på børneholdet og max 14
+          // år"
+          ages: {
+            børn: { min: 9, max: 14 },
+          },
+        },
       ),
   },
 ] as const;

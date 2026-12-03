@@ -24,7 +24,15 @@ export const dkarfSources = [
     classesUrl: "https://tokon.mento.club/traening/traeningstider", // http://tokon.dk/
     // From the teams' trainings in its calendar
     loadClasses: ({ now }: { now: Date }) =>
-      fetchMentoclubClasses("https://tokon.mento.club", now),
+      fetchMentoclubClasses("https://tokon.mento.club", now, {
+        // "TOKON Kids 4-6år", "Børn 7-9år", "Unge 10-13år", "Voksne (14-99år)"
+        ages: {
+          kids: { min: 4, max: 6 },
+          børn: { min: 7, max: 9 },
+          ungdom: { min: 10, max: 13 },
+          voksne: { min: 14, max: null },
+        },
+      }),
   },
   {
     sourceId: "ishoj-karate-klub",
@@ -50,7 +58,16 @@ export const dkarfSources = [
             fetchClasses(
               new URL(href, "https://www.ishojkarateklub.dk/"),
               now,
-              { className: team.replace(/\s*>$/, "") },
+              {
+                className: team.replace(/\s*>$/, ""),
+                // "Minikarate fra 4 år til 6 år", "børn 7 år og opefter",
+                // "Voksne +15 år"
+                ages: {
+                  mini: { min: 4, max: 6 },
+                  børn: { min: 7, max: 14 },
+                  voksne: { min: 15, max: null },
+                },
+              },
             ),
           ),
         ).then((classes) => classes.flat());
@@ -324,6 +341,13 @@ export const dkarfSources = [
       fetchClasses("https://hkk.dk/da/?page_id=53", now, {
         monGrades: false,
         federation: "jks",
+        // "Miniput ... alder 5-7 år", "175 kr for børn 8-15 år", 225 kr "pr
+        // voksen"
+        ages: {
+          mini: { min: 5, max: 7 },
+          børn: { min: 8, max: 15 },
+          voksne: { min: 16, max: null },
+        },
       }).then((classes) =>
         classes.map((c) =>
           c.className.startsWith("ShoNi")
@@ -359,6 +383,14 @@ export const dkarfSources = [
     loadClasses: ({ now }: { now: Date }) =>
       fetchMentoclubClasses("https://www.2100-shotokan.dk", now, {
         federation: "skif",
+        // "Mini-karate (6 - 7 år)", "Børnehold (8-9 år)", "Juniorhold (10-15
+        // år)", "Voksne (16 år+)"
+        ages: {
+          mini: { min: 6, max: 7 },
+          børn: { min: 8, max: 9 },
+          junior: { min: 10, max: 15 },
+          voksne: { min: 16, max: null },
+        },
       }),
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://www.2100-shotokan.dk", loadParams),
@@ -376,6 +408,11 @@ export const dkarfSources = [
     loadClasses: ({ now }: { now: Date }) =>
       fetchMentoclubClasses("https://www.akd.dk", now, {
         federation: "skif",
+        // "Unge 1. kyu og dan ... 14+-30 år", "Sort + 1. kyu 16 år+"
+        ages: {
+          ungdom: { min: 14, max: 30 },
+          voksne: { min: 16, max: null },
+        },
       }).then((classes) =>
         classes.filter((c) => !/\(ikke AKD\)/i.test(c.className)),
       ),
@@ -406,7 +443,15 @@ export const dkarfSources = [
     classesUrl: "https://www.bosatsu.dk/hold/loerdagstraening",
     // From the teams' trainings in its calendar
     loadClasses: ({ now }: { now: Date }) =>
-      fetchMentoclubClasses("https://www.bosatsu.dk", now),
+      fetchMentoclubClasses("https://www.bosatsu.dk", now, {
+        // "Børneholdet 9-10-11 år", "Juniorholdet er for børn og unge i alderen
+        // 12-17 år"; the adults are older
+        ages: {
+          børn: { min: 9, max: 11 },
+          junior: { min: 12, max: 17 },
+          voksne: { min: 18, max: null },
+        },
+      }),
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://www.bosatsu.dk", loadParams),
   },
@@ -424,6 +469,12 @@ export const dkarfSources = [
     loadClasses: ({ now }: { now: Date }) =>
       fetchMentoclubClasses("https://www.shotokan.dk", now, {
         federation: "skif",
+        // "Mini holdet (6-9 år)", "Junior (10-14 år)", "Senior (15 år +)"
+        ages: {
+          mini: { min: 6, max: 9 },
+          junior: { min: 10, max: 14 },
+          voksne: { min: 15, max: null },
+        },
       }),
   },
   {
@@ -438,7 +489,14 @@ export const dkarfSources = [
     classesUrl: "https://www.vordingborg-karate.dk/traeningen/traeningstider",
     // From the teams' trainings in its calendar
     loadClasses: ({ now }: { now: Date }) =>
-      fetchMentoclubClasses("https://www.vordingborg-karate.dk", now),
+      fetchMentoclubClasses("https://www.vordingborg-karate.dk", now, {
+        // "Børn/Ungdom (7-14år)", "VOKSNE (14+år)"
+        ages: {
+          børn: { min: 7, max: 14 },
+          ungdom: { min: 7, max: 14 },
+          voksne: { min: 14, max: null },
+        },
+      }),
   },
   {
     sourceId: "braedstrup-shotokan-karate-klub",
@@ -454,6 +512,12 @@ export const dkarfSources = [
     loadClasses: ({ now }: { now: Date }) =>
       fetchMentoclubClasses("https://www.braedstrup-shotokan.dk", now, {
         federation: "skif",
+        // "Minikarate for børn, fra 5 år", "Begynderhold for børn ..., fra 8
+        // år"
+        ages: {
+          mini: { min: 5, max: 7 },
+          børn: { min: 8, max: null },
+        },
       }),
   },
   {
@@ -547,6 +611,12 @@ export const dkarfSources = [
       fetchClasses("https://www.lystrup-shotokan.dk/hold/", now, {
         federation: "skif",
         monGrades: false,
+        // "Minikarate 6-8 år", "Børnehold ... 9-14 år", "Voksenhold fra 15 år"
+        ages: {
+          mini: { min: 6, max: 8 },
+          børn: { min: 9, max: 14 },
+          voksne: { min: 15, max: null },
+        },
       }),
   },
   {
@@ -592,6 +662,10 @@ export const dkarfSources = [
     loadClasses: ({ now }: { now: Date }) =>
       fetchClasses("https://taastrup-karate.tik.dk/traeningstider/", now, {
         federation: "skif",
+        // "Børn 5-8/10 år"
+        ages: {
+          børn: { min: 5, max: 10 },
+        },
       }),
   },
   {
@@ -687,6 +761,11 @@ export const dkarfSources = [
     loadClasses: ({ now }: { now: Date }) =>
       fetchMentoclubClasses("https://www.musashi.dk", now, {
         federation: "skif",
+        // "Mini-karate (4–6 år)", "børn 7+, voksne og familier"
+        ages: {
+          mini: { min: 4, max: 6 },
+          børn: { min: 7, max: null },
+        },
       }),
     loadEvents: (loadParams: LoadParams) =>
       fetchMentoclub("https://www.musashi.dk", loadParams),
@@ -702,7 +781,14 @@ export const dkarfSources = [
       fetchClasses(
         "https://www.amagerkarate.dk/memberportal/frontpage/page/10439",
         now,
-        { monGrades: false },
+        {
+          monGrades: false,
+          // Its members are "Typisk 6 år og opefter"; the youth class is
+          // "Unge, +14år"
+          ages: {
+            børn: { min: 6, max: 13 },
+          },
+        },
       ),
     // ForeningLet website without a calendar
   },
@@ -748,7 +834,15 @@ export const dkarfSources = [
     federation: ["dkarf"],
     classesUrl: "https://www.taifu.dk/klub/taifu-karate-dojo/sider/aktiviteter",
     loadClasses: ({ now }: { now: Date }) =>
-      fetchHoldsportClasses({ clubId: 26219, contentId: 3697598 }, now),
+      fetchHoldsportClasses({ clubId: 26219, contentId: 3697598 }, now, {
+        // Its teams: "Minikarate" for 4-6 år, children "fra 6 år" paying "for
+        // børn under 15 år", adults "fra 15 år"
+        ages: {
+          mini: { min: 4, max: 6 },
+          børn: { min: 6, max: 14 },
+          voksne: { min: 15, max: null },
+        },
+      }),
     loadEvents: (loadParams: LoadParams) =>
       fetchHoldsportEvents(
         { clubId: 26219, contentId: 3697598 },
@@ -786,6 +880,11 @@ export const dkarfSources = [
     loadClasses: ({ now }: { now: Date }) =>
       fetchClasses("https://www.egedalkarate.dk/side.asp?ID=34201", now, {
         monGrades: false,
+        // Its children's teams: "Børn 1 - 5+6år (minikarate)" to "Børn 4 -
+        // 11-15år"
+        ages: {
+          børn: { min: 5, max: 15 },
+        },
       }),
     // TODO: loadEvents: build KlubNet support  https://www.intra-kom.dk/klubnet/klubnetinfo.asp
   },

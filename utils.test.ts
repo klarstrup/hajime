@@ -4,6 +4,7 @@ import { RRule } from "rrule";
 import { describe, expect, it } from "bun:test";
 import type { ParseClassesOptions } from "./utils";
 import {
+  ageFromAgeGroups,
   dwkRanks,
   getAgeAndRankFromClassName,
   getNextStartAndEnd,
@@ -212,7 +213,19 @@ describe("parseClassesSchedulesTree", async () => {
     ["shinken.dk.html"],
     ["hgfhammel.dk.html", { monGrades: false }],
     ["hkk.dk.html", { monGrades: false, federation: "jks" }],
-    ["karatekbh.dk.html"],
+    // With the club's age groups: "Børnehold (fra 7 år)" is 7-10,
+    // "Ungdomshold (fra 11 år)" 11-17
+    [
+      "karatekbh.dk.html",
+      {
+        ages: {
+          mini: { min: 4, max: 6 },
+          børn: { min: 7, max: 10 },
+          ungdom: { min: 11, max: 17 },
+          voksne: { min: 18, max: null },
+        },
+      },
+    ],
     ["praestoekarate.dk.html", { unnamed: "Træning", federation: "ogkk" }],
     ["ashiharahadsund.dk.html"],
     ["ashihara-sonderborg.dk.html"],
@@ -348,7 +361,17 @@ describe("parseClassesSchedulesTree", async () => {
     ["keikokan.dk-activities.json"],
     // One-off seminars and the New Year's training don't recur, so they're
     // left out
-    ["taifu.dk-activities.json"],
+    // Its teams by the club's age groups: "Basis børn", "Basis voksne"
+    [
+      "taifu.dk-activities.json",
+      {
+        ages: {
+          mini: { min: 4, max: 6 },
+          børn: { min: 6, max: 14 },
+          voksne: { min: 15, max: null },
+        },
+      },
+    ],
     // Reminders after a session's name are dropped: "Fri træning -
     // tilmelding pårkævet!"
     ["tstkarateskole.dk-activities.json", { federation: "dwk" }],
@@ -367,7 +390,16 @@ describe("parseClassesSchedulesTree", async () => {
   // Klubmodul calendars (/cms/include/api/calendarj.aspx), for clubs whose
   // team plan only lists memberships
   it.each<[string, ParseClassesOptions?]>([
-    ["karlslundekarate.dk-calendar.json", { federation: "iogkf" }],
+    [
+      "karlslundekarate.dk-calendar.json",
+      {
+        federation: "iogkf",
+        ages: {
+          børn: { min: 7, max: 14 },
+          voksne: { min: 15, max: null },
+        },
+      },
+    ],
   ])("Klubmodul calendar %s", (name, options = {}) => {
     expect(
       parseKlubmodulCalendar(JSON.parse(fixture(name)), now, options),
@@ -381,7 +413,18 @@ describe("parseClassesSchedulesTree", async () => {
     // Cancelled sessions over the holidays are struck out ("fc-vacation"):
     // "Basishold (ferie)". The tooltips name the instructors
     ["slagelsekarate.dk-trainings.json"],
-    ["tokon.mento.club-trainings.json"],
+    // "TOKON Kids (TK)" is the club's 4-6 år
+    [
+      "tokon.mento.club-trainings.json",
+      {
+        ages: {
+          kids: { min: 4, max: 6 },
+          børn: { min: 7, max: 9 },
+          ungdom: { min: 10, max: 13 },
+          voksne: { min: 14, max: null },
+        },
+      },
+    ],
     ["budokankaratesolroed.mento.club-trainings.json", { federation: "jka" }],
     ["2100-shotokan.dk-trainings.json", { federation: "skif" }],
     ["akd.dk-trainings.json", { federation: "skif" }],
@@ -414,8 +457,8 @@ describe("parseClassesSchedulesTree", async () => {
     ).toMatchSnapshot();
   });
   it("should handle skovbokarate.dk schedule cards", async () => {
-    // As Skovbo's loadClasses reads them: the heading names the team, and the
-    // label above it gives the age or level
+    // As Skovbo's loadClasses reads them, before its age groups: the heading
+    // names the team, and the label above it gives the age or level
     const $ = cheerio.load(fixture("skovbokarate.dk.html"));
     expect(
       $(".schedule-row")
@@ -729,6 +772,53 @@ describe("getAgeAndRankFromClassName", () => {
   };
   it.each(Object.entries(cases))("%s", (input, expected) => {
     expect(getAgeAndRankFromClassName(input)).toEqual(expected);
+  });
+});
+
+describe("ageFromAgeGroups", () => {
+  const ages = {
+    mini: { min: 4, max: 6 },
+    børn: { min: 7, max: 14 },
+    voksne: { min: 15, max: null },
+  };
+  it.each([
+    ["Børnetræning - Øvede", { min: 7, max: 14 }],
+    ["Barn fortsætter", { min: 7, max: 14 }],
+    ["Voksentræning", { min: 15, max: null }],
+    ["Junior/Senior", { min: null, max: null }],
+    ["Senior øvede", { min: 15, max: null }],
+    ["Børn og voksne", { min: 7, max: null }],
+    ["Minikarate", { min: 4, max: 6 }],
+    ["Minibørn", { min: 4, max: 6 }],
+    ["Mini og børn", { min: 4, max: 14 }],
+    ["Fri træning", { min: null, max: null }],
+    // Groups without ages
+    ["Juniorhold", { min: null, max: null }],
+    ["Kids Hold 1", { min: null, max: null }],
+    ["Voksen/unge 1", { min: null, max: null }],
+    // Families
+    ["Hvid familie/voksen - begynder", { min: null, max: null }],
+    ["Børn begynder/forældre-børn træning", { min: null, max: null }],
+    // Who it's shared with
+    ["Kata træning fælles med voksenholdet", { min: null, max: null }],
+    ["Børn fælles med voksenholdet", { min: 7, max: 14 }],
+  ])("%s", (className, expected) => {
+    expect(ageFromAgeGroups(className, { min: null, max: null }, ages)).toEqual(
+      expected,
+    );
+  });
+  it.each([
+    // Ages the class gives
+    ["Børn 6-8 år", { min: 6, max: 8 }, { min: 6, max: 8 }],
+    // …completed by its group
+    ["Børn 11+ år", { min: 11, max: null }, { min: 11, max: 14 }],
+    ["Børnehold (fra 7 år)", { min: 7, max: null }, { min: 7, max: 14 }],
+    ["Børn under 10 år", { min: null, max: 9 }, { min: 7, max: 9 }],
+    // …where the group fits them
+    ["Børn 15+ år", { min: 15, max: null }, { min: 15, max: null }],
+    ["Voksne 14-", { min: 14, max: null }, { min: 14, max: null }],
+  ])("%s with %o", (className, ageRange, expected) => {
+    expect(ageFromAgeGroups(className, ageRange, ages)).toEqual(expected);
   });
 });
 
