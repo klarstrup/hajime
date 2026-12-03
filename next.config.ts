@@ -9,9 +9,9 @@ const nextConfig: NextConfig = {
     turbopackChunking: {
       generateComponentChunks: true,
     },
-    useCacheTimeout: 300,
+    useCacheTimeout: 600,
   },
-  staticPageGenerationTimeout: 300,
+  staticPageGenerationTimeout: 600,
   reactCompiler: true,
   cacheComponents: true,
   partialPrefetching: true,
