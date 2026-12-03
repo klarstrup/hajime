@@ -58,6 +58,7 @@ export default async function HoldList({ only }: { only?: "kata" | "kamp" }) {
         </div>
         <Suspense>
           <HoldListContents
+            only={only}
             nextWeekOfClasses={nextWeekOfClasses}
             ignoredFederations={ignoredFederations}
             federations={federations}
