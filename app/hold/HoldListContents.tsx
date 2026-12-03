@@ -275,7 +275,17 @@ export default function HoldListContents({
               ) : null}
             </div>
             <div className="flex-1">
-              <ZipMap zipCode={myZip} zipRange={zipRange} />
+              <ZipMap
+                zipCode={myZip}
+                zipRange={zipRange}
+                onZipClick={(newZip) => {
+                  if (newZip !== myZip) {
+                    setMyZip(newZip);
+                  } else {
+                    setMyZip(null);
+                  }
+                }}
+              />
               {myZip && zipRange != null ? (
                 <div className="mt-2 text-sm text-gray-500">
                   Viser {nextWeekOfClasses.length} hold fra{" "}

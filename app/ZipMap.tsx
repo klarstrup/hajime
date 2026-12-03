@@ -80,9 +80,8 @@ export default function ZipMap({
               ? "red"
               : "gray",
           );
-          if (postalCode === zipCode) {
-            path.setAttribute("fill", "white");
-          }
+          // path.setAttribute("stroke-width", zipCode ? "0" : "1");
+          if (postalCode === zipCode) path.setAttribute("fill", "white");
         }
       }
     }
