@@ -5,7 +5,8 @@ import type {
 } from "@/sources/sources";
 import { getWeek } from "date-fns";
 import { parseAsInteger, parseAsStringLiteral, useQueryState } from "nuqs";
-import type { ComponentProps } from "react";
+import { useId, type ComponentProps } from "react";
+import Select, { OnChangeValue } from "react-select";
 import type { getClasses } from "../../sources/sourceUtils";
 import { danishWeekDayRE, ranksByFederation } from "../../utils";
 import ZipMap from "../ZipMap";
@@ -155,13 +156,27 @@ export default function HoldListContents({
               </label>
               <label className="flex flex-col gap-1">
                 Forbund:
-                <select
+                <Select
+                  isMulti={false}
+                  instanceId={useId()}
                   className="bg-white border border-gray-300 rounded p-1"
-                  value={myFederation ?? ""}
-                  onChange={(e) => {
+                  defaultValue={
+                    myFederation
+                      ? { label: myFederation, value: myFederation }
+                      : null
+                  }
+                  placeholder="Vælg forbund"
+                  isClearable
+                  options={federations.map((f) => ({ label: f, value: f }))}
+                  onChange={(
+                    newFederation: OnChangeValue<
+                      { label: string; value: string },
+                      false
+                    >,
+                  ) => {
                     setMyFederation(
-                      e.target.value
-                        ? (e.target.value as (typeof federations)[number])
+                      newFederation
+                        ? (newFederation.value as (typeof federations)[number])
                         : null,
                     );
                     if (myClub && myFederation) {
@@ -173,14 +188,7 @@ export default function HoldListContents({
                       }
                     }
                   }}
-                >
-                  <option value="">Vælg forbund</option>
-                  {federations.map((f) => (
-                    <option key={f} value={f}>
-                      {f}
-                    </option>
-                  ))}
-                </select>
+                />
               </label>
               {myFederation && myFederation in ranksByFederation ? (
                 <label className="flex flex-col gap-1">
@@ -209,33 +217,34 @@ export default function HoldListContents({
               {!myZip ? (
                 <label className="flex flex-col gap-1">
                   Klub:
-                  <select
+                  <Select
+                    isMulti={false}
                     className="bg-white border border-gray-300 rounded p-1"
-                    value={myClub ?? ""}
+                    value={
+                      myClub
+                        ? {
+                            label:
+                              clubs.find((c) => c.sourceId === myClub)?.name ||
+                              "",
+                            value: myClub,
+                          }
+                        : null
+                    }
+                    placeholder="Vælg klub"
                     onChange={(e) => {
-                      const newClubSlug = e.target.value
-                        ? (e.target
-                            .value as (typeof clubsD)[number]["sourceId"])
+                      const newClubSlug = e
+                        ? (e.value as (typeof clubsD)[number]["sourceId"])
                         : null;
                       setMyClub(newClubSlug);
                       // Clear the zip filter if a club is selected, a club is only ever in one zip code
                       if (newClubSlug && myZip) setMyZip(null);
                     }}
-                  >
-                    <option value="">Vælg klub</option>
-                    {clubs
-                      .filter((c) =>
-                        myFederation
-                          ? //@ts-expect-error TypeScript can't infer the type after filtering by federation
-                            c.federation.includes(myFederation)
-                          : true,
-                      )
-                      .map((c) => (
-                        <option key={c.sourceId} value={c.sourceId}>
-                          {c.name}
-                        </option>
-                      ))}
-                  </select>
+                    isClearable
+                    options={clubs.map((c) => ({
+                      label: c.name,
+                      value: c.sourceId,
+                    }))}
+                  />
                 </label>
               ) : null}
               {!myClub ? (
@@ -244,13 +253,18 @@ export default function HoldListContents({
                     Postnummer:
                     <input
                       className="bg-white border border-gray-300 rounded p-1"
-                      type="text"
+                      type="number"
                       value={myZip ?? ""}
-                      onChange={(e) =>
-                        setMyZip(
-                          e.target.value ? parseInt(e.target.value) : null,
-                        )
-                      }
+                      min={1000}
+                      max={9999}
+                      onChange={(e) => {
+                        const newZip = e.target.value
+                          ? parseInt(e.target.value)
+                          : null;
+                        setMyZip(newZip);
+                        // Clear the zip range if the zip code is cleared
+                        if (!newZip) setZipRange(null);
+                      }}
                     />
                   </label>
                   {myZip ? (
