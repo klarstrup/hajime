@@ -206,61 +206,72 @@ export default function HoldListContents({
                   </select>
                 </label>
               ) : null}
-              <label className="flex flex-col gap-1">
-                Klub:
-                <select
-                  className="bg-white border border-gray-300 rounded p-1"
-                  value={myClub ?? ""}
-                  onChange={(e) =>
-                    setMyClub(
-                      e.target.value
+              {!myZip ? (
+                <label className="flex flex-col gap-1">
+                  Klub:
+                  <select
+                    className="bg-white border border-gray-300 rounded p-1"
+                    value={myClub ?? ""}
+                    onChange={(e) => {
+                      const newClubSlug = e.target.value
                         ? (e.target
                             .value as (typeof clubsD)[number]["sourceId"])
-                        : null,
-                    )
-                  }
-                >
-                  <option value="">Vælg klub</option>
-                  {clubs
-                    .filter((c) =>
-                      //@ts-expect-error TypeScript can't infer the type after filtering by federation
-                      myFederation ? c.federation.includes(myFederation) : true,
-                    )
-                    .map((c) => (
-                      <option key={c.sourceId} value={c.sourceId}>
-                        {c.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
-              <label className="flex flex-col gap-1">
-                Postnummer:
-                <input
-                  className="bg-white border border-gray-300 rounded p-1"
-                  type="text"
-                  value={myZip ?? ""}
-                  onChange={(e) =>
-                    setMyZip(e.target.value ? parseInt(e.target.value) : null)
-                  }
-                />
-              </label>
-              {myZip ? (
-                <label className="flex flex-col gap-1">
-                  Afstand:
-                  <input
-                    type="range"
-                    name="spaend"
-                    className="bg-white border border-gray-300 rounded p-1"
-                    min={1}
-                    max={myZip > 5000 ? myZip : 10000 - myZip}
-                    value={zipRange ?? ""}
-                    onChange={(e) =>
-                      setZipRange(
-                        e.target.value ? parseInt(e.target.value) : null,
+                        : null;
+                      setMyClub(newClubSlug);
+                      // Clear the zip filter if a club is selected, a club is only ever in one zip code
+                      if (newClubSlug && myZip) setMyZip(null);
+                    }}
+                  >
+                    <option value="">Vælg klub</option>
+                    {clubs
+                      .filter((c) =>
+                        myFederation
+                          ? //@ts-expect-error TypeScript can't infer the type after filtering by federation
+                            c.federation.includes(myFederation)
+                          : true,
                       )
-                    }
-                  />
+                      .map((c) => (
+                        <option key={c.sourceId} value={c.sourceId}>
+                          {c.name}
+                        </option>
+                      ))}
+                  </select>
                 </label>
+              ) : null}
+              {!myClub ? (
+                <>
+                  <label className="flex flex-col gap-1">
+                    Postnummer:
+                    <input
+                      className="bg-white border border-gray-300 rounded p-1"
+                      type="text"
+                      value={myZip ?? ""}
+                      onChange={(e) =>
+                        setMyZip(
+                          e.target.value ? parseInt(e.target.value) : null,
+                        )
+                      }
+                    />
+                  </label>
+                  {myZip ? (
+                    <label className="flex flex-col gap-1">
+                      Afstand:
+                      <input
+                        type="range"
+                        name="spaend"
+                        className="bg-white border border-gray-300 rounded p-1"
+                        min={1}
+                        max={myZip > 5000 ? myZip : 10000 - myZip}
+                        value={zipRange ?? ""}
+                        onChange={(e) =>
+                          setZipRange(
+                            e.target.value ? parseInt(e.target.value) : null,
+                          )
+                        }
+                      />
+                    </label>
+                  ) : null}
+                </>
               ) : null}
             </div>
             <div className="flex-1">
@@ -449,11 +460,15 @@ export default function HoldListContents({
                                         </span>{" "}
                                         <button
                                           className="font-lighter text-xs text-red-400 cursor-pointer"
-                                          onClick={() =>
-                                            myClub === c.sourceId
-                                              ? setMyClub(null)
-                                              : setMyClub(c.sourceId)
-                                          }
+                                          onClick={() => {
+                                            if (myClub === c.sourceId) {
+                                              setMyClub(null);
+                                            } else {
+                                              setMyClub(c.sourceId);
+                                              // Clear the zip filter if a club is selected, a club is only ever in one zip code
+                                              if (myZip) setMyZip(null);
+                                            }
+                                          }}
                                         >
                                           {c.source}
                                         </button>
@@ -488,9 +503,9 @@ export default function HoldListContents({
                                       {className || "Træning"}
                                     </a>{" "}
                                     {ageRangeText && (
-                                      <div className="font-lighter text-xs leading-tight italic">
+                                      <span className="font-lighter text-xs leading-tight italic">
                                         {ageRangeText}
-                                      </div>
+                                      </span>
                                     )}
                                     {"instructors" in c &&
                                       Array.isArray(c.instructors) &&
