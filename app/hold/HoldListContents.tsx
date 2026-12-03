@@ -146,7 +146,7 @@ export default function HoldListContents({
               <label className="flex flex-col gap-1">
                 Alder:
                 <input
-                  className="bg-white border border-gray-300 rounded p-1"
+                  className="bg-white text-black! border border-gray-300 p-1"
                   type="number"
                   value={myAge ?? ""}
                   onChange={(e) =>
@@ -159,7 +159,7 @@ export default function HoldListContents({
                 <Select
                   isMulti={false}
                   instanceId={useId()}
-                  className="bg-white border border-gray-300 rounded p-1"
+                  className="bg-white text-black border border-gray-300 rounded-none"
                   defaultValue={
                     myFederation
                       ? { label: myFederation, value: myFederation }
@@ -194,7 +194,7 @@ export default function HoldListContents({
                 <label className="flex flex-col gap-1">
                   Rang:
                   <select
-                    className="bg-white border border-gray-300 rounded p-1"
+                    className="bg-white border border-gray-300 text-black"
                     value={myRank ? myRank.slug : ""}
                     onChange={(e) => {
                       const selectedRank = Object.values(ranksByFederation)
@@ -219,7 +219,7 @@ export default function HoldListContents({
                   Klub:
                   <Select
                     isMulti={false}
-                    className="bg-white border border-gray-300 rounded p-1"
+                    className="bg-white border border-gray-300 text-black rounded-none"
                     value={
                       myClub
                         ? {
@@ -252,7 +252,7 @@ export default function HoldListContents({
                   <label className="flex flex-col gap-1">
                     Postnummer:
                     <input
-                      className="bg-white border border-gray-300 rounded p-1"
+                      className="bg-white border border-gray-300  p-1 text-black rounded-none"
                       type="number"
                       value={myZip ?? ""}
                       min={1000}
@@ -273,7 +273,7 @@ export default function HoldListContents({
                       <input
                         type="range"
                         name="spaend"
-                        className="bg-white border border-gray-300 rounded p-1"
+                        className="bg-white border border-gray-300  p-1 text-black rounded-none"
                         min={1}
                         max={myZip > 5000 ? myZip : 10000 - myZip}
                         value={zipRange ?? ""}
