@@ -1,5 +1,6 @@
 import { TZDate } from "@date-fns/tz";
 import * as cheerio from "cheerio";
+import { omit } from "next/dist/shared/lib/router/utils/omit";
 import {
   ageFromAgeGroups,
   getAgeAndRankFromClassName,
@@ -24,7 +25,6 @@ import {
   fetchKlubModul,
   fetchKlubmodulClasses,
 } from "./sourceUtils";
-import { omit } from "next/dist/shared/lib/router/utils/omit";
 
 export const eventsSources = (
   [
@@ -991,7 +991,7 @@ export const eventsSources = (
   ] as const
 ).toSorted((a, b) => a.name.localeCompare(b.name));
 
-export const ignoredFederations = ["dif", "dai", "dgi", "dkc"];
+export const ignoredFederations = ["*", "dif", "dai", "dgi", "dkc"];
 export const federations = eventsSources
   .flatMap((e) => ("federation" in e ? e.federation : []))
   .filter((f) => f !== "*")
