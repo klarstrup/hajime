@@ -1,5 +1,4 @@
-import { eventsSources } from "@/sources/sources";
-import { ignoredFederations } from "@/sources/sourceUtils";
+import { eventsSources, ignoredFederations } from "@/sources/sources";
 import { omit } from "next/dist/shared/lib/router/utils/omit";
 import TreeGraphWrapper from "./TreeGraphWrapper";
 
