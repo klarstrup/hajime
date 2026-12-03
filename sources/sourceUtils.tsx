@@ -4,7 +4,6 @@ import {
   addDays,
   addMonths,
   addYears,
-  areIntervalsOverlapping,
   endOfDay,
   format,
   isDate,
@@ -17,6 +16,8 @@ import {
 } from "date-fns";
 import { cacheLife } from "next/cache";
 import { lookup, reverse } from "node:dns/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { convertIcsCalendar } from "ts-ics";
 import type { ParseClassesOptions } from "../utils";
 import {
@@ -37,12 +38,24 @@ import type {
 
 class FetchError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  // How long the server asked us to wait before asking again, in ms
+  retryAfter?: number;
+  constructor(message: string, status: number, retryAfter?: number) {
     super(message);
     this.name = "FetchError";
     this.status = status;
+    this.retryAfter = retryAfter;
   }
 }
+// "Retry-After: 30", or a date, within reason
+const retryAfterOf = (res: Response) => {
+  const header = res.headers.get("retry-after")?.trim();
+  if (!header) return undefined;
+  const ms = /^\d+$/.test(header)
+    ? Number(header) * 1000
+    : Date.parse(header) - Date.now();
+  return ms > 0 ? Math.min(ms, 120_000) : undefined;
+};
 // Some club sites' firewalls (e.g. ModSecurity) reject requests that don't
 // look like they come from a browser
 const browserHeaders = {
@@ -53,19 +66,43 @@ const browserHeaders = {
   "Accept-Language": "da-DK,da;q=0.9,en;q=0.8",
 };
 
-// A few requests at a time for each key, the rest waiting their turn
-const slots = new Map<string, { free: number; waiting: (() => void)[] }>();
-const inSlot = async <T,>(key: string, task: () => Promise<T>) => {
-  const slot = slots.get(key) ?? { free: 2, waiting: [] };
-  slots.set(key, slot);
-  if (slot.free > 0) slot.free--;
-  else await new Promise<void>((go) => slot.waiting.push(go));
+// Each web hotel's queue: a couple of requests at a time, the rest waiting
+// their turn, and none while it cools off after turning one away, or at all
+// once it's shut us out
+type Hotel = {
+  free: number;
+  waiting: (() => void)[];
+  // When it can be asked again, and how many times in a row it's turned us
+  // away
+  until: number;
+  strikes: number;
+  shut?: Error;
+};
+const hotels = new Map<string, Hotel>();
+const hotelNamed = (name: string) => {
+  const hotel = hotels.get(name) ?? {
+    free: 2,
+    waiting: [],
+    until: 0,
+    strikes: 0,
+  };
+  hotels.set(name, hotel);
+  return hotel;
+};
+const inSlot = async <T,>(hotel: Hotel, task: () => Promise<T>) => {
+  if (hotel.free > 0) hotel.free--;
+  else await new Promise<void>((go) => hotel.waiting.push(go));
   try {
+    // A cooldown can be extended while it's waited out
+    while (hotel.until > Date.now()) {
+      await new Promise((wake) => setTimeout(wake, hotel.until - Date.now()));
+    }
+    if (hotel.shut) throw hotel.shut;
     return await task();
   } finally {
-    const next = slot.waiting.shift();
+    const next = hotel.waiting.shift();
     if (next) next();
-    else slot.free++;
+    else hotel.free++;
   }
 };
 
@@ -89,40 +126,63 @@ const webHotelOf = (hostname: string) => {
 };
 
 // Turned away for asking too much: "429 Too Many Requests", "503 Service
-// Unavailable", "508 Loop Detected", or the connection closed on us
+// Unavailable", "508 Loop Detected", or the connection closed on us or not
+// made in time
 const isTurnedAway = (err: unknown) =>
   (err instanceof FetchError && [429, 503, 508].includes(err.status)) ||
   (err instanceof TypeError &&
-    (err.cause as { code?: string } | undefined)?.code === "UND_ERR_SOCKET");
+    ["UND_ERR_SOCKET", "UND_ERR_CONNECT_TIMEOUT", "ECONNRESET"].includes(
+      (err.cause as { code?: string } | undefined)?.code ?? "",
+    ));
 
-// A couple of requests at a time to each web hotel, and those turned away
-// wait longer each time and try again, within the cache's 300 s
-export const fetch1 = async (url: string | URL) => {
-  const hotel = await webHotelOf(new URL(url).hostname);
+// A request turned away makes its whole hotel wait, as long as it asks or
+// longer each time in a row. One turned away while it's cooling off was
+// already on its way, and no reason to wait longer
+const coolDown = (hotel: Hotel, err: unknown) => {
+  if (hotel.until <= Date.now()) hotel.strikes++;
+  const backoff = [10, 30, 60][Math.min(Math.max(hotel.strikes, 1), 3) - 1];
+  hotel.until = Math.max(
+    hotel.until,
+    Date.now() +
+      ((err instanceof FetchError && err.retryAfter) || backoff * 1000),
+  );
+};
+
+// A couple of requests at a time to each web hotel, or to the one named, and
+// those turned away tried again once it's cooled off. The cooldown starts
+// before the request gives up its place, or the next would go ahead of it
+export const fetch1 = async (url: string | URL, hotelName?: string) => {
+  const hotel = hotelNamed(
+    hotelName ?? (await webHotelOf(new URL(url).hostname)),
+  );
   for (let attempt = 1; ; attempt++) {
     try {
-      const res = await inSlot(hotel, () =>
-        fetch(url, { headers: browserHeaders }),
-      );
-      if (!res.ok) {
-        throw new FetchError(
-          `Failed to fetch ${url}: ${res.status} ${res.statusText}`,
-          res.status,
-        );
-      }
-      return res;
+      return await inSlot(hotel, async () => {
+        try {
+          const res = await fetch(url, { headers: browserHeaders });
+          if (!res.ok) {
+            throw new FetchError(
+              `Failed to fetch ${url}: ${res.status} ${res.statusText}`,
+              res.status,
+              retryAfterOf(res),
+            );
+          }
+          hotel.strikes = 0;
+          return res;
+        } catch (err) {
+          if (isTurnedAway(err)) coolDown(hotel, err);
+          throw err;
+        }
+      });
     } catch (err) {
       if (!isTurnedAway(err) || attempt === 4) throw err;
-      await new Promise((wait) =>
-        setTimeout(wait, [10, 30, 60][attempt - 1] * 1000),
-      );
     }
   }
 };
-export const fetchText = async (url: string | URL) =>
-  (await fetch1(url)).text();
-export const fetchJson = async <T,>(url: string | URL) =>
-  (await fetch1(url)).json() as Promise<T>;
+export const fetchText = async (url: string | URL, hotelName?: string) =>
+  (await fetch1(url, hotelName)).text();
+export const fetchJson = async <T,>(url: string | URL, hotelName?: string) =>
+  (await fetch1(url, hotelName)).json() as Promise<T>;
 export const fetchIcsCalendar = async (url: string | URL) =>
   convertIcsCalendar(
     undefined,
@@ -201,7 +261,7 @@ export const fetchMentoclubClasses = async (
     now,
     addDays(now, 35),
   ).catch((err) => {
-    if (bannedFromMentoclub) return [];
+    if (mentoclub.shut) return [];
     throw err;
   });
   return parseMentoclubTrainings(trainings, now, options);
@@ -301,7 +361,8 @@ export const fetchKlubModul = (
 };
 
 // mento.club's sites are one service, behind Cloudflare, which turns away a
-// client asking for many at once (429) as one web hotel
+// client asking for many at once (429): one web hotel, whatever their domains
+const mentoclub = hotelNamed("mento.club");
 const fetchMentoclubTrainings = async (
   baseUrl: string,
   start: string,
@@ -310,9 +371,7 @@ const fetchMentoclubTrainings = async (
   const url = new URL("/cms/gettrainings", baseUrl);
   url.searchParams.set("start", start);
   url.searchParams.set("end", end);
-  return inSlot("mento.club", () =>
-    fetchJson<Mentoclub.GettrainingsTraining[]>(url),
-  );
+  return fetchJson<Mentoclub.GettrainingsTraining[]>(url, "mento.club");
 };
 
 // Outside Next.js (scripts, tests) there's no cache to keep things in
@@ -323,12 +382,50 @@ const keepFor = (profile: "minutes" | "max") => {
   } catch {}
 };
 
+// Windows that are over, kept by a build for the next: a build's caches start
+// empty, and the past events go back years, two months at a time. Next.js's
+// build cache folder is kept between builds, by Vercel too
+const building = () => process.env.NEXT_PHASE === "phase-production-build";
+const keptWindowPath = (baseUrl: string, start: string, end: string) =>
+  path.join(
+    /* turbopackIgnore: true */ process.cwd(),
+    ".next/cache/mento.club",
+    `${new URL(baseUrl).hostname} ${start} ${end}.json`.replace(
+      /[^\w.-]/g,
+      "_",
+    ),
+  );
+const readKeptWindow = async (baseUrl: string, start: string, end: string) => {
+  try {
+    return JSON.parse(
+      await readFile(keptWindowPath(baseUrl, start, end), "utf8"),
+    ) as Mentoclub.GettrainingsTraining[];
+  } catch {
+    return undefined;
+  }
+};
+const keepWindow = async (
+  baseUrl: string,
+  start: string,
+  end: string,
+  trainings: Mentoclub.GettrainingsTraining[],
+) => {
+  try {
+    const file = keptWindowPath(baseUrl, start, end);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, JSON.stringify(trainings));
+  } catch {}
+};
+
 // One window of a site's calendar, cached: events and classes ask for the
-// same windows. A window that's over doesn't change. The cache is shared by
-// all server instances, which would each ask mento.club otherwise. A failure
-// is kept only for minutes, to be asked again (no shorter: the classes and
-// events caching it last longer), and is thrown outside the cache: thrown
-// inside, it would fail the page
+// same windows. A window that's over doesn't change, and a build keeps it for
+// the next. The cache is shared by all server instances, which would each ask
+// mento.club otherwise. A failure is kept only for minutes, to be asked again
+// (no shorter: the classes and events caching it last longer), and is thrown
+// outside the cache: thrown
+// inside, it would fail the page. Not while building, though: the caches
+// holding it would be out of date before they're filled, so every later page
+// would load them all again
 async function cachedMentoclubWindow(
   baseUrl: string,
   start: string,
@@ -339,11 +436,22 @@ async function cachedMentoclubWindow(
 > {
   "use cache: remote";
   try {
-    const trainings = await fetchMentoclubTrainings(baseUrl, start, end);
-    if (new Date(end) < new Date()) keepFor("max");
+    const over = new Date(end) < new Date();
+    const kept =
+      over && building()
+        ? await readKeptWindow(baseUrl, start, end)
+        : undefined;
+    const trainings =
+      kept ?? (await fetchMentoclubTrainings(baseUrl, start, end));
+    if (over) {
+      keepFor("max");
+      if (!kept && building()) {
+        await keepWindow(baseUrl, start, end, trainings);
+      }
+    }
     return { trainings };
   } catch (err) {
-    keepFor("minutes");
+    if (!building()) keepFor("minutes");
     return {
       error: err instanceof Error ? err.message : String(err),
       status: err instanceof FetchError ? err.status : undefined,
@@ -351,28 +459,28 @@ async function cachedMentoclubWindow(
   }
 }
 
-// mento.club blocks clients it doesn't like, with a 403, or a 410 from some
-// networks. Every site it serves would then fail the same way, so it isn't
-// asked again
-let bannedFromMentoclub = false;
 // A window, fetched once while it's being fetched
 const pendingMentoclubWindows = new Map<
   string,
   Promise<Mentoclub.GettrainingsTraining[]>
 >();
+// mento.club blocks clients it doesn't like, with a 403, or a 410 from some
+// networks. Every site it serves would then fail the same way, so it isn't
+// asked again, not even by the requests waiting their turn
 const fetchMentoclubWindow = (baseUrl: string, start: string, end: string) => {
-  if (bannedFromMentoclub) throw new Error("Blocked by mento.club");
+  if (mentoclub.shut) throw mentoclub.shut;
   const key = [baseUrl, start, end].join(" ");
   const pending =
     pendingMentoclubWindows.get(key) ??
     cachedMentoclubWindow(baseUrl, start, end)
       .then((result) => {
         if ("trainings" in result) return result.trainings;
-        if (result.status === 403 || result.status === 410) {
-          if (!bannedFromMentoclub) {
-            console.error("Blocked by mento.club, not asking it again");
-          }
-          bannedFromMentoclub = true;
+        if (
+          (result.status === 403 || result.status === 410) &&
+          !mentoclub.shut
+        ) {
+          console.error("Blocked by mento.club, not asking it again");
+          mentoclub.shut = new Error("Blocked by mento.club");
         }
         throw new FetchError(result.error, result.status ?? 0);
       })
@@ -434,7 +542,7 @@ export const fetchMentoclub = async (
 
   return (
     await getMentoclubTrainings(baseUrl, from, to).catch((err) => {
-      if (bannedFromMentoclub) return [];
+      if (mentoclub.shut) return [];
       throw err;
     })
   )
@@ -500,25 +608,13 @@ export const getClasses = async () => {
   ).then((classes) => classes.flat().filter(Boolean));
 };
 
-function eventsAreCoinciding(
-  event1: Awaited<ReturnType<typeof getSortedEvents>>[number][number],
-  event2: Awaited<ReturnType<typeof getSortedEvents>>[number][number],
-) {
-  if (!event1.start) console.warn("Event 1 has no start date", event1);
-  if (!event2.start) console.warn("Event 2 has no start date", event2);
-  return areIntervalsOverlapping(
-    {
-      start: startOfDay(event1.start!, { in: tz("Europe/Copenhagen") }),
-      end:
-        event1.end ?? endOfDay(event1.start!, { in: tz("Europe/Copenhagen") }),
-    },
-    {
-      start: startOfDay(event2.start!, { in: tz("Europe/Copenhagen") }),
-      end:
-        event2.end ?? endOfDay(event2.start!, { in: tz("Europe/Copenhagen") }),
-    },
-  );
-}
+// The days an event is on, as times: from the start of its first day to its
+// end, or the end of that day
+const eventDays = ({ start, end }: { start: Date; end?: Date }) =>
+  [
+    +startOfDay(start, { in: tz("Europe/Copenhagen") }),
+    +(end ?? endOfDay(start, { in: tz("Europe/Copenhagen") })),
+  ].sort((a, b) => a - b);
 
 export const fetchEvents = async ({
   cotemporality,
@@ -866,13 +962,26 @@ export const getSortedEvents = async ({
     ...(typeof sortedEvents)[number][],
   ][] = [];
 
+  // Whether two events are on the same days, from each one's days worked out
+  // once, and asked before comparing their titles: comparing the titles of
+  // every pair of the thousands of past events took minutes
+  const days = new Map(sortedEvents.map((e) => [e, eventDays(e)]));
+  const areCoinciding = (
+    a: (typeof sortedEvents)[number],
+    b: (typeof sortedEvents)[number],
+  ) => {
+    const [aStart, aEnd] = days.get(a)!;
+    const [bStart, bEnd] = days.get(b)!;
+    return aStart < bEnd && bStart < aEnd;
+  };
+
   for (const event of sortedEvents) {
     // if a similar event is already in groupedEvents, add this to the same group
     const existingGroup = groupedEvents.find((group) =>
       group.some(
         (e) =>
+          areCoinciding(e, event) &&
           fuseCompare(e.title, event.title) < 0.3 &&
-          eventsAreCoinciding(e, event) &&
           (e.location && event.location
             ? fuseCompare(e.location, event.location) < 0.42
             : true),
