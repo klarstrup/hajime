@@ -24,6 +24,7 @@ import {
   fetchKlubModul,
   fetchKlubmodulClasses,
 } from "./sourceUtils";
+import { omit } from "next/dist/shared/lib/router/utils/omit";
 
 export const eventsSources = (
   [
@@ -867,7 +868,7 @@ export const eventsSources = (
     },
     {
       sourceId: "viborg-kampsport",
-      name: "Viborg Kampsport - Ashihara Karate Viborg",
+      name: "Ashihara Karate Viborg",
       zip: "8800",
       type: "club",
       federation: ["dao"],
@@ -989,3 +990,18 @@ export const eventsSources = (
     ...wkbSources,
   ] as const
 ).toSorted((a, b) => a.name.localeCompare(b.name));
+
+export const ignoredFederations = ["dif", "dai", "dgi", "dkc"];
+export const federations = eventsSources
+  .flatMap((e) => ("federation" in e ? e.federation : []))
+  .filter((f) => f !== "*")
+  .filter((f, i, arr) => arr.indexOf(f) === i)
+  .filter((f) => !ignoredFederations.includes(f));
+export type FederationSlug = (typeof federations)[number];
+export const clubs = eventsSources
+  .filter((e) => e.type === "club")
+  .filter((c, i, arr) => arr.indexOf(c) === i)
+  // @ts-expect-error TypeScript can't infer the type after omitting properties
+  .map((c) => omit(c, ["loadClasses", "loadEvents"]) as typeof c);
+export const clubSlugs = clubs.map((c) => c.sourceId);
+export type ClubSlug = (typeof clubSlugs)[number];

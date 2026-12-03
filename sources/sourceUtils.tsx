@@ -35,8 +35,6 @@ import type {
   Mentoclub,
 } from "./sourceTypes";
 
-export const ignoredFederations = ["dif", "dai", "dgi", "dkc"];
-
 class FetchError extends Error {
   status: number;
   constructor(message: string, status: number) {
@@ -483,6 +481,7 @@ export const getClasses = async () => {
                 ...c,
                 source: source.name,
                 sourceId: source.sourceId,
+                zip: "zip" in source ? source.zip : undefined,
                 classesUrl:
                   "classesUrl" in source ? source.classesUrl : undefined,
                 federation:

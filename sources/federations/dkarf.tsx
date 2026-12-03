@@ -539,7 +539,7 @@ export const dkarfSources = [
   },
   {
     sourceId: "halsnaes-karate-do",
-    name: "Halsnæs Karate Do - Frederiksværk Crossgym og Kampsport",
+    name: "Halsnæs Karate Do",
     zip: "3300",
     type: "club",
     federation: ["skif", "dkarf", "dif", "dgi"],
@@ -691,6 +691,7 @@ export const dkarfSources = [
     name: "Saiko",
     zip: "5230",
     type: "club",
+    skip: !process.env.VERCEL, // This shit too slow for development
     federation: ["skif", "dkarf"],
     calendarUrl: "https://saikoodense.dk/kalender/",
     // calendarUrl: https://saikoodense.dk/staevnekalender/
