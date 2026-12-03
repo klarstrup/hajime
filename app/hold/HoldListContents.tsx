@@ -267,8 +267,13 @@ export default function HoldListContents({
               <ZipMap zipCode={myZip} zipRange={zipRange} />
               {myZip && zipRange != null ? (
                 <div className="mt-2 text-sm text-gray-500">
-                  Viser {nextWeekOfClasses.length} hold inden for {zipRange}{" "}
-                  postnumre af {myZip}
+                  Viser {nextWeekOfClasses.length} hold fra{" "}
+                  {
+                    nextWeekOfClasses
+                      .map((c) => c.sourceId)
+                      .filter((s, i, self) => self.indexOf(s) === i).length
+                  }{" "}
+                  klubber inden for {zipRange} postnumre af {myZip}
                 </div>
               ) : null}
             </div>
