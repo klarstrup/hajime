@@ -81,7 +81,7 @@ export default async function HoldList({ only }: { only?: "kata" | "kamp" }) {
                       (dayClasses.length / nextWeekOfClasses.length) * 100 +
                       "%",
                   }}
-                  className="bg-gray-200"
+                  className="bg-gray-400"
                 />
               </div>
               <div>{day}</div>
