@@ -261,12 +261,15 @@ const holdsportActivitiesUrl = (
 };
 
 // Weekly classes from the team trainings in a mento.club site's calendar
-// over the next five weeks
+// over the next five weeks. Not on the dev server: it takes a cache waiting
+// over 10 s on mento.club's queue, a second a request, for a deadlock, and
+// cuts it off. Scripts and tests still can
 export const fetchMentoclubClasses = async (
   baseUrl: string,
   now: Date,
   options?: ParseClassesOptions,
 ) => {
+  if (process.env.NODE_ENV === "development") return [];
   const trainings = await getMentoclubTrainings(
     baseUrl,
     now,
@@ -517,7 +520,9 @@ const fetchMentoclubWindow = async (
           (result.status === 403 || result.status === 410) &&
           !mentoclub.shut
         ) {
-          console.error("Blocked by mento.club, not asking it again");
+          console.error(
+            `Blocked by mento.club, not asking it again: ${result.error}`,
+          );
           mentoclub.shut = new Error("Blocked by mento.club");
         }
         throw new FetchError(result.error, result.status ?? 0);
