@@ -66,12 +66,16 @@ const browserHeaders = {
   "Accept-Language": "da-DK,da;q=0.9,en;q=0.8",
 };
 
-// Each web hotel's queue: a couple of requests at a time, the rest waiting
-// their turn, and none while it cools off after turning one away, or at all
-// once it's shut us out
+// Each web hotel's queue: a couple of requests at a time, or as many as it
+// takes and spaced out as it needs, the rest waiting their turn, and none
+// while it cools off after turning one away, or at all once it's shut us out
 type Hotel = {
   free: number;
   waiting: (() => void)[];
+  // The time between one request starting and the next, and when the last
+  // one did, in ms
+  gap: number;
+  started: number;
   // When it can be asked again, and how many times in a row it's turned us
   // away
   until: number;
@@ -79,10 +83,15 @@ type Hotel = {
   shut?: Error;
 };
 const hotels = new Map<string, Hotel>();
-const hotelNamed = (name: string) => {
+const hotelNamed = (
+  name: string,
+  { slots = 2, gap = 0 }: { slots?: number; gap?: number } = {},
+) => {
   const hotel = hotels.get(name) ?? {
-    free: 2,
+    free: slots,
     waiting: [],
+    gap,
+    started: 0,
     until: 0,
     strikes: 0,
   };
@@ -94,10 +103,12 @@ const inSlot = async <T,>(hotel: Hotel, task: () => Promise<T>) => {
   else await new Promise<void>((go) => hotel.waiting.push(go));
   try {
     // A cooldown can be extended while it's waited out
-    while (hotel.until > Date.now()) {
-      await new Promise((wake) => setTimeout(wake, hotel.until - Date.now()));
+    const readyAt = () => Math.max(hotel.until, hotel.started + hotel.gap);
+    while (readyAt() > Date.now()) {
+      await new Promise((wake) => setTimeout(wake, readyAt() - Date.now()));
     }
     if (hotel.shut) throw hotel.shut;
+    hotel.started = Date.now();
     return await task();
   } finally {
     const next = hotel.waiting.shift();
@@ -360,9 +371,25 @@ export const fetchKlubModul = (
   );
 };
 
+const building = () => process.env.NEXT_PHASE === "phase-production-build";
+
 // mento.club's sites are one service, behind Cloudflare, which turns away a
-// client asking for many at once (429): one web hotel, whatever their domains
-const mentoclub = hotelNamed("mento.club");
+// client asking for more than about one a second for long (429), and soon
+// blocks one that keeps asking: one web hotel, whatever their domains, asked
+// one at a time, a second apart
+const mentoclub = hotelNamed("mento.club", { slots: 1, gap: 1000 });
+// A build gives it 7 minutes, within the 10 its pages and caches have: what's
+// still waiting then is left for the next build, which has the windows this
+// one kept
+if (building()) {
+  setTimeout(() => {
+    if (mentoclub.shut) return;
+    if (mentoclub.waiting.length) {
+      console.error("Out of time for mento.club, the rest is for next build");
+    }
+    mentoclub.shut = new Error("Out of time for mento.club in this build");
+  }, 7 * 60_000).unref();
+}
 const fetchMentoclubTrainings = async (
   baseUrl: string,
   start: string,
@@ -385,7 +412,6 @@ const keepFor = (profile: "minutes" | "max") => {
 // Windows that are over, kept by a build for the next: a build's caches start
 // empty, and the past events go back years, two months at a time. Next.js's
 // build cache folder is kept between builds, by Vercel too
-const building = () => process.env.NEXT_PHASE === "phase-production-build";
 const keptWindowPath = (baseUrl: string, start: string, end: string) =>
   path.join(
     /* turbopackIgnore: true */ process.cwd(),
@@ -422,8 +448,8 @@ const keepWindow = async (
 // the next. The cache is shared by all server instances, which would each ask
 // mento.club otherwise. A failure is kept only for minutes, to be asked again
 // (no shorter: the classes and events caching it last longer), and is thrown
-// outside the cache: thrown
-// inside, it would fail the page. Not while building, though: the caches
+// outside the cache: thrown inside, it would fail the page. Not while
+// building, though: the caches
 // holding it would be out of date before they're filled, so every later page
 // would load them all again
 async function cachedMentoclubWindow(
@@ -466,9 +492,21 @@ const pendingMentoclubWindows = new Map<
 >();
 // mento.club blocks clients it doesn't like, with a 403, or a 410 from some
 // networks. Every site it serves would then fail the same way, so it isn't
-// asked again, not even by the requests waiting their turn
-const fetchMentoclubWindow = (baseUrl: string, start: string, end: string) => {
-  if (mentoclub.shut) throw mentoclub.shut;
+// asked again, not even by the requests waiting their turn. A build still has
+// the windows earlier builds kept
+const fetchMentoclubWindow = async (
+  baseUrl: string,
+  start: string,
+  end: string,
+) => {
+  if (mentoclub.shut) {
+    const kept =
+      building() && new Date(end) < new Date()
+        ? await readKeptWindow(baseUrl, start, end)
+        : undefined;
+    if (kept) return kept;
+    throw mentoclub.shut;
+  }
   const key = [baseUrl, start, end].join(" ");
   const pending =
     pendingMentoclubWindows.get(key) ??
@@ -507,15 +545,24 @@ const getMentoclubTrainings = async (baseUrl: string, from: Date, to: Date) => {
   windows.push(
     new Date(+addMonths(windows.at(-1)!, 2, copenhagen)).toISOString(),
   );
-  const trainings = (
-    await Promise.all(
-      windows
-        .slice(0, -1)
-        .map((start, i) =>
-          fetchMentoclubWindow(baseUrl, start, windows[i + 1]),
-        ),
-    )
-  ).flat();
+  const results = await Promise.allSettled(
+    windows
+      .slice(0, -1)
+      .map((start, i) => fetchMentoclubWindow(baseUrl, start, windows[i + 1])),
+  );
+  // A window that couldn't be had leaves a gap, not the whole calendar empty
+  const failed = results.filter((result) => result.status === "rejected");
+  if (failed.length === results.length) throw failed[0].reason;
+  if (failed.length && !mentoclub.shut) {
+    console.error(
+      `${failed.length} of ${results.length} windows of ${baseUrl}'s calendar missing:`,
+      failed[0].reason,
+    );
+  }
+  const trainings = results
+    .filter((result) => result.status === "fulfilled")
+    .map((result) => result.value)
+    .flat();
   const [after, before] = [from, to].map((date) =>
     format(date, "yyyy-MM-dd HH:mm:ss", copenhagen),
   );
