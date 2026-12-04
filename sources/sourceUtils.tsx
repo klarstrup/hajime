@@ -15,6 +15,7 @@ import {
   startOfYesterday,
 } from "date-fns";
 import { cacheLife } from "next/cache";
+import { createHash } from "node:crypto";
 import { lookup, reverse } from "node:dns/promises";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -190,10 +191,60 @@ export const fetch1 = async (url: string | URL, hotelName?: string) => {
     }
   }
 };
-export const fetchText = async (url: string | URL, hotelName?: string) =>
-  (await fetch1(url, hotelName)).text();
+
+const building = () => process.env.NEXT_PHASE === "phase-production-build";
+
+// What builds fetched, kept for the builds after them: a build's caches start
+// empty, and fetching every source again takes minutes, mento.club's most.
+// Next.js's build cache folder is kept between builds, by Vercel too. A day
+// old is new enough, as the pages built with it are made again from fresh
+// data 15 minutes after they're deployed
+const keptForBuilds = 24 * 60 * 60_000;
+const keptResponsePath = (url: string | URL) =>
+  path.join(
+    /* turbopackIgnore: true */ process.cwd(),
+    ".next/cache/fetched",
+    createHash("sha1").update(String(url)).digest("hex") + ".json",
+  );
+export const readKeptResponse = async (
+  url: string | URL,
+  maxAge = keptForBuilds,
+) => {
+  try {
+    const kept = JSON.parse(await readFile(keptResponsePath(url), "utf8")) as {
+      url: string;
+      fetchedAt: number;
+      text: string;
+    };
+    return kept.url === String(url) && Date.now() - kept.fetchedAt < maxAge
+      ? kept.text
+      : undefined;
+  } catch {
+    return undefined;
+  }
+};
+const keepResponse = async (url: string | URL, text: string) => {
+  try {
+    const file = keptResponsePath(url);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(
+      file,
+      JSON.stringify({ url: String(url), fetchedAt: Date.now(), text }),
+    );
+  } catch {}
+};
+
+// A response's text, or while building one an earlier build kept
+export const fetchText = async (url: string | URL, hotelName?: string) => {
+  if (!building()) return (await fetch1(url, hotelName)).text();
+  const kept = await readKeptResponse(url);
+  if (kept !== undefined) return kept;
+  const text = await (await fetch1(url, hotelName)).text();
+  await keepResponse(url, text);
+  return text;
+};
 export const fetchJson = async <T,>(url: string | URL, hotelName?: string) =>
-  (await fetch1(url, hotelName)).json() as Promise<T>;
+  JSON.parse(await fetchText(url, hotelName)) as T;
 export const fetchIcsCalendar = async (url: string | URL) =>
   convertIcsCalendar(
     undefined,
@@ -374,8 +425,6 @@ export const fetchKlubModul = (
   );
 };
 
-const building = () => process.env.NEXT_PHASE === "phase-production-build";
-
 // mento.club's sites are one service, behind Cloudflare, which turns away a
 // client asking for more than about one a second for long (429), and soon
 // blocks one that keeps asking: one web hotel, whatever their domains, asked
@@ -393,16 +442,17 @@ if (building()) {
     mentoclub.shut = new Error("Out of time for mento.club in this build");
   }, 7 * 60_000).unref();
 }
-const fetchMentoclubTrainings = async (
-  baseUrl: string,
-  start: string,
-  end: string,
-) => {
+const mentoclubTrainingsUrl = (baseUrl: string, start: string, end: string) => {
   const url = new URL("/cms/gettrainings", baseUrl);
   url.searchParams.set("start", start);
   url.searchParams.set("end", end);
-  return fetchJson<Mentoclub.GettrainingsTraining[]>(url, "mento.club");
+  return url;
 };
+const fetchMentoclubTrainings = (baseUrl: string, start: string, end: string) =>
+  fetchJson<Mentoclub.GettrainingsTraining[]>(
+    mentoclubTrainingsUrl(baseUrl, start, end),
+    "mento.club",
+  );
 
 // Outside Next.js (scripts, tests) there's no cache to keep things in
 const keepFor = (profile: "minutes" | "max") => {
@@ -496,17 +546,25 @@ const pendingMentoclubWindows = new Map<
 // mento.club blocks clients it doesn't like, with a 403, or a 410 from some
 // networks. Every site it serves would then fail the same way, so it isn't
 // asked again, not even by the requests waiting their turn. A build still has
-// the windows earlier builds kept
+// the windows earlier builds kept, however old
 const fetchMentoclubWindow = async (
   baseUrl: string,
   start: string,
   end: string,
 ) => {
   if (mentoclub.shut) {
-    const kept =
-      building() && new Date(end) < new Date()
+    const kept = !building()
+      ? undefined
+      : new Date(end) < new Date()
         ? await readKeptWindow(baseUrl, start, end)
-        : undefined;
+        : await readKeptResponse(
+            mentoclubTrainingsUrl(baseUrl, start, end),
+            Infinity,
+          ).then((text) =>
+            text === undefined
+              ? undefined
+              : (JSON.parse(text) as Mentoclub.GettrainingsTraining[]),
+          );
     if (kept) return kept;
     throw mentoclub.shut;
   }
