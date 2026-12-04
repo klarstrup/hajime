@@ -6,7 +6,7 @@ import type {
 import { getWeek } from "date-fns";
 import { parseAsInteger, parseAsStringLiteral, useQueryState } from "nuqs";
 import { useId, type ComponentProps } from "react";
-import Select, { OnChangeValue } from "react-select";
+import Select, { components, OnChangeValue } from "react-select";
 import type { getClasses } from "../../sources/sourceUtils";
 import { danishWeekDayRE, ranksByFederation } from "../../utils";
 import ZipMap from "../ZipMap";
@@ -140,32 +140,67 @@ export default function HoldListContents({
   return (
     <>
       <div className="flex flex-col max-w-120 w-full">
-        <form className="flex flex-col gap-2 mb-8 mt-4">
-          <div className="flex flex-row gap-8">
-            <div className="flex flex-col gap-2 flex-1">
-              <label className="flex flex-col gap-1">
-                Alder:
+        <form className="mb-4 mt-4">
+          <div className="flex flex-row bg-white">
+            <div className="flex flex-col flex-1 justify-between border-r-2 border-background *:border-t-2 *:border-background *:flex-1">
+              <div className="flex flex-col border-t-0!">
+                <label
+                  htmlFor="alder"
+                  className="border-b-2 border-background flex-1 pl-0.5"
+                >
+                  Alder:
+                </label>
                 <input
-                  className="bg-white text-black! border border-gray-300 p-1"
+                  id="alder"
+                  name="alder"
+                  className="bg-white text-black! flex-2 pl-0.5"
                   type="number"
                   value={myAge ?? ""}
                   onChange={(e) =>
                     setMyAge(e.target.value ? parseInt(e.target.value) : null)
                   }
                 />
-              </label>
-              <label className="flex flex-col gap-1">
-                Forbund:
+              </div>
+              <div className="flex flex-col">
+                <label
+                  className="border-b-2 border-background flex-1 pl-0.5"
+                  htmlFor="forbund"
+                >
+                  Forbund:
+                </label>
                 <Select
+                  placeholder=""
+                  styles={{
+                    control: (base) => ({
+                      ...base,
+                      border: "none",
+                      borderRadius: 0,
+                      cursor: "text",
+                      height: "100%",
+                      flex: 2,
+                    }),
+                    indicatorSeparator: (base) => ({
+                      ...base,
+                      display: "none",
+                    }),
+                  }}
+                  inputId="forbund"
+                  components={{
+                    Input: (p) => (
+                      <components.Input
+                        {...p}
+                        aria-activedescendant={undefined}
+                      />
+                    ),
+                  }}
                   isMulti={false}
                   instanceId={useId()}
-                  className="bg-white text-black border border-gray-300 rounded-none"
+                  className="text-black"
                   defaultValue={
                     myFederation
                       ? { label: myFederation, value: myFederation }
                       : null
                   }
-                  placeholder="Vælg forbund"
                   isClearable
                   options={federations.map((f) => ({ label: f, value: f }))}
                   onChange={(
@@ -189,106 +224,156 @@ export default function HoldListContents({
                     }
                   }}
                 />
-              </label>
-              {myFederation && myFederation in ranksByFederation ? (
-                <label className="flex flex-col gap-1">
+              </div>
+              <div className="flex flex-col">
+                <label
+                  className="flex flex-col border-background border-b-2 pl-0.5 flex-1"
+                  htmlFor="rang"
+                >
                   Rang:
-                  <select
-                    className="bg-white border border-gray-300 text-black"
-                    value={myRank ? myRank.slug : ""}
-                    onChange={(e) => {
-                      const selectedRank = Object.values(ranksByFederation)
-                        .flat()
-                        .find((r) => r.slug === e.target.value);
-                      setMyRankSlug(selectedRank?.slug || null);
-                    }}
-                  >
-                    <option value="">Vælg rang</option>
-                    {ranksByFederation[
-                      myFederation as keyof typeof ranksByFederation
-                    ]?.map((r) => (
-                      <option key={r.slug} value={r.slug}>
-                        {r.name}
-                      </option>
-                    ))}
-                  </select>
                 </label>
-              ) : null}
-              {!myZip ? (
-                <label className="flex flex-col gap-1">
+                <select
+                  id="rang"
+                  name="rang"
+                  disabled={
+                    !(myFederation && myFederation in ranksByFederation)
+                  }
+                  className=" text-black h-auto max-h-none flex-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  value={myRank ? myRank.slug : ""}
+                  onChange={(e) => {
+                    const selectedRank = Object.values(ranksByFederation)
+                      .flat()
+                      .find((r) => r.slug === e.target.value);
+                    setMyRankSlug(selectedRank?.slug || null);
+                  }}
+                >
+                  <option value="">Vælg rang</option>
+                  {ranksByFederation[
+                    myFederation as keyof typeof ranksByFederation
+                  ]?.map((r) => (
+                    <option key={r.slug} value={r.slug}>
+                      {r.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex flex-col">
+                <label
+                  className="flex flex-col border-background border-b-2 pl-0.5 flex-1"
+                  htmlFor="klub"
+                >
                   Klub:
-                  <Select
-                    isMulti={false}
-                    className="bg-white border border-gray-300 text-black rounded-none"
-                    value={
-                      myClub
-                        ? {
-                            label:
-                              clubs.find((c) => c.sourceId === myClub)?.name ||
-                              "",
-                            value: myClub,
-                          }
-                        : null
-                    }
-                    placeholder="Vælg klub"
-                    onChange={(e) => {
-                      const newClubSlug = e
-                        ? (e.value as (typeof clubsD)[number]["sourceId"])
-                        : null;
-                      setMyClub(newClubSlug);
-                      // Clear the zip filter if a club is selected, a club is only ever in one zip code
-                      if (newClubSlug && myZip) setMyZip(null);
-                    }}
-                    isClearable
-                    options={clubs.map((c) => ({
-                      label: c.name,
-                      value: c.sourceId,
-                    }))}
-                  />
                 </label>
-              ) : null}
-              {!myClub ? (
-                <>
-                  <label className="flex flex-col gap-1">
-                    Postnummer:
-                    <input
-                      className="bg-white border border-gray-300  p-1 text-black rounded-none"
-                      type="number"
-                      value={myZip ?? ""}
-                      min={1000}
-                      max={9999}
-                      onChange={(e) => {
-                        const newZip = e.target.value
-                          ? parseInt(e.target.value)
-                          : null;
-                        setMyZip(newZip);
-                        // Clear the zip range if the zip code is cleared
-                        if (!newZip) setZipRange(null);
-                      }}
-                    />
-                  </label>
-                  {myZip ? (
-                    <label className="flex flex-col gap-1">
-                      Afstand:
-                      <input
-                        type="range"
-                        name="spaend"
-                        className="bg-white border border-gray-300  p-1 text-black rounded-none"
-                        min={1}
-                        max={myZip > 5000 ? myZip : 10000 - myZip}
-                        value={zipRange ?? ""}
-                        onChange={(e) =>
-                          setZipRange(
-                            e.target.value ? parseInt(e.target.value) : null,
-                          )
-                        }
+                <Select
+                  placeholder=""
+                  styles={{
+                    control: (base) => ({
+                      ...base,
+                      border: "none",
+                      borderRadius: 0,
+                      cursor: "text",
+                      flex: 2,
+                    }),
+                  }}
+                  inputId="klub"
+                  name="klub"
+                  instanceId={useId()}
+                  components={{
+                    Input: (p) => (
+                      <components.Input
+                        {...p}
+                        aria-activedescendant={undefined}
                       />
-                    </label>
-                  ) : null}
-                </>
-              ) : null}
+                    ),
+                  }}
+                  isDisabled={!!myZip}
+                  isMulti={false}
+                  className="text-black rounded-none"
+                  value={
+                    myClub
+                      ? {
+                          label:
+                            clubs.find((c) => c.sourceId === myClub)?.name ||
+                            "",
+                          value: myClub,
+                        }
+                      : null
+                  }
+                  onChange={(e) => {
+                    const newClubSlug = e
+                      ? (e.value as (typeof clubsD)[number]["sourceId"])
+                      : null;
+                    setMyClub(newClubSlug);
+                    // Clear the zip filter if a club is selected, a club is only ever in one zip code
+                    if (newClubSlug && myZip) setMyZip(null);
+                  }}
+                  isClearable
+                  options={clubs.map((c) => ({
+                    label: c.name,
+                    value: c.sourceId,
+                  }))}
+                />
+              </div>
+              <div className="flex flex-row">
+                <div className="flex flex-col flex-1">
+                  <label
+                    className="border-b-2 border-background flex-1 pl-0.5"
+                    htmlFor="postnummer"
+                  >
+                    Postnummer:
+                  </label>
+                  <input
+                    id="postnummer"
+                    name="postnummer"
+                    className="text-black flex-2"
+                    type="number"
+                    value={myZip ?? ""}
+                    min={1000}
+                    disabled={!!myClub}
+                    max={9999}
+                    minLength={4}
+                    maxLength={4}
+                    style={{}}
+                    onChange={(e) => {
+                      const newZip = e.target.value
+                        ? parseInt(e.target.value)
+                        : null;
+                      setMyZip(newZip);
+                      // Clear the zip range if the zip code is cleared
+                      if (!newZip) setZipRange(null);
+                    }}
+                  />
+                </div>
+                <div className="flex flex-col flex-1 border-l-2 border-background">
+                  <label
+                    htmlFor="spaend"
+                    className="border-b-2 border-background flex-1 pl-0.5"
+                  >
+                    Afstand:
+                  </label>
+                  <div className="flex flex-col justify-center flex-2 px-1">
+                    <input
+                      id="spaend"
+                      type="range"
+                      name="spaend"
+                      disabled={!myZip}
+                      className=" text-black disabled:opacity-50 disabled:cursor-not-allowed "
+                      min={1}
+                      max={
+                        myZip ? (myZip > 5000 ? myZip : 10000 - myZip) : 10000
+                      }
+                      value={zipRange ?? ""}
+                      onChange={(e) =>
+                        setZipRange(
+                          e.target.value ? parseInt(e.target.value) : null,
+                        )
+                      }
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
-            <div className="flex-1">
+            <div className="flex-1 p-2">
               <ZipMap
                 zipCode={myZip}
                 zipRange={zipRange}
@@ -300,20 +385,23 @@ export default function HoldListContents({
                   }
                 }}
               />
-              {myZip && zipRange != null ? (
-                <div className="mt-2 text-sm text-gray-500">
-                  Viser {nextWeekOfClasses.length} hold fra{" "}
-                  {
-                    nextWeekOfClasses
-                      .map((c) => c.sourceId)
-                      .filter((s, i, self) => self.indexOf(s) === i).length
-                  }{" "}
-                  klubber inden for {zipRange} postnumre af {myZip}
-                </div>
-              ) : null}
             </div>
           </div>
         </form>
+        <div className="mb-4 text-sm text-gray-500">
+          Viser {nextWeekOfClasses.length} hold{" "}
+          {myAge || myRank
+            ? ` ${myAge ? ` for ${myAge}-årige` : ""}${myAge && myRank ? "  " : ""}${myRank ? ` af ${myRank.name}` : ""}`
+            : ""}{" "}
+          fra{" "}
+          {
+            nextWeekOfClasses
+              .map((c) => c.sourceId)
+              .filter((s, i, self) => self.indexOf(s) === i).length
+          }{" "}
+          {myFederation ? myFederation + " " : ""}
+          klubber {myZip ? `inden for ${zipRange} postnumre af ${myZip}` : ""}
+        </div>
         {nextWeekOfClasses.length === 0 && (
           <center className=" font-semibold text-2xl mt-4">
             Ingen karatehold fundet 👊
