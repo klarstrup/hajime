@@ -975,6 +975,7 @@ export const getSortedEvents = async ({
           !title.includes("åben dojo") &&
           !title.includes("generalforsamling") &&
           !title.includes("chefinstruktørmøde") &&
+          !title.includes("trænerweekend") &&
           !title.includes("aspirantsamling") &&
           !title.includes("talent") &&
           !title.includes("julefrokost") &&
