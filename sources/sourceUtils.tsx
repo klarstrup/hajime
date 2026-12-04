@@ -925,6 +925,8 @@ export const getSortedEvents = async ({
           !title.includes("frivillig fredag") &&
           !title.includes("aflyst") &&
           !title.includes("klublejr") &&
+          !title.includes("løbetur") &&
+          !title.includes("nytårskur") &&
           !title.includes("udskydes") &&
           !title.includes("placeholder") &&
           !title.includes("afslutning") &&
