@@ -979,6 +979,7 @@ export const getSortedEvents = async ({
           !title.includes("aspirantsamling") &&
           !title.includes("talent") &&
           !title.includes("julefrokost") &&
+          !title.includes("julebanko") &&
           !title.includes("juletræsfest") &&
           !title.includes("ferie") &&
           !title.includes("frivillig fredag") &&
