@@ -10,7 +10,7 @@ import { SourcesList } from "../../sources/SourcesList";
 import { getClasses } from "../../sources/sourceUtils";
 import HoldListContents from "./HoldListContents";
 
-export default async function HoldList({ only }: { only?: "kata" | "kamp" }) {
+export default async function HoldList() {
   const nextWeekOfClasses = await getClasses();
 
   return (
@@ -25,29 +25,10 @@ export default async function HoldList({ only }: { only?: "kata" | "kamp" }) {
               🥋
             </Link>
             <span className="text-2xl xs:text-4xl font-extrabold">
-              {only
-                ? only === "kata"
-                  ? "Katahold"
-                  : "Kamphold"
-                : "Karatehold"}
+              Karatehold
             </span>
           </header>
           <div className="text-right flex flex-col font-semibold">
-            {only ? (
-              <Link
-                className="text-xs 2xs:text-sm text-red-400 whitespace-nowrap"
-                href="/hold"
-              >
-                Se alle karatehold
-              </Link>
-            ) : (
-              <Link
-                className="text-xs 2xs:text-sm text-red-400 whitespace-nowrap"
-                href="/hold/kamp"
-              >
-                Se kamphold
-              </Link>
-            )}
             <Link
               className="text-xs 2xs:text-sm text-red-400 whitespace-nowrap"
               href="/"
@@ -58,7 +39,6 @@ export default async function HoldList({ only }: { only?: "kata" | "kamp" }) {
         </div>
         <Suspense>
           <HoldListContents
-            only={only}
             classes={nextWeekOfClasses}
             ignoredFederations={ignoredFederations}
             federations={federations}

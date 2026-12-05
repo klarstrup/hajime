@@ -5,7 +5,12 @@ import type {
 } from "@/sources/sources";
 import { useDebounce } from "@uidotdev/usehooks";
 import { getWeek } from "date-fns";
-import { parseAsInteger, parseAsStringLiteral, useQueryState } from "nuqs";
+import {
+  parseAsArrayOf,
+  parseAsInteger,
+  parseAsStringLiteral,
+  useQueryState,
+} from "nuqs";
 import { useId, useMemo, type ComponentProps } from "react";
 import Select, { components, OnChangeValue } from "react-select";
 import type { getClasses } from "../../sources/sourceUtils";
@@ -44,18 +49,20 @@ const getRanksFromRankRange = (
   );
 
 export default function HoldListContents({
-  only,
   classes,
   ignoredFederations,
   federations,
   clubs,
 }: {
-  ignoredFederations: string[];
-  only?: "kata" | "kamp";
   classes: Awaited<ReturnType<typeof getClasses>>;
+  ignoredFederations: string[];
   federations: typeof federationsD;
   clubs: typeof clubsD;
 }) {
+  const [myFokus, setMyFokus] = useQueryState(
+    "fokus",
+    parseAsArrayOf(parseAsStringLiteral(["kata", "kamp"])),
+  );
   const [myAge, setMyAge] = useQueryState(
     "alder",
     parseAsInteger.withOptions({}),
@@ -99,7 +106,7 @@ export default function HoldListContents({
     () =>
       classes
         .filter(({ sourceId: slug }) => (myClub ? slug === myClub : true))
-        .filter(({ type }) => (only ? type === only : true))
+        .filter(({ type }) => (type && myFokus?.includes(type)) ?? true)
         .filter((c) =>
           myAge != null && c.ageRange?.min != null && c.ageRange?.max != null
             ? myAge >= (c.ageRange?.min ?? -Infinity) &&
@@ -134,7 +141,7 @@ export default function HoldListContents({
     [
       classes,
       myClub,
-      only,
+      myFokus,
       myAge,
       myRank,
       myFederation,
@@ -161,6 +168,48 @@ export default function HoldListContents({
         <form className="mb-4 mt-4">
           <div className="flex flex-row ">
             <div className="flex flex-col flex-1 justify-between border-r-2 border-background *:border-t-2 *:border-background *:flex-1">
+              <div className="flex flex-col border-t-0!">
+                <label
+                  htmlFor="fokus"
+                  className="border-b-2 border-background flex-1 pl-0.5"
+                >
+                  Fokus:
+                </label>
+                <label htmlFor="fokus-kata" className="flex-1 pl-0.5">
+                  <input
+                    id="fokus-kata"
+                    name="fokus"
+                    type="checkbox"
+                    value="kata"
+                    checked={myFokus?.includes("kata")}
+                    onChange={() =>
+                      setMyFokus(
+                        myFokus?.includes("kata")
+                          ? myFokus.filter((f) => f !== "kata")
+                          : [...(myFokus ?? []), "kata"],
+                      )
+                    }
+                  />{" "}
+                  Kata
+                </label>
+                <label htmlFor="fokus-kamp" className="flex-1 pl-0.5">
+                  <input
+                    id="fokus-kamp"
+                    name="fokus"
+                    type="checkbox"
+                    value="kamp"
+                    checked={myFokus?.includes("kamp")}
+                    onChange={() =>
+                      setMyFokus(
+                        myFokus?.includes("kamp")
+                          ? myFokus.filter((f) => f !== "kamp")
+                          : [...(myFokus ?? []), "kamp"],
+                      )
+                    }
+                  />{" "}
+                  Kamp
+                </label>
+              </div>
               <div className="flex flex-col border-t-0!">
                 <label
                   htmlFor="alder"
