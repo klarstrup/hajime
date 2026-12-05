@@ -59,7 +59,7 @@ export default async function HoldList({ only }: { only?: "kata" | "kamp" }) {
         <Suspense>
           <HoldListContents
             only={only}
-            nextWeekOfClasses={nextWeekOfClasses}
+            classes={nextWeekOfClasses}
             ignoredFederations={ignoredFederations}
             federations={federations}
             clubs={clubs}

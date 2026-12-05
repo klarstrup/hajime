@@ -3,9 +3,10 @@ import type {
   clubs as clubsD,
   federations as federationsD,
 } from "@/sources/sources";
+import { useDebounce } from "@uidotdev/usehooks";
 import { getWeek } from "date-fns";
 import { parseAsInteger, parseAsStringLiteral, useQueryState } from "nuqs";
-import { useId, type ComponentProps } from "react";
+import { useId, useMemo, type ComponentProps } from "react";
 import Select, { components, OnChangeValue } from "react-select";
 import type { getClasses } from "../../sources/sourceUtils";
 import { danishWeekDayRE, ranksByFederation } from "../../utils";
@@ -44,14 +45,14 @@ const getRanksFromRankRange = (
 
 export default function HoldListContents({
   only,
-  nextWeekOfClasses,
+  classes,
   ignoredFederations,
   federations,
   clubs,
 }: {
   ignoredFederations: string[];
   only?: "kata" | "kamp";
-  nextWeekOfClasses: Awaited<ReturnType<typeof getClasses>>;
+  classes: Awaited<ReturnType<typeof getClasses>>;
   federations: typeof federationsD;
   clubs: typeof clubsD;
 }) {
@@ -92,38 +93,55 @@ export default function HoldListContents({
     parseAsStringLiteral(clubs.map((c) => c.sourceId)),
   );
 
-  nextWeekOfClasses = nextWeekOfClasses
-    .filter(({ sourceId: slug }) => (myClub ? slug === myClub : true))
-    .filter(({ type }) => (only ? type === only : true))
-    .filter((c) =>
-      myAge != null && c.ageRange?.min != null && c.ageRange?.max != null
-        ? myAge >= (c.ageRange?.min ?? -Infinity) &&
-          myAge <= (c.ageRange?.max ?? Infinity)
-        : true,
-    )
-    .filter(({ rankRange }) =>
-      myRank
-        ? myRank.index >= (rankRange?.min ?? -Infinity) &&
-          myRank.index <= (rankRange?.max ?? Infinity)
-        : true,
-    )
-    .filter(({ ageRange }) =>
-      (myRank || (!myFederation && !myClub)) &&
-      myAge !== null &&
-      myAge !== undefined
-        ? myAge >= (ageRange?.min ?? -Infinity) &&
-          myAge <= (ageRange?.max ?? Infinity)
-        : true,
-    )
-    .filter(({ federation }) =>
-      federation && myFederation
-        ? // @ts-expect-error Array#includes type is stupid
-          federation?.includes(myFederation)
-        : true,
-    )
-    .filter((es) =>
-      es.zip && myZip ? Math.abs(parseInt(es.zip) - myZip) <= zipRange : true,
-    );
+  const debouncedZipRange = useDebounce(zipRange, 300);
+
+  const nextWeekOfClasses = useMemo(
+    () =>
+      classes
+        .filter(({ sourceId: slug }) => (myClub ? slug === myClub : true))
+        .filter(({ type }) => (only ? type === only : true))
+        .filter((c) =>
+          myAge != null && c.ageRange?.min != null && c.ageRange?.max != null
+            ? myAge >= (c.ageRange?.min ?? -Infinity) &&
+              myAge <= (c.ageRange?.max ?? Infinity)
+            : true,
+        )
+        .filter(({ rankRange }) =>
+          myRank
+            ? myRank.index >= (rankRange?.min ?? -Infinity) &&
+              myRank.index <= (rankRange?.max ?? Infinity)
+            : true,
+        )
+        .filter(({ ageRange }) =>
+          (myRank || (!myFederation && !myClub)) &&
+          myAge !== null &&
+          myAge !== undefined
+            ? myAge >= (ageRange?.min ?? -Infinity) &&
+              myAge <= (ageRange?.max ?? Infinity)
+            : true,
+        )
+        .filter(({ federation }) =>
+          federation && myFederation
+            ? // @ts-expect-error Array#includes type is stupid
+              federation?.includes(myFederation)
+            : true,
+        )
+        .filter((es) =>
+          es.zip && myZip
+            ? Math.abs(parseInt(es.zip) - myZip) <= debouncedZipRange
+            : true,
+        ),
+    [
+      classes,
+      myClub,
+      only,
+      myAge,
+      myRank,
+      myFederation,
+      myZip,
+      debouncedZipRange,
+    ],
+  );
 
   const classesByWeekAndWeekday = nextWeekOfClasses.reduce(
     (acc, classItem) => {
@@ -141,7 +159,7 @@ export default function HoldListContents({
     <>
       <div className="flex flex-col max-w-120 w-full">
         <form className="mb-4 mt-4">
-          <div className="flex flex-row bg-white">
+          <div className="flex flex-row ">
             <div className="flex flex-col flex-1 justify-between border-r-2 border-background *:border-t-2 *:border-background *:flex-1">
               <div className="flex flex-col border-t-0!">
                 <label
@@ -238,7 +256,7 @@ export default function HoldListContents({
                   disabled={
                     !(myFederation && myFederation in ranksByFederation)
                   }
-                  className=" text-black h-auto max-h-none flex-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className=" text-black  bg-white h-auto max-h-none flex-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   value={myRank ? myRank.slug : ""}
                   onChange={(e) => {
                     const selectedRank = Object.values(ranksByFederation)
@@ -273,6 +291,7 @@ export default function HoldListContents({
                       borderRadius: 0,
                       cursor: "text",
                       flex: 2,
+                      ...(myZip ? { opacity: 0.5, cursor: "not-allowed" } : {}),
                     }),
                   }}
                   inputId="klub"
@@ -325,7 +344,7 @@ export default function HoldListContents({
                   <input
                     id="postnummer"
                     name="postnummer"
-                    className="text-black flex-2"
+                    className="text-black  bg-white flex-2 disabled:opacity-50 disabled:cursor-not-allowed"
                     type="number"
                     value={myZip ?? ""}
                     min={1000}
