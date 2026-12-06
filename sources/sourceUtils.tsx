@@ -1034,6 +1034,7 @@ export const getSortedEvents = async ({
             !title.includes("sortbæltegraduering") &&
             !title.includes("dan graduering")
           ) &&
+          !(title.includes("graduering") && title.includes("junior")) &&
           !location.includes("spanien") &&
           !location.includes("ungarn") &&
           !location.includes("finland") &&
