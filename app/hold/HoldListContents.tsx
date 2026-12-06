@@ -106,7 +106,9 @@ export default function HoldListContents({
     () =>
       classes
         .filter(({ sourceId: slug }) => (myClub ? slug === myClub : true))
-        .filter(({ type }) => (type && myFokus?.includes(type)) ?? true)
+        .filter(({ type }) =>
+          myFokus?.length ? type && myFokus.includes(type) : true,
+        )
         .filter((c) =>
           myAge != null && c.ageRange?.min != null && c.ageRange?.max != null
             ? myAge >= (c.ageRange?.min ?? -Infinity) &&
