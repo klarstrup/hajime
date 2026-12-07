@@ -1019,6 +1019,7 @@ export const getSortedEvents = async ({
           !title.includes("bus til") &&
           !title.includes("gæsteinstruktør") &&
           !title.includes("førstehjælpskursus") &&
+          !title.includes("informationsaften") &&
           !title.includes("kristi himmelfartsdag") &&
           !title.includes("latvia grand prix") &&
           !title.includes("arawaza cup") &&
