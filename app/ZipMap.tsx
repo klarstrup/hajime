@@ -1,7 +1,7 @@
 "use client";
 import type { MouseEventHandler } from "react";
 import { useEffect, useInsertionEffect, useRef } from "react";
-import PostnummerMapSVG from "../postnumre.svg";
+import PostnummerMapSVG from "../postnumre-small.svg";
 
 type AnyFunction = (...args: never[]) => unknown;
 
