@@ -729,7 +729,7 @@ const eventDays = ({ start, end }: { start: Date; end?: Date }) =>
 // Past events hardly change, and fetching them all asks every source for
 // years of them: every few hours is often enough. Future events keep the
 // default, every 15 minutes
-const pastEventsLife = {
+export const pastEventsLife = {
   stale: 5 * 60,
   revalidate: 3 * 60 * 60,
   expire: 365 * 24 * 60 * 60,
