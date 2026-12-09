@@ -8,7 +8,7 @@ import {
 } from "../../sources/sources";
 import { SourcesList } from "../../sources/SourcesList";
 import { getClasses } from "../../sources/sourceUtils";
-import HoldListContents from "./HoldListContents";
+import HoldListContents, { HoldListFallback } from "./HoldListContents";
 
 export default async function HoldList() {
   const nextWeekOfClasses = await getClasses();
@@ -37,7 +37,11 @@ export default async function HoldList() {
             </Link>
           </div>
         </div>
-        <Suspense>
+        <Suspense
+          fallback={
+            <HoldListFallback federations={federations} clubs={clubs} />
+          }
+        >
           <HoldListContents
             classes={nextWeekOfClasses}
             ignoredFederations={ignoredFederations}

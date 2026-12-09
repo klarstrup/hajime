@@ -20,12 +20,21 @@ import Select, {
 } from "react-select";
 import type { getClasses } from "../../sources/sourceUtils";
 import { danishWeekDayRE, ranksByFederation } from "../../utils";
+import DenmarkOutlineSVG from "../../postnumre-outline.svg";
 
 // The postcode map is a ~900 KB SVG compiled to JSX: load it after the list
 // instead of making the list wait for it
 const ZipMap = dynamic(() => import("../ZipMap"), {
   ssr: false,
-  loading: () => <div style={{ width: "100%", aspectRatio: "1000 / 1200" }} />,
+  // Denmark's outline, without the postcodes (~6 KB), coloured like the map
+  // with no postcode picked
+  loading: () => (
+    <DenmarkOutlineSVG
+      aria-hidden
+      fill="red"
+      style={{ width: "100%", height: "auto", aspectRatio: "1000 / 1200" }}
+    />
+  ),
 });
 
 type Class = Awaited<ReturnType<typeof getClasses>>[number];
@@ -187,17 +196,19 @@ function prepareClasses(classes: Class[]) {
 }
 type PreparedClass = ReturnType<typeof prepareClasses>[number];
 
-export default function HoldListContents({
-  classes,
-  ignoredFederations,
-  federations,
-  clubs,
-}: {
+type HoldListProps = {
   classes: Awaited<ReturnType<typeof getClasses>>;
   ignoredFederations: string[];
   federations: typeof federationsD;
   clubs: typeof clubsD;
-}) {
+};
+
+const DEFAULT_ZIP_RANGE = 1250;
+
+function useUrlFilters({
+  federations,
+  clubs,
+}: Pick<HoldListProps, "federations" | "clubs">) {
   const [myFokus, setMyFokus] = useQueryState(
     "fokus",
     parseAsArrayOf(parseAsStringLiteral(["kata", "kamp"])),
@@ -212,7 +223,7 @@ export default function HoldListContents({
   );
   const [zipRange, setZipRange] = useQueryState(
     "afstand",
-    parseAsInteger.withDefault(1250),
+    parseAsInteger.withDefault(DEFAULT_ZIP_RANGE),
   );
   const [myFederation, setMyFederation] = useQueryState(
     "forbund",
@@ -222,16 +233,121 @@ export default function HoldListContents({
     "rang",
     parseAsStringLiteral<Rank["slug"]>(allRankSlugs),
   );
-  const myRank =
-    myRankSlug && myFederation && myFederation in ranksByFederation
-      ? ranksByFederation[myFederation as keyof typeof ranksByFederation]?.find(
-          (r) => r.slug === myRankSlug,
-        )
-      : undefined;
   const [myClub, setMyClub] = useQueryState(
     "klub",
     parseAsStringLiteral(clubs.map((c) => c.sourceId)),
   );
+  return {
+    myFokus,
+    setMyFokus,
+    myAge,
+    setMyAge,
+    myZip,
+    setMyZip,
+    zipRange,
+    setZipRange,
+    myFederation,
+    setMyFederation,
+    myRankSlug,
+    setMyRankSlug,
+    myClub,
+    setMyClub,
+  };
+}
+type Filters = ReturnType<typeof useUrlFilters>;
+
+const noop = () => Promise.resolve(new URLSearchParams());
+const noFilters: Filters = {
+  myFokus: null,
+  setMyFokus: noop,
+  myAge: null,
+  setMyAge: noop,
+  myZip: null,
+  setMyZip: noop,
+  zipRange: DEFAULT_ZIP_RANGE,
+  setZipRange: noop,
+  myFederation: null,
+  setMyFederation: noop,
+  myRankSlug: null,
+  setMyRankSlug: noop,
+  myClub: null,
+  setMyClub: noop,
+};
+
+export default function HoldListContents(props: HoldListProps) {
+  return <HoldListView {...props} filters={useUrlFilters(props)} />;
+}
+
+// The filters live in the URL, which a prerendered page doesn't know: until
+// the page's JS has read it, show the filters and a skeleton of the list
+export function HoldListFallback({
+  federations,
+  clubs,
+}: Pick<HoldListProps, "federations" | "clubs">) {
+  return (
+    <div className="flex flex-col max-w-120 w-full">
+      <HoldListFilters
+        filters={noFilters}
+        federations={federations}
+        clubs={clubs}
+      />
+      <HoldListSkeleton />
+    </div>
+  );
+}
+
+const SKELETON_DAYS = [3, 2, 4];
+
+function HoldListSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Henter hold" className="animate-pulse">
+      <div className="mb-4 h-5 w-3/4 bg-gray-300/50" />
+      <div className="flex gap-1">
+        <div className="w-3.5 shrink-0 md:w-5 lg:w-6 xl:w-8" />
+        <div className="flex flex-col gap-2 flex-1">
+          {SKELETON_DAYS.map((cards, day) => (
+            <div key={day} className="flex">
+              <div className="w-4 shrink-0 md:w-5 lg:w-6 xl:w-7" />
+              <div className="flex flex-col gap-2 flex-1">
+                {Array.from({ length: cards }, (_, card) => (
+                  <div
+                    key={card}
+                    className="dark:bg-gray-800 bg-white p-2 flex flex-col gap-2"
+                  >
+                    <div className="h-4 w-2/5 bg-gray-200 dark:bg-gray-700" />
+                    <div className="h-5 w-3/5 bg-gray-200 dark:bg-gray-700" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HoldListView({
+  classes,
+  ignoredFederations,
+  federations,
+  clubs,
+  filters,
+}: HoldListProps & { filters: Filters }) {
+  const {
+    myFokus,
+    myAge,
+    myZip,
+    setMyZip,
+    zipRange,
+    myFederation,
+    setMyFederation,
+    myRankSlug,
+    setMyRankSlug,
+    myClub,
+    setMyClub,
+  } = filters;
+  const myRank = findRank(myFederation, myRankSlug);
 
   const debouncedZipRange = useDebounce(zipRange, 300);
 
@@ -326,283 +442,11 @@ export default function HoldListContents({
   return (
     <>
       <div className="flex flex-col max-w-120 w-full">
-        <form className="mb-4 mt-4">
-          <div className="flex flex-row ">
-            <div className="flex flex-col flex-1 justify-between border-r-2 border-background *:border-t-2 *:border-background *:flex-1">
-              <div className="flex flex-col border-t-0!">
-                <label
-                  htmlFor="fokus"
-                  className="border-b-2 border-background flex-1 pl-0.5"
-                >
-                  Fokus:
-                </label>
-                <label htmlFor="fokus-kata" className="flex-1 pl-0.5">
-                  <input
-                    id="fokus-kata"
-                    name="fokus"
-                    type="checkbox"
-                    value="kata"
-                    checked={myFokus?.includes("kata")}
-                    onChange={() =>
-                      setMyFokus(
-                        myFokus?.includes("kata")
-                          ? myFokus.filter((f) => f !== "kata")
-                          : [...(myFokus ?? []), "kata"],
-                      )
-                    }
-                  />{" "}
-                  Kata
-                </label>
-                <label htmlFor="fokus-kamp" className="flex-1 pl-0.5">
-                  <input
-                    id="fokus-kamp"
-                    name="fokus"
-                    type="checkbox"
-                    value="kamp"
-                    checked={myFokus?.includes("kamp")}
-                    onChange={() =>
-                      setMyFokus(
-                        myFokus?.includes("kamp")
-                          ? myFokus.filter((f) => f !== "kamp")
-                          : [...(myFokus ?? []), "kamp"],
-                      )
-                    }
-                  />{" "}
-                  Kamp
-                </label>
-              </div>
-              <div className="flex flex-col border-t-0!">
-                <label
-                  htmlFor="alder"
-                  className="border-b-2 border-background flex-1 pl-0.5"
-                >
-                  Alder:
-                </label>
-                <input
-                  id="alder"
-                  name="alder"
-                  className="bg-white text-black! flex-2 pl-0.5"
-                  type="number"
-                  value={myAge ?? ""}
-                  onChange={(e) =>
-                    setMyAge(e.target.value ? parseInt(e.target.value) : null)
-                  }
-                />
-              </div>
-              <div className="flex flex-col">
-                <label
-                  className="border-b-2 border-background flex-1 pl-0.5"
-                  htmlFor="forbund"
-                >
-                  Forbund:
-                </label>
-                <Select
-                  placeholder=""
-                  styles={{
-                    control: (base) => ({
-                      ...base,
-                      border: "none",
-                      borderRadius: 0,
-                      cursor: "text",
-                      height: "100%",
-                      flex: 2,
-                    }),
-                    indicatorSeparator: (base) => ({
-                      ...base,
-                      display: "none",
-                    }),
-                  }}
-                  inputId="forbund"
-                  components={{ Input: SelectInput }}
-                  isMulti={false}
-                  instanceId={useId()}
-                  className="text-black"
-                  defaultValue={
-                    myFederation
-                      ? { label: myFederation, value: myFederation }
-                      : null
-                  }
-                  isClearable
-                  options={federations.map((f) => ({ label: f, value: f }))}
-                  onChange={(
-                    newFederation: OnChangeValue<
-                      { label: string; value: string },
-                      false
-                    >,
-                  ) => {
-                    setMyFederation(
-                      newFederation
-                        ? (newFederation.value as (typeof federations)[number])
-                        : null,
-                    );
-                    if (myClub && myFederation) {
-                      const club = clubs.find((c) => c.sourceId === myClub);
-                      // If the currently selected club does not belong to the newly selected federation, reset the club selection
-                      // @ts-expect-error TypeScript can't infer the type after filtering by federation
-                      if (club && !club.federation.includes(myFederation)) {
-                        setMyClub(null);
-                      }
-                    }
-                  }}
-                />
-              </div>
-              <div className="flex flex-col">
-                <label
-                  className="flex flex-col border-background border-b-2 pl-0.5 flex-1"
-                  htmlFor="rang"
-                >
-                  Rang:
-                </label>
-                <select
-                  id="rang"
-                  name="rang"
-                  disabled={
-                    !(myFederation && myFederation in ranksByFederation)
-                  }
-                  className=" text-black  bg-white h-auto max-h-none flex-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                  value={myRank ? myRank.slug : ""}
-                  onChange={(e) => {
-                    const selectedRank = Object.values(ranksByFederation)
-                      .flat()
-                      .find((r) => r.slug === e.target.value);
-                    setMyRankSlug(selectedRank?.slug || null);
-                  }}
-                >
-                  <option value="">Vælg rang</option>
-                  {ranksByFederation[
-                    myFederation as keyof typeof ranksByFederation
-                  ]?.map((r) => (
-                    <option key={r.slug} value={r.slug}>
-                      {r.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex flex-col">
-                <label
-                  className="flex flex-col border-background border-b-2 pl-0.5 flex-1"
-                  htmlFor="klub"
-                >
-                  Klub:
-                </label>
-                <Select
-                  placeholder=""
-                  styles={{
-                    control: (base) => ({
-                      ...base,
-                      border: "none",
-                      borderRadius: 0,
-                      cursor: "text",
-                      flex: 2,
-                      ...(myZip ? { opacity: 0.5, cursor: "not-allowed" } : {}),
-                    }),
-                  }}
-                  inputId="klub"
-                  name="klub"
-                  instanceId={useId()}
-                  components={{ Input: SelectInput }}
-                  isDisabled={!!myZip}
-                  isMulti={false}
-                  className="text-black rounded-none"
-                  value={
-                    myClub
-                      ? {
-                          label:
-                            clubs.find((c) => c.sourceId === myClub)?.name ||
-                            "",
-                          value: myClub,
-                        }
-                      : null
-                  }
-                  onChange={(e) => {
-                    const newClubSlug = e
-                      ? (e.value as (typeof clubsD)[number]["sourceId"])
-                      : null;
-                    setMyClub(newClubSlug);
-                    // Clear the zip filter if a club is selected, a club is only ever in one zip code
-                    if (newClubSlug && myZip) setMyZip(null);
-                  }}
-                  isClearable
-                  options={clubs.map((c) => ({
-                    label: c.name,
-                    value: c.sourceId,
-                  }))}
-                />
-              </div>
-              <div className="flex flex-row">
-                <div className="flex flex-col flex-1">
-                  <label
-                    className="border-b-2 border-background flex-1 pl-0.5"
-                    htmlFor="postnummer"
-                  >
-                    Postnummer:
-                  </label>
-                  <input
-                    id="postnummer"
-                    name="postnummer"
-                    className="text-black  bg-white flex-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                    type="number"
-                    value={myZip ?? ""}
-                    min={1000}
-                    disabled={!!myClub}
-                    max={9999}
-                    minLength={4}
-                    maxLength={4}
-                    style={{}}
-                    onChange={(e) => {
-                      const newZip = e.target.value
-                        ? parseInt(e.target.value)
-                        : null;
-                      setMyZip(newZip);
-                      // Clear the zip range if the zip code is cleared
-                      if (!newZip) setZipRange(null);
-                    }}
-                  />
-                </div>
-                <div className="flex flex-col flex-1 border-l-2 border-background">
-                  <label
-                    htmlFor="spaend"
-                    className="border-b-2 border-background flex-1 pl-0.5"
-                  >
-                    Afstand:
-                  </label>
-                  <div className="flex flex-col justify-center flex-2 px-1">
-                    <input
-                      id="spaend"
-                      type="range"
-                      name="spaend"
-                      disabled={!myZip}
-                      className=" text-black disabled:opacity-50 disabled:cursor-not-allowed "
-                      min={1}
-                      max={
-                        myZip ? (myZip > 5000 ? myZip : 10000 - myZip) : 10000
-                      }
-                      value={zipRange ?? ""}
-                      onChange={(e) =>
-                        setZipRange(
-                          e.target.value ? parseInt(e.target.value) : null,
-                        )
-                      }
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="flex-1 p-2">
-              <ZipMap
-                zipCode={myZip}
-                zipRange={zipRange}
-                onZipClick={(newZip) => {
-                  if (newZip !== myZip) {
-                    setMyZip(newZip);
-                  } else {
-                    setMyZip(null);
-                  }
-                }}
-              />
-            </div>
-          </div>
-        </form>
+        <HoldListFilters
+          filters={filters}
+          federations={federations}
+          clubs={clubs}
+        />
         <div className="mb-4 text-sm text-gray-500">
           Viser {nextWeekOfClasses.length} hold{" "}
           {myAge || myRank
@@ -708,6 +552,317 @@ export default function HoldListContents({
         </>
       )}
     </>
+  );
+}
+
+function findRank(federation: string | null, rankSlug: string | null) {
+  return rankSlug && federation && federation in ranksByFederation
+    ? ranksByFederation[federation as keyof typeof ranksByFederation]?.find(
+        (r) => r.slug === rankSlug,
+      )
+    : undefined;
+}
+
+function HoldListFilters({
+  federations,
+  clubs,
+  filters: {
+    myFokus,
+    setMyFokus,
+    myAge,
+    setMyAge,
+    myZip,
+    setMyZip,
+    zipRange,
+    setZipRange,
+    myFederation,
+    setMyFederation,
+    myRankSlug,
+    setMyRankSlug,
+    myClub,
+    setMyClub,
+  },
+}: Pick<HoldListProps, "federations" | "clubs"> & { filters: Filters }) {
+  const myRank = findRank(myFederation, myRankSlug);
+
+  return (
+    <form className="mb-4 mt-4">
+      <div className="flex flex-row ">
+        <div className="flex flex-col flex-1 justify-between border-r-2 border-background *:border-t-2 *:border-background *:flex-1">
+          <div className="flex flex-col border-t-0!">
+            <label
+              htmlFor="fokus"
+              className="border-b-2 border-background flex-1 pl-0.5"
+            >
+              Fokus:
+            </label>
+            <label htmlFor="fokus-kata" className="flex-1 pl-0.5">
+              <input
+                id="fokus-kata"
+                name="fokus"
+                type="checkbox"
+                value="kata"
+                checked={myFokus?.includes("kata")}
+                onChange={() =>
+                  setMyFokus(
+                    myFokus?.includes("kata")
+                      ? myFokus.filter((f) => f !== "kata")
+                      : [...(myFokus ?? []), "kata"],
+                  )
+                }
+              />{" "}
+              Kata
+            </label>
+            <label htmlFor="fokus-kamp" className="flex-1 pl-0.5">
+              <input
+                id="fokus-kamp"
+                name="fokus"
+                type="checkbox"
+                value="kamp"
+                checked={myFokus?.includes("kamp")}
+                onChange={() =>
+                  setMyFokus(
+                    myFokus?.includes("kamp")
+                      ? myFokus.filter((f) => f !== "kamp")
+                      : [...(myFokus ?? []), "kamp"],
+                  )
+                }
+              />{" "}
+              Kamp
+            </label>
+          </div>
+          <div className="flex flex-col border-t-0!">
+            <label
+              htmlFor="alder"
+              className="border-b-2 border-background flex-1 pl-0.5"
+            >
+              Alder:
+            </label>
+            <input
+              id="alder"
+              name="alder"
+              className="bg-white text-black! flex-2 pl-0.5"
+              type="number"
+              value={myAge ?? ""}
+              onChange={(e) =>
+                setMyAge(e.target.value ? parseInt(e.target.value) : null)
+              }
+            />
+          </div>
+          <div className="flex flex-col">
+            <label
+              className="border-b-2 border-background flex-1 pl-0.5"
+              htmlFor="forbund"
+            >
+              Forbund:
+            </label>
+            <Select
+              placeholder=""
+              styles={{
+                control: (base) => ({
+                  ...base,
+                  border: "none",
+                  borderRadius: 0,
+                  cursor: "text",
+                  height: "100%",
+                  flex: 2,
+                }),
+                indicatorSeparator: (base) => ({
+                  ...base,
+                  display: "none",
+                }),
+              }}
+              inputId="forbund"
+              components={{ Input: SelectInput }}
+              isMulti={false}
+              instanceId={useId()}
+              className="text-black"
+              defaultValue={
+                myFederation
+                  ? { label: myFederation, value: myFederation }
+                  : null
+              }
+              isClearable
+              options={federations.map((f) => ({ label: f, value: f }))}
+              onChange={(
+                newFederation: OnChangeValue<
+                  { label: string; value: string },
+                  false
+                >,
+              ) => {
+                setMyFederation(
+                  newFederation
+                    ? (newFederation.value as (typeof federations)[number])
+                    : null,
+                );
+                if (myClub && myFederation) {
+                  const club = clubs.find((c) => c.sourceId === myClub);
+                  // If the currently selected club does not belong to the newly selected federation, reset the club selection
+                  // @ts-expect-error TypeScript can't infer the type after filtering by federation
+                  if (club && !club.federation.includes(myFederation)) {
+                    setMyClub(null);
+                  }
+                }
+              }}
+            />
+          </div>
+          <div className="flex flex-col">
+            <label
+              className="flex flex-col border-background border-b-2 pl-0.5 flex-1"
+              htmlFor="rang"
+            >
+              Rang:
+            </label>
+            <select
+              id="rang"
+              name="rang"
+              disabled={
+                !(myFederation && myFederation in ranksByFederation)
+              }
+              className=" text-black  bg-white h-auto max-h-none flex-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              value={myRank ? myRank.slug : ""}
+              onChange={(e) => {
+                const selectedRank = Object.values(ranksByFederation)
+                  .flat()
+                  .find((r) => r.slug === e.target.value);
+                setMyRankSlug(selectedRank?.slug || null);
+              }}
+            >
+              <option value="">Vælg rang</option>
+              {ranksByFederation[
+                myFederation as keyof typeof ranksByFederation
+              ]?.map((r) => (
+                <option key={r.slug} value={r.slug}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex flex-col">
+            <label
+              className="flex flex-col border-background border-b-2 pl-0.5 flex-1"
+              htmlFor="klub"
+            >
+              Klub:
+            </label>
+            <Select
+              placeholder=""
+              styles={{
+                control: (base) => ({
+                  ...base,
+                  border: "none",
+                  borderRadius: 0,
+                  cursor: "text",
+                  flex: 2,
+                  ...(myZip ? { opacity: 0.5, cursor: "not-allowed" } : {}),
+                }),
+              }}
+              inputId="klub"
+              name="klub"
+              instanceId={useId()}
+              components={{ Input: SelectInput }}
+              isDisabled={!!myZip}
+              isMulti={false}
+              className="text-black rounded-none"
+              value={
+                myClub
+                  ? {
+                      label:
+                        clubs.find((c) => c.sourceId === myClub)?.name ||
+                        "",
+                      value: myClub,
+                    }
+                  : null
+              }
+              onChange={(e) => {
+                const newClubSlug = e
+                  ? (e.value as (typeof clubsD)[number]["sourceId"])
+                  : null;
+                setMyClub(newClubSlug);
+                // Clear the zip filter if a club is selected, a club is only ever in one zip code
+                if (newClubSlug && myZip) setMyZip(null);
+              }}
+              isClearable
+              options={clubs.map((c) => ({
+                label: c.name,
+                value: c.sourceId,
+              }))}
+            />
+          </div>
+          <div className="flex flex-row">
+            <div className="flex flex-col flex-1">
+              <label
+                className="border-b-2 border-background flex-1 pl-0.5"
+                htmlFor="postnummer"
+              >
+                Postnummer:
+              </label>
+              <input
+                id="postnummer"
+                name="postnummer"
+                className="text-black  bg-white flex-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                type="number"
+                value={myZip ?? ""}
+                min={1000}
+                disabled={!!myClub}
+                max={9999}
+                minLength={4}
+                maxLength={4}
+                style={{}}
+                onChange={(e) => {
+                  const newZip = e.target.value
+                    ? parseInt(e.target.value)
+                    : null;
+                  setMyZip(newZip);
+                  // Clear the zip range if the zip code is cleared
+                  if (!newZip) setZipRange(null);
+                }}
+              />
+            </div>
+            <div className="flex flex-col flex-1 border-l-2 border-background">
+              <label
+                htmlFor="spaend"
+                className="border-b-2 border-background flex-1 pl-0.5"
+              >
+                Afstand:
+              </label>
+              <div className="flex flex-col justify-center flex-2 px-1">
+                <input
+                  id="spaend"
+                  type="range"
+                  name="spaend"
+                  disabled={!myZip}
+                  className=" text-black disabled:opacity-50 disabled:cursor-not-allowed "
+                  min={1}
+                  max={
+                    myZip ? (myZip > 5000 ? myZip : 10000 - myZip) : 10000
+                  }
+                  value={zipRange ?? ""}
+                  onChange={(e) =>
+                    setZipRange(
+                      e.target.value ? parseInt(e.target.value) : null,
+                    )
+                  }
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="flex-1 p-2">
+          <ZipMap
+            zipCode={myZip}
+            zipRange={zipRange}
+            onZipClick={(newZip) => {
+              if (newZip !== myZip) {
+                setMyZip(newZip);
+              } else {
+                setMyZip(null);
+              }
+            }}
+          />
+        </div>
+      </div>
+    </form>
   );
 }
 
