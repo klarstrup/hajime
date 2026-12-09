@@ -11,9 +11,9 @@ export async function generateStaticParams() {
   return pastYears(events).map((year) => ({ year: String(year) }));
 }
 
-// The year EventList files events under. Kept as long as the events, or the
-// pages would be made again sooner: so for up to that long into a new year,
-// this is still the last one
+// The year EventList files events under: no past event is in a later one.
+// Kept as long as the events, or the pages would be made again sooner, and
+// the events are no newer: a new year's come in when this has caught up
 async function thisYear() {
   "use cache";
   cacheLife(pastEventsLife);
@@ -33,8 +33,7 @@ export default async function FortidYear({
   if (
     !/^\d{4}$/.test(year) ||
     Number(year) < firstYear ||
-    // A year ahead: past events of a new year before thisYear has caught up
-    Number(year) > (await thisYear()) + 1
+    Number(year) > (await thisYear())
   ) {
     notFound();
   }
