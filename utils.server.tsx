@@ -27,6 +27,8 @@ export const stringsOverlap = (aRaw: string, bRaw: string) => {
 export const fuseCompare = (aRaw: string, bRaw: string) => {
   const a = normalizeString(aRaw);
   const b = normalizeString(bRaw);
+  // Often a string against itself: no need to search
+  if (a === b) return 0;
   return Math.min(
     new Fuse([a], {
       includeScore: true,
@@ -42,7 +44,6 @@ export const fuseCompare = (aRaw: string, bRaw: string) => {
       ignoreLocation: true,
       findAllMatches: true,
     }).search(a)[0]?.score || 1,
-    a === b ? 0 : 1,
   );
 };
 
