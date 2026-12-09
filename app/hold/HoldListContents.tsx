@@ -11,11 +11,49 @@ import {
   parseAsStringLiteral,
   useQueryState,
 } from "nuqs";
+import dynamic from "next/dynamic";
 import { useId, useMemo, type ComponentProps } from "react";
-import Select, { components, OnChangeValue } from "react-select";
+import Select, {
+  components,
+  type InputProps,
+  type OnChangeValue,
+} from "react-select";
 import type { getClasses } from "../../sources/sourceUtils";
 import { danishWeekDayRE, ranksByFederation } from "../../utils";
-import ZipMap from "../ZipMap";
+
+// The postcode map is a ~900 KB SVG compiled to JSX: load it after the list
+// instead of making the list wait for it
+const ZipMap = dynamic(() => import("../ZipMap"), {
+  ssr: false,
+  loading: () => <div style={{ width: "100%", aspectRatio: "1000 / 1200" }} />,
+});
+
+type Class = Awaited<ReturnType<typeof getClasses>>[number];
+type Rank = (typeof ranksByFederation)[keyof typeof ranksByFederation][number];
+
+const allRankSlugs = Object.values(ranksByFederation)
+  .flat()
+  .map((r) => r.slug);
+
+const timeRangeFormat = new Intl.DateTimeFormat("da-DK", {
+  timeStyle: "short",
+  timeZone: "Europe/Copenhagen",
+});
+const listFormat = new Intl.ListFormat("da-DK");
+
+const WEEKDAY_NAMES = [
+  "SØNDAG",
+  "MANDAG",
+  "TIRSDAG",
+  "ONSDAG",
+  "TORSDAG",
+  "FREDAG",
+  "LØRDAG",
+];
+
+function SelectInput<Option>(p: InputProps<Option, false>) {
+  return <components.Input {...p} aria-activedescendant={undefined} />;
+}
 
 // A class's day in Denmark, whatever the server's time zone, as that date at
 // the server's midnight. (TZDate and date-fns's "in" option read the current
@@ -47,6 +85,107 @@ const getRanksFromRankRange = (
       rank.index >= (rankRange.min ?? -Infinity) &&
       rank.index <= (rankRange.max ?? Infinity),
   );
+
+function cleanClassName(name: string) {
+  let className = name
+    .replace("(alle aldre)", "")
+    .replace("(alle grader)", "")
+    .replace("(alle niveauer)", "")
+    .replace(/[-–,] alle grader/, "")
+    .replace(/[-–,] Åben for alle/, "")
+    .replace(/^Karate, /, "")
+    .replace(/^Kyokushin Karate /, "");
+  className = className.replace(trailingWeekdaysRE, "") || className;
+
+  if (!className) return className;
+  className = className[0].toUpperCase() + className.slice(1);
+
+  // if there are more than two words, prevent orphaned words by replacing the last space with a non-breaking space
+  if (className.split(" ").length > 2) {
+    className = className.replace(/ (\S+)$/, " $1");
+  }
+
+  if (className === className.toUpperCase()) {
+    // Avoid all uppercase class names by converting them to title case, supporting danish characters like æ, ø, å
+    className = toDanishTitleCase(className);
+  }
+  // reduce Karate (X) to just X
+  if (/^Karate \([^)]+\)$/.test(className)) {
+    className = toDanishTitleCase(
+      className.replace(/^Karate \(([^)]+)\)$/, "$1"),
+    );
+  }
+  return className;
+}
+
+function getAgeRangeText(ageRange: Class["ageRange"]) {
+  if (ageRange?.min != null && ageRange.max != null) {
+    return `${ageRange.min}-${ageRange.max} år`;
+  } else if (ageRange?.min != null) {
+    return `${ageRange.min}+ år`;
+  } else if (ageRange?.max != null) {
+    return `Op til ${ageRange.max} år`;
+  }
+  return "";
+}
+
+function getBelts(c: Class): Rank[] | null {
+  const rankFederation = c.federation?.find((f) => f in ranksByFederation);
+  if (
+    !rankFederation ||
+    !c.rankRange ||
+    typeof c.rankRange !== "object" ||
+    !("min" in c.rankRange || "max" in c.rankRange)
+  ) {
+    return null;
+  }
+  return getRanksFromRankRange(
+    ranksByFederation[rankFederation as keyof typeof ranksByFederation],
+    c.rankRange,
+  )
+    .filter(
+      (r, i, l) =>
+        l.findIndex(
+          (rr) =>
+            rr.colors.join() === r.colors.join() &&
+            ("stripes" in rr
+              ? "stripes" in r && rr.stripes?.join() === r.stripes?.join()
+              : true),
+        ) === i,
+    )
+    .reverse();
+}
+
+// Everything about a class that doesn't depend on the filters, worked out once
+// instead of on every render, in display order
+function prepareClasses(classes: Class[]) {
+  return classes
+    .map((c) => {
+      const day = inDenmark(c.nextStart);
+      return {
+        ...c,
+        key: c.source + c.nextStart.toISOString() + c.className,
+        weekNo: getWeek(day),
+        weekDay: day.getDay(),
+        displayName: cleanClassName(c.className),
+        timeText: timeRangeFormat.formatRange(c.nextStart, c.nextEnd),
+        ageRangeText: getAgeRangeText(c.ageRange),
+        instructorsText:
+          "instructors" in c &&
+          Array.isArray(c.instructors) &&
+          c.instructors.length > 0
+            ? listFormat.format(c.instructors as string[])
+            : "",
+        belts: getBelts(c),
+      };
+    })
+    .sort(
+      (a, b) =>
+        a.nextStart.getTime() - b.nextStart.getTime() ||
+        a.className.localeCompare(b.className),
+    );
+}
+type PreparedClass = ReturnType<typeof prepareClasses>[number];
 
 export default function HoldListContents({
   classes,
@@ -81,13 +220,7 @@ export default function HoldListContents({
   );
   const [myRankSlug, setMyRankSlug] = useQueryState(
     "rang",
-    parseAsStringLiteral<
-      (typeof ranksByFederation)[keyof typeof ranksByFederation][number]["slug"]
-    >(
-      Object.values(ranksByFederation)
-        .flat()
-        .map((r) => r.slug),
-    ),
+    parseAsStringLiteral<Rank["slug"]>(allRankSlugs),
   );
   const myRank =
     myRankSlug && myFederation && myFederation in ranksByFederation
@@ -102,9 +235,11 @@ export default function HoldListContents({
 
   const debouncedZipRange = useDebounce(zipRange, 300);
 
+  const preparedClasses = useMemo(() => prepareClasses(classes), [classes]);
+
   const nextWeekOfClasses = useMemo(
     () =>
-      classes
+      preparedClasses
         .filter(({ sourceId: slug }) => (myClub ? slug === myClub : true))
         .filter(({ type }) =>
           myFokus?.length ? type && myFokus.includes(type) : true,
@@ -141,7 +276,7 @@ export default function HoldListContents({
             : true,
         ),
     [
-      classes,
+      preparedClasses,
       myClub,
       myFokus,
       myAge,
@@ -152,17 +287,41 @@ export default function HoldListContents({
     ],
   );
 
-  const classesByWeekAndWeekday = nextWeekOfClasses.reduce(
-    (acc, classItem) => {
-      const weekNo = getWeek(inDenmark(classItem.nextStart));
-      const weekDay = inDenmark(classItem.nextStart).getDay();
-      if (!acc[weekNo]) acc[weekNo] = {};
-      if (!acc[weekNo][weekDay]) acc[weekNo][weekDay] = [];
-      acc[weekNo][weekDay].push(classItem);
-      return acc;
-    },
-    {} as Record<number, Record<number, typeof nextWeekOfClasses>>,
+  // Grouped by week, then weekday, in the order the classes come in
+  // (chronological), without classes listed twice
+  const classesByWeekAndWeekday = useMemo(() => {
+    const weeks = new Map<number, Map<number, PreparedClass[]>>();
+    const seen = new Set<string>();
+    for (const c of nextWeekOfClasses) {
+      if (seen.has(c.key)) continue;
+      seen.add(c.key);
+      let week = weeks.get(c.weekNo);
+      if (!week) weeks.set(c.weekNo, (week = new Map()));
+      let day = week.get(c.weekDay);
+      if (!day) week.set(c.weekDay, (day = []));
+      day.push(c);
+    }
+    return weeks;
+  }, [nextWeekOfClasses]);
+
+  const clubCount = useMemo(
+    () => new Set(nextWeekOfClasses.map((c) => c.sourceId)).size,
+    [nextWeekOfClasses],
   );
+
+  const toggleClub = (sourceId: Class["sourceId"]) => {
+    if (myClub === sourceId) {
+      setMyClub(null);
+    } else {
+      setMyClub(sourceId);
+      // Clear the zip filter if a club is selected, a club is only ever in one zip code
+      if (myZip) setMyZip(null);
+    }
+  };
+  const toggleFederation = (f: (typeof federations)[number]) =>
+    f === myFederation ? setMyFederation(null) : setMyFederation(f);
+  const toggleRank = (r: Rank) =>
+    r === myRank ? setMyRankSlug(null) : setMyRankSlug(r.slug);
 
   return (
     <>
@@ -254,14 +413,7 @@ export default function HoldListContents({
                     }),
                   }}
                   inputId="forbund"
-                  components={{
-                    Input: (p) => (
-                      <components.Input
-                        {...p}
-                        aria-activedescendant={undefined}
-                      />
-                    ),
-                  }}
+                  components={{ Input: SelectInput }}
                   isMulti={false}
                   instanceId={useId()}
                   className="text-black"
@@ -348,14 +500,7 @@ export default function HoldListContents({
                   inputId="klub"
                   name="klub"
                   instanceId={useId()}
-                  components={{
-                    Input: (p) => (
-                      <components.Input
-                        {...p}
-                        aria-activedescendant={undefined}
-                      />
-                    ),
-                  }}
+                  components={{ Input: SelectInput }}
                   isDisabled={!!myZip}
                   isMulti={false}
                   className="text-black rounded-none"
@@ -464,11 +609,7 @@ export default function HoldListContents({
             ? ` ${myAge ? ` for ${myAge}-årige` : ""}${myAge && myRank ? "  " : ""}${myRank ? ` af ${myRank.name}` : ""}`
             : ""}{" "}
           fra{" "}
-          {
-            nextWeekOfClasses
-              .map((c) => c.sourceId)
-              .filter((s, i, self) => self.indexOf(s) === i).length
-          }{" "}
+          {clubCount}{" "}
           {myFederation ? myFederation + " " : ""}
           klubber {myZip ? `inden for ${zipRange} postnumre af ${myZip}` : ""}
         </div>
@@ -478,290 +619,71 @@ export default function HoldListContents({
           </center>
         )}
         <div className="flex flex-col gap-2">
-          {Object.entries(classesByWeekAndWeekday).map(
-            ([weekIndex, eventsByWeekDay]) => (
-              <div key={weekIndex} className="flex gap-1">
-                <div>
-                  <h2
-                    className="text-xl font-bold sticky top-1 -mr-0.5 opacity-60 md:text-2xl lg:text-3xl xl:text-4xl"
-                    style={{
-                      writingMode: "vertical-rl",
-                      textOrientation: "upright",
-                      lineHeight: 0.5,
-                      letterSpacing: "-0.3em",
-                    }}
+          {[...classesByWeekAndWeekday].map(([weekNo, classesByWeekDay]) => (
+            <div key={weekNo} className="flex gap-1">
+              <div>
+                <h2
+                  className="text-xl font-bold sticky top-1 -mr-0.5 opacity-60 md:text-2xl lg:text-3xl xl:text-4xl"
+                  style={{
+                    writingMode: "vertical-rl",
+                    textOrientation: "upright",
+                    lineHeight: 0.5,
+                    letterSpacing: "-0.3em",
+                  }}
+                >
+                  <span
+                    className="text-[20px]"
+                    style={{ letterSpacing: "-0.25em" }}
                   >
-                    <span
-                      className="text-[20px]"
-                      style={{ letterSpacing: "-0.25em" }}
-                    >
-                      UGE
-                    </span>
-                    {weekIndex}
-                  </h2>
-                </div>
-                <div className="flex flex-col gap-2 flex-1">
-                  {Object.entries(eventsByWeekDay).map(
-                    ([weekDayIndex, weekDayClasses]) => (
-                      <div
-                        key={weekIndex + "-" + weekDayIndex}
-                        className="flex"
-                      >
-                        <div>
-                          <h2
-                            className="text-md font-bold sticky top-1 md:text-lg lg:text-xl xl:text-2xl"
-                            style={{
-                              writingMode: "vertical-rl",
-                              textOrientation: "upright",
-                              lineHeight: 1.25,
-                              letterSpacing: "-0.25em",
-                            }}
-                          >
-                            {[
-                              "SØNDAG",
-                              "MANDAG",
-                              "TIRSDAG",
-                              "ONSDAG",
-                              "TORSDAG",
-                              "FREDAG",
-                              "LØRDAG",
-                            ][Number(weekDayIndex)]
-                              .toUpperCase()
-                              .split("")
-                              .map((char, index) =>
-                                char === "J" ? (
-                                  <span
-                                    key={index}
-                                    style={{ letterSpacing: "-0.0125em" }}
-                                  >
-                                    {char}
-                                  </span>
-                                ) : (
-                                  <span key={index}>{char}</span>
-                                ),
-                              )}
-                          </h2>
-                        </div>
-                        <div className="max-w-full w-full flex-1 flex flex-col flex-wrap gap-2">
-                          {weekDayClasses
-                            // sort alphabetically before sorting by start time
-                            .sort((a, b) =>
-                              a.className.localeCompare(b.className),
-                            )
-                            .sort(
-                              (a, b) =>
-                                new Date(a.nextStart).getTime() -
-                                new Date(b.nextStart).getTime(),
-                            )
-                            // get uniques
-                            .filter((c, i, l) => {
-                              for (let j = 0; j < i; j++) {
-                                if (
-                                  c.source === l[j].source &&
-                                  c.nextStart.getTime() ===
-                                    l[j].nextStart.getTime() &&
-                                  c.className === l[j].className
-                                ) {
-                                  return false;
-                                }
-                              }
-                              return true;
-                            })
-                            .map((c) => {
-                              let className = c.className
-                                .replace("(alle aldre)", "")
-                                .replace("(alle grader)", "")
-                                .replace("(alle niveauer)", "")
-                                .replace(/[-–,] alle grader/, "")
-                                .replace(/[-–,] Åben for alle/, "")
-                                .replace(/^Karate, /, "")
-                                .replace(/^Kyokushin Karate /, "");
-                              className =
-                                className.replace(trailingWeekdaysRE, "") ||
-                                className;
-
-                              className =
-                                className[0].toUpperCase() + className.slice(1);
-
-                              // if there are more than two words, prevent orphaned words by replacing the last space with a non-breaking space
-                              if (className.split(" ").length > 2) {
-                                className = className.replace(
-                                  / (\S+)$/,
-                                  "\u00A0$1",
-                                );
-                              }
-
-                              if (className === className.toUpperCase()) {
-                                // Avoid all uppercase class names by converting them to title case, supporting danish characters like æ, ø, å
-                                className = toDanishTitleCase(className);
-                              }
-                              // reduce Karate (X) to just X
-                              if (/^Karate \([^)]+\)$/.test(className)) {
-                                className = toDanishTitleCase(
-                                  className.replace(
-                                    /^Karate \(([^)]+)\)$/,
-                                    "$1",
-                                  ),
-                                );
-                              }
-
-                              let ageRangeText = "";
-                              if (c.ageRange) {
-                                if (
-                                  c.ageRange.min != null &&
-                                  c.ageRange.max != null
-                                ) {
-                                  ageRangeText = `${c.ageRange.min}-${c.ageRange.max} år`;
-                                } else if (c.ageRange.min != null) {
-                                  ageRangeText = `${c.ageRange.min}+ år`;
-                                } else if (c.ageRange.max != null) {
-                                  ageRangeText = `Op til ${c.ageRange.max} år`;
-                                }
-                              }
-
-                              return (
-                                <div
-                                  key={
-                                    c.source +
-                                    c.nextStart.toISOString() +
-                                    c.className
-                                  }
-                                  className="dark:bg-gray-800 bg-white p-2 flex flex-col leading-0"
-                                >
-                                  <div>
-                                    <div className="flex flex-row justify-between items-baseline">
-                                      <div>
-                                        <span className="whitespace-nowrap font-semibold">
-                                          {new Intl.DateTimeFormat("da-DK", {
-                                            timeStyle: "short",
-                                            timeZone: "Europe/Copenhagen",
-                                          }).formatRange(
-                                            c.nextStart,
-                                            c.nextEnd,
-                                          )}
-                                        </span>{" "}
-                                        <button
-                                          className="font-lighter text-xs text-red-400 cursor-pointer"
-                                          onClick={() => {
-                                            if (myClub === c.sourceId) {
-                                              setMyClub(null);
-                                            } else {
-                                              setMyClub(c.sourceId);
-                                              // Clear the zip filter if a club is selected, a club is only ever in one zip code
-                                              if (myZip) setMyZip(null);
-                                            }
-                                          }}
-                                        >
-                                          {c.source}
-                                        </button>
-                                      </div>
-                                      <div className="flex flex-row gap-2">
-                                        {c.federation
-                                          ?.filter(
-                                            (f) =>
-                                              !ignoredFederations.includes(f),
-                                          )
-                                          .map((f) => (
-                                            <button
-                                              key={f}
-                                              className="font-lighter text-xs text-red-400"
-                                              onClick={() =>
-                                                f === myFederation
-                                                  ? setMyFederation(null)
-                                                  : setMyFederation(f)
-                                              }
-                                            >
-                                              {f}
-                                            </button>
-                                          ))}
-                                      </div>
-                                    </div>
-                                    <a
-                                      href={c.classesUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className=" text-red-500 leading-none hover:underline font-bold text-xl"
-                                    >
-                                      {className || "Træning"}
-                                    </a>{" "}
-                                    {ageRangeText && (
-                                      <span className="font-lighter text-xs leading-tight italic">
-                                        {ageRangeText}
-                                      </span>
-                                    )}
-                                    {"instructors" in c &&
-                                      Array.isArray(c.instructors) &&
-                                      c.instructors.length > 0 && (
-                                        <div className="font-lighter text-xs leading-tight italic">
-                                          v.&nbsp;
-                                          {new Intl.ListFormat("da-DK").format(
-                                            c.instructors,
-                                          )}
-                                        </div>
-                                      )}
-                                  </div>
-                                  {c.federation &&
-                                  c.federation.some(
-                                    (f) => f in ranksByFederation,
-                                  ) &&
-                                  "rankRange" in c &&
-                                  c.rankRange &&
-                                  typeof c.rankRange === "object" &&
-                                  ("min" in c.rankRange ||
-                                    "max" in c.rankRange) ? (
-                                    <div
-                                      className="flex flex-row gap-[1%] mt-1 -mx-2 -mb-2 relative"
-                                      style={{
-                                        background: "var(--color-background)",
-                                      }}
-                                    >
-                                      {getRanksFromRankRange(
-                                        ranksByFederation[
-                                          c.federation.find(
-                                            (f) => f in ranksByFederation,
-                                          ) as keyof typeof ranksByFederation
-                                        ],
-                                        c.rankRange,
-                                      )
-                                        .filter(
-                                          (r, i, l) =>
-                                            l.findIndex(
-                                              (rr) =>
-                                                rr.colors.join() ===
-                                                  r.colors.join() &&
-                                                ("stripes" in rr
-                                                  ? "stripes" in r &&
-                                                    rr.stripes?.join() ===
-                                                      r.stripes?.join()
-                                                  : true),
-                                            ) === i,
-                                        )
-                                        .reverse()
-                                        .map((r) => (
-                                          <Belt
-                                            key={r.index}
-                                            rank={r}
-                                            className="w-[13.44%] relative"
-                                            onClick={() =>
-                                              r === myRank
-                                                ? setMyRankSlug(null)
-                                                : setMyRankSlug(r.slug)
-                                            }
-                                          />
-                                        ))}
-                                    </div>
-                                  ) : null}
-                                </div>
-                              );
-                            })}
-                        </div>
-                      </div>
-                    ),
-                  )}
-                </div>
+                    UGE
+                  </span>
+                  {weekNo}
+                </h2>
               </div>
-            ),
-          )}
+              <div className="flex flex-col gap-2 flex-1">
+                {[...classesByWeekDay].map(([weekDay, weekDayClasses]) => (
+                  <div key={weekNo + "-" + weekDay} className="flex">
+                    <div>
+                      <h2
+                        className="text-md font-bold sticky top-1 md:text-lg lg:text-xl xl:text-2xl"
+                        style={{
+                          writingMode: "vertical-rl",
+                          textOrientation: "upright",
+                          lineHeight: 1.25,
+                          letterSpacing: "-0.25em",
+                        }}
+                      >
+                        {WEEKDAY_NAMES[weekDay].split("").map((char, index) =>
+                          char === "J" ? (
+                            <span
+                              key={index}
+                              style={{ letterSpacing: "-0.0125em" }}
+                            >
+                              {char}
+                            </span>
+                          ) : (
+                            <span key={index}>{char}</span>
+                          ),
+                        )}
+                      </h2>
+                    </div>
+                    <div className="max-w-full w-full flex-1 flex flex-col flex-wrap gap-2">
+                      {weekDayClasses.map((c) => (
+                        <ClassCard
+                          key={c.key}
+                          c={c}
+                          ignoredFederations={ignoredFederations}
+                          onClubClick={toggleClub}
+                          onFederationClick={toggleFederation}
+                          onRankClick={toggleRank}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
       {myFederation && myFederation in ranksByFederation && (
@@ -778,9 +700,7 @@ export default function HoldListContents({
                     key={r.index}
                     rank={r}
                     className="relative"
-                    onClick={() =>
-                      r === myRank ? setMyRankSlug(null) : setMyRankSlug(r.slug)
-                    }
+                    onClick={() => toggleRank(r)}
                   />
                 ))
               : null}
@@ -788,6 +708,88 @@ export default function HoldListContents({
         </>
       )}
     </>
+  );
+}
+
+function ClassCard({
+  c,
+  ignoredFederations,
+  onClubClick,
+  onFederationClick,
+  onRankClick,
+}: {
+  c: PreparedClass;
+  ignoredFederations: string[];
+  onClubClick: (sourceId: PreparedClass["sourceId"]) => void;
+  onFederationClick: (
+    federation: NonNullable<PreparedClass["federation"]>[number],
+  ) => void;
+  onRankClick: (rank: Rank) => void;
+}) {
+  return (
+    <div className="dark:bg-gray-800 bg-white p-2 flex flex-col leading-0">
+      <div>
+        <div className="flex flex-row justify-between items-baseline">
+          <div>
+            <span className="whitespace-nowrap font-semibold">
+              {c.timeText}
+            </span>{" "}
+            <button
+              className="font-lighter text-xs text-red-400 cursor-pointer"
+              onClick={() => onClubClick(c.sourceId)}
+            >
+              {c.source}
+            </button>
+          </div>
+          <div className="flex flex-row gap-2">
+            {c.federation
+              ?.filter((f) => !ignoredFederations.includes(f))
+              .map((f) => (
+                <button
+                  key={f}
+                  className="font-lighter text-xs text-red-400"
+                  onClick={() => onFederationClick(f)}
+                >
+                  {f}
+                </button>
+              ))}
+          </div>
+        </div>
+        <a
+          href={c.classesUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className=" text-red-500 leading-none hover:underline font-bold text-xl"
+        >
+          {c.displayName || "Træning"}
+        </a>{" "}
+        {c.ageRangeText && (
+          <span className="font-lighter text-xs leading-tight italic">
+            {c.ageRangeText}
+          </span>
+        )}
+        {c.instructorsText && (
+          <div className="font-lighter text-xs leading-tight italic">
+            v.&nbsp;{c.instructorsText}
+          </div>
+        )}
+      </div>
+      {c.belts ? (
+        <div
+          className="flex flex-row gap-[1%] mt-1 -mx-2 -mb-2 relative"
+          style={{ background: "var(--color-background)" }}
+        >
+          {c.belts.map((r) => (
+            <Belt
+              key={r.index}
+              rank={r}
+              className="w-[13.44%] relative"
+              onClick={() => onRankClick(r)}
+            />
+          ))}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
