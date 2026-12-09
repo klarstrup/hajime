@@ -7,10 +7,33 @@ import { fuseCompare } from "../utils.server";
 
 const timeZone = "Europe/Copenhagen";
 
+// Made once: making a formatter costs more than rendering the event it formats
+const localTimeFormat = new Intl.DateTimeFormat("da-DK", {
+  timeZone,
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+});
+const dayFormat = new Intl.DateTimeFormat("da", { dateStyle: "short", timeZone });
+const timeFormat = new Intl.DateTimeFormat("da", {
+  dateStyle: "short",
+  timeStyle: "short",
+  timeZone,
+});
+const dayRangeFormat = new Intl.DateTimeFormat("da", {
+  dateStyle: "medium",
+  timeZone,
+});
+const timeRangeFormat = new Intl.DateTimeFormat("da", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone,
+});
+
 const isUTCOrLocalMidnight = (date: Date) =>
   date.getUTCHours() === 0 ||
   date.getHours() === 0 ||
-  date.toLocaleTimeString("da-DK", { timeZone }) === "00.00.00";
+  localTimeFormat.format(date) === "00.00.00";
 
 export function EventList({
   events,
@@ -316,33 +339,29 @@ export function EventList({
                               </span>
                             </div>
                             {gEvents
-                              .filter((e, i, l) =>
-                                l.filter(
+                              // Prefer an event with a time of day
+                              .filter(
+                                gEvents.some(
                                   (le) =>
                                     le.start && !isUTCOrLocalMidnight(le.start),
-                                ).length > 0
-                                  ? e.start && !isUTCOrLocalMidnight(e.start)
-                                  : true,
+                                )
+                                  ? (e) =>
+                                      e.start && !isUTCOrLocalMidnight(e.start)
+                                  : () => true,
                               )
                               .slice(0, 1)
                               .map((e) => [
                                 e,
                                 e.start && e.end
-                                  ? Intl.DateTimeFormat("da", {
-                                      timeStyle: isUTCOrLocalMidnight(e.start)
-                                        ? undefined
-                                        : "short",
-                                      dateStyle: "medium",
-                                      timeZone,
-                                    }).formatRange(e.start, e.end)
+                                  ? (isUTCOrLocalMidnight(e.start)
+                                      ? dayRangeFormat
+                                      : timeRangeFormat
+                                    ).formatRange(e.start, e.end)
                                   : e.start
-                                    ? Intl.DateTimeFormat("da", {
-                                        timeStyle: isUTCOrLocalMidnight(e.start)
-                                          ? undefined
-                                          : "short",
-                                        dateStyle: "short",
-                                        timeZone,
-                                      }).format(e.start)
+                                    ? (isUTCOrLocalMidnight(e.start)
+                                        ? dayFormat
+                                        : timeFormat
+                                      ).format(e.start)
                                     : null,
                               ])
                               .filter(
