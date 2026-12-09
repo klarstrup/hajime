@@ -726,12 +726,22 @@ const eventDays = ({ start, end }: { start: Date; end?: Date }) =>
     +(end ?? endOfDay(start, { in: tz("Europe/Copenhagen") })),
   ].sort((a, b) => a - b);
 
+// Past events hardly change, and fetching them all asks every source for
+// years of them: every few hours is often enough. Future events keep the
+// default, every 15 minutes
+const pastEventsLife = {
+  stale: 5 * 60,
+  revalidate: 3 * 60 * 60,
+  expire: 365 * 24 * 60 * 60,
+};
+
 export const fetchEvents = async ({
   cotemporality,
 }: {
   cotemporality: "past" | "future";
 }) => {
   "use cache";
+  if (cotemporality === "past") cacheLife(pastEventsLife);
   // a TZDate will stringify with its local time zone representation, which parsers can
   // fail to parse, so we convert it to a standard Date object which always toISOString()'s in Z(UTC)
   const now =
@@ -802,6 +812,7 @@ export const getSortedEvents = async ({
   cotemporality: "past" | "future";
 }) => {
   "use cache";
+  if (cotemporality === "past") cacheLife(pastEventsLife);
   const now =
     cotemporality === "past"
       ? new Date(startOfTomorrow({ in: tz("Europe/Copenhagen") }))
