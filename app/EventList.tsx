@@ -17,11 +17,16 @@ export function EventList({
   title,
   cotemporality = "future",
   federationSlug,
+  years,
+  year,
 }: {
   events: Awaited<ReturnType<typeof getSortedEvents>>;
   title: string;
   cotemporality?: "past" | "future";
   federationSlug?: string;
+  // The years there are pages for, newest first, and the one shown
+  years?: number[];
+  year?: number;
 }) {
   const eventsByYearAndMonth = events.reduce(
     (acc, gEvents) => {
@@ -85,6 +90,28 @@ export function EventList({
             )}
           </div>
         </div>
+        {years && (
+          <nav className="flex flex-wrap gap-x-2 gap-y-0.5 mt-1 mb-2 text-sm font-semibold leading-tight">
+            {years.map((y, i) =>
+              y === year ? (
+                <span key={y} aria-current="page">
+                  {y}
+                </span>
+              ) : (
+                <Link
+                  key={y}
+                  className="text-red-400 hover:underline"
+                  // The newest year is /fortid itself
+                  href={(i === 0 ? "/fortid" : `/fortid/${y}`) as "/"}
+                  // A year is still hundreds of KB: fetch it when it's asked for
+                  prefetch={false}
+                >
+                  {y}
+                </Link>
+              ),
+            )}
+          </nav>
+        )}
         <div className="flex flex-col gap-2">
           {(cotemporality === "past"
             ? Object.entries(eventsByYearAndMonth).reverse()
