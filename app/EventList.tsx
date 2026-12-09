@@ -77,6 +77,8 @@ export function EventList({
               <Link
                 className="text-xs 2xs:text-sm text-red-400 "
                 href={cotemporality === "past" ? `/` : (`/fortid` as `/`)}
+                // Every past event is several MB: fetch it when it's asked for
+                prefetch={cotemporality === "past" ? undefined : false}
               >
                 {cotemporality === "past" ? "Se karatetræf" : "Se karatetruf"}
               </Link>
