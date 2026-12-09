@@ -5,7 +5,7 @@ import {
   ageFromAgeGroups,
   getAgeAndRankFromClassName,
   renderClasses,
-} from "../utils";
+} from "../utils.server";
 import { dkarfSources } from "./federations/dkarf";
 import { dkuSources } from "./federations/dku";
 import { iogkfSources } from "./federations/iogkf";

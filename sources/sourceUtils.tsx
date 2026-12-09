@@ -20,7 +20,7 @@ import { lookup, reverse } from "node:dns/promises";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { convertIcsCalendar } from "ts-ics";
-import type { ParseClassesOptions } from "../utils";
+import type { ParseClassesOptions } from "../utils.server";
 import {
   fuseCompare,
   parseHoldsportActivities,
@@ -28,7 +28,7 @@ import {
   parseKlubmodulTeamPlan,
   parseMentoclubTrainings,
   renderClasses,
-} from "../utils";
+} from "../utils.server";
 import { eventsSources } from "./sources";
 import type {
   HoldsportActivity,

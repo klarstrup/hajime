@@ -1,5 +1,5 @@
 import { TZDate } from "@date-fns/tz";
-import { parseFitplan, renderClasses } from "../../utils";
+import { parseFitplan, renderClasses } from "../../utils.server";
 import type { LoadParams } from "../sourceTypes";
 import {
   fetch$,

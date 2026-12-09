@@ -12,7 +12,7 @@ import {
   fetchMentoclub,
   fetchMentoclubClasses,
 } from "../../sources/sourceUtils";
-import { getAgeAndRankFromClassName, renderClasses } from "../../utils";
+import { getAgeAndRankFromClassName, renderClasses } from "../../utils.server";
 
 export const dkarfSources = [
   {

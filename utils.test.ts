@@ -2,17 +2,13 @@ import * as cheerio from "cheerio";
 import { readFileSync } from "fs";
 import { RRule } from "rrule";
 import { describe, expect, it } from "bun:test";
-import type { ParseClassesOptions } from "./utils";
+import type { ParseClassesOptions } from "./utils.server";
 import {
   ageFromAgeGroups,
-  dwkRanks,
   getAgeAndRankFromClassName,
   getNextStartAndEnd,
   getRankRangeFromBeltColors,
   getRRuleWeekdaysByFullDanishName,
-  iogkfRanks,
-  jkaRanks,
-  ogkkRanks,
   parseFitplan,
   parseHoldsportActivities,
   parseKlubmodulCalendar,
@@ -21,6 +17,12 @@ import {
   renderClasses,
   renderTextTree,
   safeParseTimeRange,
+} from "./utils.server";
+import {
+  dwkRanks,
+  iogkfRanks,
+  jkaRanks,
+  ogkkRanks,
   skifRanks,
 } from "./utils";
 

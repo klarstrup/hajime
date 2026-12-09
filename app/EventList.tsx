@@ -3,7 +3,7 @@ import { getSortedEvents } from "@/sources/sourceUtils";
 import Link from "next/link";
 import { Fragment } from "react";
 import { eventsSources } from "../sources/sources";
-import { fuseCompare } from "../utils";
+import { fuseCompare } from "../utils.server";
 
 const timeZone = "Europe/Copenhagen";
 
