@@ -8,17 +8,17 @@ const radianceSemibold = localFont({
   display: "block",
   src: [
     {
-      path: "../fonts/radiance.woff2",
+      path: "../fonts/radiance-subset-latin1.woff2",
       style: "normal",
       weight: "400",
     },
     {
-      path: "../fonts/radiance-semibold.woff2",
+      path: "../fonts/radiance-semibold-subset-latin1.woff2",
       style: "normal",
       weight: "600",
     },
     {
-      path: "../fonts/radiance-bold.woff2",
+      path: "../fonts/radiance-bold-subset-latin1.woff2",
       style: "normal",
       weight: "700",
     },
