@@ -1027,6 +1027,7 @@ export const getSortedEvents = async ({
           !title.includes("lalandia") &&
           !title.includes("kagami biraki") &&
           !title.includes("opstart") &&
+          !title.includes("sæsonstart") &&
           !title.includes("arbejdsdag") &&
           !title.includes("bestyrelsen") &&
           !title.includes("fastelavn") &&
@@ -1079,6 +1080,7 @@ export const getSortedEvents = async ({
           !location.includes("slovakia") &&
           !location.includes("italy") &&
           !location.includes("helsingborg") &&
+          !location.includes("halmstad") &&
           !location.includes("norway") &&
           !location.includes("malmø") &&
           !location.includes("erfurt") &&
