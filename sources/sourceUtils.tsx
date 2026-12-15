@@ -986,14 +986,19 @@ export const getSortedEvents = async ({
           !title.includes("åben dojo") &&
           !title.includes("generalforsamling") &&
           !title.includes("chefinstruktørmøde") &&
+          !title.includes("udviklingsgruppe") &&
           !title.includes("trænerweekend") &&
           !title.includes("aspirantsamling") &&
           !title.includes("talent") &&
+          !title.includes("minikarate - kom og være med på vores sjoveste hold") &&
           !title.includes("julefrokost") &&
           !title.includes("julebanko") &&
           !title.includes("juletræsfest") &&
           !title.includes("ferie") &&
           !title.includes("frivillig fredag") &&
+          !title.includes("tandlæge") &&
+          !title.includes("hudlæge") &&
+          !title.includes("prøve-dangraduering") &&
           !title.includes("aflyst") &&
           !title.includes("klublejr") &&
           !title.includes("løbetur") &&
@@ -1020,8 +1025,11 @@ export const getSortedEvents = async ({
           !title.includes("bestyrelsen") &&
           !title.includes("fastelavn") &&
           !title.includes("halloween") &&
+          !title.includes("grundlovsdag") &&
           !title.includes("miniput") &&
           !title.includes("klubmesterskab") &&
+          !title.includes("administration") &&
+          !title.includes("klubstævne") &&
           !title.includes("bjj") &&
           !title.includes("kr. himmelfartsdag") &&
           !title.includes("erstatningslokaler") &&
@@ -1036,7 +1044,11 @@ export const getSortedEvents = async ({
           !title.includes("arawaza cup") &&
           !title.includes("czech open") &&
           !title.includes("polish open") &&
+          !title.includes("belgien open") &&
+          !title.includes("berlin") &&
+          !title.includes("swedish open") &&
           !title.includes("slovakia grand prix") &&
+          !title.includes("grand prix slovakia") &&
           !title.match(/^test$/i) &&
           !title.match(/^test /i) &&
           !title.includes("swedish karate open") &&
@@ -1059,9 +1071,11 @@ export const getSortedEvents = async ({
           !location.includes("barcelona") &&
           !location.includes("united kingdom") &&
           !location.includes("slovakia") &&
+          !location.includes("italy") &&
           !location.includes("helsingborg") &&
           !location.includes("norway") &&
           !location.includes("malmø") &&
+          !location.includes("erfurt") &&
           !location.includes("tyskland") &&
           !location.includes("zoom")
         );
