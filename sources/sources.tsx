@@ -24,6 +24,7 @@ import {
   fetchJson,
   fetchKlubModul,
   fetchKlubmodulClasses,
+  fetchTableEvents,
 } from "./sourceUtils";
 
 export const eventsSources = (
@@ -381,6 +382,12 @@ export const eventsSources = (
           monGrades: false,
         }),
       calendarUrl: "https://www.roedovrekarateskole.dk/aktiviteter/",
+      // Its activities; the tables below them are dates of extra trainings
+      loadEvents: (loadParams: LoadParams) =>
+        fetchTableEvents(
+          "https://www.roedovrekarateskole.dk/aktiviteter/",
+          loadParams,
+        ),
     },
     {
       sourceId: "arhus-karate-skole",

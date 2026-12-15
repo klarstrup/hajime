@@ -23,6 +23,7 @@ import { convertIcsCalendar } from "ts-ics";
 import type { ParseClassesOptions } from "../utils.server";
 import {
   fuseCompare,
+  parseEventsTable,
   parseHoldsportActivities,
   parseKlubmodulCalendar,
   parseKlubmodulTeamPlan,
@@ -280,6 +281,11 @@ export const fetchClasses = async (
   now: Date,
   options?: ParseClassesOptions,
 ) => renderClasses(await fetchText(url), now, options);
+// Events from a page's table of them: "Dato", "Aktivitet", "Sted"
+export const fetchTableEvents = async (
+  url: URL | string,
+  { now }: LoadParams,
+) => parseEventsTable(await fetchText(url), now);
 // Classes from a Klubmodul site's team plan, given its /cms/ base URL like
 // fetchKlubModul's
 export const fetchKlubmodulClasses = async (

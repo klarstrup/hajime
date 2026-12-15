@@ -9,6 +9,7 @@ import {
   getNextStartAndEnd,
   getRankRangeFromBeltColors,
   getRRuleWeekdaysByFullDanishName,
+  parseEventsTable,
   parseFitplan,
   parseHoldsportActivities,
   parseKlubmodulCalendar,
@@ -872,5 +873,100 @@ describe("safeParseTimeRange", () => {
       start,
       end,
     ]);
+  });
+});
+
+describe("parseEventsTable", () => {
+  const page = fixture("roedovrekarateskole.dk-aktiviteter.html");
+  // The date and time in Danish time: "2026-12-15 00:00"
+  const danishDateTime = (date: Date) =>
+    new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "Europe/Copenhagen",
+      dateStyle: "short",
+      timeStyle: "short",
+    }).format(date);
+  const summarise = (html: string, now: Date) =>
+    parseEventsTable(html, now).map((e) => [
+      danishDateTime(e.start),
+      danishDateTime(e.end),
+      e.title,
+    ]);
+  const table = (...dates: string[]) =>
+    `<table><tr><th>Dato</th><th>Aktivitet</th></tr>${dates
+      .map((date) => `<tr><td>${date}</td><td>Stævne</td></tr>`)
+      .join("")}</table>`;
+  const startDays = (html: string, now: string) =>
+    parseEventsTable(html, new Date(now)).map((e) =>
+      danishDateTime(e.start).slice(0, 10),
+    );
+
+  it("should handle roedovrekarateskole.dk HTML structure", () => {
+    expect(summarise(page, now)).toEqual([
+      [
+        "2026-08-14 00:00",
+        "2026-08-16 23:59",
+        "Seminar med Takagi sensei, 7. dan",
+      ],
+      ["2026-09-12 00:00", "2026-09-12 23:59", "Kaizen Doryoku Cup"],
+      // "13. & 15. oktober" is two days, not a range
+      ["2026-10-13 00:00", "2026-10-13 23:59", "Efterårsferie"],
+      ["2026-10-15 00:00", "2026-10-15 23:59", "Efterårsferie"],
+      ["2026-11-21 00:00", "2026-11-21 23:59", "Västra Kid Cup"],
+      ["2026-12-08 00:00", "2026-12-08 23:59", "Prøvegraduering, børnehold"],
+      ["2026-12-10 00:00", "2026-12-10 23:59", "Prøvegraduering, børnehold"],
+      ["2026-12-12 00:00", "2026-12-12 23:59", "Klubmesterskab og julehygge"],
+      ["2026-12-15 00:00", "2026-12-15 23:59", "Børnegraduering"],
+      ["2026-12-17 00:00", "2026-12-17 23:59", "Voksengraduering"],
+      // Over New Year
+      ["2026-12-18 00:00", "2027-01-06 23:59", "Juleferie"],
+      ["2027-01-07 00:00", "2027-01-07 23:59", "Sæsonstart"],
+      ["2027-05-21 00:00", "2027-05-23 23:59", "Seminar med Bob Nash, 7. dan"],
+    ]);
+  });
+  it("should have the location, and the activity's own link if any", () => {
+    const events = parseEventsTable(page, now);
+    const named = (title: string) => events.find((e) => e.title === title)!;
+    expect(named("Seminar med Bob Nash, 7. dan")).toMatchObject({
+      location: "Rødovre",
+      url: "https://www.roedovrekarateskole.dk/senseinash/",
+    });
+    // Not its "Tilmelding" link, a form for members
+    expect(named("Kaizen Doryoku Cup")).toMatchObject({
+      location: "Kolding",
+      url: undefined,
+    });
+  });
+  it("should give each event an id of its own", () => {
+    const ids = parseEventsTable(page, now).map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+  it.each(["2026-08-01", "2026-12-31", "2027-01-01", "2027-06-15"])(
+    "should find the same years all season: %s",
+    (day) => {
+      expect(summarise(page, new Date(`${day}T12:00:00Z`))).toEqual(
+        summarise(page, now),
+      );
+    },
+  );
+  it("should find the years of a list of only next year's dates", () => {
+    expect(startDays(table("7. januar", "21. maj"), "2026-12-15")).toEqual([
+      "2027-01-07",
+      "2027-05-21",
+    ]);
+  });
+  it("should not skip a year for rows out of order", () => {
+    expect(
+      startDays(table("12. december", "8. december", "7. jan."), "2026-12-15"),
+    ).toEqual(["2026-12-12", "2026-12-08", "2027-01-07"]);
+  });
+  it("should leave out rows without a date", () => {
+    expect(
+      startDays(table("Dato følger", "", "13. og 15. marts"), "2027-02-01"),
+    ).toEqual(["2027-03-13", "2027-03-15"]);
+  });
+  it("should find nothing on a page without such a table", () => {
+    expect(
+      parseEventsTable(fixture("roedovrekarateskole.dk.html"), now),
+    ).toEqual([]);
   });
 });

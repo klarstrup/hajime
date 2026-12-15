@@ -1744,6 +1744,141 @@ export function parseMentoclubTrainings(
   return parseRecurringSessions(sessions, now, options);
 }
 
+const danishMonths = "jan feb mar apr maj jun jul aug sep okt nov dec".split(
+  " ",
+);
+// A day, its month unless a later day gives it, and what joins it to the next:
+// "14. -", "16. august", "13. &", "7. jan."
+const danishDayRE = new RegExp(
+  `(\\d{1,2})\\.\\s*(?:(${danishMonths.join("|")})[a-zæøå]*\\.?)?\\s*([-–])?`,
+  "gi",
+);
+
+interface DayOfYear {
+  day: number;
+  month: number;
+}
+
+// The runs of days in a date without a year: "14. - 16. august" is one,
+// "13. & 15. oktober" two of a day each
+function parseDanishDays(text: string) {
+  const runs: { from: DayOfYear; to: DayOfYear }[] = [];
+  let month = -1;
+  // From the last, as a day without a month has the next one's
+  for (const [, day, name, dash] of [...text.matchAll(danishDayRE)].reverse()) {
+    if (name) month = danishMonths.indexOf(name.toLowerCase());
+    if (month === -1) continue;
+    const date = { day: Number(day), month };
+    if (dash && runs.length) runs[0].from = date;
+    else runs.unshift({ from: date, to: date });
+  }
+  return runs;
+}
+
+// The year that puts a day nearest another date
+const nearestYear = ({ day, month }: DayOfYear, date: Date) => {
+  const distance = (year: number) =>
+    Math.abs(Date.UTC(year, month, day) - +date);
+  const year = date.getUTCFullYear();
+  return [year - 1, year, year + 1].reduce((a, b) =>
+    distance(b) < distance(a) ? b : a,
+  );
+};
+
+// Events from a page's tables of them, with a "Dato" and an "Aktivitet"
+// column, and maybe a "Sted": "14. - 16. august", "Seminar med Takagi sensei,
+// 7. dan", "Silkeborg". The dates have no year, but are listed in order, so
+// each is in the year nearest the one before it, and the list as a whole in
+// the years nearest now: from August to May, it's this season's until it's
+// closer to the next
+export function parseEventsTable(html: string, now: Date) {
+  const $ = cheerio.load(html);
+  return $("table")
+    .toArray()
+    .map((table) => {
+      const headings = $(table)
+        .find("tr")
+        .first()
+        .children()
+        .toArray()
+        .map((cell) => $(cell).text().trim().toLowerCase());
+      const dateColumn = headings.indexOf("dato");
+      const titleColumn = headings.indexOf("aktivitet");
+      const locationColumn = headings.indexOf("sted");
+      if (dateColumn === -1 || titleColumn === -1) return [];
+
+      let previous = now;
+      const events = $(table)
+        .find("tr")
+        .slice(1)
+        .toArray()
+        .map((row) => {
+          const cells = $(row).children().toArray();
+          const textOf = (column: number) =>
+            $(cells[column]).text().replace(/\s+/g, " ").trim();
+          return parseDanishDays(textOf(dateColumn)).map(({ from, to }) => {
+            const year = nearestYear(from, previous);
+            previous = new Date(Date.UTC(year, from.month, from.day));
+            const isOverNewYear =
+              to.month < from.month ||
+              (to.month === from.month && to.day < from.day);
+            return {
+              title: textOf(titleColumn),
+              location: textOf(locationColumn),
+              url: $(cells[titleColumn]).find("a").attr("href"),
+              from: { ...from, year },
+              to: { ...to, year: isOverNewYear ? year + 1 : year },
+            };
+          });
+        })
+        .flat();
+
+      // How far now is from the list's dates, moved by some years
+      const distance = (years: number) => {
+        const first = Math.min(
+          ...events.map(({ from }) =>
+            Date.UTC(from.year + years, from.month, from.day),
+          ),
+        );
+        const last = Math.max(
+          ...events.map(({ to }) =>
+            Date.UTC(to.year + years, to.month, to.day + 1),
+          ),
+        );
+        return Math.max(first - +now, +now - last, 0);
+      };
+      const years = [0, -1, 1].reduce((a, b) =>
+        distance(b) < distance(a) ? b : a,
+      );
+
+      return events.map(({ from, to, ...event }) => {
+        const start = new TZDate(
+          from.year + years,
+          from.month,
+          from.day,
+          "Europe/Copenhagen",
+        );
+        const end = new TZDate(
+          to.year + years,
+          to.month,
+          to.day,
+          23,
+          59,
+          59,
+          999,
+          "Europe/Copenhagen",
+        );
+        return {
+          ...event,
+          id: `${from.year + years}-${from.month + 1}-${from.day}-${event.title}`,
+          start: new Date(+start),
+          end: new Date(+end),
+        };
+      });
+    })
+    .flat();
+}
+
 // A grade's tier, as a word of its own: "1kyu", "Kyu/Dan", not
 // "Dangradueringstræning"
 const tierRE = /(?<![a-zæøå])(?:kyu|mon|dan)(?![a-zæøå])/;
