@@ -1150,6 +1150,7 @@ export const getSortedEvents = async ({
           // Not "Vinterlejr 2017 med t-shirt", the camp
           !(title.includes("t-shirt") && !title.includes("med t-shirt")) &&
           !title.includes("tshirt") &&
+          !title.includes("entrebillet") &&
           !title.includes("kristi himmelfartsdag") &&
           !title.includes("latvia grand prix") &&
           !title.includes("arawaza cup") &&
