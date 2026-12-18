@@ -909,6 +909,29 @@ export const fetchEvents = async ({
   ).then((events) => events.flat());
 };
 
+// A title in the words other calendars use for the same: "DAO Graduering" is
+// a "Dangraduering", "DM" "Danmarksmesterskaberne"
+const tidyTitle = (title: string) =>
+  title
+    // Some of SET Online's are HTML-escaped
+    .replace(/&amp;/g, "&")
+    .replace(/–/g, "-")
+    .replace(/DAO Graduering/i, "Dangraduering")
+    .replace(/dan graduering/i, "Dangraduering")
+    .replace(/dan-graduering/i, "Dangraduering")
+    .replace(/sortbæltegradueringen/i, "Dangraduering")
+    .replace("DANMARKSMESTERSKABERNE", "Danmarksmesterskaberne")
+    .replace(/ - Holbæk/g, "")
+    .replace(/^DM$/, "Danmarksmesterskaberne")
+    .replace(/^DM /, "Danmarksmesterskaberne ")
+    .replace(/ DM$/, " Danmarksmesterskaberne")
+    .replace(/^Dansk/i, "")
+    .replace(/^Børne/i, "")
+    .replace("SAVE THE DATE", "")
+    .trim()
+    .replace(/^-/, "")
+    .trim();
+
 export const getSortedEvents = async ({
   cotemporality,
 }: {
@@ -925,7 +948,7 @@ export const getSortedEvents = async ({
 
   const sortedEvents = allEvents
     .map((e) => {
-      let title =
+      const rawTitle =
         "summary" in e
           ? e.summary || null
           : "title" in e
@@ -935,37 +958,7 @@ export const getSortedEvents = async ({
               : // ical events can actually omit the summary field, so we fall back to null if no title is found
                 (e satisfies never) && null;
 
-      if (title) {
-        for (const f of e.federation || []) {
-          if (title.toLowerCase().includes(f.toLowerCase())) {
-            title = title
-              .replace(new RegExp(f, "i"), "")
-              .trim()
-              // Remove any leading hyphen after federation removal
-              .replace(/^-/, "");
-          }
-        }
-
-        title = title
-          // Some of SET Online's are HTML-escaped
-          .replace(/&amp;/g, "&")
-          .replace(/–/g, "-")
-          .replace(/DAO Graduering/i, "Dangraduering")
-          .replace(/dan graduering/i, "Dangraduering")
-          .replace(/dan-graduering/i, "Dangraduering")
-          .replace(/sortbæltegradueringen/i, "Dangraduering")
-          .replace("DANMARKSMESTERSKABERNE", "Danmarksmesterskaberne")
-          .replace(/ - Holbæk/g, "")
-          .replace(/^DM$/, "Danmarksmesterskaberne")
-          .replace(/^DM /, "Danmarksmesterskaberne ")
-          .replace(/ DM$/, " Danmarksmesterskaberne")
-          .replace(/^Dansk/i, "")
-          .replace(/^Børne/i, "")
-          .replace("SAVE THE DATE", "")
-          .trim()
-          .replace(/^-/, "")
-          .trim();
-      }
+      const title = rawTitle && tidyTitle(rawTitle);
 
       return {
         ...e,

@@ -1067,6 +1067,10 @@ describe("compareEventTitles", () => {
     ["BS-cup", "BS Cup 2027"],
     ["Oyama Cup 2026", "Oyama Cup"],
     ["Gladsaxe Karate Cup 2027", "Gladsaxe Karate Cup"],
+    // A short name as itself, or leading
+    ["CUP 2019", "Cup"],
+    ["DM 2026", "DM"],
+    ["VM", "VM i Tokyo"],
   ])("%s is %s", (a, b) => {
     expect(compareEventTitles(a, b)).toBeLessThan(sameEvent);
   });
@@ -1080,6 +1084,10 @@ describe("compareEventTitles", () => {
     ["Danmarksmesterskaber 2026", "Dangraduering 2026"],
     ["Håndbold hjemmekamp Herrer s4", "Håndbold hjemmekamp old-girls"],
     ["Sake smagning for voksne medlemmer", "middag for voksne medlemmer"],
+    // A short name is in many longer ones
+    ["CUP 2019", "Suhari Cup"],
+    ["CUP 2019", "SKIF Cup 2019"],
+    ["EM", "Karate seminar"],
   ])("%s isn't %s", (a, b) => {
     expect(compareEventTitles(a, b)).toBeGreaterThanOrEqual(sameEvent);
   });

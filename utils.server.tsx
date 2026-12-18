@@ -76,10 +76,23 @@ export const fuseCompare = (aRaw: string, bRaw: string) => {
 // Whether two events' titles name one event: not by their year, as "Lion Cup
 // 2026" and "Shoshinsha Cup 2026" have "Cup 2026" in common, but "Oyama Cup
 // 2026" and "Oyama Cup" are one. Only titles: a location's postcode can look
-// like a year, "2000 Frederiksberg"
+// like a year, "2000 Frederiksberg". A short name, "CUP 2019" or "VM", only
+// where it leads: "VM i Tokyo" is one, but "Suhari Cup" and "SKIF Cup" aren't
+// "CUP 2019", nor one another through it
 const yearRE = /\b(?:19|20)\d{2}\b/g;
-export const compareEventTitles = (a: string, b: string) =>
-  fuseCompare(a.replace(yearRE, " "), b.replace(yearRE, " "));
+const titleWords = (title: string) =>
+  title.replace(yearRE, " ").split(/\s+/).map(squashString).filter(Boolean);
+export const compareEventTitles = (a: string, b: string) => {
+  const [short, long] = [titleWords(a), titleWords(b)].sort(
+    (x, y) => x.join("").length - y.join("").length,
+  );
+  const shortName = short.join("");
+  const leads = long.some(
+    (_, i) => long.slice(0, i + 1).join("") === shortName,
+  );
+  if (shortName.length < 5 && !leads) return 1;
+  return fuseCompare(a.replace(yearRE, " "), b.replace(yearRE, " "));
+};
 
 // Whether two events' locations can be one place. One calendar names its
 // places alike each time: its "Den store sal" and "Den lille sal" are two.
