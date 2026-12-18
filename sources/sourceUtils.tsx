@@ -1139,6 +1139,14 @@ export const getSortedEvents = async ({
           !title.includes("gæsteinstruktør") &&
           !title.includes("førstehjælpskursus") &&
           !title.includes("informationsaften") &&
+          !title.includes("nye medlemmer") &&
+          !title.includes("poweryoga") &&
+          !title.includes("popcorn") &&
+          !title.includes("videoaften") &&
+          !title.includes("konditest") &&
+          !title.includes("rengøringsdag") &&
+          !title.includes("vedligeholdelsesdag") &&
+          !title.includes("forældreugen") &&
           !title.includes("kristi himmelfartsdag") &&
           !title.includes("latvia grand prix") &&
           !title.includes("arawaza cup") &&
