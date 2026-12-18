@@ -248,8 +248,13 @@ export const dkarfSources = [
 
           return {
             title: $el.find("h2").text().trim(),
-            url:
-              `https://www.bushi.dk/${$el.find("a").attr("href")}` || undefined,
+            // "/event/dragecup"
+            url: $el.find("a").attr("href")
+              ? new URL(
+                  $el.find("a").attr("href")!,
+                  "https://www.bushi.dk/",
+                ).toString()
+              : undefined,
             start: startDate,
             end: endDate,
             location: $el.find(".location").text().trim() || undefined,
@@ -648,9 +653,10 @@ export const dkarfSources = [
     federation: ["skif"],
     websiteUrl: "https://aarhus-shotokan.dk/",
     // Kids grade in kyu, by the adults' belts
-    classesUrl: "https://aarhus-shotokan.dk/cms/teamoverviewplan.aspx",
+    // Its Klubmodul moved to a subdomain of its own
+    classesUrl: "https://medlem.aarhus-shotokan.dk/cms/teamoverviewplan.aspx",
     loadClasses: ({ now }: { now: Date }) =>
-      fetchKlubmodulClasses("https://aarhus-shotokan.dk/cms/", now, {
+      fetchKlubmodulClasses("https://medlem.aarhus-shotokan.dk/cms/", now, {
         federation: "skif",
         monGrades: false,
       }),

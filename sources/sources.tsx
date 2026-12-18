@@ -477,7 +477,7 @@ export const eventsSources = (
       type: "club",
       federation: ["jka", "dkarf"],
       websiteUrl: "https://www.helsingorkarate.dk/",
-      calendarUrl: "https://www.helsingorkarate.dk/kalender",
+      calendarUrl: "https://www.helsingorkarate.dk/begivenheder/",
       classesUrl: "https://www.helsingorkarate.dk/tr%C3%A6ning.html",
       loadClasses: ({ now }: { now: Date }) =>
         fetchClasses("https://www.helsingorkarate.dk/tr%C3%A6ning.html", now, {
@@ -494,7 +494,6 @@ export const eventsSources = (
       type: "club",
       federation: ["jka"],
       websiteUrl: "https://www.hokuto.dk/",
-      calendarUrl: "https://www.hokuto-kai.dk/kalender",
       classesUrl: "https://www.hokuto.dk/#hold",
       loadClasses: ({ now }: { now: Date }) =>
         fetchClasses("https://www.hokuto.dk/", now),
