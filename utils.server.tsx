@@ -1,10 +1,12 @@
-import { TZDate } from "@date-fns/tz";
+import { TZDate, tz } from "@date-fns/tz";
 import type { CheerioAPI } from "cheerio";
 import * as cheerio from "cheerio";
 import type { AnyNode } from "domhandler";
 import Fuse from "fuse.js";
 import type { Weekday, WeekdayStr } from "rrule";
 import { RRule } from "rrule";
+import { addDays, endOfDay, isEqual, max } from "date-fns";
+import { convertIcsCalendar } from "ts-ics";
 import { danishWeekDayRE, ranksByFederation } from "./utils";
 
 export const normalizeString = (str: string) =>
@@ -1878,6 +1880,38 @@ export function parseEventsTable(html: string, now: Date) {
     })
     .flat();
 }
+
+// Events from an iCalendar feed, each ending on its last day in Danish time.
+// An all-day event's end is the day after it ("DTEND;VALUE=DATE:20270425"
+// for the 24th), as Google Calendar and The Events Calendar give it, and some
+// feeds leave out the end or VALUE=DATE ("DTSTART:20270424")
+export const parseIcsEvents = (text: string) =>
+  (
+    convertIcsCalendar(
+      undefined,
+      text.replace(/^(DTSTART|DTEND):(\d{8})(?=\r?$)/gm, "$1;VALUE=DATE:$2"),
+    ).events ?? []
+  ).map((e) => {
+    const lastDay = !e.end
+      ? e.start.date
+      : e.end.type === "DATE"
+        ? max([
+            e.start.date,
+            addDays(e.end.date, -1, { in: tz("Europe/Copenhagen") }),
+          ])
+        : isEqual(e.end.date, e.start.date)
+          ? e.start.date
+          : null;
+    return {
+      ...e,
+      end: {
+        ...(e.end ?? e.start),
+        date: lastDay
+          ? endOfDay(lastDay, { in: tz("Europe/Copenhagen") })
+          : e.end!.date,
+      },
+    };
+  });
 
 // A grade's tier, as a word of its own: "1kyu", "Kyu/Dan", not
 // "Dangradueringstræning"

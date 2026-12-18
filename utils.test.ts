@@ -11,6 +11,7 @@ import {
   getRRuleWeekdaysByFullDanishName,
   parseEventsTable,
   parseFitplan,
+  parseIcsEvents,
   parseHoldsportActivities,
   parseKlubmodulCalendar,
   parseKlubmodulTeamPlan,
@@ -968,5 +969,68 @@ describe("parseEventsTable", () => {
     expect(
       parseEventsTable(fixture("roedovrekarateskole.dk.html"), now),
     ).toEqual([]);
+  });
+});
+
+describe("parseIcsEvents", () => {
+  const ics = (...lines: string[]) =>
+    [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:test",
+      "BEGIN:VEVENT",
+      "UID:test",
+      "DTSTAMP:20260101T000000Z",
+      "SUMMARY:Roskilde Cup",
+      ...lines,
+      "END:VEVENT",
+      "END:VCALENDAR",
+      "",
+    ].join("\r\n");
+  // The date and time in Danish time: "2027-04-24 23:59"
+  const danishDateTime = (date: Date) =>
+    new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "Europe/Copenhagen",
+      dateStyle: "short",
+      timeStyle: "short",
+    }).format(date);
+  const endOf = (...lines: string[]) =>
+    danishDateTime(parseIcsEvents(ics(...lines))[0].end.date);
+
+  it.each([
+    // An all-day event's end is the day after it, as in Google Calendar's
+    [
+      "a day",
+      ["DTSTART;VALUE=DATE:20270424", "DTEND;VALUE=DATE:20270425"],
+      "2027-04-24 23:59",
+    ],
+    [
+      "days",
+      ["DTSTART;VALUE=DATE:20260814", "DTEND;VALUE=DATE:20260817"],
+      "2026-08-16 23:59",
+    ],
+    [
+      "a day, ending as it starts",
+      ["DTSTART;VALUE=DATE:20270424", "DTEND;VALUE=DATE:20270424"],
+      "2027-04-24 23:59",
+    ],
+    [
+      "a day without an end",
+      ["DTSTART;VALUE=DATE:20270424"],
+      "2027-04-24 23:59",
+    ],
+    [
+      "a day without VALUE=DATE",
+      ["DTSTART:20270424", "DTEND:20270425"],
+      "2027-04-24 23:59",
+    ],
+    [
+      "a time",
+      ["DTSTART:20270424T080000Z", "DTEND:20270424T150000Z"],
+      "2027-04-24 17:00",
+    ],
+    ["a time without an end", ["DTSTART:20270424T080000Z"], "2027-04-24 23:59"],
+  ])("should end %s on its last day", (_, lines, end) => {
+    expect(endOf(...lines)).toBe(end);
   });
 });

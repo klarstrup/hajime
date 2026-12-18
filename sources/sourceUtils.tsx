@@ -7,7 +7,6 @@ import {
   endOfDay,
   format,
   isDate,
-  isEqual,
   startOfDay,
   startOfMonth,
   startOfToday,
@@ -19,12 +18,12 @@ import { createHash } from "node:crypto";
 import { lookup, reverse } from "node:dns/promises";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { convertIcsCalendar } from "ts-ics";
 import type { ParseClassesOptions } from "../utils.server";
 import {
   fuseCompare,
   parseEventsTable,
   parseHoldsportActivities,
+  parseIcsEvents,
   parseKlubmodulCalendar,
   parseKlubmodulTeamPlan,
   parseMentoclubTrainings,
@@ -246,34 +245,8 @@ export const fetchText = async (url: string | URL, hotelName?: string) => {
 };
 export const fetchJson = async <T,>(url: string | URL, hotelName?: string) =>
   JSON.parse(await fetchText(url, hotelName)) as T;
-export const fetchIcsCalendar = async (url: string | URL) =>
-  convertIcsCalendar(
-    undefined,
-    (await fetchText(url))
-      .replace(
-        /^(DTSTART:\d{8})$/gm,
-        (_, p1) => `DTSTART;VALUE=DATE:${p1.slice(8)}`,
-      )
-      .replace(
-        /^(DTEND:\d{8})$/gm,
-        (_, p1) => `DTEND;VALUE=DATE:${p1.slice(6)}`,
-      ),
-  );
 export const fetchIcsEvents = async (url: string | URL) =>
-  ((await fetchIcsCalendar(url))?.events || []).map((e) => ({
-    ...e,
-    end: e.end?.date
-      ? isEqual(e.end?.date, e.start?.date)
-        ? {
-            ...e.end,
-            date: endOfDay(e.start.date, { in: tz("Europe/Copenhagen") }),
-          }
-        : e.end
-      : {
-          ...e.start,
-          date: endOfDay(e.start.date, { in: tz("Europe/Copenhagen") }),
-        },
-  }));
+  parseIcsEvents(await fetchText(url));
 export const fetch$ = async (url: string) => cheerio.load(await fetchText(url));
 
 export const fetchClasses = async (
