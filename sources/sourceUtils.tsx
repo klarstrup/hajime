@@ -247,17 +247,20 @@ const keepResponse = async (url: string | URL, text: string) => {
   } catch {}
 };
 
-// A response's text, or while building one an earlier build kept
+// A response's text. While building, an earlier build's copy is used if there
+// is one. isWorthKeeping decides which responses are saved for later builds,
+// and which saved copies may be used
 export const fetchText = async (
   url: string | URL,
   hotelName?: string,
   init?: RequestInit,
+  isWorthKeeping: (text: string) => boolean = () => true,
 ) => {
   if (!building()) return (await fetch1(url, hotelName, init)).text();
   const kept = await readKeptResponse(url);
-  if (kept !== undefined) return kept;
+  if (kept !== undefined && isWorthKeeping(kept)) return kept;
   const text = await (await fetch1(url, hotelName, init)).text();
-  await keepResponse(url, text);
+  if (isWorthKeeping(text)) await keepResponse(url, text);
   return text;
 };
 export const fetchJson = async <T,>(url: string | URL, hotelName?: string) =>
@@ -311,7 +314,15 @@ export const fetchFacebookEvents = async (
       ? "upcoming_hosted_events"
       : "past_hosted_events",
   );
-  const page = await fetchText(url, undefined, { headers: facebookHeaders });
+  // Only save pages that have events. When Facebook is throttling us, it can
+  // answer with a page that has none, and later builds would reuse that empty
+  // page for a whole day
+  const page = await fetchText(
+    url,
+    undefined,
+    { headers: facebookHeaders },
+    (text) => parseFacebookEvents(text).length > 0,
+  );
   const events = parseFacebookEvents(page);
 
   // A token the page has for asking Facebook more without logging in
