@@ -1,12 +1,13 @@
 import { notFound } from "next/navigation";
 import { getSortedEvents } from "../../sources/sourceUtils";
+import { danishYearAndMonth } from "../../utils";
 import { EventList } from "../EventList";
 
 type PastEvents = Awaited<ReturnType<typeof getSortedEvents>>;
 
 // The same year EventList files an event under
 const eventYear = (gEvents: PastEvents[number]) =>
-  gEvents[0].start.getFullYear();
+  danishYearAndMonth(gEvents[0].start).year;
 
 // Newest first
 export function pastYears(events: PastEvents) {

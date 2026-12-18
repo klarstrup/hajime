@@ -1,6 +1,20 @@
 // What the browser needs too, without the parsers' dependencies: those are in
 // utils.server.tsx
 
+// The year and month (0-11) a time is in, in Denmark, whatever the server's
+// time zone: midnight on the 1st there is the evening before in UTC
+const danishYearMonth = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Europe/Copenhagen",
+  year: "numeric",
+  month: "numeric",
+});
+export const danishYearAndMonth = (date: Date) => {
+  const parts = danishYearMonth.formatToParts(date);
+  const part = (type: string) =>
+    Number(parts.find((p) => p.type === type)!.value);
+  return { year: part("year"), month: part("month") - 1 };
+};
+
 // Danish and English, singular and plural ("mandage", "Tuesdays"). Without a
 // capture group, so split() leaves the weekdays out
 export const danishWeekDayRE =

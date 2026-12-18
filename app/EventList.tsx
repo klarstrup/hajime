@@ -3,6 +3,7 @@ import { getSortedEvents } from "@/sources/sourceUtils";
 import Link from "next/link";
 import { Fragment } from "react";
 import { eventsSources } from "../sources/sources";
+import { danishYearAndMonth } from "../utils";
 import { fuseCompare } from "../utils.server";
 
 const timeZone = "Europe/Copenhagen";
@@ -54,8 +55,7 @@ export function EventList({
   const eventsByYearAndMonth = events.reduce(
     (acc, gEvents) => {
       const event = gEvents[0];
-      const year = event.start.getFullYear();
-      const month = event.start.getMonth();
+      const { year, month } = danishYearAndMonth(event.start);
       if (!acc[year]) acc[year] = {};
       if (!acc[year][month]) acc[year][month] = [];
       acc[year][month].push(gEvents);

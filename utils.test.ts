@@ -21,6 +21,7 @@ import {
   safeParseTimeRange,
 } from "./utils.server";
 import {
+  danishYearAndMonth,
   dwkRanks,
   iogkfRanks,
   jkaRanks,
@@ -1032,5 +1033,17 @@ describe("parseIcsEvents", () => {
     ["a time without an end", ["DTSTART:20270424T080000Z"], "2027-04-24 23:59"],
   ])("should end %s on its last day", (_, lines, end) => {
     expect(endOf(...lines)).toBe(end);
+  });
+});
+
+describe("danishYearAndMonth", () => {
+  it.each([
+    // Midnight on the 1st in Denmark is the evening before in UTC
+    ["2024-03-31T22:00:00.000Z", { year: 2024, month: 3 }],
+    ["2023-12-31T23:00:00.000Z", { year: 2024, month: 0 }],
+    ["2024-01-31T23:15:00.000Z", { year: 2024, month: 1 }],
+    ["2024-01-31T22:59:59.999Z", { year: 2024, month: 0 }],
+  ])("%s", (time, expected) => {
+    expect(danishYearAndMonth(new Date(time))).toEqual(expected);
   });
 });

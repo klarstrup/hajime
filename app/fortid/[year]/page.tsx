@@ -4,6 +4,7 @@ import {
   getSortedEvents,
   pastEventsLife,
 } from "../../../sources/sourceUtils";
+import { danishYearAndMonth } from "../../../utils";
 import { PastYear, pastYears } from "../PastYear";
 
 export async function generateStaticParams() {
@@ -17,7 +18,7 @@ export async function generateStaticParams() {
 async function thisYear() {
   "use cache";
   cacheLife(pastEventsLife);
-  return new Date().getFullYear();
+  return danishYearAndMonth(new Date()).year;
 }
 
 // The oldest past event is a club's founding, in 1972
