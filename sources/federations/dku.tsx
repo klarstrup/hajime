@@ -1,8 +1,8 @@
 import type { LoadParams, SquareSpace } from "../sourceTypes";
 import {
+  facebookCalendar,
   fetch$,
   fetchClasses,
-  fetchFacebookEvents,
   fetchKlubmodulClasses,
   fetchIcsEvents,
   fetchJson,
@@ -23,15 +23,9 @@ export const dkuSources = [
             `https://kyokushin.dk/kalender/?ical=1${cotemporality === "past" ? "&eventDisplay=past" : ""}`,
           ),
       },
-      {
-        calendarUrl:
-          "https://www.facebook.com/profile.php?id=100064868797020&sk=events",
-        loadEvents: (loadParams: LoadParams) =>
-          fetchFacebookEvents(
-            "https://www.facebook.com/profile.php?id=100064868797020",
-            loadParams,
-          ),
-      },
+      facebookCalendar(
+        "https://www.facebook.com/profile.php?id=100064868797020",
+      ),
     ],
   },
   {
@@ -186,15 +180,9 @@ export const dkuSources = [
             "https://calendar.google.com/calendar/ical/ph0n9gra71t3a81ksfjkhts7mc%40group.calendar.google.com/public/basic.ics",
           ),
       },
-      {
-        calendarUrl:
-          "https://www.facebook.com/profile.php?id=100063654665814&sk=events",
-        loadEvents: (loadParams: LoadParams) =>
-          fetchFacebookEvents(
-            "https://www.facebook.com/profile.php?id=100063654665814",
-            loadParams,
-          ),
-      },
+      facebookCalendar(
+        "https://www.facebook.com/profile.php?id=100063654665814",
+      ),
     ],
     classesUrl: "https://roskildekarateklub.dk/hold-priser",
     loadClasses: ({ now }: { now: Date }) =>

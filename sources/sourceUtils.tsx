@@ -288,22 +288,28 @@ const facebookEventsQuery = {
   name: "ProfileCometAppCollectionEventsRendererPaginationQuery",
   id: "29241959972165780",
 };
-// A Facebook page's upcoming or past events, from its link:
+// A tab of a Facebook page, from the page's link:
 // "https://www.facebook.com/profile.php?id=100063654665814" or
-// "https://www.facebook.com/AalborgmixedKarate". The page has the first
-// several, and Facebook gives 10 more at a time: up to 30 times, and those it
-// gave if it stops
+// "https://www.facebook.com/AalborgmixedKarate"
+function facebookTab(pageUrl: string, tab: string) {
+  const url = new URL(pageUrl);
+  if (url.searchParams.has("id")) url.searchParams.set("sk", tab);
+  else url.pathname = url.pathname.replace(/\/?$/, `/${tab}`);
+  return url.toString();
+}
+// A Facebook page's upcoming or past events, from its link. The page has the
+// first several, and Facebook gives 10 more at a time: up to 30 times, and
+// those it gave if it stops
 export const fetchFacebookEvents = async (
   pageUrl: string,
   { cotemporality }: LoadParams,
 ) => {
-  const tab =
+  const url = facebookTab(
+    pageUrl,
     cotemporality === "future"
       ? "upcoming_hosted_events"
-      : "past_hosted_events";
-  const url = new URL(pageUrl);
-  if (url.searchParams.has("id")) url.searchParams.set("sk", tab);
-  else url.pathname = url.pathname.replace(/\/?$/, `/${tab}`);
+      : "past_hosted_events",
+  );
   const page = await fetchText(url, undefined, { headers: facebookHeaders });
   const events = parseFacebookEvents(page);
 
@@ -354,6 +360,17 @@ export const fetchFacebookEvents = async (
     (event, index) => events.findIndex((e) => e.id === event.id) === index,
   );
 };
+
+// A source's calendar of a Facebook page's events, from the page's link:
+// "https://www.facebook.com/profile.php?id=100063654665814" or
+// "https://www.facebook.com/AalborgmixedKarate"
+export function facebookCalendar(pageUrl: string) {
+  return {
+    calendarUrl: facebookTab(pageUrl, "events"),
+    loadEvents: (loadParams: LoadParams) =>
+      fetchFacebookEvents(pageUrl, loadParams),
+  };
+}
 
 export const fetchTableEvents = async (
   url: URL | string,
