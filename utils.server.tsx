@@ -1686,8 +1686,9 @@ const mentoclubInstructors = (tip: string) => {
 // instructors under labels: "Instruktør:" > "Mathias", "Hjælpetræner:" >
 // "Nicklas"
 // A time in Danish time, as calendars give it: "2026-12-02 17:00:00",
-// "2026-12-01T18:30"
-const danishTime = (time: string) => {
+// "2026-12-01T18:30". Not new Date(), which takes it in the server's time
+// zone: UTC on Vercel
+export const danishTime = (time: string) => {
   const [y, mo, d, h, mi] = time.split(/\D+/).map(Number);
   return new Date(+new TZDate(y, mo - 1, d, h, mi, "Europe/Copenhagen"));
 };
@@ -1892,26 +1893,25 @@ export const parseIcsEvents = (text: string) =>
       text.replace(/^(DTSTART|DTEND):(\d{8})(?=\r?$)/gm, "$1;VALUE=DATE:$2"),
     ).events ?? []
   ).map((e) => {
-    const lastDay = !e.end
-      ? e.start.date
+    const end = !e.end
+      ? endOfDay(e.start.date, { in: tz("Europe/Copenhagen") })
       : e.end.type === "DATE"
-        ? max([
-            e.start.date,
-            addDays(e.end.date, -1, { in: tz("Europe/Copenhagen") }),
-          ])
+        ? allDayEnd(e.start.date, e.end.date)
         : isEqual(e.end.date, e.start.date)
-          ? e.start.date
-          : null;
-    return {
-      ...e,
-      end: {
-        ...(e.end ?? e.start),
-        date: lastDay
-          ? endOfDay(lastDay, { in: tz("Europe/Copenhagen") })
-          : e.end!.date,
-      },
-    };
+          ? endOfDay(e.start.date, { in: tz("Europe/Copenhagen") })
+          : e.end.date;
+    return { ...e, end: { ...(e.end ?? e.start), date: end } };
   });
+
+// The end of an all-day event's last day, in Danish time, from an end that's
+// the day after it, as iCalendar, FullCalendar and mento.club give it: the
+// 25th's midnight for an event on the 24th. Not before its first day
+export const allDayEnd = (start: Date, end: Date) =>
+  new Date(
+    +endOfDay(max([start, addDays(end, -1, { in: tz("Europe/Copenhagen") })]), {
+      in: tz("Europe/Copenhagen"),
+    }),
+  );
 
 // A grade's tier, as a word of its own: "1kyu", "Kyu/Dan", not
 // "Dangradueringstræning"

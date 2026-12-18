@@ -20,6 +20,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { ParseClassesOptions } from "../utils.server";
 import {
+  allDayEnd,
+  danishTime,
   fuseCompare,
   parseEventsTable,
   parseHoldsportActivities,
@@ -350,7 +352,12 @@ export const fetchHoldsportEvents = async (
       .replace(cheerio.load(e.title)(".event_time").text(), ""),
     description: cheerio.load(e.tooltip).text(),
     start: new Date(e.start),
-    end: e.end ? new Date(e.end) : null,
+    // An all-day event ends at the next day's midnight
+    end: e.end
+      ? e.allDay
+        ? allDayEnd(new Date(e.start), new Date(e.end))
+        : new Date(e.end)
+      : null,
     location: cheerio
       .load(e.tooltip)(".activity_tooltip_subinfo")
       .has(".fa-location-pin")
@@ -391,15 +398,18 @@ export const fetchKlubModul = (
   calendarjUrl.searchParams.set("start", start.toISOString());
   calendarjUrl.searchParams.set("end", end.toISOString());
 
-  return fetchJson<KlubModul.Event[]>(calendarjUrl).then((events) =>
+  return fetchJson<
+    (Omit<KlubModul.Event, "start" | "end"> & { start: string; end: string })[]
+  >(calendarjUrl).then((events) =>
     events.map((e) => ({
       ...e,
       location: [e.location, e.address].filter(Boolean).join(", "),
       linkEvent: e.linkEvent
         ? new URL(e.linkEvent, cmsUrl).toString()
         : undefined,
-      start: new Date(e.start),
-      end: new Date(e.end),
+      // In Danish time: "2026-12-01T18:30"
+      start: danishTime(e.start),
+      end: danishTime(e.end),
     })),
   );
 };
@@ -638,8 +648,12 @@ export const fetchMentoclub = async (
     .map((training) => ({
       ...training,
       id: training.id + "-" + training.ident,
-      start: new Date(training.start),
-      end: new Date(training.end),
+      // In Danish time: "2026-12-31 00:00:00". An all-day event runs from
+      // midnight to midnight
+      start: danishTime(training.start),
+      end: [training.start, training.end].every((t) => t.endsWith(" 00:00:00"))
+        ? allDayEnd(danishTime(training.start), danishTime(training.end))
+        : danishTime(training.end),
       url: training.ident
         ? new URL(`/event/${training.ident}`, baseUrl).toString()
         : undefined,
@@ -969,7 +983,9 @@ export const getSortedEvents = async ({
           !title.includes("trænerweekend") &&
           !title.includes("aspirantsamling") &&
           !title.includes("talent") &&
-          !title.includes("minikarate - kom og være med på vores sjoveste hold") &&
+          !title.includes(
+            "minikarate - kom og være med på vores sjoveste hold",
+          ) &&
           !title.includes("julefrokost") &&
           !title.includes("julebanko") &&
           !title.includes("juletræsfest") &&

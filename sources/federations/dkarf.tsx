@@ -12,7 +12,11 @@ import {
   fetchMentoclub,
   fetchMentoclubClasses,
 } from "../../sources/sourceUtils";
-import { getAgeAndRankFromClassName, renderClasses } from "../../utils.server";
+import {
+  danishTime,
+  getAgeAndRankFromClassName,
+  renderClasses,
+} from "../../utils.server";
 
 export const dkarfSources = [
   {
@@ -194,9 +198,10 @@ export const dkarfSources = [
           const isAllDay =
             startTimeString === "All day" || startTimeString === "Hele dagen";
 
-          const startDate = isAllDay
-            ? new Date(`${startDateString}T00:00`)
-            : new Date(`${startDateString}T${startTimeString}`);
+          // In Danish time: "2027-01-23", "10:00"
+          const startDate = danishTime(
+            `${startDateString} ${isAllDay ? "00:00" : startTimeString}`,
+          );
 
           const endTimeString = $el.find(".time .to").text().trim() || "";
 
@@ -222,7 +227,7 @@ export const dkarfSources = [
               (months.indexOf(endDateMonthText) + 1)
                 .toString()
                 .padStart(2, "0")) ||
-            (startDate.getMonth() + 1).toString().padStart(2, "0");
+            startDateString.split("-")[1];
 
           const endDateTimeString = `${startDateString
             .split("-")
@@ -239,7 +244,7 @@ export const dkarfSources = [
 
           const endDate = isAllDay
             ? endOfDay(startDate, { in: tz("Europe/Copenhagen") })
-            : new Date(endDateTimeString);
+            : danishTime(endDateTimeString);
 
           return {
             title: $el.find("h2").text().trim(),

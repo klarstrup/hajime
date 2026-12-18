@@ -3,6 +3,7 @@ import * as cheerio from "cheerio";
 import { omit } from "next/dist/shared/lib/router/utils/omit";
 import {
   ageFromAgeGroups,
+  danishTime,
   getAgeAndRankFromClassName,
   renderClasses,
 } from "../utils.server";
@@ -975,17 +976,13 @@ export const eventsSources = (
             : "https://fight-collective-bot-production.up.railway.app/api/events/past",
         ).then((events) =>
           events.map((e) => {
-            const [startTime, endTime] = e.time
-              .split(" - ")
-              .map((s) => s.split(":").map(Number) as [number, number?]);
-            const [year, month, day] = e.date.split("-").map(Number);
+            // In Danish time: "2026-12-11", "17:00 - 19:00"
+            const [startTime, endTime] = e.time.split(" - ");
             return {
               ...e,
               title: e.name,
-              start: new Date(year, month - 1, day, startTime[0], startTime[1]),
-              end: endTime
-                ? new Date(year, month - 1, day, endTime[0], endTime[1])
-                : undefined,
+              start: danishTime(`${e.date} ${startTime}`),
+              end: endTime ? danishTime(`${e.date} ${endTime}`) : undefined,
               url: `https://fightcollective.dk/events/${e.slug}`,
             };
           }),
