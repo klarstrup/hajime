@@ -1,5 +1,6 @@
-import { TZDate } from "@date-fns/tz";
-import { parseFitplan, renderClasses } from "../../utils.server";
+import { tz } from "@date-fns/tz";
+import { endOfDay } from "date-fns";
+import { danishTime, parseFitplan, renderClasses } from "../../utils.server";
 import type { LoadParams } from "../sourceTypes";
 import {
   fetch$,
@@ -209,18 +210,18 @@ export const iogkfSources = [
             .text()
             .replace(/\s+/g, " ")
             .trim();
-          const [start, end] = dateString
-            .split(" - ")
-            .map((s) => s.split(/[-T:]/).map(Number))
-            .map((parts) => new Date(parts[2], parts[1] - 1, parts[0])) as [
-            TZDate,
-            TZDate?,
-          ];
+          // Days in Denmark, the last one included: "22-05-2027 - 23-05-2027"
+          const [start, end] = dateString.split(" - ").map((day) => {
+            const [d, m, y] = day.split("-");
+            return danishTime(`${y}-${m}-${d} 00:00`);
+          }) as [Date, Date?];
           return {
             id: $(el).find(".wpem-event-action-url").attr("href")!.trim(),
             title: $(el).find(".wpem-event-title").text().trim(),
-            start: new Date(start),
-            end: end ? new Date(end) : undefined,
+            start,
+            end: end
+              ? new Date(+endOfDay(end, { in: tz("Europe/Copenhagen") }))
+              : undefined,
             location:
               $(el).find(".wpem-event-location-text").text().trim() ||
               undefined,
