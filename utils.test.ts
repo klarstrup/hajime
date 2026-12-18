@@ -7,6 +7,7 @@ import {
   ageFromAgeGroups,
   canBeSamePlace,
   compareEventTitles,
+  isGenericTitle,
   internationalChampionship,
   getAgeAndRankFromClassName,
   getNextStartAndEnd,
@@ -1113,6 +1114,38 @@ describe("internationalChampionship", () => {
     ["JEMS Cup", undefined],
   ])("%s is %s", (title, championship) => {
     expect(internationalChampionship(title)).toBe(championship);
+  });
+});
+
+describe("isGenericTitle", () => {
+  const federations = ["dao", "jks", "dku", "skif", "iogkf", "dkarf"];
+  it.each([
+    "Sommerlejr",
+    "Sommerlejr 2024",
+    "DAO Sommerlejr 2024",
+    "JKS Sommerlejr",
+    "Sommerlejer",
+    "DKU Vinterlejr 2027",
+    "Summer Camp 2026",
+    "JKS SummerCamp 2026",
+    "Gasshuku",
+    "Kata Seminar",
+    "Sommerlejr for børn og voksne",
+  ])("%s only names a kind of event", (title) => {
+    expect(isGenericTitle(title, federations)).toBe(true);
+  });
+  it.each([
+    "Sommerlejr - Ebeltoft",
+    "Sommerlejr kalundborg",
+    "SABAKI CAMP",
+    "International Bura Shihan Camp",
+    "Seminar med Bob Nash",
+    "JKS Sommerlejer Opsparingskonto",
+    "Oyama Cup",
+    "Danmarksmesterskaberne",
+    "2024",
+  ])("%s names an event", (title) => {
+    expect(isGenericTitle(title, federations)).toBe(false);
   });
 });
 

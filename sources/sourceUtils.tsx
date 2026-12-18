@@ -24,6 +24,7 @@ import {
   canBeSamePlace,
   compareEventTitles,
   internationalChampionship,
+  isGenericTitle,
   danishTime,
   facebookNextPage,
   parseEventsTable,
@@ -1240,23 +1241,54 @@ export const getSortedEvents = async ({
     return aStart < bEnd && bStart < aEnd;
   };
 
-  // Whether two events are one EM or VM by their clubs' federation, as their
-  // titles can't tell: DKU clubs' "EKO EM" and "EM for voksne og U18" are
-  // one, but not a WKB club's "EM i Grækenland" on the same days. Not by an
-  // umbrella body all styles belong to, nor by "*"
+  // Whether two events' clubs belong to the same federation. Umbrella bodies
+  // that clubs of every style belong to (DGI, DIF, DAI) don't count, and
+  // neither does "*"
   const umbrellas = ["dgi", "dif", "dai", "*"];
+  const shareFederation = (
+    a: (typeof sortedEvents)[number],
+    b: (typeof sortedEvents)[number],
+  ) => {
+    const bFederations: readonly string[] = b.federation ?? [];
+    return Boolean(
+      a.federation?.some(
+        (f) => !umbrellas.includes(f) && bFederations.includes(f),
+      ),
+    );
+  };
+  const allFederations = [
+    ...new Set(
+      sortedEvents.flatMap((e): readonly string[] => e.federation ?? []),
+    ),
+  ];
+
+  // Whether two events have titles that name the same event. A title that
+  // only names a kind of event, like "Sommerlejr" or "Gasshuku", matches
+  // another only when the two clubs share a federation: in the same week, a
+  // DAO club's "Sommerlejr" and a JKS club's "JKS Sommerlejr" are different
+  // camps
+  const haveSameTitle = (
+    a: (typeof sortedEvents)[number],
+    b: (typeof sortedEvents)[number],
+  ) =>
+    compareEventTitles(a.title, b.title) < 0.3 &&
+    ((!isGenericTitle(a.title, allFederations) &&
+      !isGenericTitle(b.title, allFederations)) ||
+      shareFederation(a, b));
+
+  // Whether two events are the same EM or VM. Titles can't show that: on the
+  // same days, two DKU clubs' "EKO EM" and "EM for voksne og U18" are one
+  // championship, but a WKB club's "EM i Grækenland" is another. So it goes
+  // by the clubs' federation
   const isSameChampionship = (
     a: (typeof sortedEvents)[number],
     b: (typeof sortedEvents)[number],
   ) => {
     const championship = internationalChampionship(a.title);
-    const bFederations: readonly string[] = b.federation ?? [];
     return Boolean(
       championship &&
       championship === internationalChampionship(b.title) &&
-      a.federation?.some(
-        (f) => !umbrellas.includes(f) && bFederations.includes(f),
-      ),
+      shareFederation(a, b),
     );
   };
 
@@ -1269,8 +1301,7 @@ export const getSortedEvents = async ({
       group.some(
         (e) =>
           areCoinciding(e, event) &&
-          (compareEventTitles(e.title, event.title) < 0.3 ||
-            isSameChampionship(e, event)) &&
+          (haveSameTitle(e, event) || isSameChampionship(e, event)) &&
           (e.location && event.location
             ? canBeSamePlace(
                 { calendarUrl: e.sourceCalendarUrl, location: e.location },

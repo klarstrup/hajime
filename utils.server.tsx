@@ -106,6 +106,52 @@ export const internationalChampionship = (title: string) =>
       ? "VM"
       : undefined;
 
+// Whether a title only names a kind of event, like "Sommerlejr 2024", "DAO
+// Sommerlejr" or "Kata Seminar". Many clubs and federations hold events with
+// such titles in the same weeks, so the titles alone can't show that two
+// events are the same one. A title with anything more, like "Sommerlejr -
+// Ebeltoft" or "Seminar med Bob Nash", names a particular event
+const eventKindRE =
+  /^(?:(?:sommer|vinter|påske|efterårs|forårs|jule|nytårs|weekend|trænings|summer|winter)?(?:lejr|lejer|camp)|gasshuku|seminar|kursus|weekend|samling|stævne)$/u;
+const fillerWords = new Set([
+  "karate",
+  "kata",
+  "kumite",
+  "i",
+  "og",
+  "for",
+  "med",
+  "the",
+  "børn",
+  "børne",
+  "junior",
+  "juniorer",
+  "voksne",
+  "voksen",
+  "sommer",
+  "vinter",
+  "summer",
+  "winter",
+]);
+export const isGenericTitle = (
+  title: string,
+  federations: readonly string[],
+) => {
+  const words = title
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word && !/^\d+$/.test(word));
+  return (
+    words.some((word) => eventKindRE.test(word)) &&
+    words.every(
+      (word) =>
+        eventKindRE.test(word) ||
+        fillerWords.has(word) ||
+        federations.includes(word),
+    )
+  );
+};
+
 // Whether two events' locations can be one place. One calendar names its
 // places alike each time: its "Den store sal" and "Den lille sal" are two.
 // Calendars name them too unlike to tell from the names, "Store dojo" and
