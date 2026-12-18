@@ -939,8 +939,6 @@ const tidyTitle = (title: string) =>
     .replace(/ - Holbæk/g, "")
     // As words, so "DM i Kata" is "Danmarksmesterskaberne i Kata"
     .replace(/(?<![\p{L}\p{N}])DM(?![\p{L}\p{N}])/gu, "Danmarksmesterskaberne")
-    .replace(/^Dansk/i, "")
-    .replace(/^Børne/i, "")
     .replace("SAVE THE DATE", "")
     .trim()
     .replace(/^-/, "")
@@ -1147,7 +1145,7 @@ export const getSortedEvents = async ({
           !title.includes("førstehjælpskursus") &&
           !title.includes("informationsaften") &&
           !title.includes("nye medlemmer") &&
-          !title.includes("poweryoga") &&
+          !title.includes("yoga") &&
           !title.includes("popcorn") &&
           !title.includes("videoaften") &&
           !title.includes("konditest") &&
