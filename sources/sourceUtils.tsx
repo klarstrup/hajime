@@ -855,47 +855,40 @@ export const fetchEvents = async ({
       .filter((source) =>
         !anySourceHasOnly ? !("skip" in source) || !source.skip : true,
       )
-      .map((source) => {
-        if (!("loadEvents" in source)) return [];
-        if (process.env.VERCEL) {
-          console.time(
-            `Loading events for source: ${source.name} ${source.calendarUrl} ${cotemporality}`,
-          );
-        }
-        const events = source
-          .loadEvents({ cotemporality, now })
-          .then((events) =>
-            events.map((e) => ({
-              federation:
-                "federation" in source
-                  ? source.federation
-                  : "federation" in e
-                    ? e.federation
-                    : undefined,
-              ...e,
-              source: source.name,
-              sourceId: source.sourceId,
-              sourceCalendarUrl: source.calendarUrl,
-            })),
-          );
-
-        return events
-          .catch((err) => {
-            console.error(
-              `Error loading events for source: ${source.name}`,
-              err,
-            );
-
-            return [];
-          })
-          .finally(() => {
-            if (process.env.VERCEL) {
-              console.timeEnd(
-                `Loading events for source: ${source.name} ${source.calendarUrl} ${cotemporality}`,
+      .flatMap((source) =>
+        ("calendars" in source ? source.calendars : []).map((calendar) => {
+          if (!("loadEvents" in calendar)) return [];
+          const label = `Loading events for source: ${source.name} ${calendar.calendarUrl} ${cotemporality}`;
+          if (process.env.VERCEL) console.time(label);
+          return calendar
+            .loadEvents({ cotemporality, now })
+            .then((events) =>
+              events.map((e) => ({
+                federation:
+                  "federation" in source
+                    ? source.federation
+                    : "federation" in e
+                      ? e.federation
+                      : undefined,
+                ...e,
+                source: source.name,
+                sourceId: source.sourceId,
+                sourceCalendarUrl: calendar.calendarUrl,
+              })),
+            )
+            .catch((err) => {
+              console.error(
+                `Error loading events for source: ${source.name} ${calendar.calendarUrl}`,
+                err,
               );
-            }
-          });
-      }),
+
+              return [];
+            })
+            .finally(() => {
+              if (process.env.VERCEL) console.timeEnd(label);
+            });
+        }),
+      ),
   ).then((events) => events.flat());
 };
 

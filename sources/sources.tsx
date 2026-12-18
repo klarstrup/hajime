@@ -43,7 +43,11 @@ export const eventsSources = (
       zip: "2720",
       type: "club",
       federation: ["ogkk", "dkarf"],
-      calendarUrl: "https://karatekbh.dk/events/",
+      calendars: [
+        {
+          calendarUrl: "https://karatekbh.dk/events/",
+        },
+      ],
       classesUrl: "https://karatekbh.dk/traeningstider/",
       loadClasses: ({ now }: { now: Date }) =>
         fetchClasses("https://karatekbh.dk/traeningstider/", now, {
@@ -69,7 +73,11 @@ export const eventsSources = (
       zip: "4720",
       type: "club",
       federation: ["ogkk"],
-      calendarUrl: "https://praestoekarate.dk/begivenheder/",
+      calendars: [
+        {
+          calendarUrl: "https://praestoekarate.dk/begivenheder/",
+        },
+      ],
       classesUrl: "https://praestoekarate.dk/traeningstider/",
       // Sunday's time has no name; the black-belt class is named by its belt
       loadClasses: ({ now }: { now: Date }) =>
@@ -128,7 +136,11 @@ export const eventsSources = (
       zip: "4660",
       type: "club",
       federation: ["ogkk"],
-      calendarUrl: "https://stevnskarateklub.dk/?page_id=92",
+      calendars: [
+        {
+          calendarUrl: "https://stevnskarateklub.dk/?page_id=92",
+        },
+      ],
       classesUrl: "https://stevnskarateklub.dk/?page_id=54",
     },
     {
@@ -137,7 +149,11 @@ export const eventsSources = (
       zip: "4640",
       type: "club",
       federation: ["ogkk"],
-      calendarUrl: "http://faxekarate.dk/?page_id=138",
+      calendars: [
+        {
+          calendarUrl: "http://faxekarate.dk/?page_id=138",
+        },
+      ],
       classesUrl: "http://faxekarate.dk/?page_id=167",
       // The classes are named by belt colour: "Gul", "GRØN- BLÅ – BRUN"
       loadClasses: ({ now }: { now: Date }) =>
@@ -151,7 +167,11 @@ export const eventsSources = (
       zip: "4733",
       type: "club",
       federation: ["ogkk"],
-      calendarUrl: "https://broederupkarate.dk/index.php/arrangementer/",
+      calendars: [
+        {
+          calendarUrl: "https://broederupkarate.dk/index.php/arrangementer/",
+        },
+      ],
       classesUrl: "https://broederupkarate.dk/index.php/programs/",
       // Each team has its own page
       loadClasses: ({ now }: { now: Date }) =>
@@ -194,9 +214,13 @@ export const eventsSources = (
       sourceId: "karatestævner",
       name: "Karatestævner",
       type: "platform",
-      calendarUrl: "https://xn--karatestvner-edb.dk/",
-      loadEvents: () =>
-        fetchIcsEvents(`https://karatestævner.dk/eksport/alle-alle.ics`),
+      calendars: [
+        {
+          calendarUrl: "https://xn--karatestvner-edb.dk/",
+          loadEvents: () =>
+            fetchIcsEvents(`https://karatestævner.dk/eksport/alle-alle.ics`),
+        },
+      ],
     },
     {
       sourceId: "hadsund-karate-skole",
@@ -204,7 +228,26 @@ export const eventsSources = (
       zip: "9560",
       type: "club",
       federation: ["dao", "dif", "dai"],
-      calendarUrl: "https://ashiharahadsund.dk/kalender/",
+      calendars: [
+        {
+          calendarUrl: "https://ashiharahadsund.dk/kalender/",
+          loadEvents: () =>
+            fetchIcsEvents(
+              `https://calendar.google.com/calendar/ical/ashiharakaratehadsund@gmail.com/public/basic.ics`,
+            ).then((events) =>
+              events.map((e) => {
+                let summary = e.summary;
+                let location = e.location;
+                if (!location && e.summary?.includes("i Randers")) {
+                  location = "Randers Karate Skole";
+                  summary = summary.replace("i Randers", "").trim();
+                }
+
+                return { ...e, summary, location };
+              }),
+            ),
+        },
+      ],
       // The schedule is in the footer of every page
       classesUrl: "https://ashiharahadsund.dk/undervisning/",
       loadClasses: ({ now }: { now: Date }) =>
@@ -215,21 +258,6 @@ export const eventsSources = (
             voksne: { min: 14, max: null },
           },
         }),
-      loadEvents: () =>
-        fetchIcsEvents(
-          `https://calendar.google.com/calendar/ical/ashiharakaratehadsund@gmail.com/public/basic.ics`,
-        ).then((events) =>
-          events.map((e) => {
-            let summary = e.summary;
-            let location = e.location;
-            if (!location && e.summary?.includes("i Randers")) {
-              location = "Randers Karate Skole";
-              summary = summary.replace("i Randers", "").trim();
-            }
-
-            return { ...e, summary, location };
-          }),
-        ),
     },
     {
       sourceId: "ashihara-karate-sonderborg",
@@ -263,22 +291,26 @@ export const eventsSources = (
                 ) === i,
             ),
         ),
-      calendarUrl: "https://www.ashihara-sonderborg.dk/",
-      loadEvents: () =>
-        fetchIcsEvents(
-          `https://calendar.google.com/calendar/ical/ashihara.karate.sonderborg%40gmail.com/public/basic.ics`,
-        ).then((events) =>
-          events.map((e) => {
-            let summary = e.summary;
-            let location = e.location;
-            if (!location && e.summary?.includes("i Randers")) {
-              location = "Randers Karate Skole";
-              summary = summary.replace("i Randers", "").trim();
-            }
+      calendars: [
+        {
+          calendarUrl: "https://www.ashihara-sonderborg.dk/",
+          loadEvents: () =>
+            fetchIcsEvents(
+              `https://calendar.google.com/calendar/ical/ashihara.karate.sonderborg%40gmail.com/public/basic.ics`,
+            ).then((events) =>
+              events.map((e) => {
+                let summary = e.summary;
+                let location = e.location;
+                if (!location && e.summary?.includes("i Randers")) {
+                  location = "Randers Karate Skole";
+                  summary = summary.replace("i Randers", "").trim();
+                }
 
-            return { ...e, summary, location };
-          }),
-        ),
+                return { ...e, summary, location };
+              }),
+            ),
+        },
+      ],
     },
     {
       sourceId: "jeff-speakman-kenpo-5-0-himmerland",
@@ -299,21 +331,25 @@ export const eventsSources = (
       zip: "2300",
       type: "club",
       federation: ["kwo-smo"],
-      calendarUrl:
-        "https://www.amagerkarateskole.dk/klub/jinzen-do/sider/h1-style-text-align-center-kalender-h1",
+      calendars: [
+        {
+          calendarUrl:
+            "https://www.amagerkarateskole.dk/klub/jinzen-do/sider/h1-style-text-align-center-kalender-h1",
+          loadEvents: (loadParams: LoadParams) =>
+            fetchHoldsportEvents(
+              { clubId: 27671, contentId: 703630 },
+              loadParams,
+            ).then((events) =>
+              events.filter((e) => e.event_type !== 2 && e.event_type !== 3),
+            ),
+        },
+      ],
       classesUrl:
         "https://www.amagerkarateskole.dk/klub/jinzen-do/sider/traeningstider-og-info",
       // The site's times leave out when Sunday's class ends: "kl. 16:
       // Fælles kamptræning – Øvede"
       loadClasses: ({ now }: { now: Date }) =>
         fetchHoldsportClasses({ clubId: 27671, contentId: 703630 }, now),
-      loadEvents: (loadParams: LoadParams) =>
-        fetchHoldsportEvents(
-          { clubId: 27671, contentId: 703630 },
-          loadParams,
-        ).then((events) =>
-          events.filter((e) => e.event_type !== 2 && e.event_type !== 3),
-        ),
     },
     {
       sourceId: "kyokushin-karate-nykobing-sjaelland",
@@ -331,8 +367,17 @@ export const eventsSources = (
       zip: "8381",
       type: "club",
       federation: ["dwk", "dkarf"],
-      calendarUrl:
-        "https://www.tstkarateskole.dk/klub/tst-karate-skole/sider/h1-style-text-align-center-kalender-h1",
+      calendars: [
+        {
+          calendarUrl:
+            "https://www.tstkarateskole.dk/klub/tst-karate-skole/sider/h1-style-text-align-center-kalender-h1",
+          loadEvents: (loadParams: LoadParams) =>
+            fetchHoldsportEvents(
+              { clubId: 19717, contentId: 709571 },
+              loadParams,
+            ).then((events) => events.filter((e) => e.event_type !== 2)),
+        },
+      ],
       classesUrl:
         "https://www.tstkarateskole.dk/klub/tst-karate-skole/sider/h1-style-text-align-center-kalender-h1",
       // "Stævnetræning KUN fra gult bælte og opefter"
@@ -347,11 +392,6 @@ export const eventsSources = (
             voksne: { min: 18, max: null },
           },
         }),
-      loadEvents: (loadParams: LoadParams) =>
-        fetchHoldsportEvents(
-          { clubId: 19717, contentId: 709571 },
-          loadParams,
-        ).then((events) => events.filter((e) => e.event_type !== 2)),
     },
     {
       sourceId: "hammel-karate-klub",
@@ -360,14 +400,18 @@ export const eventsSources = (
       type: "club",
       federation: ["dwk"],
       websiteUrl: "https://hgfhammel.dk/karate/",
-      calendarUrl: "https://hgfhammel.dk/karate/",
+      calendars: [
+        {
+          calendarUrl: "https://hgfhammel.dk/karate/",
+          loadEvents: () =>
+            fetchIcsEvents(
+              "https://calendar.google.com/calendar/ical/6a59a68fd34ed21d65dcd8e287f7ea0ac024dad0918733cc5a6a01a1d6b959d7%40group.calendar.google.com/public/basic.ics",
+            ),
+        },
+      ],
       classesUrl: "https://hgfhammel.dk/karate/",
       loadClasses: ({ now }: { now: Date }) =>
         fetchClasses("https://hgfhammel.dk/karate/", now, { monGrades: false }),
-      loadEvents: () =>
-        fetchIcsEvents(
-          "https://calendar.google.com/calendar/ical/6a59a68fd34ed21d65dcd8e287f7ea0ac024dad0918733cc5a6a01a1d6b959d7%40group.calendar.google.com/public/basic.ics",
-        ),
     },
     {
       sourceId: "rodovre-karateskole",
@@ -382,13 +426,17 @@ export const eventsSources = (
         fetchClasses("https://www.roedovrekarateskole.dk/tid-sted/", now, {
           monGrades: false,
         }),
-      calendarUrl: "https://www.roedovrekarateskole.dk/aktiviteter/",
-      // Its activities; the tables below them are dates of extra trainings
-      loadEvents: (loadParams: LoadParams) =>
-        fetchTableEvents(
-          "https://www.roedovrekarateskole.dk/aktiviteter/",
-          loadParams,
-        ),
+      calendars: [
+        {
+          calendarUrl: "https://www.roedovrekarateskole.dk/aktiviteter/",
+          // Its activities; the tables below them are dates of extra trainings
+          loadEvents: (loadParams: LoadParams) =>
+            fetchTableEvents(
+              "https://www.roedovrekarateskole.dk/aktiviteter/",
+              loadParams,
+            ),
+        },
+      ],
     },
     {
       sourceId: "arhus-karate-skole",
@@ -406,7 +454,12 @@ export const eventsSources = (
           now,
           { monGrades: false },
         ),
-      calendarUrl: "https://www.aarhus-karate-skole.dk/Om%20os/kalender.html",
+      calendars: [
+        {
+          calendarUrl:
+            "https://www.aarhus-karate-skole.dk/Om%20os/kalender.html",
+        },
+      ],
     },
     {
       sourceId: "silkeborg-karateklub",
@@ -440,24 +493,32 @@ export const eventsSources = (
       // okinawa shorin-ryu shorin-kan
       federation: ["osk", "dgi"],
       type: "club",
-      calendarUrl:
-        "https://www.keikokan.dk/klub/keikokan-karate-kobudo-ryu/sider/h1-style-text-align-center-kalender-h1",
+      calendars: [
+        {
+          calendarUrl:
+            "https://www.keikokan.dk/klub/keikokan-karate-kobudo-ryu/sider/h1-style-text-align-center-kalender-h1",
+          loadEvents: (loadParams: LoadParams) =>
+            fetchHoldsportEvents(
+              { clubId: 11214, contentId: 706501 },
+              loadParams,
+            ).then((events) => events.filter((e) => e.event_type !== 2)),
+        },
+      ],
       classesUrl:
         "https://www.keikokan.dk/klub/keikokan-karate-kobudo-ryu/sider/h1-style-text-align-center-kalender-h1",
       loadClasses: ({ now }: { now: Date }) =>
         fetchHoldsportClasses({ clubId: 11214, contentId: 706501 }, now),
-      loadEvents: (loadParams: LoadParams) =>
-        fetchHoldsportEvents(
-          { clubId: 11214, contentId: 706501 },
-          loadParams,
-        ).then((events) => events.filter((e) => e.event_type !== 2)),
     },
     {
       sourceId: "jks-danmark",
       name: "Japan Karate Shoto Federation Danmark",
       type: "federation",
       federation: ["jks"],
-      calendarUrl: "https://jkskarate.dk/index.php/kalender",
+      calendars: [
+        {
+          calendarUrl: "https://jkskarate.dk/index.php/kalender",
+        },
+      ],
     },
     {
       sourceId: "shotokan-karate-akademi-jka",
@@ -465,7 +526,11 @@ export const eventsSources = (
       zip: "2300",
       type: "club",
       federation: ["jka"],
-      calendarUrl: "https://www.karate-akademi.dk/kalender/",
+      calendars: [
+        {
+          calendarUrl: "https://www.karate-akademi.dk/kalender/",
+        },
+      ],
       classesUrl: "https://www.karate-akademi.dk/traeningstider/",
       loadClasses: ({ now }: { now: Date }) =>
         fetchClasses("https://www.karate-akademi.dk/traeningstider/", now),
@@ -477,7 +542,11 @@ export const eventsSources = (
       type: "club",
       federation: ["jka", "dkarf"],
       websiteUrl: "https://www.helsingorkarate.dk/",
-      calendarUrl: "https://www.helsingorkarate.dk/begivenheder/",
+      calendars: [
+        {
+          calendarUrl: "https://www.helsingorkarate.dk/begivenheder/",
+        },
+      ],
       classesUrl: "https://www.helsingorkarate.dk/tr%C3%A6ning.html",
       loadClasses: ({ now }: { now: Date }) =>
         fetchClasses("https://www.helsingorkarate.dk/tr%C3%A6ning.html", now, {
@@ -551,10 +620,14 @@ export const eventsSources = (
       type: "club",
       federation: ["jka"],
       websiteUrl: "https://xn--hillerdkarate-gnb.dk/",
-      // Klubmodul
-      calendarUrl: "https://xn--hillerdkarate-gnb.dk/cms/activity.aspx",
-      loadEvents: (loadParams: LoadParams) =>
-        fetchKlubModul("https://xn--hillerdkarate-gnb.dk/cms", loadParams),
+      calendars: [
+        {
+          // Klubmodul
+          calendarUrl: "https://xn--hillerdkarate-gnb.dk/cms/activity.aspx",
+          loadEvents: (loadParams: LoadParams) =>
+            fetchKlubModul("https://xn--hillerdkarate-gnb.dk/cms", loadParams),
+        },
+      ],
       classesUrl: "https://xn--hillerdkarate-gnb.dk/cms/TeamOverviewplan.aspx",
       loadClasses: ({ now }: { now: Date }) =>
         fetchKlubmodulClasses("https://xn--hillerdkarate-gnb.dk/cms/", now),
@@ -600,7 +673,11 @@ export const eventsSources = (
       type: "club",
       federation: ["jka"],
       websiteUrl: "https://www.shinken.dk/",
-      calendarUrl: "https://www.shinken.dk/kalender/",
+      calendars: [
+        {
+          calendarUrl: "https://www.shinken.dk/kalender/",
+        },
+      ],
       classesUrl: "https://www.shinken.dk/shinken/traeningstider/",
       loadClasses: ({ now }: { now: Date }) =>
         fetchClasses("https://www.shinken.dk/shinken/traeningstider/", now, {
@@ -658,12 +735,16 @@ export const eventsSources = (
                 : c,
             ),
         ),
-      calendarUrl: "https://www.skanderborgkarateakademi.dk/",
-      loadEvents: (loadParams: LoadParams) =>
-        fetchHoldsportEvents(
-          { clubId: 51478, contentId: 5129561 },
-          loadParams,
-        ).then((events) => events.filter((e) => e.event_type === 4)),
+      calendars: [
+        {
+          calendarUrl: "https://www.skanderborgkarateakademi.dk/",
+          loadEvents: (loadParams: LoadParams) =>
+            fetchHoldsportEvents(
+              { clubId: 51478, contentId: 5129561 },
+              loadParams,
+            ).then((events) => events.filter((e) => e.event_type === 4)),
+        },
+      ],
     },
     {
       sourceId: "skanderborg-shotokan-karate",
@@ -682,9 +763,13 @@ export const eventsSources = (
       type: "club",
       federation: ["jka"],
       websiteUrl: "https://undloesekickboxing.klub-modul.dk/default.aspx",
-      calendarUrl: "https://undloese-sport.dk/cms/Activity.aspx",
-      loadEvents: (loadParams: LoadParams) =>
-        fetchKlubModul("https://undloese-sport.dk", loadParams),
+      calendars: [
+        {
+          calendarUrl: "https://undloese-sport.dk/cms/Activity.aspx",
+          loadEvents: (loadParams: LoadParams) =>
+            fetchKlubModul("https://undloese-sport.dk", loadParams),
+        },
+      ],
       classesUrl:
         "https://undloesekickboxing.klub-modul.dk/cms/TeamEnrollmentalt.aspx?TeamNameID=41",
       // A club with other sports too
@@ -736,8 +821,17 @@ export const eventsSources = (
       zip: "3250",
       type: "club",
       federation: ["jks"],
-      calendarUrl:
-        "https://www.gilleleje-karate.dk/klub/gilleleje-karate-klub/sider/h1-style-text-align-center-kalender-h1",
+      calendars: [
+        {
+          calendarUrl:
+            "https://www.gilleleje-karate.dk/klub/gilleleje-karate-klub/sider/h1-style-text-align-center-kalender-h1",
+          loadEvents: (loadParams: LoadParams) =>
+            fetchHoldsportEvents(
+              { clubId: 34372, contentId: 2921593 },
+              loadParams,
+            ).then((events) => events.filter((e) => e.event_type !== 148927)),
+        },
+      ],
       classesUrl:
         "https://www.gilleleje-karate.dk/klub/gilleleje-karate-klub/sider/h1-style-text-align-center-kalender-h1",
       // Training is the club's own activity type, 148927
@@ -746,11 +840,6 @@ export const eventsSources = (
           trainingTypes: [2, 148927],
           monGrades: false,
         }),
-      loadEvents: (loadParams: LoadParams) =>
-        fetchHoldsportEvents(
-          { clubId: 34372, contentId: 2921593 },
-          loadParams,
-        ).then((events) => events.filter((e) => e.event_type !== 148927)),
     },
     {
       sourceId: "ashihara-karate-kobenhavn",
@@ -773,30 +862,34 @@ export const eventsSources = (
             },
           },
         ),
-      calendarUrl:
-        "https://www.ak-kbh.dk/klub/ashihara-karate-kobenhavn/sider/aktiviteter",
-      loadEvents: (loadParams: LoadParams) =>
-        fetchHoldsportEvents(
-          { clubId: 43859, contentId: 3764362 },
-          loadParams,
-        ).then((events) =>
-          events
-            .filter((e) => e.event_type !== 9)
-            .map((e) => {
-              let title = e.title;
-              let location = e.location;
-              if (!location && e.title.includes("Randers karateskole")) {
-                location = "Randers Karate Skole";
-                title = title.replace("Randers karateskole", "").trim();
-              }
-              if (!location && e.title.includes("i Randers")) {
-                location = "Randers Karate Skole";
-                title = title.replace("i Randers", "").trim();
-              }
+      calendars: [
+        {
+          calendarUrl:
+            "https://www.ak-kbh.dk/klub/ashihara-karate-kobenhavn/sider/aktiviteter",
+          loadEvents: (loadParams: LoadParams) =>
+            fetchHoldsportEvents(
+              { clubId: 43859, contentId: 3764362 },
+              loadParams,
+            ).then((events) =>
+              events
+                .filter((e) => e.event_type !== 9)
+                .map((e) => {
+                  let title = e.title;
+                  let location = e.location;
+                  if (!location && e.title.includes("Randers karateskole")) {
+                    location = "Randers Karate Skole";
+                    title = title.replace("Randers karateskole", "").trim();
+                  }
+                  if (!location && e.title.includes("i Randers")) {
+                    location = "Randers Karate Skole";
+                    title = title.replace("i Randers", "").trim();
+                  }
 
-              return { ...e, title, location };
-            }),
-        ),
+                  return { ...e, title, location };
+                }),
+            ),
+        },
+      ],
     },
     {
       sourceId: "ashihara-karate-aarhus",
@@ -805,7 +898,11 @@ export const eventsSources = (
       type: "club",
       federation: ["dao", "dif"],
       websiteUrl: "https://aarhus.ashihara.dk/",
-      calendarUrl: "https://aarhus.ashihara.dk/kalender/",
+      calendars: [
+        {
+          calendarUrl: "https://aarhus.ashihara.dk/kalender/",
+        },
+      ],
       classesUrl: "https://aarhus.ashihara.dk/traening-og-hold/",
       loadClasses: ({ now }: { now: Date }) =>
         fetchClasses("https://aarhus.ashihara.dk/traening-og-hold/", now, {
@@ -823,9 +920,13 @@ export const eventsSources = (
       type: "club",
       federation: ["dao"],
       websiteUrl: "https://www.ashihara-frederiksberg.dk/",
-      // klubmodul
-      calendarUrl:
-        "https://ashiharafrederiksberg.klub-modul.dk/cms/Activity.aspx",
+      calendars: [
+        {
+          // klubmodul
+          calendarUrl:
+            "https://ashiharafrederiksberg.klub-modul.dk/cms/Activity.aspx",
+        },
+      ],
       classesUrl: "https://www.ashihara-frederiksberg.dk/tr%C3%A6ning",
       loadClasses: ({ now }: { now: Date }) =>
         fetchClasses(
@@ -881,7 +982,11 @@ export const eventsSources = (
       federation: ["dao"],
       websiteUrl: "https://www.viborgkampsport.dk/",
       classesUrl: "https://www.viborgkampsport.dk/hold",
-      calendarUrl: "https://www.viborgkampsport.dk/kalender",
+      calendars: [
+        {
+          calendarUrl: "https://www.viborgkampsport.dk/kalender",
+        },
+      ],
       // Each team has its own page; the junior and adult pages don't name
       // their times, and the kids' page names only the level
       loadClasses: ({ now }: { now: Date }) =>
@@ -913,84 +1018,93 @@ export const eventsSources = (
       sourceId: "kumite-technology",
       name: "Kumite Technology",
       type: "platform",
-      calendarUrl: "https://kumitetechnology.com/en/tournament/?countryCode=DK",
-      loadEvents: async ({
-        cotemporality,
-      }: {
-        cotemporality: "past" | "future";
-      }) => {
-        const response = await fetch(
-          "https://kumitetechnology.com/api/graphql",
-          {
-            headers: { "content-type": "application/json" },
-            body: `{"query":"query Events {\\n  events(filter: {address: {countryCode: {_eq: \\"DK\\"}}}, futureEvents: ${cotemporality === "future" ? "true" : "false"} ) {\\n    edges {\\n      node {\\n        id\\n        entityId\\n info        name\\n        website\\n        date\\n        type\\n        cover\\n        isActivated\\n        discipline\\n#        categories {          id          name        }\\n#        registration {          registrationStartDate          registrationEndDate        }\\n        address {\\n          fullAddress\\n          countryCode\\n          region\\n          city\\n          country {\\n            name\\n            code\\n          }\\n        }\\n      }\\n    }\\n  }\\n}","operationName":"Events"}`,
-            method: "POST",
+      calendars: [
+        {
+          calendarUrl:
+            "https://kumitetechnology.com/en/tournament/?countryCode=DK",
+          loadEvents: async ({
+            cotemporality,
+          }: {
+            cotemporality: "past" | "future";
+          }) => {
+            const response = await fetch(
+              "https://kumitetechnology.com/api/graphql",
+              {
+                headers: { "content-type": "application/json" },
+                body: `{"query":"query Events {\\n  events(filter: {address: {countryCode: {_eq: \\"DK\\"}}}, futureEvents: ${cotemporality === "future" ? "true" : "false"} ) {\\n    edges {\\n      node {\\n        id\\n        entityId\\n info        name\\n        website\\n        date\\n        type\\n        cover\\n        isActivated\\n        discipline\\n#        categories {          id          name        }\\n#        registration {          registrationStartDate          registrationEndDate        }\\n        address {\\n          fullAddress\\n          countryCode\\n          region\\n          city\\n          country {\\n            name\\n            code\\n          }\\n        }\\n      }\\n    }\\n  }\\n}","operationName":"Events"}`,
+                method: "POST",
+              },
+            ).then((r) => r.json() as Promise<KumiteTechnologyEventsResponse>);
+
+            return response.data.events.edges.map((edge) => {
+              const node = edge.node;
+              const dateParts = (
+                node.date as unknown as `${number}-${number}-${number}`
+              )
+                .split(/[-T:]/)
+                .map(Number);
+
+              const extra: { federation?: string[] } = {};
+              const info$ = node.info && cheerio.load(node.info);
+              if (info$) {
+                const infoText = info$.text();
+
+                if (infoText.includes("alle er velkomne")) {
+                  extra.federation = ["*"];
+                }
+                if (infoText.includes("a tournament for everyone")) {
+                  extra.federation = ["*"];
+                }
+              }
+
+              return {
+                ...node,
+                ...extra,
+                date: new TZDate(
+                  dateParts[0],
+                  dateParts[1] - 1,
+                  dateParts[2],
+                  "Europe/Copenhagen",
+                ),
+              };
+            });
           },
-        ).then((r) => r.json() as Promise<KumiteTechnologyEventsResponse>);
-
-        return response.data.events.edges.map((edge) => {
-          const node = edge.node;
-          const dateParts = (
-            node.date as unknown as `${number}-${number}-${number}`
-          )
-            .split(/[-T:]/)
-            .map(Number);
-
-          const extra: { federation?: string[] } = {};
-          const info$ = node.info && cheerio.load(node.info);
-          if (info$) {
-            const infoText = info$.text();
-
-            if (infoText.includes("alle er velkomne")) {
-              extra.federation = ["*"];
-            }
-            if (infoText.includes("a tournament for everyone")) {
-              extra.federation = ["*"];
-            }
-          }
-
-          return {
-            ...node,
-            ...extra,
-            date: new TZDate(
-              dateParts[0],
-              dateParts[1] - 1,
-              dateParts[2],
-              "Europe/Copenhagen",
-            ),
-          };
-        });
-      },
+        },
+      ],
     },
     {
       sourceId: "fight-collective",
       name: "Fight Collective",
       type: "organization",
       federation: ["*"],
-      calendarUrl: "https://fightcollective.dk/events",
-      loadEvents: async ({ cotemporality }: LoadParams) =>
-        fetchJson<FightCollectiveEvent[]>(
-          cotemporality === "future"
-            ? "https://fight-collective-bot-production.up.railway.app/api/events"
-            : "https://fight-collective-bot-production.up.railway.app/api/events/past",
-        ).then((events) =>
-          events.map((e) => {
-            // In Danish time: "2026-12-11", "17:00 - 19:00". Without an
-            // end_date, an end before the start is on a day not given: a
-            // retreat's "18:00 - 13:00"
-            const [startTime, endTime] = e.time.split(" - ");
-            const start = danishTime(`${e.date} ${startTime}`);
-            const end =
-              endTime && danishTime(`${e.end_date ?? e.date} ${endTime}`);
-            return {
-              ...e,
-              title: e.name,
-              start,
-              end: end && end > start ? end : undefined,
-              url: `https://fightcollective.dk/events/${e.slug}`,
-            };
-          }),
-        ),
+      calendars: [
+        {
+          calendarUrl: "https://fightcollective.dk/events",
+          loadEvents: async ({ cotemporality }: LoadParams) =>
+            fetchJson<FightCollectiveEvent[]>(
+              cotemporality === "future"
+                ? "https://fight-collective-bot-production.up.railway.app/api/events"
+                : "https://fight-collective-bot-production.up.railway.app/api/events/past",
+            ).then((events) =>
+              events.map((e) => {
+                // In Danish time: "2026-12-11", "17:00 - 19:00". Without an
+                // end_date, an end before the start is on a day not given: a
+                // retreat's "18:00 - 13:00"
+                const [startTime, endTime] = e.time.split(" - ");
+                const start = danishTime(`${e.date} ${startTime}`);
+                const end =
+                  endTime && danishTime(`${e.end_date ?? e.date} ${endTime}`);
+                return {
+                  ...e,
+                  title: e.name,
+                  start,
+                  end: end && end > start ? end : undefined,
+                  url: `https://fightcollective.dk/events/${e.slug}`,
+                };
+              }),
+            ),
+        },
+      ],
     },
     ...dkuSources,
     ...dkarfSources,
@@ -998,6 +1112,14 @@ export const eventsSources = (
     ...wkbSources,
   ] as const
 ).toSorted((a, b) => a.name.localeCompare(b.name));
+
+// A source's calendars: its links to them, and how to load the events of
+// those it can
+export const sourceCalendars = (source: object) =>
+  ("calendars" in source ? source.calendars : []) as readonly {
+    calendarUrl: string;
+    loadEvents?: unknown;
+  }[];
 
 export const ignoredFederations = ["*", "dif", "dai", "dgi", "dkc"];
 export const federations = eventsSources
@@ -1010,6 +1132,6 @@ export const clubs = eventsSources
   .filter((e) => e.type === "club")
   .filter((c, i, arr) => arr.indexOf(c) === i)
   // @ts-expect-error TypeScript can't infer the type after omitting properties
-  .map((c) => omit(c, ["loadClasses", "loadEvents"]) as typeof c);
+  .map((c) => omit(c, ["loadClasses", "calendars"]) as typeof c);
 export const clubSlugs = clubs.map((c) => c.sourceId);
 export type ClubSlug = (typeof clubSlugs)[number];

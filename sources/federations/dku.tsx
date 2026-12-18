@@ -15,24 +15,32 @@ export const dkuSources = [
     name: "Dansk Karate Union",
     type: "federation",
     federation: ["dku"],
-    calendarUrl:
-      "https://www.facebook.com/profile.php?id=100064868797020&sk=events",
-    loadEvents: (loadParams: LoadParams) =>
-      fetchFacebookEvents(
-        "https://www.facebook.com/profile.php?id=100064868797020",
-        loadParams,
-      ),
+    calendars: [
+      {
+        calendarUrl:
+          "https://www.facebook.com/profile.php?id=100064868797020&sk=events",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchFacebookEvents(
+            "https://www.facebook.com/profile.php?id=100064868797020",
+            loadParams,
+          ),
+      },
+    ],
   },
   {
     sourceId: "dansk-karate-union",
     name: "Dansk Karate Union",
     type: "federation",
     federation: ["dku"],
-    calendarUrl: "https://kyokushin.dk/kalender/",
-    loadEvents: ({ cotemporality }: { cotemporality: "past" | "future" }) =>
-      fetchIcsEvents(
-        `https://kyokushin.dk/kalender/?ical=1${cotemporality === "past" ? "&eventDisplay=past" : ""}`,
-      ),
+    calendars: [
+      {
+        calendarUrl: "https://kyokushin.dk/kalender/",
+        loadEvents: ({ cotemporality }: { cotemporality: "past" | "future" }) =>
+          fetchIcsEvents(
+            `https://kyokushin.dk/kalender/?ical=1${cotemporality === "past" ? "&eventDisplay=past" : ""}`,
+          ),
+      },
+    ],
   },
   {
     sourceId: "kakushin-dojo",
@@ -87,7 +95,11 @@ export const dkuSources = [
     classesUrl: "https://www.graastenkarateklub.dk/priser/",
     loadClasses: ({ now }: { now: Date }) =>
       fetchClasses("https://www.graastenkarateklub.dk/priser/", now),
-    calendarUrl: "https://www.graastenkarateklub.dk/kalender/",
+    calendars: [
+      {
+        calendarUrl: "https://www.graastenkarateklub.dk/kalender/",
+      },
+    ],
   },
   {
     sourceId: "aabenraa-karate-klub",
@@ -105,7 +117,11 @@ export const dkuSources = [
           voksne: { min: 14, max: null },
         },
       }),
-    calendarUrl: "https://www.aabenraakarateklub.dk/aktiviteter/",
+    calendars: [
+      {
+        calendarUrl: "https://www.aabenraakarateklub.dk/aktiviteter/",
+      },
+    ],
   },
   {
     sourceId: "aarhus-shinkyokushin-karate",
@@ -128,7 +144,11 @@ export const dkuSources = [
     classesUrl: "https://middelfartkarate.dk/traeningstider/",
     loadClasses: ({ now }: { now: Date }) =>
       fetchClasses("https://middelfartkarate.dk/traeningstider/", now),
-    calendarUrl: "https://middelfartkarate.dk/events/",
+    calendars: [
+      {
+        calendarUrl: "https://middelfartkarate.dk/events/",
+      },
+    ],
     // loadEvents: should be trivial
   },
   {
@@ -147,11 +167,15 @@ export const dkuSources = [
     zip: "2200",
     type: "club",
     federation: ["dku", "dgi"],
-    calendarUrl: "https://kenzoku-karate.dk/kalender",
-    loadEvents: () =>
-      fetchIcsEvents(
-        "https://calendar.google.com/calendar/ical/b418b06beb19586d457e0914c5faa192e5823a33120645206a58c61c8bac1565%40group.calendar.google.com/public/basic.ics",
-      ),
+    calendars: [
+      {
+        calendarUrl: "https://kenzoku-karate.dk/kalender",
+        loadEvents: () =>
+          fetchIcsEvents(
+            "https://calendar.google.com/calendar/ical/b418b06beb19586d457e0914c5faa192e5823a33120645206a58c61c8bac1565%40group.calendar.google.com/public/basic.ics",
+          ),
+      },
+    ],
     classesUrl: "https://kenzoku-karate.dk/hold",
     loadClasses: ({ now }: { now: Date }) =>
       fetchClasses("https://kenzoku-karate.dk/hold", now),
@@ -162,13 +186,17 @@ export const dkuSources = [
     zip: "4000",
     type: "club",
     federation: ["dku", "dai", "dif"],
-    calendarUrl:
-      "https://www.facebook.com/profile.php?id=100063654665814&sk=events",
-    loadEvents: (loadParams: LoadParams) =>
-      fetchFacebookEvents(
-        "https://www.facebook.com/profile.php?id=100063654665814",
-        loadParams,
-      ),
+    calendars: [
+      {
+        calendarUrl:
+          "https://www.facebook.com/profile.php?id=100063654665814&sk=events",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchFacebookEvents(
+            "https://www.facebook.com/profile.php?id=100063654665814",
+            loadParams,
+          ),
+      },
+    ],
   },
   {
     sourceId: "roskilde-karate-klub",
@@ -176,11 +204,15 @@ export const dkuSources = [
     zip: "4000",
     type: "club",
     federation: ["dku"],
-    calendarUrl: "https://roskildekarateklub.dk/events",
-    loadEvents: () =>
-      fetchIcsEvents(
-        "https://calendar.google.com/calendar/ical/ph0n9gra71t3a81ksfjkhts7mc%40group.calendar.google.com/public/basic.ics",
-      ),
+    calendars: [
+      {
+        calendarUrl: "https://roskildekarateklub.dk/events",
+        loadEvents: () =>
+          fetchIcsEvents(
+            "https://calendar.google.com/calendar/ical/ph0n9gra71t3a81ksfjkhts7mc%40group.calendar.google.com/public/basic.ics",
+          ),
+      },
+    ],
     classesUrl: "https://roskildekarateklub.dk/hold-priser",
     loadClasses: ({ now }: { now: Date }) =>
       fetchClasses("https://roskildekarateklub.dk/hold-priser", now),
@@ -191,30 +223,36 @@ export const dkuSources = [
     zip: "3520",
     type: "club",
     federation: ["dku", "dai", "dgi"],
-    calendarUrl: "https://farumkyokushin.dk/kalenderliste/",
-    loadEvents: async () => {
-      const farumKyokushin$ = await fetch$(
-        "https://farumkyokushin.dk/kalenderliste/",
-      );
-      return farumKyokushin$("[data-event_id]")
-        .map((_, el) => {
-          const timeString = farumKyokushin$(el).attr("data-time")!;
-          const [start, end] = timeString
-            .split("-")
-            .map(Number)
-            .map((n) => new Date(n * 1000));
+    calendars: [
+      {
+        calendarUrl: "https://farumkyokushin.dk/kalenderliste/",
+        loadEvents: async () => {
+          const farumKyokushin$ = await fetch$(
+            "https://farumkyokushin.dk/kalenderliste/",
+          );
+          return farumKyokushin$("[data-event_id]")
+            .map((_, el) => {
+              const timeString = farumKyokushin$(el).attr("data-time")!;
+              const [start, end] = timeString
+                .split("-")
+                .map(Number)
+                .map((n) => new Date(n * 1000));
 
-          return {
-            id: farumKyokushin$(el).attr("data-event_id"),
-            start,
-            end,
-            title: farumKyokushin$(el).find(".evcal_event_title").text(),
-            location: farumKyokushin$(el).find(".event_location_name").text(),
-            url: farumKyokushin$(el).find("[itemprop='url']").attr("href"),
-          };
-        })
-        .toArray();
-    },
+              return {
+                id: farumKyokushin$(el).attr("data-event_id"),
+                start,
+                end,
+                title: farumKyokushin$(el).find(".evcal_event_title").text(),
+                location: farumKyokushin$(el)
+                  .find(".event_location_name")
+                  .text(),
+                url: farumKyokushin$(el).find("[itemprop='url']").attr("href"),
+              };
+            })
+            .toArray();
+        },
+      },
+    ],
     classesUrl: "https://farumkyokushin.dk/traeningstider/",
     loadClasses: ({ now }: { now: Date }) =>
       fetchClasses("https://farumkyokushin.dk/traeningstider/", now),
@@ -225,7 +263,13 @@ export const dkuSources = [
     zip: "2400",
     type: "club",
     federation: ["dku", "dgi"],
-    calendarUrl: "https://karateklub.com/cms/Activity.aspx",
+    calendars: [
+      {
+        calendarUrl: "https://karateklub.com/cms/Activity.aspx",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchKlubModul("https://karateklub.com/cms/", loadParams),
+      },
+    ],
     classesUrl: "https://karateklub.com/traening-og-hold",
     // The public page shows the kids' times as an image; Klubmodul's team
     // plan has them all as text
@@ -238,8 +282,6 @@ export const dkuSources = [
             (c) => c.weekday !== "TU" || c.className.startsWith("Kamphold"),
           ),
       ),
-    loadEvents: (loadParams: LoadParams) =>
-      fetchKlubModul("https://karateklub.com/cms/", loadParams),
   },
   {
     sourceId: "shinryokudan-nansensgade-karate",
@@ -247,48 +289,53 @@ export const dkuSources = [
     zip: "1366",
     type: "club",
     federation: ["dku"],
-    calendarUrl: "https://www.nansensgadekarate.dk/klubkalender",
-    loadEvents: async ({ cotemporality, now }: LoadParams) => {
-      const shinryokudanSquarespaceCalendarStartDate = new Date(2022, 5);
-      // iterate over every month from shinryokudanSquarespaceCalendarStartDate until three empty months are encountered
-      let emptyMonths = 0;
-      const currentMonth =
-        cotemporality === "past"
-          ? new Date(shinryokudanSquarespaceCalendarStartDate)
-          : new Date(now);
-      const shinryokudanEvents: SquareSpace.GetItemsByMonthEvent[] = [];
-      while (emptyMonths < 3) {
-        // fetch events for the current month
-        const month = currentMonth.getMonth() + 1;
-        const year = currentMonth.getFullYear();
-        const url = `https://www.nansensgadekarate.dk/api/open/GetItemsByMonth?month=${month}-${year}&collectionId=628f69cd8b60603dfc865e80`;
-        const events = await fetchJson<SquareSpace.GetItemsByMonthEvent[]>(url);
-        if (events.length === 0) {
-          emptyMonths++;
-        } else {
-          emptyMonths = 0;
-          shinryokudanEvents.push(
-            ...events.map((e) => ({
-              ...e,
-              location: null,
-              fullUrl: new URL(
-                e.fullUrl,
-                "https://www.nansensgadekarate.dk",
-              ).toString(),
-              structuredContent: {
-                ...e.structuredContent,
-                startDate: new Date(e.structuredContent.startDate),
-                endDate: new Date(e.structuredContent.endDate),
-              },
-            })),
-          );
-        }
-        currentMonth.setMonth(currentMonth.getMonth() + 1);
+    calendars: [
+      {
+        calendarUrl: "https://www.nansensgadekarate.dk/klubkalender",
+        loadEvents: async ({ cotemporality, now }: LoadParams) => {
+          const shinryokudanSquarespaceCalendarStartDate = new Date(2022, 5);
+          // iterate over every month from shinryokudanSquarespaceCalendarStartDate until three empty months are encountered
+          let emptyMonths = 0;
+          const currentMonth =
+            cotemporality === "past"
+              ? new Date(shinryokudanSquarespaceCalendarStartDate)
+              : new Date(now);
+          const shinryokudanEvents: SquareSpace.GetItemsByMonthEvent[] = [];
+          while (emptyMonths < 3) {
+            // fetch events for the current month
+            const month = currentMonth.getMonth() + 1;
+            const year = currentMonth.getFullYear();
+            const url = `https://www.nansensgadekarate.dk/api/open/GetItemsByMonth?month=${month}-${year}&collectionId=628f69cd8b60603dfc865e80`;
+            const events =
+              await fetchJson<SquareSpace.GetItemsByMonthEvent[]>(url);
+            if (events.length === 0) {
+              emptyMonths++;
+            } else {
+              emptyMonths = 0;
+              shinryokudanEvents.push(
+                ...events.map((e) => ({
+                  ...e,
+                  location: null,
+                  fullUrl: new URL(
+                    e.fullUrl,
+                    "https://www.nansensgadekarate.dk",
+                  ).toString(),
+                  structuredContent: {
+                    ...e.structuredContent,
+                    startDate: new Date(e.structuredContent.startDate),
+                    endDate: new Date(e.structuredContent.endDate),
+                  },
+                })),
+              );
+            }
+            currentMonth.setMonth(currentMonth.getMonth() + 1);
 
-        if (cotemporality === "past" && currentMonth < now) break;
-      }
-      return shinryokudanEvents;
-    },
+            if (cotemporality === "past" && currentMonth < now) break;
+          }
+          return shinryokudanEvents;
+        },
+      },
+    ],
     classesUrl: "https://www.nansensgadekarate.dk/traeningstider",
     loadClasses: ({ now }: { now: Date }) =>
       fetchClasses("https://www.nansensgadekarate.dk/traeningstider", now, {

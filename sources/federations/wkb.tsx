@@ -13,16 +13,20 @@ export const wkbSources = [
     zip: "2400",
     federation: ["wkb"],
     type: "club",
-    calendarUrl: "https://bskarate.dk/events/",
-    loadEvents: ({ cotemporality }: LoadParams) =>
-      fetchIcsEvents(
-        `https://www.bskarate.dk/events/liste/?ical=1${cotemporality === "past" ? "&eventDisplay=past" : ""}`,
-      ).then((events) =>
-        events.map((e) => ({
-          ...e,
-          summary: e.summary.replace("Stævne i Helsingør", "Bushido Cup"),
-        })),
-      ),
+    calendars: [
+      {
+        calendarUrl: "https://bskarate.dk/events/",
+        loadEvents: ({ cotemporality }: LoadParams) =>
+          fetchIcsEvents(
+            `https://www.bskarate.dk/events/liste/?ical=1${cotemporality === "past" ? "&eventDisplay=past" : ""}`,
+          ).then((events) =>
+            events.map((e) => ({
+              ...e,
+              summary: e.summary.replace("Stævne i Helsingør", "Bushido Cup"),
+            })),
+          ),
+      },
+    ],
     classesUrl: "https://www.bskarate.dk/tider-og-priser/",
     loadClasses: ({ now }: { now: Date }) =>
       fetchClasses("https://www.bskarate.dk/tider-og-priser/", now),
@@ -32,7 +36,11 @@ export const wkbSources = [
     name: "World Kyokushin Budokai Denmark",
     type: "federation",
     federation: ["wkb"],
-    calendarUrl: "https://kyokushin.org/begivenheder/",
+    calendars: [
+      {
+        calendarUrl: "https://kyokushin.org/begivenheder/",
+      },
+    ],
   },
   {
     sourceId: "odense-kyokushin-karate",
@@ -65,9 +73,13 @@ export const wkbSources = [
     zip: "2990",
     type: "club",
     federation: ["wkb", "dgi"],
-    calendarUrl: "https://nbudo.klub-modul.dk/cms/Activity.aspx",
-    loadEvents: (loadParams: LoadParams) =>
-      fetchKlubModul("https://nbudo.klub-modul.dk/cms/", loadParams),
+    calendars: [
+      {
+        calendarUrl: "https://nbudo.klub-modul.dk/cms/Activity.aspx",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchKlubModul("https://nbudo.klub-modul.dk/cms/", loadParams),
+      },
+    ],
     classesUrl: "https://nbudo.klub-modul.dk/cms/teamoverviewplan.aspx",
     // A budo club: the other teams are jiu-jitsu and fitness
     loadClasses: ({ now }: { now: Date }) =>

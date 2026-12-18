@@ -1,4 +1,5 @@
 import { CSSProperties } from "react";
+import { sourceCalendars } from "./sources";
 
 export function SourcesList({
   eventsSources,
@@ -14,7 +15,7 @@ export function SourcesList({
           type === "classes"
             ? "loadClasses" in source
             : type === "events"
-              ? "loadEvents" in source
+              ? sourceCalendars(source).some((c) => c.loadEvents)
               : false,
         )
         .filter((s, i, l) => l.findIndex((ss) => ss.name === s.name) === i)
@@ -36,10 +37,8 @@ export function SourcesList({
                 "classesUrl" in source &&
                 typeof source.classesUrl === "string"
                   ? source.classesUrl
-                  : type === "events" &&
-                      "calendarUrl" in source &&
-                      typeof source.calendarUrl === "string"
-                    ? source.calendarUrl
+                  : type === "events"
+                    ? (sourceCalendars(source)[0]?.calendarUrl ?? "#")
                     : "#"
               }
               className="text-red-500 text-(size:--md-font-size)"

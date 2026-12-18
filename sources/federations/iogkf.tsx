@@ -150,9 +150,13 @@ export const iogkfSources = [
       fetchKlubmodulClasses("https://saxkarate.dk/cms/", now).then((classes) =>
         classes.filter((c) => c.className !== "Boksefitness"),
       ),
-    calendarUrl: "https://saxkarate.dk/cms/Activity.aspx",
-    loadEvents: (loadParams: LoadParams) =>
-      fetchKlubModul("https://saxkarate.dk/cms/", loadParams),
+    calendars: [
+      {
+        calendarUrl: "https://saxkarate.dk/cms/Activity.aspx",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchKlubModul("https://saxkarate.dk/cms/", loadParams),
+      },
+    ],
   },
   {
     sourceId: "hvidovre-karateskole",
@@ -162,8 +166,17 @@ export const iogkfSources = [
     federation: ["iogkf"],
     website: "https://jutsu.dk/",
     classesUrl: "https://jutsu.dk/tider",
-    calendarUrl:
-      "https://www.holdsport.net/klub/hvidovre-karateskole/sider/kalender",
+    calendars: [
+      {
+        calendarUrl:
+          "https://www.holdsport.net/klub/hvidovre-karateskole/sider/kalender",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchHoldsportEvents(
+            { clubId: 20708, contentId: 468935 },
+            loadParams,
+          ).then((events) => events.filter((e) => e.event_type !== 2)),
+      },
+    ],
     // Only the full schedule after "ØVRIGE TRÆNINGSTIDER"; the newcomers'
     // summary above it repeats parts of it under other names. Closed teams
     // ("lukket hold") aren't open to join
@@ -188,49 +201,48 @@ export const iogkfSources = [
             !/lukket hold/i.test(c.className) && !/kobudo/i.test(c.className),
         ),
       ),
-    loadEvents: (loadParams: LoadParams) =>
-      fetchHoldsportEvents(
-        { clubId: 20708, contentId: 468935 },
-        loadParams,
-      ).then((events) => events.filter((e) => e.event_type !== 2)),
   },
   {
     sourceId: "international-okinawan-goju-ryu-karate-do-federation-danmark",
     name: "International Okinawan Goju Ryu Karate-do Federation – Danmark",
     type: "federation",
     federation: ["iogkf"],
-    calendarUrl: "https://www.iogkf.dk/iogkf-events/",
-    loadEvents: async () => {
-      const $ = await fetch$("https://www.iogkf.dk/iogkf-events/");
+    calendars: [
+      {
+        calendarUrl: "https://www.iogkf.dk/iogkf-events/",
+        loadEvents: async () => {
+          const $ = await fetch$("https://www.iogkf.dk/iogkf-events/");
 
-      const events = $(".event_listing")
-        .map((_, el) => {
-          const dateString = $(el)
-            .find(".wpem-event-date-time-text")
-            .text()
-            .replace(/\s+/g, " ")
-            .trim();
-          // Days in Denmark, the last one included: "22-05-2027 - 23-05-2027"
-          const [start, end] = dateString.split(" - ").map((day) => {
-            const [d, m, y] = day.split("-");
-            return danishTime(`${y}-${m}-${d} 00:00`);
-          }) as [Date, Date?];
-          return {
-            id: $(el).find(".wpem-event-action-url").attr("href")!.trim(),
-            title: $(el).find(".wpem-event-title").text().trim(),
-            start,
-            end: end
-              ? new Date(+endOfDay(end, { in: tz("Europe/Copenhagen") }))
-              : undefined,
-            location:
-              $(el).find(".wpem-event-location-text").text().trim() ||
-              undefined,
-            url: $(el).find(".wpem-event-action-url").attr("href")!.trim(),
-          };
-        })
-        .toArray();
+          const events = $(".event_listing")
+            .map((_, el) => {
+              const dateString = $(el)
+                .find(".wpem-event-date-time-text")
+                .text()
+                .replace(/\s+/g, " ")
+                .trim();
+              // Days in Denmark, the last one included: "22-05-2027 - 23-05-2027"
+              const [start, end] = dateString.split(" - ").map((day) => {
+                const [d, m, y] = day.split("-");
+                return danishTime(`${y}-${m}-${d} 00:00`);
+              }) as [Date, Date?];
+              return {
+                id: $(el).find(".wpem-event-action-url").attr("href")!.trim(),
+                title: $(el).find(".wpem-event-title").text().trim(),
+                start,
+                end: end
+                  ? new Date(+endOfDay(end, { in: tz("Europe/Copenhagen") }))
+                  : undefined,
+                location:
+                  $(el).find(".wpem-event-location-text").text().trim() ||
+                  undefined,
+                url: $(el).find(".wpem-event-action-url").attr("href")!.trim(),
+              };
+            })
+            .toArray();
 
-      return events;
-    },
+          return events;
+        },
+      },
+    ],
   },
 ] as const;

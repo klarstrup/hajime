@@ -1,4 +1,8 @@
-import { eventsSources, ignoredFederations } from "@/sources/sources";
+import {
+  eventsSources,
+  ignoredFederations,
+  sourceCalendars,
+} from "@/sources/sources";
 import { omit } from "next/dist/shared/lib/router/utils/omit";
 import TreeGraphWrapper from "./TreeGraphWrapper";
 
@@ -24,7 +28,7 @@ function treeFromSourcesFederations() {
     nodes: [
       ...clubs.map((club) => ({
         // @ts-expect-error TypeScript might complain about the club object structure
-        ...omit(club, ["loadClasses", "loadEvents"]),
+        ...omit(club, ["loadClasses", "calendars"]),
         id: club.sourceId,
         name: club.name,
         url:
@@ -32,9 +36,7 @@ function treeFromSourcesFederations() {
             ? club.websiteUrl
             : "classesUrl" in club
               ? club.classesUrl
-              : "calendarUrl" in club
-                ? club.calendarUrl
-                : undefined,
+              : sourceCalendars(club)[0]?.calendarUrl,
       })),
       ...federations.map((federation) => ({
         id: federation,

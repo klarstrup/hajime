@@ -2,7 +2,7 @@ import { SourcesList } from "@/sources/SourcesList";
 import { getSortedEvents } from "@/sources/sourceUtils";
 import Link from "next/link";
 import { Fragment } from "react";
-import { eventsSources } from "../sources/sources";
+import { eventsSources, sourceCalendars } from "../sources/sources";
 import { danishYearAndMonth } from "../utils";
 import { groupLocations } from "../utils.server";
 
@@ -544,8 +544,8 @@ export function EventList({
           <span className=" text-xl text-gray-500">træfkilder:</span>
         </div>
         <SourcesList
-          eventsSources={eventsSources.filter(
-            (source) => "loadEvents" in source,
+          eventsSources={eventsSources.filter((source) =>
+            sourceCalendars(source).some((c) => c.loadEvents),
           )}
           type="events"
         />

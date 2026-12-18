@@ -1,4 +1,4 @@
-import { eventsSources } from "@/sources/sources";
+import { eventsSources, sourceCalendars } from "@/sources/sources";
 import Link from "next/link";
 
 export default function KilderPage() {
@@ -13,9 +13,13 @@ export default function KilderPage() {
       </p>
       <p>
         Automatisk indhenter vi træf fra{" "}
-        {eventsSources.filter((e) => "loadEvents" in e).length} af dem, samt
-        hold fra {eventsSources.filter((e) => "loadClasses" in e).length} af
-        dem.
+        {
+          eventsSources.filter((e) =>
+            sourceCalendars(e).some((c) => c.loadEvents),
+          ).length
+        }{" "}
+        af dem, samt hold fra{" "}
+        {eventsSources.filter((e) => "loadClasses" in e).length} af dem.
       </p>
       <br />
       <table>
@@ -32,20 +36,19 @@ export default function KilderPage() {
           {eventsSources.map((source) => (
             <tr key={source.sourceId} className="border-t border-gray-300">
               <td align="center">
-                {"calendarUrl" in source &&
-                source.calendarUrl &&
-                typeof source.calendarUrl === "string" ? (
-                  <a
-                    href={source.calendarUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    🗓️
-                  </a>
-                ) : (
-                  "-"
-                )}{" "}
-                {"loadEvents" in source ? "🌐" : "-"}
+                {sourceCalendars(source).length
+                  ? sourceCalendars(source).map(({ calendarUrl }) => (
+                      <a
+                        key={calendarUrl}
+                        href={calendarUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        🗓️
+                      </a>
+                    ))
+                  : "-"}{" "}
+                {sourceCalendars(source).some((c) => c.loadEvents) ? "🌐" : "-"}
               </td>
               <td align="center">
                 {"classesUrl" in source &&
