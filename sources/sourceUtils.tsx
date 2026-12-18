@@ -405,8 +405,10 @@ export const fetchKlubModul = (
     events.map((e) => ({
       ...e,
       location: [e.location, e.address].filter(Boolean).join(", "),
+      // Relative to the /cms/ folder, "ProfileEventEnrollment.aspx?EventID=334",
+      // however the site's URL is given: "https://undloese-sport.dk"
       linkEvent: e.linkEvent
-        ? new URL(e.linkEvent, cmsUrl).toString()
+        ? new URL(e.linkEvent, new URL("/cms/", cmsUrl)).toString()
         : undefined,
       // In Danish time: "2026-12-01T18:30"
       start: danishTime(e.start),
