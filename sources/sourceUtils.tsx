@@ -1140,6 +1140,14 @@ export const getSortedEvents = async ({
           !title.includes("rengøringsdag") &&
           !title.includes("vedligeholdelsesdag") &&
           !title.includes("forældreugen") &&
+          !title.includes("indstilling") &&
+          // "Dangradueringinstilling"
+          !title.includes("instilling") &&
+          // Not "Udtagelsesstævne", a tournament
+          !title.includes("gradueringsudtagelse") &&
+          // Not "Vinterlejr 2017 med t-shirt", the camp
+          !(title.includes("t-shirt") && !title.includes("med t-shirt")) &&
+          !title.includes("tshirt") &&
           !title.includes("kristi himmelfartsdag") &&
           !title.includes("latvia grand prix") &&
           !title.includes("arawaza cup") &&
