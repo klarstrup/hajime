@@ -23,6 +23,7 @@ import {
   allDayEnd,
   canBeSamePlace,
   compareEventTitles,
+  internationalChampionship,
   danishTime,
   facebookNextPage,
   parseEventsTable,
@@ -910,7 +911,9 @@ export const fetchEvents = async ({
 };
 
 // A title in the words other calendars use for the same: "DAO Graduering" is
-// a "Dangraduering", "DM" "Danmarksmesterskaberne"
+// a "Dangraduering", "DM" "Danmarksmesterskaberne". Not "EM" or "VM" (only
+// on the card): written out, "Europamesterskaberne" and "Verdensmesterskaberne"
+// are near "Danmarksmesterskaberne" to a fuzzy search, and so to one another
 const tidyTitle = (title: string) =>
   title
     // Some of SET Online's are HTML-escaped
@@ -922,9 +925,8 @@ const tidyTitle = (title: string) =>
     .replace(/sortbæltegradueringen/i, "Dangraduering")
     .replace("DANMARKSMESTERSKABERNE", "Danmarksmesterskaberne")
     .replace(/ - Holbæk/g, "")
-    .replace(/^DM$/, "Danmarksmesterskaberne")
-    .replace(/^DM /, "Danmarksmesterskaberne ")
-    .replace(/ DM$/, " Danmarksmesterskaberne")
+    // As words, so "DM i Kata" is "Danmarksmesterskaberne i Kata"
+    .replace(/(?<![\p{L}\p{N}])DM(?![\p{L}\p{N}])/gu, "Danmarksmesterskaberne")
     .replace(/^Dansk/i, "")
     .replace(/^Børne/i, "")
     .replace("SAVE THE DATE", "")
@@ -1226,6 +1228,26 @@ export const getSortedEvents = async ({
     return aStart < bEnd && bStart < aEnd;
   };
 
+  // Whether two events are one EM or VM by their clubs' federation, as their
+  // titles can't tell: DKU clubs' "EKO EM" and "EM for voksne og U18" are
+  // one, but not a WKB club's "EM i Grækenland" on the same days. Not by an
+  // umbrella body all styles belong to, nor by "*"
+  const umbrellas = ["dgi", "dif", "dai", "*"];
+  const isSameChampionship = (
+    a: (typeof sortedEvents)[number],
+    b: (typeof sortedEvents)[number],
+  ) => {
+    const championship = internationalChampionship(a.title);
+    const bFederations: readonly string[] = b.federation ?? [];
+    return Boolean(
+      championship &&
+      championship === internationalChampionship(b.title) &&
+      a.federation?.some(
+        (f) => !umbrellas.includes(f) && bFederations.includes(f),
+      ),
+    );
+  };
+
   for (const event of sortedEvents) {
     // if similar events are already in groupedEvents, add this to their group,
     // and join their groups if there are several: "JKA CAMP" is one event with
@@ -1235,7 +1257,8 @@ export const getSortedEvents = async ({
       group.some(
         (e) =>
           areCoinciding(e, event) &&
-          compareEventTitles(e.title, event.title) < 0.3 &&
+          (compareEventTitles(e.title, event.title) < 0.3 ||
+            isSameChampionship(e, event)) &&
           (e.location && event.location
             ? canBeSamePlace(
                 { calendarUrl: e.sourceCalendarUrl, location: e.location },

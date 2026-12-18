@@ -216,6 +216,14 @@ export function EventList({
                           event.url ||
                           gEvents.find((e) => e.url?.trim().length)?.url;
                         let title = event.title
+                          .replace(
+                            /(?<![\p{L}\p{N}])EM(?![\p{L}\p{N}])/gu,
+                            "Europamesterskaberne",
+                          )
+                          .replace(
+                            /(?<![\p{L}\p{N}])VM(?![\p{L}\p{N}])/gu,
+                            "Verdensmesterskaberne",
+                          )
                           .replaceAll(/\s+/g, " ")
                           .replaceAll(/\d\d\d\d/g, "")
                           .trim()

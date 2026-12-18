@@ -94,6 +94,18 @@ export const compareEventTitles = (a: string, b: string) => {
   return fuseCompare(a.replace(yearRE, " "), b.replace(yearRE, " "));
 };
 
+// Which championship beyond Denmark an event is, if it's one: "EKO EM",
+// "Europamesterskaberne" and "European Championship" are all "EM". Their
+// titles tell one federation's EM from another's no better than that
+export const internationalChampionship = (title: string) =>
+  /(?<![\p{L}\p{N}])EM(?![\p{L}\p{N}])/u.test(title) ||
+  /europamesterskab|european\s+champion/iu.test(title)
+    ? "EM"
+    : /(?<![\p{L}\p{N}])[VW]M(?![\p{L}\p{N}])/u.test(title) ||
+        /verdensmesterskab|world\s+champion/iu.test(title)
+      ? "VM"
+      : undefined;
+
 // Whether two events' locations can be one place. One calendar names its
 // places alike each time: its "Den store sal" and "Den lille sal" are two.
 // Calendars name them too unlike to tell from the names, "Store dojo" and

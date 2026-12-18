@@ -7,6 +7,7 @@ import {
   ageFromAgeGroups,
   canBeSamePlace,
   compareEventTitles,
+  internationalChampionship,
   getAgeAndRankFromClassName,
   getNextStartAndEnd,
   getRankRangeFromBeltColors,
@@ -1090,6 +1091,28 @@ describe("compareEventTitles", () => {
     ["EM", "Karate seminar"],
   ])("%s isn't %s", (a, b) => {
     expect(compareEventTitles(a, b)).toBeGreaterThanOrEqual(sameEvent);
+  });
+});
+
+describe("internationalChampionship", () => {
+  it.each([
+    ["EKO EM", "EM"],
+    ["EM Lithauen", "EM"],
+    ["EM voksne, U21 og J18", "EM"],
+    ["EKO Europamesterskab", "EM"],
+    ["JKS European Championship 2014", "EM"],
+    ["VM i Tokyo", "VM"],
+    ["WM Matsuyama", "VM"],
+    ["JKA Verdensmesterskaberne", "VM"],
+    ["World Championship 2025", "VM"],
+    ["Danmarksmesterskaberne", undefined],
+    ["Karate seminar", undefined],
+    ["Central Europe Open 2022", undefined],
+    // Only the letters as a word, in capitals
+    ["Sommerlejr med em", undefined],
+    ["JEMS Cup", undefined],
+  ])("%s is %s", (title, championship) => {
+    expect(internationalChampionship(title)).toBe(championship);
   });
 });
 
