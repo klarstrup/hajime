@@ -5,13 +5,16 @@ import { describe, expect, it } from "bun:test";
 import type { ParseClassesOptions } from "./utils.server";
 import {
   ageFromAgeGroups,
+  canBeSamePlace,
   compareEventTitles,
   getAgeAndRankFromClassName,
   getNextStartAndEnd,
   getRankRangeFromBeltColors,
   getRRuleWeekdaysByFullDanishName,
   groupLocations,
+  facebookNextPage,
   parseEventsTable,
+  parseFacebookEvents,
   parseFitplan,
   parseIcsEvents,
   parseHoldsportActivities,
@@ -1102,5 +1105,172 @@ describe("groupLocations", () => {
     expect(
       groupLocations([{ location: "Kolding" }, { location: undefined }]),
     ).toEqual([[{ location: "Kolding" }]]);
+  });
+});
+
+describe("canBeSamePlace", () => {
+  const event = (sourceId: string, location: string) => ({
+    sourceId,
+    location,
+  });
+  it("should take sources' unlike names of a place as one place", () => {
+    expect(
+      canBeSamePlace(
+        event("taifu-karate-dojo", "Store dojo"),
+        event("karatestævner", "Taifu, Industrivej 19b, 3300 Frederiksværk"),
+      ),
+    ).toBe(true);
+    expect(
+      canBeSamePlace(
+        event("sportskarate-dk", "Gladsaxe"),
+        event("set-online-karate", "Vandtårnsvej 55, 2860 Søborg"),
+      ),
+    ).toBe(true);
+  });
+  it("should take places with one postcode as one place", () => {
+    expect(
+      canBeSamePlace(
+        event("ashihara-karate-sonderborg", "Tuborgvej 185, 2400 København"),
+        event("amager-karateskole", "tuborgvej 185,2400 kbh nv"),
+      ),
+    ).toBe(true);
+  });
+  it("should keep apart places with other postcodes", () => {
+    expect(
+      canBeSamePlace(
+        event("bs-karate", "marienlyst alle 3, 3000 helsingør"),
+        event(
+          "ashihara-karate-sonderborg",
+          "Hald Ege Idrætscenter, Birgittelystvej 2, 8800 Viborg",
+        ),
+      ),
+    ).toBe(false);
+  });
+  it("should keep apart one source's unlike places", () => {
+    expect(
+      canBeSamePlace(
+        event("roskilde-karate-klub", "Den store sal"),
+        event("roskilde-karate-klub", "Den lille sal"),
+      ),
+    ).toBe(false);
+    expect(
+      canBeSamePlace(
+        event("roskilde-karate-klub", "Den store sal"),
+        event("roskilde-karate-klub", "Den store sal"),
+      ),
+    ).toBe(true);
+  });
+});
+
+describe("parseFacebookEvents", () => {
+  const danishDateTime = (date: Date) =>
+    new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "Europe/Copenhagen",
+      dateStyle: "short",
+      timeStyle: "short",
+    }).format(date);
+  const summarise = (name: string) =>
+    parseFacebookEvents(fixture(name)).map((e) => [
+      danishDateTime(e.start),
+      e.end && danishDateTime(e.end),
+      e.title,
+      e.location,
+      e.url,
+    ]);
+  it("should read a page's upcoming events, to the last of their days", () => {
+    expect(summarise("facebook.com-dansk-karate-union-upcoming.html")).toEqual([
+      [
+        "2027-01-29 19:00",
+        "2027-01-31 23:59",
+        "DKU Vinterlejr 2027",
+        "Spisesalen Kalundborg Vandrerhjem",
+        "https://www.facebook.com/events/1142357394964367/",
+      ],
+      [
+        "2027-01-29 19:00",
+        "2027-01-31 23:59",
+        "DKU Vinterlejr 2027",
+        "MOVE Eco Health Hotel (Kalundborg Vandrehjem)",
+        "https://www.facebook.com/events/1449875587292177/",
+      ],
+    ]);
+  });
+  it("should leave the end out of an event of one day", () => {
+    expect(
+      summarise("facebook.com-roskilde-karate-klub-upcoming.html"),
+    ).toEqual([
+      [
+        "2027-01-02 09:00",
+        undefined,
+        "Kagami Biraki",
+        "Roskilde Karate Klub",
+        "https://www.facebook.com/events/963788749339323/",
+      ],
+      [
+        "2027-01-15 16:00",
+        undefined,
+        "Åben rengøringsdojo",
+        "Roskilde Karate Klub",
+        "https://www.facebook.com/events/1823881218606075/",
+      ],
+      [
+        "2027-04-24 10:00",
+        undefined,
+        "SAVE THE DATE - Roskilde Cup 2027",
+        "Østervangsskolen, Roskilde",
+        "https://www.facebook.com/events/1084169311147286/",
+      ],
+    ]);
+  });
+  it("should read the past events the page shows", () => {
+    const events = summarise("facebook.com-dansk-karate-union-past.html");
+    expect(events).toHaveLength(8);
+    expect(events[0]).toEqual([
+      "2026-11-07 09:00",
+      undefined,
+      "DM i Kata 2026",
+      "Roskilde Karate Klub",
+      "https://www.facebook.com/events/1857253255656829/",
+    ]);
+    expect(events[5][3]).toBe("Ryttergårdsvej 140, 3520 Farum, Danmark");
+  });
+  it("should read the events loaded on scrolling to the bottom", () => {
+    const events = summarise("facebook.com-dansk-karate-union-past-more.json");
+    expect(events).toHaveLength(10);
+    expect(events[0]).toEqual([
+      "2026-04-19 12:00",
+      undefined,
+      "DKU Kampsamling",
+      "Grøndal MultiCenter - Sport & Fritid, København NV",
+      "https://www.facebook.com/events/2463626937430069/",
+    ]);
+  });
+});
+
+describe("facebookNextPage", () => {
+  it("should find where a page's list of events goes on", () => {
+    expect(
+      facebookNextPage(fixture("facebook.com-dansk-karate-union-past.html")),
+    ).toEqual({
+      id: "YXBwX2NvbGxlY3Rpb246cGZiaWQwYUwxWURtUDVqWkhTY2Y2ZWR1bzd6S01rRW9QcVlHOHV0VWhvemdNcWlrWUgzdVpXUzloUzlUcEQ4M1Ezb3UzWmQ1eVRHOEpjdU01TDVwSzVmQzVDUzZza3ZGVFVNZGw=",
+      cursor:
+        "AQHTgBW1xOioFzvwUM3Hr8XHYgzeYThHXPwS7OI88cTYgUT9D3LdaobbjdEEYayeei9ORk-kHgVmuDs81tZPvYRu0g",
+    });
+    expect(
+      facebookNextPage(
+        fixture("facebook.com-dansk-karate-union-past-more.json"),
+      ),
+    ).toEqual({
+      id: "YXBwX2NvbGxlY3Rpb246cGZiaWQwYUwxWURtUDVqWkhTY2Y2ZWR1bzd6S01rRW9QcVlHOHV0VWhvemdNcWlrWUgzdVpXUzloUzlUcEQ4M1Ezb3UzWmQ1eVRHOEpjdU01TDVwSzVmQzVDUzZza3ZGVFVNZGw=",
+      cursor:
+        "AQHTqQh6dbZA9wjPJkRgXQYIceclt8rSEe1b1oY4t_eyAS-tIpjZ_aR5qSxRJQQ5uL0WsmzQlN8oFKXyJUa5qP0R-A",
+    });
+  });
+  it("should find nothing more at the end of the list", () => {
+    expect(
+      facebookNextPage(
+        fixture("facebook.com-roskilde-karate-klub-upcoming.html"),
+      ),
+    ).toBeUndefined();
   });
 });

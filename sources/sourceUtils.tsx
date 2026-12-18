@@ -21,10 +21,12 @@ import path from "node:path";
 import type { ParseClassesOptions } from "../utils.server";
 import {
   allDayEnd,
+  canBeSamePlace,
   compareEventTitles,
   danishTime,
-  fuseCompare,
+  facebookNextPage,
   parseEventsTable,
+  parseFacebookEvents,
   parseHoldsportActivities,
   parseIcsEvents,
   parseKlubmodulCalendar,
@@ -166,7 +168,11 @@ const coolDown = (hotel: Hotel, err: unknown) => {
 // A couple of requests at a time to each web hotel, or to the one named, and
 // those turned away tried again once it's cooled off. The cooldown starts
 // before the request gives up its place, or the next would go ahead of it
-export const fetch1 = async (url: string | URL, hotelName?: string) => {
+export const fetch1 = async (
+  url: string | URL,
+  hotelName?: string,
+  init?: RequestInit,
+) => {
   const hotel = hotelNamed(
     hotelName ?? (await webHotelOf(new URL(url).hostname)),
   );
@@ -174,7 +180,10 @@ export const fetch1 = async (url: string | URL, hotelName?: string) => {
     try {
       return await inSlot(hotel, async () => {
         try {
-          const res = await fetch(url, { headers: browserHeaders });
+          const res = await fetch(url, {
+            ...init,
+            headers: { ...browserHeaders, ...init?.headers },
+          });
           if (!res.ok) {
             throw new FetchError(
               `Failed to fetch ${url}: ${res.status} ${res.statusText}`,
@@ -238,11 +247,15 @@ const keepResponse = async (url: string | URL, text: string) => {
 };
 
 // A response's text, or while building one an earlier build kept
-export const fetchText = async (url: string | URL, hotelName?: string) => {
-  if (!building()) return (await fetch1(url, hotelName)).text();
+export const fetchText = async (
+  url: string | URL,
+  hotelName?: string,
+  init?: RequestInit,
+) => {
+  if (!building()) return (await fetch1(url, hotelName, init)).text();
   const kept = await readKeptResponse(url);
   if (kept !== undefined) return kept;
-  const text = await (await fetch1(url, hotelName)).text();
+  const text = await (await fetch1(url, hotelName, init)).text();
   await keepResponse(url, text);
   return text;
 };
@@ -258,6 +271,90 @@ export const fetchClasses = async (
   options?: ParseClassesOptions,
 ) => renderClasses(await fetchText(url), now, options);
 // Events from a page's table of them: "Dato", "Aktivitet", "Sted"
+// Facebook answers a page's events to what looks like a browser going to it:
+// asked with only a browser's user agent and language, it said 400
+const facebookHeaders = {
+  "Sec-Fetch-Dest": "document",
+  "Sec-Fetch-Mode": "navigate",
+  "Sec-Fetch-Site": "none",
+  "Sec-Fetch-User": "?1",
+  "Upgrade-Insecure-Requests": "1",
+};
+// The query Facebook's page asks for the next events with, on scrolling to
+// the bottom of its list. Facebook gives it a new id now and then: it's in
+// the page's scripts, as
+// __d("ProfileCometAppCollectionEventsRendererPaginationQuery_facebookRelayOperation",…,a.exports="…")
+const facebookEventsQuery = {
+  name: "ProfileCometAppCollectionEventsRendererPaginationQuery",
+  id: "29241959972165780",
+};
+// A Facebook page's upcoming or past events, from its link:
+// "https://www.facebook.com/profile.php?id=100063654665814" or
+// "https://www.facebook.com/AalborgmixedKarate". The page has the first
+// several, and Facebook gives 10 more at a time: up to 30 times, and those it
+// gave if it stops
+export const fetchFacebookEvents = async (
+  pageUrl: string,
+  { cotemporality }: LoadParams,
+) => {
+  const tab =
+    cotemporality === "future"
+      ? "upcoming_hosted_events"
+      : "past_hosted_events";
+  const url = new URL(pageUrl);
+  if (url.searchParams.has("id")) url.searchParams.set("sk", tab);
+  else url.pathname = url.pathname.replace(/\/?$/, `/${tab}`);
+  const page = await fetchText(url, undefined, { headers: facebookHeaders });
+  const events = parseFacebookEvents(page);
+
+  // A token the page has for asking Facebook more without logging in
+  const lsd = page.match(/"LSD",\[\],\{"token":"([^"]+)"/)?.[1];
+  let next = facebookNextPage(page);
+  for (let asked = 0; lsd && next && asked < 30; asked++) {
+    try {
+      const answer = await (
+        await fetch1("https://www.facebook.com/api/graphql/", undefined, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-FB-LSD": lsd,
+            Origin: "https://www.facebook.com",
+            "Sec-Fetch-Site": "same-origin",
+            "Sec-Fetch-Mode": "cors",
+            "Sec-Fetch-Dest": "empty",
+          },
+          body: new URLSearchParams({
+            av: "0",
+            __user: "0",
+            __a: "1",
+            lsd,
+            fb_api_caller_class: "RelayModern",
+            fb_api_req_friendly_name: facebookEventsQuery.name,
+            variables: JSON.stringify({ count: 10, scale: 1, ...next }),
+            server_timestamps: "true",
+            doc_id: facebookEventsQuery.id,
+          }),
+        })
+      ).text();
+      const more = parseFacebookEvents(answer);
+      if (!more.length) {
+        console.warn(
+          `Facebook gave none of ${url}'s next events: has ${facebookEventsQuery.name} a new id?`,
+          answer.slice(0, 500),
+        );
+      }
+      events.push(...more);
+      next = facebookNextPage(answer);
+    } catch (error) {
+      console.warn(`Stopped reading ${url}'s events:`, error);
+      break;
+    }
+  }
+  return events.filter(
+    (event, index) => events.findIndex((e) => e.id === event.id) === index,
+  );
+};
+
 export const fetchTableEvents = async (
   url: URL | string,
   { now }: LoadParams,
@@ -825,10 +922,8 @@ export const getSortedEvents = async ({
             ? e.title
             : "name" in e
               ? e.name
-              : "eventname_raw" in e
-                ? e.eventname_raw
-                : // ical events can actually omit the summary field, so we fall back to null if no title is found
-                  (e satisfies never) && null;
+              : // ical events can actually omit the summary field, so we fall back to null if no title is found
+                (e satisfies never) && null;
 
       if (title) {
         for (const f of e.federation || []) {
@@ -901,9 +996,7 @@ export const getSortedEvents = async ({
                   : undefined
               : "date" in e
                 ? new Date(e.date)
-                : "start_time" in e
-                  ? new Date(e.start_time * 1000)
-                  : (e satisfies never),
+                : (e satisfies never),
         end:
           "structuredContent" in e
             ? new Date(e.structuredContent.endDate)
@@ -913,9 +1006,7 @@ export const getSortedEvents = async ({
                 : e.end?.date
                   ? new Date(e.end.date)
                   : undefined
-              : "end_time" in e
-                ? new Date(e.end_time * 1000)
-                : undefined,
+              : undefined,
         location:
           ("address" in e && typeof e.address === "object"
             ? e.address.fullAddress
@@ -931,14 +1022,10 @@ export const getSortedEvents = async ({
               : "location" in e && typeof e.location === "string"
                 ? e.location
                 : "venue" in e
-                  ? typeof e.venue === "string"
-                    ? e.venue
-                    : e.venue.full_address
+                  ? e.venue
                   : ""
           )
             .trim()
-            // allevents.in's are HTML-escaped
-            .replace(/&amp;/g, "&")
             .replace(/\s+/g, " ")
             .replace(/, ,/g, ",")
             .replace(/ ,/g, ",")
@@ -1131,7 +1218,10 @@ export const getSortedEvents = async ({
           areCoinciding(e, event) &&
           compareEventTitles(e.title, event.title) < 0.3 &&
           (e.location && event.location
-            ? fuseCompare(e.location, event.location) < 0.42
+            ? canBeSamePlace(
+                { sourceId: e.sourceId, location: e.location },
+                { sourceId: event.sourceId, location: event.location },
+              )
             : true),
       ),
     );

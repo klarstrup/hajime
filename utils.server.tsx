@@ -81,6 +81,28 @@ const yearRE = /\b(?:19|20)\d{2}\b/g;
 export const compareEventTitles = (a: string, b: string) =>
   fuseCompare(a.replace(yearRE, " "), b.replace(yearRE, " "));
 
+// Whether two events' locations can be one place. One source names its places
+// alike each time: its "Den store sal" and "Den lille sal" are two. Sources
+// name them too unlike to tell from the names, "Store dojo" and "Taifu,
+// Industrivej 19b, 3300 Frederiksværk", but not with other postcodes
+const postcodes = (location: string): string[] =>
+  location.match(/\b[1-9]\d{3}\b/g) ?? [];
+export function canBeSamePlace(
+  a: { sourceId: string; location: string },
+  b: { sourceId: string; location: string },
+) {
+  if (a.sourceId === b.sourceId) {
+    return fuseCompare(a.location, b.location) < 0.42;
+  }
+  const aPostcodes = postcodes(a.location);
+  const bPostcodes = postcodes(b.location);
+  return (
+    !aPostcodes.length ||
+    !bPostcodes.length ||
+    aPostcodes.some((postcode) => bPostcodes.includes(postcode))
+  );
+}
+
 // Items at one place, in groups: by their locations matching, also through
 // another's: "Ambolten 2" and "Kolding" are one place when a third has
 // "Ambolten 2, 6000 Kolding". In the items' order, without those that have no
@@ -1936,6 +1958,134 @@ export function parseEventsTable(html: string, now: Date) {
       });
     })
     .flat();
+}
+
+interface FacebookEvent {
+  id: string;
+  __typename?: string;
+  name?: string;
+  url?: string;
+  is_canceled?: boolean;
+  start_timestamp?: number;
+  day_time_sentence?: string;
+  event_place?: {
+    contextual_name?: string;
+    location?: { reverse_geocode?: { city?: string } } | null;
+  } | null;
+}
+
+// The last day in a Facebook event's line of days, if it's on more than one:
+// "Fr. 29. jan. 2027-31. jan. 2027". Not in one of a day: "Lø. 7. nov.", "Lø.
+// 2. jan. 2027 kl. 09.00 CET"
+const facebookLastDayRE = new RegExp(
+  `-\\s*(\\d{1,2})\\.\\s*(${danishMonths.join("|")})[a-zæøå]*\\.?(?:\\s*(\\d{4}))?`,
+  "i",
+);
+
+// The JSON in a Facebook page, or the JSON Facebook answers its queries with
+const facebookJson = (text: string): unknown[] =>
+  text.trimStart().startsWith("{")
+    ? [JSON.parse(text)]
+    : [
+        ...text.matchAll(
+          /<script type="application\/json"[^>]*>([^]*?)<\/script>/g,
+        ),
+      ].map(([, json]) => {
+        try {
+          return JSON.parse(json);
+        } catch {
+          return undefined;
+        }
+      });
+
+// Every object in some JSON
+const objectsIn = (value: unknown): object[] =>
+  value && typeof value === "object"
+    ? [value, ...Object.values(value).map(objectsIn).flat()]
+    : [];
+
+// A Facebook page's events, from the JSON its list of upcoming or past events
+// is built from, as Facebook shows it to a browser that isn't logged in: the
+// first several of them, or the next ones as it loads them on scrolling to
+// the bottom. An event's name, link and place are in one object, and its
+// start in another, each with the event's id
+export function parseFacebookEvents(text: string) {
+  const events = new Map<string, FacebookEvent>();
+  for (const object of facebookJson(text).map(objectsIn).flat()) {
+    const event = object as Partial<FacebookEvent>;
+    if (
+      typeof event.id === "string" &&
+      (event.__typename === "Event" || "start_timestamp" in event)
+    ) {
+      events.set(event.id, {
+        ...events.get(event.id),
+        ...(event as FacebookEvent),
+      });
+    }
+  }
+
+  return [...events.values()]
+    .filter((e) => e.name && e.start_timestamp && !e.is_canceled)
+    .map((e) => {
+      const start = new Date(e.start_timestamp! * 1000);
+      const lastDay = e.day_time_sentence?.match(facebookLastDayRE);
+      let end: Date | undefined;
+      if (lastDay) {
+        const [, day, month] = lastDay;
+        const startYear = new TZDate(start, "Europe/Copenhagen").getFullYear();
+        const endOf = (year: number) =>
+          new Date(
+            +new TZDate(
+              year,
+              danishMonths.indexOf(month.toLowerCase()),
+              Number(day),
+              23,
+              59,
+              59,
+              999,
+              "Europe/Copenhagen",
+            ),
+          );
+        end = lastDay[3]
+          ? endOf(Number(lastDay[3]))
+          : endOf(startYear) < start
+            ? endOf(startYear + 1)
+            : endOf(startYear);
+      }
+      const place = e.event_place?.contextual_name?.trim();
+      const city = e.event_place?.location?.reverse_geocode?.city;
+      return {
+        id: e.id,
+        title: e.name!.trim(),
+        location:
+          place && city && !place.toLowerCase().includes(city.toLowerCase())
+            ? `${place}, ${city}`
+            : place || city,
+        url: e.url,
+        start,
+        end,
+      };
+    });
+}
+
+// Where a Facebook page's list of events goes on, if it does: the list's id,
+// and the cursor to ask for the events after the ones so far with
+export function facebookNextPage(text: string) {
+  for (const object of facebookJson(text).map(objectsIn).flat()) {
+    const { id, pageItems } = object as {
+      id?: unknown;
+      pageItems?: {
+        page_info?: { end_cursor?: string; has_next_page?: boolean };
+      };
+    };
+    const pageInfo = pageItems?.page_info;
+    if (typeof id === "string" && pageInfo) {
+      return pageInfo.has_next_page && pageInfo.end_cursor
+        ? { id, cursor: pageInfo.end_cursor }
+        : undefined;
+    }
+  }
+  return undefined;
 }
 
 // Events from an iCalendar feed, each ending on its last day in Danish time.

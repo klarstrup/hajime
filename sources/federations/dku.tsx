@@ -1,11 +1,8 @@
-import type {
-  AllEventsResponse,
-  LoadParams,
-  SquareSpace,
-} from "../sourceTypes";
+import type { LoadParams, SquareSpace } from "../sourceTypes";
 import {
   fetch$,
   fetchClasses,
+  fetchFacebookEvents,
   fetchKlubmodulClasses,
   fetchIcsEvents,
   fetchJson,
@@ -20,13 +17,11 @@ export const dkuSources = [
     federation: ["dku"],
     calendarUrl:
       "https://www.facebook.com/profile.php?id=100064868797020&sk=events",
-    loadEvents: ({ cotemporality }: LoadParams) =>
-      fetch("https://allevents.in/api/index.php/organizer/web/get_events", {
-        body: `{"organizer_id":"20980280","past":${cotemporality === "future" ? 0 : 1},"count":99,"city":0,"past_events_filter":0}`,
-        method: "POST",
-      })
-        .then((r) => r.json() as Promise<AllEventsResponse>)
-        .then((data) => data.data),
+    loadEvents: (loadParams: LoadParams) =>
+      fetchFacebookEvents(
+        "https://www.facebook.com/profile.php?id=100064868797020",
+        loadParams,
+      ),
   },
   {
     sourceId: "dansk-karate-union",
@@ -169,13 +164,11 @@ export const dkuSources = [
     federation: ["dku", "dai", "dif"],
     calendarUrl:
       "https://www.facebook.com/profile.php?id=100063654665814&sk=events",
-    loadEvents: ({ cotemporality }: LoadParams) =>
-      fetch("https://allevents.in/api/index.php/organizer/web/get_events", {
-        body: `{"organizer_id":"20470410","past":${cotemporality === "future" ? 0 : 1},"count":99,"city":0,"past_events_filter":0}`,
-        method: "POST",
-      })
-        .then((r) => r.json() as Promise<AllEventsResponse>)
-        .then((data) => data.data),
+    loadEvents: (loadParams: LoadParams) =>
+      fetchFacebookEvents(
+        "https://www.facebook.com/profile.php?id=100063654665814",
+        loadParams,
+      ),
   },
   {
     sourceId: "roskilde-karate-klub",
