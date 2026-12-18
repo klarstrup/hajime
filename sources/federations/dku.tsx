@@ -11,23 +11,6 @@ import {
 
 export const dkuSources = [
   {
-    sourceId: "dansk-karate-union-facebook",
-    name: "Dansk Karate Union",
-    type: "federation",
-    federation: ["dku"],
-    calendars: [
-      {
-        calendarUrl:
-          "https://www.facebook.com/profile.php?id=100064868797020&sk=events",
-        loadEvents: (loadParams: LoadParams) =>
-          fetchFacebookEvents(
-            "https://www.facebook.com/profile.php?id=100064868797020",
-            loadParams,
-          ),
-      },
-    ],
-  },
-  {
     sourceId: "dansk-karate-union",
     name: "Dansk Karate Union",
     type: "federation",
@@ -38,6 +21,15 @@ export const dkuSources = [
         loadEvents: ({ cotemporality }: { cotemporality: "past" | "future" }) =>
           fetchIcsEvents(
             `https://kyokushin.dk/kalender/?ical=1${cotemporality === "past" ? "&eventDisplay=past" : ""}`,
+          ),
+      },
+      {
+        calendarUrl:
+          "https://www.facebook.com/profile.php?id=100064868797020&sk=events",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchFacebookEvents(
+            "https://www.facebook.com/profile.php?id=100064868797020",
+            loadParams,
           ),
       },
     ],
@@ -181,12 +173,19 @@ export const dkuSources = [
       fetchClasses("https://kenzoku-karate.dk/hold", now),
   },
   {
-    sourceId: "roskilde-karate-klub-facebook",
+    sourceId: "roskilde-karate-klub",
     name: "Roskilde Karate Klub",
     zip: "4000",
     type: "club",
     federation: ["dku", "dai", "dif"],
     calendars: [
+      {
+        calendarUrl: "https://roskildekarateklub.dk/events",
+        loadEvents: () =>
+          fetchIcsEvents(
+            "https://calendar.google.com/calendar/ical/ph0n9gra71t3a81ksfjkhts7mc%40group.calendar.google.com/public/basic.ics",
+          ),
+      },
       {
         calendarUrl:
           "https://www.facebook.com/profile.php?id=100063654665814&sk=events",
@@ -194,22 +193,6 @@ export const dkuSources = [
           fetchFacebookEvents(
             "https://www.facebook.com/profile.php?id=100063654665814",
             loadParams,
-          ),
-      },
-    ],
-  },
-  {
-    sourceId: "roskilde-karate-klub",
-    name: "Roskilde Karate Klub",
-    zip: "4000",
-    type: "club",
-    federation: ["dku"],
-    calendars: [
-      {
-        calendarUrl: "https://roskildekarateklub.dk/events",
-        loadEvents: () =>
-          fetchIcsEvents(
-            "https://calendar.google.com/calendar/ical/ph0n9gra71t3a81ksfjkhts7mc%40group.calendar.google.com/public/basic.ics",
           ),
       },
     ],

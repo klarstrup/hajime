@@ -160,7 +160,7 @@ export const dkarfSources = [
     ],
   },
   {
-    sourceId: "bushi-karate-kalender",
+    sourceId: "bushi-karate",
     name: "Bushi Karate",
     zip: "3200",
     type: "club",
@@ -175,30 +175,6 @@ export const dkarfSources = [
             events.filter((e) => !e.summary.includes("X-Mas Cup")),
           ),
       },
-    ],
-    classesUrl: "https://www.bushi.dk/om-bushi/traeningstider",
-    // Times not in use are listed too: "Pause", "Karabata - … - Ikke aktivt",
-    // "Familiehold … - Start januar 2027". A budo club: the jiu-jitsu classes
-    // aren't karate
-    loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses("https://www.bushi.dk/om-bushi/traeningstider", now, {
-        federation: "jks",
-      }).then((classes) =>
-        classes.filter(
-          (c) =>
-            !/^pause$|ikke aktivt|\bstart \p{L}+ \d{4}\b|jiu-jitsu/iu.test(
-              c.className,
-            ),
-        ),
-      ),
-  },
-  {
-    sourceId: "bushi-karate-events",
-    name: "Bushi Karate",
-    zip: "3200",
-    type: "club",
-    federation: ["jks", "dkarf"],
-    calendars: [
       {
         calendarUrl: "https://www.bushi.dk/kalender--events/events",
         loadEvents: async ({ cotemporality }: LoadParams) => {
@@ -297,6 +273,21 @@ export const dkarfSources = [
         },
       },
     ],
+    classesUrl: "https://www.bushi.dk/om-bushi/traeningstider",
+    // Times not in use are listed too: "Pause", "Karabata - … - Ikke aktivt",
+    // "Familiehold … - Start januar 2027". A budo club: the jiu-jitsu classes
+    // aren't karate
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.bushi.dk/om-bushi/traeningstider", now, {
+        federation: "jks",
+      }).then((classes) =>
+        classes.filter(
+          (c) =>
+            !/^pause$|ikke aktivt|\bstart \p{L}+ \d{4}\b|jiu-jitsu/iu.test(
+              c.className,
+            ),
+        ),
+      ),
   },
   {
     sourceId: "shobu-ippon-denmark",
@@ -334,15 +325,6 @@ export const dkarfSources = [
             `https://www.budokan-solrod.dk/events/?post_type=tribe_events&eventDisplay=list${cotemporality === "past" ? "&tribe_event_display=past" : ""}&ical=1`,
           ),
       },
-    ],
-  },
-  {
-    sourceId: "budokan-solrod-mentoclub",
-    type: "club",
-    name: "Budokan Karate Solrød",
-    zip: "2680",
-    federation: ["dkarf", "jka", "dkc"],
-    calendars: [
       {
         calendarUrl: "https://budokankaratesolroed.mento.club/calendar",
         loadEvents: (loadParams: LoadParams) =>
