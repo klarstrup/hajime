@@ -1212,8 +1212,11 @@ export const getSortedEvents = async ({
           compareEventTitles(e.title, event.title) < 0.3 &&
           (e.location && event.location
             ? canBeSamePlace(
-                { sourceId: e.sourceId, location: e.location },
-                { sourceId: event.sourceId, location: event.location },
+                { calendarUrl: e.sourceCalendarUrl, location: e.location },
+                {
+                  calendarUrl: event.sourceCalendarUrl,
+                  location: event.location,
+                },
               )
             : true),
       ),

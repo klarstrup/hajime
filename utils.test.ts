@@ -1109,54 +1109,77 @@ describe("groupLocations", () => {
 });
 
 describe("canBeSamePlace", () => {
-  const event = (sourceId: string, location: string) => ({
-    sourceId,
+  const event = (calendarUrl: string, location: string) => ({
+    calendarUrl,
     location,
   });
-  it("should take sources' unlike names of a place as one place", () => {
+  const roskildeWebsite = "https://roskildekarateklub.dk/events";
+  const roskildeFacebook =
+    "https://www.facebook.com/profile.php?id=100063654665814&sk=events";
+  it("should take calendars' unlike names of a place as one place", () => {
     expect(
       canBeSamePlace(
-        event("taifu-karate-dojo", "Store dojo"),
-        event("karatestævner", "Taifu, Industrivej 19b, 3300 Frederiksværk"),
+        event("https://www.taifu.dk/", "Store dojo"),
+        event(
+          "https://xn--karatestvner-edb.dk/",
+          "Taifu, Industrivej 19b, 3300 Frederiksværk",
+        ),
       ),
     ).toBe(true);
     expect(
       canBeSamePlace(
-        event("sportskarate-dk", "Gladsaxe"),
-        event("set-online-karate", "Vandtårnsvej 55, 2860 Søborg"),
+        event("https://sportskarate.dk/cms/Activity.aspx", "Gladsaxe"),
+        event(
+          "https://www.sportdata.org/karate/set-online/calendar_main.php",
+          "Vandtårnsvej 55, 2860 Søborg",
+        ),
+      ),
+    ).toBe(true);
+  });
+  it("should take one source's calendars' unlike names of a place as one place", () => {
+    expect(
+      canBeSamePlace(
+        event(roskildeWebsite, "Den store sal"),
+        event(roskildeFacebook, "Roskilde Karate Klub"),
       ),
     ).toBe(true);
   });
   it("should take places with one postcode as one place", () => {
     expect(
       canBeSamePlace(
-        event("ashihara-karate-sonderborg", "Tuborgvej 185, 2400 København"),
-        event("amager-karateskole", "tuborgvej 185,2400 kbh nv"),
+        event(
+          "https://www.ashihara-sonderborg.dk/",
+          "Tuborgvej 185, 2400 København",
+        ),
+        event("https://www.amagerkarateskole.dk/", "tuborgvej 185,2400 kbh nv"),
       ),
     ).toBe(true);
   });
   it("should keep apart places with other postcodes", () => {
     expect(
       canBeSamePlace(
-        event("bs-karate", "marienlyst alle 3, 3000 helsingør"),
         event(
-          "ashihara-karate-sonderborg",
+          "https://bskarate.dk/events/",
+          "marienlyst alle 3, 3000 helsingør",
+        ),
+        event(
+          "https://www.ashihara-sonderborg.dk/",
           "Hald Ege Idrætscenter, Birgittelystvej 2, 8800 Viborg",
         ),
       ),
     ).toBe(false);
   });
-  it("should keep apart one source's unlike places", () => {
+  it("should keep apart one calendar's unlike places", () => {
     expect(
       canBeSamePlace(
-        event("roskilde-karate-klub", "Den store sal"),
-        event("roskilde-karate-klub", "Den lille sal"),
+        event(roskildeWebsite, "Den store sal"),
+        event(roskildeWebsite, "Den lille sal"),
       ),
     ).toBe(false);
     expect(
       canBeSamePlace(
-        event("roskilde-karate-klub", "Den store sal"),
-        event("roskilde-karate-klub", "Den store sal"),
+        event(roskildeWebsite, "Den store sal"),
+        event(roskildeWebsite, "Den store sal"),
       ),
     ).toBe(true);
   });

@@ -81,17 +81,18 @@ const yearRE = /\b(?:19|20)\d{2}\b/g;
 export const compareEventTitles = (a: string, b: string) =>
   fuseCompare(a.replace(yearRE, " "), b.replace(yearRE, " "));
 
-// Whether two events' locations can be one place. One source names its places
-// alike each time: its "Den store sal" and "Den lille sal" are two. Sources
-// name them too unlike to tell from the names, "Store dojo" and "Taifu,
-// Industrivej 19b, 3300 Frederiksværk", but not with other postcodes
+// Whether two events' locations can be one place. One calendar names its
+// places alike each time: its "Den store sal" and "Den lille sal" are two.
+// Calendars name them too unlike to tell from the names, "Store dojo" and
+// "Taifu, Industrivej 19b, 3300 Frederiksværk", even one club's website and
+// Facebook page, but not with other postcodes
 const postcodes = (location: string): string[] =>
   location.match(/\b[1-9]\d{3}\b/g) ?? [];
 export function canBeSamePlace(
-  a: { sourceId: string; location: string },
-  b: { sourceId: string; location: string },
+  a: { calendarUrl: string; location: string },
+  b: { calendarUrl: string; location: string },
 ) {
-  if (a.sourceId === b.sourceId) {
+  if (a.calendarUrl === b.calendarUrl) {
     return fuseCompare(a.location, b.location) < 0.42;
   }
   const aPostcodes = postcodes(a.location);
