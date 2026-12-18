@@ -842,6 +842,8 @@ export const getSortedEvents = async ({
         }
 
         title = title
+          // Some of SET Online's are HTML-escaped
+          .replace(/&amp;/g, "&")
           .replace(/–/g, "-")
           .replace(/DAO Graduering/i, "Dangraduering")
           .replace(/dan graduering/i, "Dangraduering")
@@ -935,6 +937,8 @@ export const getSortedEvents = async ({
                   : ""
           )
             .trim()
+            // allevents.in's are HTML-escaped
+            .replace(/&amp;/g, "&")
             .replace(/\s+/g, " ")
             .replace(/, ,/g, ",")
             .replace(/ ,/g, ",")
@@ -1117,8 +1121,11 @@ export const getSortedEvents = async ({
   };
 
   for (const event of sortedEvents) {
-    // if a similar event is already in groupedEvents, add this to the same group
-    const existingGroup = groupedEvents.find((group) =>
+    // if similar events are already in groupedEvents, add this to their group,
+    // and join their groups if there are several: "JKA CAMP" is one event with
+    // both "JKA BURA SHIHAN CAMP" and "International Bura Shihan Camp", which
+    // are too unlike to be grouped by themselves
+    const [existingGroup, ...otherGroups] = groupedEvents.filter((group) =>
       group.some(
         (e) =>
           areCoinciding(e, event) &&
@@ -1130,7 +1137,10 @@ export const getSortedEvents = async ({
     );
 
     if (existingGroup) {
-      existingGroup.push(event);
+      existingGroup.push(...otherGroups.flat(), event);
+      for (const group of otherGroups) {
+        groupedEvents.splice(groupedEvents.indexOf(group), 1);
+      }
     } else {
       groupedEvents.push([event]);
     }
