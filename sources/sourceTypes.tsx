@@ -277,7 +277,7 @@ export interface FightCollectiveEvent {
   hero_photos: string[] | null;
   cta_label: null | string;
   cta_url: null | string;
-  end_date: null;
+  end_date: null | string;
   reserved_count: number;
   instructor: null | string;
   featured: boolean;

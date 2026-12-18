@@ -976,13 +976,18 @@ export const eventsSources = (
             : "https://fight-collective-bot-production.up.railway.app/api/events/past",
         ).then((events) =>
           events.map((e) => {
-            // In Danish time: "2026-12-11", "17:00 - 19:00"
+            // In Danish time: "2026-12-11", "17:00 - 19:00". Without an
+            // end_date, an end before the start is on a day not given: a
+            // retreat's "18:00 - 13:00"
             const [startTime, endTime] = e.time.split(" - ");
+            const start = danishTime(`${e.date} ${startTime}`);
+            const end =
+              endTime && danishTime(`${e.end_date ?? e.date} ${endTime}`);
             return {
               ...e,
               title: e.name,
-              start: danishTime(`${e.date} ${startTime}`),
-              end: endTime ? danishTime(`${e.date} ${endTime}`) : undefined,
+              start,
+              end: end && end > start ? end : undefined,
               url: `https://fightcollective.dk/events/${e.slug}`,
             };
           }),
