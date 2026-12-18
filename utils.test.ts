@@ -5,6 +5,7 @@ import { describe, expect, it } from "bun:test";
 import type { ParseClassesOptions } from "./utils.server";
 import {
   ageFromAgeGroups,
+  compareEventTitles,
   getAgeAndRankFromClassName,
   getNextStartAndEnd,
   getRankRangeFromBeltColors,
@@ -1045,5 +1046,37 @@ describe("danishYearAndMonth", () => {
     ["2024-01-31T22:59:59.999Z", { year: 2024, month: 0 }],
   ])("%s", (time, expected) => {
     expect(danishYearAndMonth(new Date(time))).toEqual(expected);
+  });
+});
+
+describe("compareEventTitles", () => {
+  // Below this, events on the same days are one (getSortedEvents)
+  const sameEvent = 0.3;
+  it.each([
+    // The same name, written together or apart
+    ["Jule Karate Camp", "JULEkarateCAMP"],
+    ["Drage Cup", "DrageCup"],
+    ["Drage Cup", "Dragecup"],
+    // …and with the year
+    ["TIGER CUP", "TigerCup 2015"],
+    ["Shin Go Ryu cup", "Shingoryu Cup"],
+    ["BS-cup", "BS Cup 2027"],
+    ["Oyama Cup 2026", "Oyama Cup"],
+    ["Gladsaxe Karate Cup 2027", "Gladsaxe Karate Cup"],
+  ])("%s is %s", (a, b) => {
+    expect(compareEventTitles(a, b)).toBeLessThan(sameEvent);
+  });
+  it.each([
+    ["Kaizen Danish Open", "Kaizen Sakura Doryoku Cup"],
+    ["Dangraduering", "Gasshuku"],
+    // On the same day, from the same club
+    ["Asai Cup 2025", "Shotokan Cup 2025"],
+    // Not by their year
+    ["Lion Cup 2026", "Shoshinsha Cup 2026"],
+    ["Danmarksmesterskaber 2026", "Dangraduering 2026"],
+    ["Håndbold hjemmekamp Herrer s4", "Håndbold hjemmekamp old-girls"],
+    ["Sake smagning for voksne medlemmer", "middag for voksne medlemmer"],
+  ])("%s isn't %s", (a, b) => {
+    expect(compareEventTitles(a, b)).toBeGreaterThanOrEqual(sameEvent);
   });
 });

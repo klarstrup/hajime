@@ -26,12 +26,9 @@ export const stringsOverlap = (aRaw: string, bRaw: string) => {
   return a.includes(b) || b.includes(a);
 };
 
-export const fuseCompare = (aRaw: string, bRaw: string) => {
-  const a = normalizeString(aRaw);
-  const b = normalizeString(bRaw);
-  // Often a string against itself: no need to search
-  if (a === b) return 0;
-  return Math.min(
+// How well one string is found in the other, both ways, from 0 (the same)
+const fuseScore = (a: string, b: string) =>
+  Math.min(
     new Fuse([a], {
       includeScore: true,
       isCaseSensitive: false,
@@ -47,7 +44,42 @@ export const fuseCompare = (aRaw: string, bRaw: string) => {
       findAllMatches: true,
     }).search(a)[0]?.score || 1,
   );
+
+// A name's letters in order, written together: "Drage Cup" and "DrageCup",
+// "Jule Karate Camp" and "JULEkarateCAMP" are one name, and "TigerCup 2015"
+// has "TIGER CUP" in it. Only whole: searched in fuzzily, "Asai Cup 2025" is
+// near enough "Shotokan Cup 2025". Not a short one, as "EM" is in "Karate
+// seminar"
+const squashString = (str: string) =>
+  str
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replaceAll(/[^a-z0-9]/gi, "");
+
+export const fuseCompare = (aRaw: string, bRaw: string) => {
+  const a = normalizeString(aRaw);
+  const b = normalizeString(bRaw);
+  // Often a string against itself: no need to search
+  if (a === b) return 0;
+  const aSquashed = squashString(aRaw);
+  const bSquashed = squashString(bRaw);
+  const [shorter, longer] = [aSquashed, bSquashed].sort(
+    (x, y) => x.length - y.length,
+  );
+  if (shorter.length >= 5 && longer.includes(shorter)) {
+    return 0;
+  }
+  return fuseScore(a, b);
 };
+
+// Whether two events' titles name one event: not by their year, as "Lion Cup
+// 2026" and "Shoshinsha Cup 2026" have "Cup 2026" in common, but "Oyama Cup
+// 2026" and "Oyama Cup" are one. Only titles: a location's postcode can look
+// like a year, "2000 Frederiksberg"
+const yearRE = /\b(?:19|20)\d{2}\b/g;
+export const compareEventTitles = (a: string, b: string) =>
+  fuseCompare(a.replace(yearRE, " "), b.replace(yearRE, " "));
 
 export const fuzzyOverlap = (aRaw: string, bRaw: string, threshold = 0.25) =>
   stringsOverlap(aRaw, bRaw) || fuseCompare(aRaw, bRaw) <= threshold;

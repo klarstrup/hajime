@@ -21,6 +21,7 @@ import path from "node:path";
 import type { ParseClassesOptions } from "../utils.server";
 import {
   allDayEnd,
+  compareEventTitles,
   danishTime,
   fuseCompare,
   parseEventsTable,
@@ -1119,7 +1120,7 @@ export const getSortedEvents = async ({
       group.some(
         (e) =>
           areCoinciding(e, event) &&
-          fuseCompare(e.title, event.title) < 0.3 &&
+          compareEventTitles(e.title, event.title) < 0.3 &&
           (e.location && event.location
             ? fuseCompare(e.location, event.location) < 0.42
             : true),
