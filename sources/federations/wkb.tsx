@@ -1,5 +1,6 @@
 import type { LoadParams } from "../sourceTypes";
 import {
+  facebookCalendar,
   fetchClasses,
   fetchIcsEvents,
   fetchKlubModul,
@@ -96,5 +97,8 @@ export const wkbSources = [
     websiteUrl: "https://www.facebook.com/AalborgmixedKarate/",
     classesUrl:
       "https://www.facebook.com/AalborgmixedKarate/posts/pfbid02Twh2ARbcxFWPFm4jjAXvExk6ae51gcaJ1zu6G9KVUTXXWwiirVHDtAPdvvsU3JKvl",
+    calendars: [
+      facebookCalendar("https://www.facebook.com/AalborgmixedKarate"),
+    ],
   },
 ] as const;

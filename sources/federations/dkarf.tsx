@@ -2,6 +2,7 @@ import { tz } from "@date-fns/tz";
 import { endOfDay } from "date-fns";
 import type { LoadParams } from "../../sources/sourceTypes";
 import {
+  facebookCalendar,
   fetch$,
   fetchClasses,
   fetchHoldsportClasses,
@@ -107,6 +108,7 @@ export const dkarfSources = [
       {
         calendarUrl: "https://horsholmkarate.dk/kalender.html",
       },
+      facebookCalendar("https://www.facebook.com/horsholmkarateklub"),
     ],
     classesUrl: "https://horsholmkarate.dk/klubben/tr%25c3%25a6ningstider.html",
     // Without a grade of its own, a class can name belts: "Øvede – sortbælter"
@@ -352,6 +354,7 @@ export const dkarfSources = [
             (events) => events.filter((e) => !e?.title.includes("Bestilling")),
           ),
       },
+      facebookCalendar("https://www.facebook.com/Sportskarate.dk"),
     ],
   },
   {
@@ -413,6 +416,7 @@ export const dkarfSources = [
       {
         calendarUrl: "https://gentoftekarate.dk/cms/Activity.aspx",
       },
+      facebookCalendar("https://www.facebook.com/GentofteKarate"),
     ],
     /* // They don't do public events, no reason to fetch them
     loadEvents: (loadParams: LoadParams) =>
@@ -706,6 +710,7 @@ export const dkarfSources = [
           voksne: { min: 15, max: null },
         },
       }),
+    calendars: [facebookCalendar("https://www.facebook.com/lystrupkarate")],
   },
   {
     sourceId: "vejen-shotokan-karate-do-kai",
@@ -756,6 +761,7 @@ export const dkarfSources = [
           børn: { min: 5, max: 10 },
         },
       }),
+    calendars: [facebookCalendar("https://www.facebook.com/taastrupkarate")],
   },
   {
     sourceId: "glostrup-karate-klub-yujo-kai",
@@ -790,6 +796,7 @@ export const dkarfSources = [
       {
         calendarUrl: "https://saikoodense.dk/kalender/",
       },
+      facebookCalendar("https://www.facebook.com/Saikoodense"),
     ],
     // calendarUrl: https://saikoodense.dk/staevnekalender/
     classesUrl: "https://saikoodense.dk/",
@@ -932,6 +939,7 @@ export const dkarfSources = [
                 ),
           ),
       },
+      facebookCalendar("https://www.facebook.com/gladsaxekarateklub"),
     ],
   },
   {

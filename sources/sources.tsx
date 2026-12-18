@@ -17,6 +17,7 @@ import type {
   LoadParams,
 } from "./sourceTypes";
 import {
+  facebookCalendar,
   fetch$,
   fetchClasses,
   fetchHoldsportClasses,
@@ -324,6 +325,9 @@ export const eventsSources = (
           "https://www.jeffspeakman.dk/2021/05/09/traeningstider/",
           now,
         ),
+      calendars: [
+        facebookCalendar("https://www.facebook.com/jeffspeakman5.0himmerland"),
+      ],
     },
     {
       sourceId: "amager-karateskole",
@@ -436,6 +440,7 @@ export const eventsSources = (
               loadParams,
             ),
         },
+        facebookCalendar("https://www.facebook.com/roedovrekarateskole"),
       ],
     },
     {
@@ -566,6 +571,7 @@ export const eventsSources = (
       classesUrl: "https://www.hokuto.dk/#hold",
       loadClasses: ({ now }: { now: Date }) =>
         fetchClasses("https://www.hokuto.dk/", now),
+      calendars: [facebookCalendar("https://www.facebook.com/hokutokaiJKA")],
     },
     {
       sourceId: "nippon-karate-do-kai",
@@ -665,6 +671,7 @@ export const eventsSources = (
             voksne: { min: 18, max: null },
           },
         }),
+      calendars: [facebookCalendar("https://www.facebook.com/mujinkaikarate")],
     },
     {
       sourceId: "shinken-karate-do-kai",
@@ -973,6 +980,9 @@ export const eventsSources = (
             },
           },
         ),
+      calendars: [
+        facebookCalendar("https://www.facebook.com/randerskarateskole"),
+      ],
     },
     {
       sourceId: "viborg-kampsport",

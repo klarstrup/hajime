@@ -120,6 +120,11 @@ export const dkuSources = [
       fetchClasses("https://aarhusshinkyokushinkarate.dk/?page_id=1361", now, {
         className: "Træning",
       }),
+    calendars: [
+      facebookCalendar(
+        "https://www.facebook.com/profile.php?id=61558840562009",
+      ),
+    ],
   },
   {
     sourceId: "middelfart-karate-klub",
@@ -161,6 +166,7 @@ export const dkuSources = [
             "https://calendar.google.com/calendar/ical/b418b06beb19586d457e0914c5faa192e5823a33120645206a58c61c8bac1565%40group.calendar.google.com/public/basic.ics",
           ),
       },
+      facebookCalendar("https://www.facebook.com/KarateklubbenKenzoku"),
     ],
     classesUrl: "https://kenzoku-karate.dk/hold",
     loadClasses: ({ now }: { now: Date }) =>
@@ -223,6 +229,7 @@ export const dkuSources = [
             .toArray();
         },
       },
+      facebookCalendar("https://www.facebook.com/FarumKyokushinKarate"),
     ],
     classesUrl: "https://farumkyokushin.dk/traeningstider/",
     loadClasses: ({ now }: { now: Date }) =>
@@ -240,6 +247,9 @@ export const dkuSources = [
         loadEvents: (loadParams: LoadParams) =>
           fetchKlubModul("https://karateklub.com/cms/", loadParams),
       },
+      facebookCalendar(
+        "https://www.facebook.com/profile.php?id=100057520776571",
+      ),
     ],
     classesUrl: "https://karateklub.com/traening-og-hold",
     // The public page shows the kids' times as an image; Klubmodul's team

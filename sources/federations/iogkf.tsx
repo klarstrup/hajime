@@ -3,6 +3,7 @@ import { endOfDay } from "date-fns";
 import { danishTime, parseFitplan, renderClasses } from "../../utils.server";
 import type { LoadParams } from "../sourceTypes";
 import {
+  facebookCalendar,
   fetch$,
   fetchClasses,
   fetchKlubmodulClasses,
@@ -243,6 +244,7 @@ export const iogkfSources = [
           return events;
         },
       },
+      facebookCalendar("https://www.facebook.com/IOGKF-Danmark-138998101367"),
     ],
   },
 ] as const;
