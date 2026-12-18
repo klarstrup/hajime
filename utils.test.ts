@@ -10,6 +10,7 @@ import {
   getNextStartAndEnd,
   getRankRangeFromBeltColors,
   getRRuleWeekdaysByFullDanishName,
+  groupLocations,
   parseEventsTable,
   parseFitplan,
   parseIcsEvents,
@@ -1078,5 +1079,28 @@ describe("compareEventTitles", () => {
     ["Sake smagning for voksne medlemmer", "middag for voksne medlemmer"],
   ])("%s isn't %s", (a, b) => {
     expect(compareEventTitles(a, b)).toBeGreaterThanOrEqual(sameEvent);
+  });
+});
+
+describe("groupLocations", () => {
+  const places = (...locations: string[]) =>
+    groupLocations(locations.map((location) => ({ location }))).map((group) =>
+      group.map((item) => item.location),
+    );
+  it("should join places through a fuller address of both", () => {
+    expect(places("Ambolten 2", "Kolding", "Ambolten 2 6000 Kolding")).toEqual([
+      ["Ambolten 2", "Kolding", "Ambolten 2 6000 Kolding"],
+    ]);
+  });
+  it("should keep apart places nothing joins", () => {
+    expect(places("Ambolten 2", "Kolding")).toEqual([
+      ["Ambolten 2"],
+      ["Kolding"],
+    ]);
+  });
+  it("should leave out items without a location", () => {
+    expect(
+      groupLocations([{ location: "Kolding" }, { location: undefined }]),
+    ).toEqual([[{ location: "Kolding" }]]);
   });
 });

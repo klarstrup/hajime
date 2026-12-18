@@ -81,6 +81,30 @@ const yearRE = /\b(?:19|20)\d{2}\b/g;
 export const compareEventTitles = (a: string, b: string) =>
   fuseCompare(a.replace(yearRE, " "), b.replace(yearRE, " "));
 
+// Items at one place, in groups: by their locations matching, also through
+// another's: "Ambolten 2" and "Kolding" are one place when a third has
+// "Ambolten 2, 6000 Kolding". In the items' order, without those that have no
+// location
+export function groupLocations<T extends { location?: string | null }>(
+  items: T[],
+) {
+  const isSamePlace = (a: string, b: string) =>
+    fuseCompare(a.replaceAll(",", ""), b.replaceAll(",", "")) < 0.42;
+  let groups: T[][] = [];
+  for (const item of items) {
+    const { location } = item;
+    if (!location) continue;
+    const matching = groups.filter((group) =>
+      group.some((other) => isSamePlace(other.location!, location)),
+    );
+    const joined = [...matching.flat(), item].sort(
+      (a, b) => items.indexOf(a) - items.indexOf(b),
+    );
+    groups = [...groups.filter((g) => !matching.includes(g)), joined];
+  }
+  return groups.sort((a, b) => items.indexOf(a[0]) - items.indexOf(b[0]));
+}
+
 export const fuzzyOverlap = (aRaw: string, bRaw: string, threshold = 0.25) =>
   stringsOverlap(aRaw, bRaw) || fuseCompare(aRaw, bRaw) <= threshold;
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { eventsSources } from "../sources/sources";
 import { danishYearAndMonth } from "../utils";
-import { fuseCompare } from "../utils.server";
+import { groupLocations } from "../utils.server";
 
 const timeZone = "Europe/Copenhagen";
 
@@ -397,33 +397,18 @@ export function EventList({
                                   </span>
                                 );
                               })}
-                            {gEvents
-                              .filter(
-                                ({ location }, index, list) =>
-                                  location &&
-                                  list.findIndex(
-                                    ({ location: l }) =>
-                                      l &&
-                                      fuseCompare(
-                                        l.replaceAll(",", ""),
-                                        location.replaceAll(",", ""),
-                                      ) < 0.42,
-                                  ) === index,
-                              )
+                            {groupLocations(gEvents)
+                              // Each place by its fullest address, with
+                              // every source that gives it
                               .map(
-                                (e) =>
+                                (place) =>
                                   [
-                                    e,
-                                    gEvents
-                                      .filter(
-                                        (ge) =>
-                                          e.location &&
-                                          ge.location &&
-                                          fuseCompare(
-                                            ge.location.replaceAll(",", ""),
-                                            e.location.replaceAll(",", ""),
-                                          ) < 0.42,
-                                      )
+                                    place.reduce((a, b) =>
+                                      b.location!.length > a.location!.length
+                                        ? b
+                                        : a,
+                                    ),
+                                    place
                                       .filter((ge) => ge.source)
                                       .filter(
                                         (ge, i, l) =>
