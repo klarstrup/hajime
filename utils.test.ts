@@ -594,6 +594,19 @@ describe("getAgeAndRankFromClassName", () => {
       rankRange: { min: -6, max: null },
       ageRange: { min: 15, max: null },
     },
+    // A Klubmodul card's ages: 0 and 99 are no limit
+    "0 - 10 år": {
+      rankRange: { min: null, max: null },
+      ageRange: { min: null, max: 10 },
+    },
+    "18 - 99 år": {
+      rankRange: { min: -10.5, max: null },
+      ageRange: { min: 18, max: null },
+    },
+    "12 - 96 år": {
+      rankRange: { min: -10.5, max: null },
+      ageRange: { min: 12, max: null },
+    },
     "Gradueringstræning 10.-5. kyu": {
       rankRange: { min: -10, max: -5 },
       ageRange: { min: null, max: null },

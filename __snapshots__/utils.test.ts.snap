@@ -13022,7 +13022,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan gentoftekarate.dk-teamove
   {
     "ageRange": {
       "max": 10,
-      "min": 0,
+      "min": null,
     },
     "className": "Ninja-Kids",
     "instructors": [
@@ -13218,7 +13218,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan itosukaidragoer.dk-teamov
   },
   {
     "ageRange": {
-      "max": 96,
+      "max": null,
       "min": 12,
     },
     "className": "Elite Hold",

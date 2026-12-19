@@ -2628,8 +2628,11 @@ function getAgeAndRankFromGrades(
   ) {
     rankRange.min = -20.5;
   }
-  // "15 - 109 år": booking systems' way of saying no upper limit
-  if (ageRange.max !== null && ageRange.max >= 99) ageRange.max = null;
+  // "15 - 109 år": booking systems' way of saying no upper limit, and "12 -
+  // 96 år" a club's slip for it
+  if (ageRange.max !== null && ageRange.max >= 90) ageRange.max = null;
+  // …and "0 - 10 år", of no lower limit
+  if (ageRange.min === 0) ageRange.min = null;
   return { rankRange, ageRange };
 }
 
