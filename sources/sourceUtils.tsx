@@ -763,7 +763,9 @@ const fetchMentoclubWindow = async (
   end: string,
 ) => {
   if (mentoclub.shut) return keptWindowOrShut(baseUrl, start, end);
-  const key = [baseUrl, start, end].join(" ");
+  // By the address asked for: two loaders can name a site differently,
+  // "https://www.holbaek-karate.dk/kalender" and "https://www.holbaek-karate.dk"
+  const key = mentoclubTrainingsUrl(baseUrl, start, end).href;
   const pending =
     pendingMentoclubWindows.get(key) ??
     cachedMentoclubWindow(baseUrl, start, end)
@@ -979,6 +981,13 @@ export const fetchEvents = async ({
     cotemporality === "past"
       ? new Date(startOfTomorrow({ in: tz("Europe/Copenhagen") }))
       : new Date(startOfYesterday({ in: tz("Europe/Copenhagen") }));
+
+  // A build loads past events first, and mento.club blocks it after a while,
+  // before classes are loaded. So classes are loaded now too, for the clubs
+  // whose calendars no events load asks for (TOKON's): their windows go
+  // ahead of past ones in mento.club's queue, and the classes page has
+  // what's fetched
+  if (building() && cotemporality === "past") getClasses().catch(() => {});
 
   // For debugging
   const anySourceHasOnly = eventsSources.some(
