@@ -54,6 +54,12 @@ const withoutDetail = (title: string) =>
     .replace(/\s*\(.*?\)/g, "")
     .trim() || title;
 
+// A year at a title's start or end, which the page's year heading already
+// shows: "Roskilde Cup 2025". Not one inside it, where it can be part of the
+// name: Silkeborg's "Nytårskarate - 2027 slag"
+const yearAtEndRE =
+  /^(?:19|20)\d\d(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])(?:19|20)\d\d$/gu;
+
 const isUTCOrLocalMidnight = (date: Date) =>
   date.getUTCHours() === 0 ||
   date.getHours() === 0 ||
@@ -259,7 +265,8 @@ export function EventList({
                             "Verdensmesterskaberne",
                           )
                           .replaceAll(/\s+/g, " ")
-                          .replaceAll(/\d\d\d\d/g, "")
+                          .trim()
+                          .replace(yearAtEndRE, "")
                           .trim()
                           .replace(/ Efterår$/gi, "")
                           .trim()
@@ -273,6 +280,10 @@ export function EventList({
                           .trim()
                           .replace(/-$/g, "")
                           .replaceAll(/\s+/g, " ")
+                          .trim()
+                          // Once more, after what followed it: "Dansk Gasshuku
+                          // 2026 Efterår", "Foreningernes Dag 2025 -"
+                          .replace(yearAtEndRE, "")
                           .trim();
                         // if there are more than two words, prevent orphaned words by replacing the last space with a non-breaking space
                         if (title.split(" ").length > 2) {
