@@ -1,3 +1,4 @@
+import { TZDate } from "@date-fns/tz";
 import * as cheerio from "cheerio";
 import { readFileSync } from "fs";
 import { RRule } from "rrule";
@@ -9,6 +10,7 @@ import {
   compareEventTitles,
   isGenericTitle,
   shareName,
+  withoutClasses,
   internationalChampionship,
   getAgeAndRankFromClassName,
   getNextStartAndEnd,
@@ -1246,6 +1248,93 @@ describe("shareName", () => {
     ["DKU Cup", "DKU Open"],
   ])("%s and %s don't", (a, b) => {
     expect(shareName(a, b)).toBe(false);
+  });
+});
+
+describe("withoutClasses", () => {
+  const calendar = "https://example.dk/kalender";
+  // An event with the title on each of the days, in Danish time
+  const listed = (
+    title: string,
+    days: string[],
+    sourceCalendarUrl = calendar,
+  ) =>
+    days.map((day) => ({
+      title,
+      start: new Date(+new TZDate(`${day}T17:00`, "Europe/Copenhagen")),
+      sourceCalendarUrl,
+    }));
+  const titles = (events: { title: string }[]) =>
+    withoutClasses(events).map((event) => event.title);
+
+  it("should leave out a weekly class", () => {
+    expect(
+      titles([
+        ...listed("Begynder børn", [
+          "2027-01-05",
+          "2027-01-12",
+          "2027-01-19",
+          "2027-01-26",
+        ]),
+        ...listed("Gasshuku", ["2027-01-23"]),
+      ]),
+    ).toEqual(["Gasshuku"]);
+  });
+  it("should leave out a fortnightly class, whatever its title's case", () => {
+    expect(
+      titles([
+        ...listed("Nybegyndere / Let øvede - VOK", [
+          "2027-01-05",
+          "2027-01-19",
+        ]),
+        ...listed("nybegyndere / let øvede - vok", [
+          "2027-02-02",
+          "2027-02-16",
+        ]),
+      ]),
+    ).toEqual([]);
+  });
+  it("should keep events that don't come that often", () => {
+    expect(
+      titles([
+        // Every year
+        ...listed("BS Cup", [
+          "2024-04-06",
+          "2025-04-05",
+          "2026-04-04",
+          "2027-04-03",
+        ]),
+        // Every month
+        ...listed("Kumite samling", [
+          "2027-01-09",
+          "2027-02-06",
+          "2027-03-06",
+          "2027-04-03",
+        ]),
+        // Once for each of its days
+        ...listed("Sommerlejr", [
+          "2027-07-05",
+          "2027-07-06",
+          "2027-07-07",
+          "2027-07-08",
+        ]),
+        // In three weeks
+        ...listed("Kata kursus", ["2027-01-05", "2027-01-12", "2027-01-19"]),
+      ]),
+    ).toEqual([
+      ...Array(4).fill("BS Cup"),
+      ...Array(4).fill("Kumite samling"),
+      ...Array(4).fill("Sommerlejr"),
+      ...Array(3).fill("Kata kursus"),
+    ]);
+  });
+  it("should count each calendar's events by themselves", () => {
+    expect(
+      titles([
+        ...listed("Kata", ["2027-01-05", "2027-01-12"], "https://a.dk/"),
+        ...listed("Kata", ["2027-01-19", "2027-01-26"], "https://b.dk/"),
+      ]),
+    ).toEqual(["Kata", "Kata", "Kata", "Kata"]);
   });
 });
 

@@ -26,6 +26,7 @@ import {
   internationalChampionship,
   isGenericTitle,
   shareName,
+  withoutClasses,
   danishTime,
   facebookNextPage,
   parseEventsTable,
@@ -1077,7 +1078,7 @@ export const getSortedEvents = async ({
 
   const allEvents = await fetchEvents({ cotemporality });
 
-  const sortedEvents = allEvents
+  const listedEvents = allEvents
     .map((e) => {
       const rawTitle =
         "summary" in e
@@ -1344,6 +1345,7 @@ export const getSortedEvents = async ({
       return bLength - aLength;
     })
     .sort((a, b) => a.title.localeCompare(b.title));
+  const sortedEvents = withoutClasses(listedEvents);
 
   const groupedEvents: [
     (typeof sortedEvents)[number],

@@ -5,7 +5,7 @@ import type { AnyNode } from "domhandler";
 import Fuse from "fuse.js";
 import type { Weekday, WeekdayStr } from "rrule";
 import { RRule } from "rrule";
-import { addDays, endOfDay, isEqual, max } from "date-fns";
+import { addDays, endOfDay, isEqual, max, startOfWeek } from "date-fns";
 import { convertIcsCalendar } from "ts-ics";
 import { danishWeekDayRE, ranksByFederation } from "./utils";
 
@@ -197,6 +197,41 @@ export const shareName = (a: string, b: string) => {
     ) ||
     runs(bWords).some((run) => run.length >= 6 && aWords.join("").includes(run))
   );
+};
+
+// Events without the club's classes. A class is a title that one calendar has
+// in at least four different weeks within eight weeks, like Itosu-kai's
+// weekly "Begynder børn" or Karlslunde's fortnightly "Nybegyndere / Let øvede
+// - VOK". A cup held every year, a monthly squad gathering or a camp listed
+// once for each of its days doesn't come that often
+const eightWeeks = 8 * 7 * 24 * 60 * 60 * 1000;
+export const withoutClasses = <
+  T extends { title: string; start: Date; sourceCalendarUrl: string },
+>(
+  events: T[],
+) => {
+  const key = (event: T) =>
+    `${event.sourceCalendarUrl} ${event.title.toLowerCase().trim()}`;
+  const weeks = new Map<string, Set<number>>();
+  for (const event of events) {
+    const week = +startOfWeek(event.start, {
+      weekStartsOn: 1,
+      in: tz("Europe/Copenhagen"),
+    });
+    weeks.set(key(event), (weeks.get(key(event)) ?? new Set()).add(week));
+  }
+  const classes = new Set(
+    [...weeks]
+      .filter(([, starts]) => {
+        const sorted = [...starts].sort((a, b) => a - b);
+        return sorted.some(
+          (start, i) =>
+            i + 3 < sorted.length && sorted[i + 3] - start < eightWeeks,
+        );
+      })
+      .map(([title]) => title),
+  );
+  return events.filter((event) => !classes.has(key(event)));
 };
 
 // Whether two events' locations can be one place. One calendar names its
