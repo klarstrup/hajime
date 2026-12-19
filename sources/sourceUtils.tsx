@@ -1159,14 +1159,16 @@ export const getSortedEvents = async ({
                   ? e.origin_url
                   :*/ undefined,
         title,
+        // Plain dates: a TZDate's JSON, "2026-02-22T23:59:59.999+01:00",
+        // comes out of the cache as a string rather than a date
         start:
           "structuredContent" in e
             ? new Date(e.structuredContent.startDate)
             : "start" in e
               ? isDate(e.start)
-                ? e.start
+                ? new Date(e.start)
                 : isDate(e.start?.date)
-                  ? e.start.date
+                  ? new Date(e.start.date)
                   : undefined
               : "date" in e
                 ? new Date(e.date)
@@ -1176,7 +1178,7 @@ export const getSortedEvents = async ({
             ? new Date(e.structuredContent.endDate)
             : "end" in e
               ? isDate(e.end)
-                ? e.end
+                ? new Date(e.end)
                 : e.end?.date
                   ? new Date(e.end.date)
                   : undefined
@@ -1218,7 +1220,10 @@ export const getSortedEvents = async ({
     // "Venskabsstævne" from 09.00 to 00.00. Such an event ends with its day
     .map((e) =>
       e.start && e.end && e.end < e.start
-        ? { ...e, end: endOfDay(e.start, { in: tz("Europe/Copenhagen") }) }
+        ? {
+            ...e,
+            end: new Date(+endOfDay(e.start, { in: tz("Europe/Copenhagen") })),
+          }
         : e,
     )
     .filter(
