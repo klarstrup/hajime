@@ -7,10 +7,12 @@ import type { ParseClassesOptions, TribeEvent } from "./utils.server";
 import {
   ageFromAgeGroups,
   canBeSamePlace,
+  danishTime as fromDanishTime,
   compareEventTitles,
   isGenericTitle,
   shareName,
   withoutClasses,
+  withDaysJoined,
   internationalChampionship,
   getAgeAndRankFromClassName,
   getNextStartAndEnd,
@@ -1395,6 +1397,75 @@ describe("shareName", () => {
     ["DKU Cup", "DKU Open"],
   ])("%s and %s don't", (a, b) => {
     expect(shareName(a, b)).toBe(false);
+  });
+});
+
+describe("withDaysJoined", () => {
+  const calendar = "https://example.dk/kalender";
+  // An entry from 18:00 to 19:30 in Danish time on the day
+  const entry = (title: string, day: string, sourceCalendarUrl = calendar) => ({
+    title,
+    start: fromDanishTime(`${day} 18:00`),
+    end: fromDanishTime(`${day} 19:30`),
+    sourceCalendarUrl,
+  });
+  // The title and the days or times in Danish time: "2025-03-09 00:00"
+  const summarise = (events: ReturnType<typeof entry>[]) =>
+    withDaysJoined(events).map((e) => [
+      e.title,
+      new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Europe/Copenhagen",
+        dateStyle: "short",
+        timeStyle: "short",
+      }).formatRange(e.start, e.end),
+    ]);
+
+  it("should join one event's days into them whole", () => {
+    expect(
+      summarise([
+        entry("Træning med Kagawa Shihan", "2025-03-09"),
+        entry("BS Cup", "2025-03-08"),
+        entry("Træning med Kagawa Shihan", "2025-03-10"),
+      ]),
+    ).toEqual([
+      ["Træning med Kagawa Shihan", "2025-03-09 00:00 – 2025-03-10 23:59"],
+      ["BS Cup", "2025-03-08 18:00–19:30"],
+    ]);
+  });
+  it("should keep entries with a day between them", () => {
+    expect(
+      summarise([
+        entry("Gæstetræning med Lacho Sensei", "2018-04-09"),
+        entry("Gæstetræning med Lacho Sensei", "2018-04-11"),
+      ]),
+    ).toEqual([
+      ["Gæstetræning med Lacho Sensei", "2018-04-09 18:00–19:30"],
+      ["Gæstetræning med Lacho Sensei", "2018-04-11 18:00–19:30"],
+    ]);
+  });
+  it("should join one day's entries into their times", () => {
+    expect(
+      summarise([
+        entry("Weekendlejr", "2014-09-12"),
+        {
+          ...entry("Weekendlejr", "2014-09-12"),
+          end: fromDanishTime("2014-09-12 22:00"),
+        },
+      ]),
+    ).toEqual([["Weekendlejr", "2014-09-12 18:00–22:00"]]);
+  });
+  it("should keep entries a week apart, or from other calendars", () => {
+    expect(
+      summarise([
+        entry("Kumite samling", "2027-01-09"),
+        entry("Kumite samling", "2027-01-16"),
+        entry("Kumite samling", "2027-01-10", "https://example.dk/andet"),
+      ]).map(([title, time]) => `${title} ${time}`),
+    ).toEqual([
+      "Kumite samling 2027-01-09 18:00–19:30",
+      "Kumite samling 2027-01-16 18:00–19:30",
+      "Kumite samling 2027-01-10 18:00–19:30",
+    ]);
   });
 });
 

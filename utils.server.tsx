@@ -5,7 +5,14 @@ import type { AnyNode } from "domhandler";
 import Fuse from "fuse.js";
 import type { Weekday, WeekdayStr } from "rrule";
 import { RRule } from "rrule";
-import { addDays, endOfDay, isEqual, max, startOfWeek } from "date-fns";
+import {
+  addDays,
+  endOfDay,
+  isEqual,
+  max,
+  startOfDay,
+  startOfWeek,
+} from "date-fns";
 import { convertIcsCalendar } from "ts-ics";
 import { danishWeekDayRE, ranksByFederation } from "./utils";
 
@@ -232,6 +239,64 @@ export const withoutClasses = <
       .map(([title]) => title),
   );
   return events.filter((event) => !classes.has(key(event)));
+};
+
+// Events with a calendar's entries for one event's days joined: Gilleleje's
+// "Træning med Kagawa Shihan" on the 9th and the 10th, Hadsund's "Sommerlejr,
+// Bosei, Præstø" on each of its four days. An entry with the same title that
+// starts on the day the last one ends or the next is another of its days. Not
+// one with a day between them: Gentofte's "Gæstetræning med Lacho Sensei"
+// Monday and Wednesday are two trainings. Joined over several days, it takes
+// them whole, as one time from the first day's to the last day's would read
+// as one long session. A joined event is where its first entry was
+export const withDaysJoined = <
+  T extends {
+    title: string;
+    start: Date;
+    end?: Date | null;
+    sourceCalendarUrl: string;
+  },
+>(
+  events: T[],
+) => {
+  const key = (event: T) =>
+    `${event.sourceCalendarUrl} ${event.title.toLowerCase().trim()}`;
+  // Each event's first entry, and that entry's event with its days joined
+  const firstEntries = new Map<T, T>();
+  const joined = new Map<T, T>();
+  const latest = new Map<string, T>();
+  for (const event of events.toSorted((a, b) => +a.start - +b.start)) {
+    const first = latest.get(key(event));
+    const sofar = first && joined.get(first)!;
+    const sofarEnd = sofar && (sofar.end ?? sofar.start);
+    const inDenmark = { in: tz("Europe/Copenhagen") };
+    if (
+      !first ||
+      !sofar ||
+      !sofarEnd ||
+      +startOfDay(event.start, inDenmark) >
+        +addDays(startOfDay(sofarEnd, inDenmark), 1, inDenmark)
+    ) {
+      latest.set(key(event), event);
+      firstEntries.set(event, event);
+      joined.set(event, event);
+      continue;
+    }
+    const end = max([sofarEnd, event.end ?? event.start]);
+    const isOneDay =
+      +startOfDay(sofar.start, inDenmark) === +startOfDay(end, inDenmark);
+    firstEntries.set(event, first);
+    joined.set(first, {
+      ...sofar,
+      start: isOneDay
+        ? sofar.start
+        : new Date(+startOfDay(sofar.start, inDenmark)),
+      end: isOneDay ? end : new Date(+endOfDay(end, inDenmark)),
+    });
+  }
+  return events
+    .filter((event) => firstEntries.get(event) === event)
+    .map((event) => joined.get(event)!);
 };
 
 // Whether two events' locations can be one place. One calendar names its

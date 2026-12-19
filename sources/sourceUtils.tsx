@@ -27,6 +27,7 @@ import {
   isGenericTitle,
   shareName,
   withoutClasses,
+  withDaysJoined,
   danishTime,
   facebookNextPage,
   parseEventsTable,
@@ -1456,7 +1457,7 @@ export const getSortedEvents = async ({
       return bLength - aLength;
     })
     .sort((a, b) => a.title.localeCompare(b.title));
-  const sortedEvents = withoutClasses(listedEvents);
+  const sortedEvents = withDaysJoined(withoutClasses(listedEvents));
 
   const groupedEvents: [
     (typeof sortedEvents)[number],
