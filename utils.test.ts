@@ -519,6 +519,67 @@ describe("parseClassesSchedulesTree", async () => {
   });
 });
 
+describe("parseKlubmodulTeamPlan", () => {
+  const now = new Date("2026-12-19T12:00:00Z");
+  // A Monday of team cards, as Klubmodul's team plan has them
+  const plan = (
+    ...cards: [team: string, ages: [number, number], description: string][]
+  ) =>
+    `<div class="weekday" id="monday">${cards
+      .map(
+        ([team, [ageFrom, ageTo], description]) =>
+          `<div class="team-item-wrapper" agefrom="${ageFrom}" ageto="${ageTo}">
+            <div class="team-header"><span class="bold"><span>${team}</span></span></div>
+            <div class="team-time"><span>Kl.</span> <span>17:30</span> <span> - </span> <span>18:30</span></div>
+            <div class="team-text"><span>${description}</span></div>
+          </div>`,
+      )
+      .join("")}</div>`;
+  const names = (page: string) =>
+    parseKlubmodulTeamPlan(page, now).map((c) => c.className);
+
+  it("should name teams that share a name by their descriptions' ages", () => {
+    expect(
+      names(
+        plan(
+          ["Børn & unge", [5, 10], "Børnehold 6-8 år"],
+          ["Børn & unge", [8, 16], "Børn og unge 9-11 år"],
+          ["Børn & unge", [11, 16], "Børn og unge 12-15 år"],
+        ),
+      ),
+    ).toEqual([
+      "Børnehold 6-8 år",
+      "Børn og unge 9-11 år",
+      "Børn og unge 12-15 år",
+    ]);
+  });
+  it("should leave out honorary members set up as a team", () => {
+    expect(
+      names(
+        plan(
+          ["Voksne", [18, 99], "Æresmedlemmer"],
+          ["Voksne", [18, 99], "Voksne, sortbælter (1. dan - 2. dan)"],
+        ),
+      ),
+    ).toEqual(["Voksne, sortbælter (1. dan - 2. dan)"]);
+  });
+  it("should take two teams of one name, time and ages as one class, by the one that gives its grades", () => {
+    const classes = parseKlubmodulTeamPlan(
+      plan(
+        ["Nye voksne", [18, 99], ""],
+        [
+          "Nye voksne",
+          [18, 99],
+          "Holdet er for ikke graduerede til og med graduerede 4. kyu.",
+        ],
+      ),
+      now,
+    );
+    expect(classes).toHaveLength(1);
+    expect(classes[0].rankRange).toEqual({ min: -10.5, max: -4 });
+  });
+});
+
 describe("getRRuleWeekdaysByFullDanishName", () => {
   it("should return correct weekdays for single Danish full names", () => {
     expect(getRRuleWeekdaysByFullDanishName("Mandag")).toEqual([RRule.MO]);

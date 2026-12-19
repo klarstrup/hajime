@@ -1751,6 +1751,21 @@ export function parseKlubmodulTeamPlan(
   options: ParseClassesOptions = {},
 ): ParsedClass[] {
   const $ = typeof page === "string" ? cheerio.load(page) : page;
+  const cardText = (card: Parameters<typeof $>[0], selector: string) =>
+    $(card).find(selector).first().text().replace(/\s+/g, " ").trim();
+  // The names that several of the plan's teams share, each told apart by its
+  // description: Sportskarate.dk's "Børn & unge" teams B1, B2 and B3 are
+  // "Børnehold 6-8 år", "Børn og unge 9-11 år" and "Børn og unge 12-15 år"
+  const descriptionsByTeam = new Map<string, Set<string>>();
+  for (const card of $(".team-item-wrapper").toArray()) {
+    const team = cardText(card, ".team-header > span.bold");
+    descriptionsByTeam.set(
+      team,
+      (descriptionsByTeam.get(team) ?? new Set()).add(
+        cardText(card, ".team-text"),
+      ),
+    );
+  }
   const classes = $(".weekday[id]")
     .toArray()
     .flatMap((day) => {
@@ -1760,33 +1775,46 @@ export function parseKlubmodulTeamPlan(
         .find(".team-item-wrapper")
         .toArray()
         .flatMap((card): ParsedClass | [] => {
-          const text = (selector: string) =>
-            $(card).find(selector).first().text().replace(/\s+/g, " ").trim();
+          const text = (selector: string) => cardText(card, selector);
           // "Tiger | TIG": the team code isn't part of the name
           const team = text(".team-header > span.bold");
           const time = timeRangeRE.exec(text(".team-time"));
           const timeRange = time && safeParseTimeRange(time[0], now);
+          const description = text(".team-text");
           // Memberships and prices set up as teams aren't classes:
-          // "Studierabat", "Passive Børn"
+          // "Studierabat", "Passive Børn", and København Karateklub's
+          // "Voksne" for its "Æresmedlemmer"
           if (
             !team ||
             !timeRange ||
             timeRange.end <= timeRange.start ||
-            /rabat|kontingent|medlemskab|^passiv/i.test(team)
+            /rabat|kontingent|medlemskab|^passiv/i.test(team) ||
+            /^æresmedlem/i.test(description)
           ) {
             return [];
           }
 
-          const description = text(".team-text");
-          // A description that spells out the team's name is its name:
-          // "Børn" > "Børn, 9. ho - 8.kyu"
-          const className =
-            description.length > team.length &&
+          // A description short enough to be a name, not a sentence about
+          // the team: "SIHRU holdet er for 40+...."
+          const isShortName =
             description.length <= 60 &&
-            description.toLowerCase().startsWith(team.toLowerCase()) &&
-            // …not a sentence about it: "SIHRU holdet er for 40+...."
             !/\ber\b|\.{3}|…/i.test(description) &&
-            !isProse(description)
+            !isProse(description);
+          // A description that spells out the team's name is its name:
+          // "Børn" > "Børn, 9. ho - 8.kyu". So is one that tells a team
+          // from others of its name by their ages or grades
+          const describedAges = getAgeAndRankFromClassName(
+            description,
+            options,
+          );
+          const className =
+            isShortName &&
+            ((description.length > team.length &&
+              description.toLowerCase().startsWith(team.toLowerCase())) ||
+              (descriptionsByTeam.get(team)!.size > 1 &&
+                (isBounded(describedAges.ageRange) ||
+                  describedAges.rankRange.min !== -10.5 ||
+                  describedAges.rankRange.max !== null)))
               ? description
               : team;
           const named = getAgeAndRankFromClassName(className, options);
@@ -1842,10 +1870,30 @@ export function parseKlubmodulTeamPlan(
     for (const c of classes) delete c.instructors;
   }
   // A team in two of the club's groups is on the plan twice, alike in every
-  // way: København Karateklub's "Voksne, 8. kyu - 1. kyu"
-  const keys = classes.map((c) => JSON.stringify(c));
+  // way: København Karateklub's "Voksne, 8. kyu - 1. kyu". And two teams of
+  // one name, time and ages are one class, as the one that gives its grades
+  // has it: Hillerød's "Nye voksne" nv1, and nv2 "til og med graduerede 4. kyu"
+  const sameClass = (c: ParsedClass) =>
+    JSON.stringify([
+      c.className,
+      c.weekday,
+      c.nextStart,
+      c.nextEnd,
+      c.ageRange,
+      c.type,
+    ]);
+  const givesGrades = (c: ParsedClass) =>
+    c.rankRange.min !== -10.5 || c.rankRange.max !== null;
   return classes
-    .filter((_, i) => keys.indexOf(keys[i]) === i)
+    .filter(
+      (c, i) =>
+        !classes.some(
+          (other, j) =>
+            sameClass(other) === sameClass(c) &&
+            ((givesGrades(other) && !givesGrades(c)) ||
+              (j < i && JSON.stringify(other) === JSON.stringify(c))),
+        ),
+    )
     .map(withAgeGroups(options));
 }
 
