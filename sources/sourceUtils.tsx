@@ -1228,9 +1228,11 @@ export const getSortedEvents = async ({
         return (
           // A training with a guest instructor is a seminar: "Træning med
           // Kagawa Shihan", "Shihan Murakami 8. dan - Træning". Not
-          // Hillerød's "Shihankai træning", a meeting of its instructors
+          // Hillerød's "Shihankai træning", a meeting of its instructors, or
+          // Holbæk's monthly "Dangradueringstræning Sensei Tonny N."
           (!title.includes("træning") ||
-            /(?<![\p{L}])(?:sensei|shihan)(?![\p{L}])/u.test(title)) &&
+            (/(?<![\p{L}])(?:sensei|shihan)(?![\p{L}])/u.test(title) &&
+              !title.includes("graduering"))) &&
           !title.includes("tilmelding") &&
           !title.includes("prøvetime") &&
           !title.includes("lukket") &&
