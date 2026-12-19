@@ -602,6 +602,21 @@ const readKeptWindow = async (baseUrl: string, start: string, end: string) => {
     return undefined;
   }
 };
+// The response fetchText kept for a window, if it's no older than maxAge
+const readKeptResponseWindow = async (
+  baseUrl: string,
+  start: string,
+  end: string,
+  maxAge?: number,
+) => {
+  const text = await readKeptResponse(
+    mentoclubTrainingsUrl(baseUrl, start, end),
+    maxAge,
+  );
+  return text === undefined
+    ? undefined
+    : (JSON.parse(text) as Mentoclub.GettrainingsTraining[]);
+};
 const keepWindow = async (
   baseUrl: string,
   start: string,
@@ -629,25 +644,33 @@ async function cachedMentoclubWindow(
   start: string,
   end: string,
 ): Promise<
-  | { trainings: Mentoclub.GettrainingsTraining[] }
+  | { trainings: Mentoclub.GettrainingsTraining[]; kept: boolean }
   | { error: string; status?: number }
 > {
   "use cache: remote";
   try {
     const over = new Date(end) < new Date();
-    const kept =
+    const keptWindow =
       over && building()
         ? await readKeptWindow(baseUrl, start, end)
         : undefined;
+    // Otherwise, while building, fetchText would answer with the response it
+    // kept in the last day. It's read here so the build log can tell kept
+    // windows from fetched ones
+    const kept =
+      keptWindow ??
+      (building()
+        ? await readKeptResponseWindow(baseUrl, start, end)
+        : undefined);
     const trainings =
       kept ?? (await fetchMentoclubTrainings(baseUrl, start, end));
     if (over) {
       keepFor("max");
-      if (!kept && building()) {
+      if (!keptWindow && building()) {
         await keepWindow(baseUrl, start, end, trainings);
       }
     }
-    return { trainings };
+    return { trainings, kept: kept !== undefined };
   } catch (err) {
     if (!building()) keepFor("minutes");
     return {
@@ -657,10 +680,11 @@ async function cachedMentoclubWindow(
   }
 }
 
-// A window, fetched once while it's being fetched
+// A window, fetched once while it's being fetched. kept says whether it's a
+// copy an earlier build kept
 const pendingMentoclubWindows = new Map<
   string,
-  Promise<Mentoclub.GettrainingsTraining[]>
+  Promise<{ trainings: Mentoclub.GettrainingsTraining[]; kept: boolean }>
 >();
 // mento.club blocks clients it doesn't like, with a 403, or a 410 from some
 // networks. Every site it serves would then fail the same way, so it isn't
@@ -676,15 +700,8 @@ const fetchMentoclubWindow = async (
       ? undefined
       : new Date(end) < new Date()
         ? await readKeptWindow(baseUrl, start, end)
-        : await readKeptResponse(
-            mentoclubTrainingsUrl(baseUrl, start, end),
-            Infinity,
-          ).then((text) =>
-            text === undefined
-              ? undefined
-              : (JSON.parse(text) as Mentoclub.GettrainingsTraining[]),
-          );
-    if (kept) return kept;
+        : await readKeptResponseWindow(baseUrl, start, end, Infinity);
+    if (kept) return { trainings: kept, kept: true };
     throw mentoclub.shut;
   }
   const key = [baseUrl, start, end].join(" ");
@@ -692,7 +709,7 @@ const fetchMentoclubWindow = async (
     pendingMentoclubWindows.get(key) ??
     cachedMentoclubWindow(baseUrl, start, end)
       .then((result) => {
-        if ("trainings" in result) return result.trainings;
+        if ("trainings" in result) return result;
         if (
           (result.status === 403 || result.status === 410) &&
           !mentoclub.shut
@@ -734,6 +751,22 @@ const getMentoclubTrainings = async (baseUrl: string, from: Date, to: Date) => {
   );
   // A window that couldn't be had leaves a gap, not the whole calendar empty
   const failed = results.filter((result) => result.status === "rejected");
+  const had = results
+    .filter((result) => result.status === "fulfilled")
+    .map((result) => result.value);
+  // The build log says where each calendar's windows came from. A window
+  // fetched for one calendar and used again for another in the same build is
+  // counted as fetched both times
+  if (building()) {
+    const [first, last] = [from, to].map((date) =>
+      format(date, "yyyy-MM-dd", copenhagen),
+    );
+    const kept = had.filter((window) => window.kept).length;
+    console.log(
+      `mento.club windows for ${new URL(baseUrl).hostname} ${first} to ${last}: ` +
+        `${kept} kept by earlier builds, ${had.length - kept} fetched, ${failed.length} missing`,
+    );
+  }
   if (failed.length === results.length) throw failed[0].reason;
   if (failed.length && !mentoclub.shut) {
     console.error(
@@ -741,10 +774,7 @@ const getMentoclubTrainings = async (baseUrl: string, from: Date, to: Date) => {
       failed[0].reason,
     );
   }
-  const trainings = results
-    .filter((result) => result.status === "fulfilled")
-    .map((result) => result.value)
-    .flat();
+  const trainings = had.flatMap((window) => window.trainings);
   const [after, before] = [from, to].map((date) =>
     format(date, "yyyy-MM-dd HH:mm:ss", copenhagen),
   );
