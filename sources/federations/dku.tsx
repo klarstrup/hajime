@@ -7,6 +7,7 @@ import {
   fetchIcsEvents,
   fetchJson,
   fetchKlubModul,
+  fetchTribeEvents,
 } from "../sourceUtils";
 
 export const dkuSources = [
@@ -106,6 +107,11 @@ export const dkuSources = [
     calendars: [
       {
         calendarUrl: "https://www.aabenraakarateklub.dk/aktiviteter/",
+        // All-in-One Event Calendar's export of all its events
+        loadEvents: () =>
+          fetchIcsEvents(
+            "https://www.aabenraakarateklub.dk/?plugin=all-in-one-event-calendar&controller=ai1ec_exporter_controller&action=export_events&no_html=true",
+          ),
       },
     ],
   },
@@ -138,9 +144,9 @@ export const dkuSources = [
     calendars: [
       {
         calendarUrl: "https://middelfartkarate.dk/events/",
+        loadEvents: () => fetchTribeEvents("https://middelfartkarate.dk"),
       },
     ],
-    // loadEvents: should be trivial
   },
   {
     sourceId: "svendborg-karateskole-kyokushinkai",

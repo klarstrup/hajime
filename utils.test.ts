@@ -3,7 +3,7 @@ import * as cheerio from "cheerio";
 import { readFileSync } from "fs";
 import { RRule } from "rrule";
 import { describe, expect, it } from "bun:test";
-import type { ParseClassesOptions } from "./utils.server";
+import type { ParseClassesOptions, TribeEvent } from "./utils.server";
 import {
   ageFromAgeGroups,
   canBeSamePlace,
@@ -27,6 +27,7 @@ import {
   parseKlubmodulCalendar,
   parseKlubmodulTeamPlan,
   parseMentoclubTrainings,
+  parseTribeEvents,
   renderClasses,
   renderTextTree,
   safeParseTimeRange,
@@ -1072,6 +1073,87 @@ describe("parsePiranyaEvents", () => {
   });
 });
 
+describe("parseTribeEvents", () => {
+  const event = (fields: Partial<TribeEvent>): TribeEvent => ({
+    id: 1,
+    url: "https://middelfartkarate.dk/event/tori-kata-cup/",
+    title: "Tori kata cup",
+    all_day: true,
+    start_date: "2024-04-20 00:00:00",
+    end_date: "2024-04-20 23:59:59",
+    venue: [],
+    ...fields,
+  });
+  const summarise = (events: TribeEvent[]) =>
+    parseTribeEvents(events).map((e) => [
+      e.start.toISOString(),
+      e.end.toISOString(),
+      e.title,
+      e.location,
+    ]);
+
+  it("should take an all-day event's days in Danish time", () => {
+    expect(
+      summarise([
+        event({
+          title: "EKO seminar Stara Wiess dojo Polen",
+          start_date: "2024-03-15 00:00:00",
+          end_date: "2024-03-17 23:59:59",
+        }),
+      ]),
+    ).toEqual([
+      [
+        "2024-03-14T23:00:00.000Z",
+        "2024-03-17T22:59:59.999Z",
+        "EKO seminar Stara Wiess dojo Polen",
+        undefined,
+      ],
+    ]);
+  });
+
+  it("should take a time in Danish time", () => {
+    expect(
+      summarise([
+        event({
+          title: "Generalforsamling",
+          all_day: false,
+          start_date: "2026-03-26 19:00:00",
+          end_date: "2026-03-26 20:00:00",
+        }),
+      ]),
+    ).toEqual([
+      [
+        "2026-03-26T18:00:00.000Z",
+        "2026-03-26T19:00:00.000Z",
+        "Generalforsamling",
+        undefined,
+      ],
+    ]);
+  });
+
+  it("should decode the title and give the venue", () => {
+    expect(
+      summarise([
+        event({
+          title: "Klubfest &#038; Kick it",
+          venue: {
+            venue: "Saiko",
+            address: "Stærmosegårdsvej 40 B",
+            city: "Odense",
+          },
+        }),
+      ]),
+    ).toEqual([
+      [
+        "2024-04-19T22:00:00.000Z",
+        "2024-04-20T21:59:59.999Z",
+        "Klubfest & Kick it",
+        "Saiko, Stærmosegårdsvej 40 B, Odense",
+      ],
+    ]);
+  });
+});
+
 describe("parseIcsEvents", () => {
   const ics = (...lines: string[]) =>
     [
@@ -1132,6 +1214,17 @@ describe("parseIcsEvents", () => {
     ["a time without an end", ["DTSTART:20270424T080000Z"], "2027-04-24 23:59"],
   ])("should end %s on its last day", (_, lines, end) => {
     expect(endOf(...lines)).toBe(end);
+  });
+  it("should leave out a repeating entry", () => {
+    expect(
+      parseIcsEvents(
+        ics(
+          "DTSTART:20250811T150000Z",
+          "DTEND:20250811T160000Z",
+          "RRULE:FREQ=WEEKLY;UNTIL=20270704T215959Z;BYDAY=MO",
+        ),
+      ),
+    ).toEqual([]);
   });
 });
 

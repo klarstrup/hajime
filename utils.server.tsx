@@ -2161,6 +2161,41 @@ export function parsePiranyaEvents(html: string, baseUrl: string) {
     .filter((event) => event !== undefined);
 }
 
+export interface TribeEvent {
+  id: number;
+  url: string;
+  title: string;
+  all_day: boolean;
+  start_date: string;
+  end_date: string;
+  venue: { venue?: string; address?: string; city?: string } | [];
+}
+
+// Events from a WordPress site's The Events Calendar, as its API
+// (/wp-json/tribe/events/v1/events) gives them: past ones too, which its
+// iCalendar export leaves out. The times are the club's own: some sites are
+// set to "UTC+0" but give Danish times, so utc_start_date can be an hour or
+// two off. An all-day event ends at 23:59:59 on its last day. Titles come
+// with HTML entities: "Klubfest &#038; Kick it"
+export const parseTribeEvents = (events: TribeEvent[]) =>
+  events.map((e) => ({
+    id: e.id,
+    title: cheerio.load(e.title).text(),
+    url: e.url,
+    start: danishTime(e.start_date),
+    end: e.all_day
+      ? new Date(
+          +endOfDay(danishTime(e.end_date), { in: tz("Europe/Copenhagen") }),
+        )
+      : danishTime(e.end_date),
+    location:
+      "venue" in e.venue
+        ? [e.venue.venue, e.venue.address, e.venue.city]
+            .filter(Boolean)
+            .join(", ")
+        : undefined,
+  }));
+
 interface FacebookEvent {
   id: string;
   __typename?: string;
@@ -2292,13 +2327,16 @@ export function facebookNextPage(text: string) {
 // Events from an iCalendar feed, each ending on its last day in Danish time.
 // An all-day event's end is the day after it ("DTEND;VALUE=DATE:20270425"
 // for the 24th), as Google Calendar and The Events Calendar give it, and some
-// feeds leave out the end or VALUE=DATE ("DTSTART:20270424")
+// feeds leave out the end or VALUE=DATE ("DTSTART:20270424"). A repeating
+// entry is left out, as it's a class, a holiday or an anniversary, not an
+// event: Roskilde's weekly "Børn, begyndere", Sønderborg's yearly "Klubben
+// Blev Grundlagt" of 1972
 export const parseIcsEvents = (text: string) =>
   (
     convertIcsCalendar(
       undefined,
       text.replace(/^(DTSTART|DTEND):(\d{8})(?=\r?$)/gm, "$1;VALUE=DATE:$2"),
-    ).events ?? []
+    ).events?.filter((e) => !e.recurrenceRule) ?? []
   ).map((e) => {
     const end = !e.end
       ? endOfDay(e.start.date, { in: tz("Europe/Copenhagen") })

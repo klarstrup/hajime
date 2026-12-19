@@ -18,7 +18,7 @@ import { createHash } from "node:crypto";
 import { lookup, reverse } from "node:dns/promises";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { ParseClassesOptions } from "../utils.server";
+import type { ParseClassesOptions, TribeEvent } from "../utils.server";
 import {
   allDayEnd,
   canBeSamePlace,
@@ -36,6 +36,7 @@ import {
   parseKlubmodulCalendar,
   parseKlubmodulTeamPlan,
   parseMentoclubTrainings,
+  parseTribeEvents,
   renderClasses,
 } from "../utils.server";
 import { eventsSources } from "./sources";
@@ -297,6 +298,20 @@ export const fetchJson = async <T,>(url: string | URL, hotelName?: string) =>
   JSON.parse(await fetchText(url, hotelName)) as T;
 export const fetchIcsEvents = async (url: string | URL) =>
   parseIcsEvents(await fetchText(url));
+// A WordPress site's events from The Events Calendar, past and upcoming:
+// "https://middelfartkarate.dk". Its API gives at most 50 at a time
+export const fetchTribeEvents = async (siteUrl: string) => {
+  const events: TribeEvent[] = [];
+  let url: string | undefined =
+    `${siteUrl}/wp-json/tribe/events/v1/events?start_date=2000-01-01&per_page=50`;
+  while (url) {
+    const page: { events: TribeEvent[]; next_rest_url?: string } =
+      await fetchJson(url);
+    events.push(...page.events);
+    url = page.next_rest_url;
+  }
+  return parseTribeEvents(events);
+};
 export const fetch$ = async (url: string, hotelName?: string) =>
   cheerio.load(await fetchText(url, hotelName));
 
@@ -1235,6 +1250,7 @@ export const getSortedEvents = async ({
           !title.includes("udskydes") &&
           !title.includes("placeholder") &&
           !title.includes("afslutning") &&
+          !title.includes("aflsutning") &&
           !title.includes("rengøringsdojo") &&
           !title.includes("tekken") &&
           !title.includes("juleklip") &&
@@ -1251,6 +1267,7 @@ export const getSortedEvents = async ({
           !title.includes("kagami biraki") &&
           !title.includes("opstart") &&
           !title.includes("sæsonstart") &&
+          !title.includes("nye hold") &&
           !title.includes("arbejdsdag") &&
           !title.includes("bestyrelsen") &&
           !title.includes("fastelavn") &&
