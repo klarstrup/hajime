@@ -2119,6 +2119,66 @@ export function parseEventsTable(html: string, now: Date) {
     .flat();
 }
 
+// A line's date and title: "26.-28. juni - Sommertræning", "30. juni - 4. juli
+// - JKS dk East Coast sommerlejr", "8. - 18. marts Træning med Sensei
+// Watanabe". The date ends at a month, so a title that starts with a number
+// keeps it: "7. marts - 8. Shobu Ippon Tournament"
+const datedLineRE = new RegExp(
+  `^((?:\\d{1,2}\\.\\s*(?:(?:${danishMonths.join("|")})[a-zæøå]*\\.?\\s*)?[-–]?\\s*)*\\d{1,2}\\.\\s*(?:${danishMonths.join("|")})[a-zæøå]*\\.?)\\s*[-–]?\\s*(.+)$`,
+  "i",
+);
+
+// Events from a page that lists them under the years they're in: a line of
+// only "2027", then lines of a date without a year and a title, as
+// Hørsholm's calendar has them. Other lines, like the months' headings, are
+// left out. An event takes its whole days in Danish time
+export function parseYearListEvents(html: string) {
+  const $ = cheerio.load(html);
+  $("script, style").remove();
+  $("br").replaceWith("\n");
+  $("p, h1, h2, h3, h4, h5, h6, li, div").after("\n");
+  let heading: number | undefined;
+  return $.root()
+    .text()
+    .split("\n")
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .map((line) => {
+      if (/^20\d\d$/.test(line)) heading = Number(line);
+      return { year: heading, match: line.match(datedLineRE) };
+    })
+    .filter(
+      (line): line is { year: number; match: RegExpMatchArray } =>
+        line.year !== undefined && line.match !== null,
+    )
+    .map(({ year, match: [, date, title] }) =>
+      parseDanishDays(date).map(({ from, to }) => {
+        const isOverNewYear =
+          to.month < from.month ||
+          (to.month === from.month && to.day < from.day);
+        return {
+          id: `${year}-${from.month + 1}-${from.day}-${title}`,
+          title,
+          start: new Date(
+            +new TZDate(year, from.month, from.day, "Europe/Copenhagen"),
+          ),
+          end: new Date(
+            +new TZDate(
+              isOverNewYear ? year + 1 : year,
+              to.month,
+              to.day,
+              23,
+              59,
+              59,
+              999,
+              "Europe/Copenhagen",
+            ),
+          ),
+        };
+      }),
+    )
+    .flat();
+}
+
 // A day with its year: "d. 26. jul 2027"
 const danishDateRE = new RegExp(
   `(\\d{1,2})\\.\\s*(${danishMonths.join("|")})[a-zæøå]*\\.?\\s+(\\d{4})`,

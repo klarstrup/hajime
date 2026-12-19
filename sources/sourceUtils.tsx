@@ -37,6 +37,7 @@ import {
   parseKlubmodulTeamPlan,
   parseMentoclubTrainings,
   parseTribeEvents,
+  parseYearListEvents,
   renderClasses,
 } from "../utils.server";
 import { eventsSources } from "./sources";
@@ -434,6 +435,10 @@ export const fetchTableEvents = async (
   url: URL | string,
   { now }: LoadParams,
 ) => parseEventsTable(await fetchText(url), now);
+// Events from a page that lists them under their years: "2027", "1. marts -
+// 9. Shobu Ippon Tournament, Hørsholm"
+export const fetchYearListEvents = async (url: URL | string) =>
+  parseYearListEvents(await fetchText(url));
 // Classes from a Klubmodul site's team plan, given its /cms/ base URL like
 // fetchKlubModul's
 export const fetchKlubmodulClasses = async (

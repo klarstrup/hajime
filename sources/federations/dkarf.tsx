@@ -12,6 +12,7 @@ import {
   fetchKlubmodulClasses,
   fetchMentoclub,
   fetchMentoclubClasses,
+  fetchYearListEvents,
 } from "../../sources/sourceUtils";
 import {
   danishTime,
@@ -107,6 +108,8 @@ export const dkarfSources = [
     calendars: [
       {
         calendarUrl: "https://horsholmkarate.dk/kalender.html",
+        loadEvents: () =>
+          fetchYearListEvents("https://horsholmkarate.dk/kalender.html"),
       },
       facebookCalendar("https://www.facebook.com/horsholmkarateklub"),
     ],

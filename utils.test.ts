@@ -28,6 +28,7 @@ import {
   parseKlubmodulTeamPlan,
   parseMentoclubTrainings,
   parseTribeEvents,
+  parseYearListEvents,
   renderClasses,
   renderTextTree,
   safeParseTimeRange,
@@ -1070,6 +1071,46 @@ describe("parsePiranyaEvents", () => {
   it("should leave out a card without a day", () => {
     const card = `<div class="kalender-single-post-wrapper event"><div class="kalender-post-title"><a href="/events/snart-e2">Snart</a></div><div class="kalender-post-date"><p>Kommer snart</p></div></div>`;
     expect(summarise(card)).toEqual([]);
+  });
+});
+
+describe("parseYearListEvents", () => {
+  // The day in Danish time: "2026-03-07"
+  const danishDate = (date: Date) =>
+    new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "Europe/Copenhagen",
+      dateStyle: "short",
+    }).format(date);
+
+  it("should take each line's days in the year above it", () => {
+    expect(
+      parseYearListEvents(
+        `<h2>2026</h2>
+        <h2>Marts<br><span>7.&nbsp; marts - 8. Shobu Ippon Tournament, Hørsholm<br>
+        10. - 25. marts - Træning med Sensei Daisuki Watanabe 5. dan</span></h2>
+        <h3>19. septemer - Nordic open, Oslo<br>30. dec. - 2. jan. Nytårslejr</h3>
+        <h1>2027</h1>
+        <h3>30. juni - 4. juli - JKS dk East Coast sommerlejr<br>
+        8. - 18. marts Træning med Sensei Watanabe</h3>`,
+      ).map((e) => [danishDate(e.start), danishDate(e.end), e.title]),
+    ).toEqual([
+      ["2026-03-07", "2026-03-07", "8. Shobu Ippon Tournament, Hørsholm"],
+      [
+        "2026-03-10",
+        "2026-03-25",
+        "Træning med Sensei Daisuki Watanabe 5. dan",
+      ],
+      ["2026-09-19", "2026-09-19", "Nordic open, Oslo"],
+      ["2026-12-30", "2027-01-02", "Nytårslejr"],
+      ["2027-06-30", "2027-07-04", "JKS dk East Coast sommerlejr"],
+      ["2027-03-08", "2027-03-18", "Træning med Sensei Watanabe"],
+    ]);
+  });
+
+  it("should leave out dates before a year's heading", () => {
+    expect(parseYearListEvents("<p>5. januar - Træning starter</p>")).toEqual(
+      [],
+    );
   });
 });
 

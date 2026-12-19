@@ -929,9 +929,13 @@ export const eventsSources = (
       websiteUrl: "https://www.ashihara-frederiksberg.dk/",
       calendars: [
         {
-          // klubmodul
           calendarUrl:
             "https://ashiharafrederiksberg.klub-modul.dk/cms/Activity.aspx",
+          loadEvents: (loadParams: LoadParams) =>
+            fetchKlubModul(
+              "https://ashiharafrederiksberg.klub-modul.dk/cms",
+              loadParams,
+            ),
         },
       ],
       classesUrl: "https://www.ashihara-frederiksberg.dk/tr%C3%A6ning",
