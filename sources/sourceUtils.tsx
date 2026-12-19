@@ -736,24 +736,33 @@ const pendingMentoclubWindows = new Map<
   string,
   Promise<{ trainings: Mentoclub.GettrainingsTraining[]; kept: boolean }>
 >();
+// Once mento.club has blocked us, a build still has the windows earlier
+// builds kept, however old: a window that's over as it was kept for good, or
+// else the last response fetched for it
+const keptWindowOrShut = async (
+  baseUrl: string,
+  start: string,
+  end: string,
+) => {
+  const kept = !building()
+    ? undefined
+    : ((new Date(end) < new Date()
+        ? await readKeptWindow(baseUrl, start, end)
+        : undefined) ??
+      (await readKeptResponseWindow(baseUrl, start, end, Infinity)));
+  if (kept) return { trainings: kept, kept: true };
+  throw mentoclub.shut;
+};
 // mento.club blocks clients it doesn't like, with a 403, or a 410 from some
 // networks. Every site it serves would then fail the same way, so it isn't
-// asked again, not even by the requests waiting their turn. A build still has
-// the windows earlier builds kept, however old
+// asked again, not even by the requests waiting their turn. Those, and the
+// request it blocked, have the windows earlier builds kept
 const fetchMentoclubWindow = async (
   baseUrl: string,
   start: string,
   end: string,
 ) => {
-  if (mentoclub.shut) {
-    const kept = !building()
-      ? undefined
-      : new Date(end) < new Date()
-        ? await readKeptWindow(baseUrl, start, end)
-        : await readKeptResponseWindow(baseUrl, start, end, Infinity);
-    if (kept) return { trainings: kept, kept: true };
-    throw mentoclub.shut;
-  }
+  if (mentoclub.shut) return keptWindowOrShut(baseUrl, start, end);
   const key = [baseUrl, start, end].join(" ");
   const pending =
     pendingMentoclubWindows.get(key) ??
@@ -769,6 +778,7 @@ const fetchMentoclubWindow = async (
           );
           mentoclub.shut = new Error("Blocked by mento.club");
         }
+        if (mentoclub.shut) return keptWindowOrShut(baseUrl, start, end);
         throw new FetchError(result.error, result.status ?? 0);
       })
       .finally(() => pendingMentoclubWindows.delete(key));
