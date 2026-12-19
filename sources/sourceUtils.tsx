@@ -1082,6 +1082,9 @@ const tidyTitle = (title: string) =>
     // As words, so "DM i Kata" is "Danmarksmesterskaberne i Kata"
     .replace(/(?<![\p{L}\p{N}])DM(?![\p{L}\p{N}])/gu, "Danmarksmesterskaberne")
     .replace("SAVE THE DATE", "")
+    // A Klubmodul event made as a copy of another: "NB! Kopi af: Nytårtræning
+    // med Bura Sensei"
+    .replace(/^NB! Kopi af:/i, "")
     .trim()
     .replace(/^-/, "")
     .trim();
@@ -1222,7 +1225,11 @@ export const getSortedEvents = async ({
         const title = e.title.toLowerCase();
         const location = (e.location || "").toLowerCase();
         return (
-          !title.includes("træning") &&
+          // A training with a guest instructor is a seminar: "Træning med
+          // Kagawa Shihan", "Shihan Murakami 8. dan - Træning". Not
+          // Hillerød's "Shihankai træning", a meeting of its instructors
+          (!title.includes("træning") ||
+            /(?<![\p{L}])(?:sensei|shihan)(?![\p{L}])/u.test(title)) &&
           !title.includes("tilmelding") &&
           !title.includes("prøvetime") &&
           !title.includes("lukket") &&
