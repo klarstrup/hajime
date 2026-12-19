@@ -295,7 +295,8 @@ export const fetchJson = async <T,>(url: string | URL, hotelName?: string) =>
   JSON.parse(await fetchText(url, hotelName)) as T;
 export const fetchIcsEvents = async (url: string | URL) =>
   parseIcsEvents(await fetchText(url));
-export const fetch$ = async (url: string) => cheerio.load(await fetchText(url));
+export const fetch$ = async (url: string, hotelName?: string) =>
+  cheerio.load(await fetchText(url, hotelName));
 
 export const fetchClasses = async (
   url: URL | string,

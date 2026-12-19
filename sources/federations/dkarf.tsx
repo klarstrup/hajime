@@ -184,8 +184,11 @@ export const dkarfSources = [
 
           if (cotemporality === "past") return [];
 
+          // Bushi's site is one of mento.club's, so it waits its turn in
+          // mento.club's queue: asked too often, mento.club blocks us
           const bushi$ = await fetch$(
             "https://www.bushi.dk/kalender--events/events",
+            "mento.club",
           );
 
           const events = bushi$("[data-event-card]")
