@@ -705,9 +705,11 @@ async function cachedMentoclubWindow(
     // Its place in mento.club's queue. Windows still to come go ahead of
     // those that are over, as they're what most visitors see. Of those, the
     // ones no build has kept go first, then the ones kept more than a day
-    // ago, and the nearest first
+    // ago, and the nearest first. Of the windows that are over, the latest go
+    // first: mento.club stops answering a build partway through, and each
+    // club's recent months are worth more than any club's oldest
     const priority = over
-      ? [2]
+      ? [2, -Date.parse(start)]
       : [
           building() &&
           (await readKeptResponseWindow(baseUrl, start, end, Infinity))

@@ -1264,7 +1264,7 @@ describe("withoutClasses", () => {
       start: new Date(+new TZDate(`${day}T17:00`, "Europe/Copenhagen")),
       sourceCalendarUrl,
     }));
-  const titles = (events: { title: string }[]) =>
+  const titles = (events: ReturnType<typeof listed>) =>
     withoutClasses(events).map((event) => event.title);
 
   it("should leave out a weekly class", () => {
