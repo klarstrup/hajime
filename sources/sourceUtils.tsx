@@ -1280,6 +1280,11 @@ export const getSortedEvents = async ({
           !title.includes("tshirt") &&
           !title.includes("entrebillet") &&
           !title.includes("kristi himmelfartsdag") &&
+          // "2. Pinsedag"
+          !title.includes("pinsedag") &&
+          !title.includes("julefest") &&
+          !title.includes("høstfest") &&
+          !title.includes("sommerfest") &&
           !title.includes("latvia grand prix") &&
           !title.includes("arawaza cup") &&
           !title.includes("czech open") &&
