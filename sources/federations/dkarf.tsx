@@ -304,6 +304,7 @@ export const dkarfSources = [
             `https://shobuippondanmark.dk/?post_type=tribe_events&eventDisplay=list${cotemporality === "past" ? "&tribe_event_display=past" : ""}&ical=1`,
           ),
       },
+      facebookCalendar("https://www.facebook.com/shobuippondanmark"),
     ],
   },
   {
@@ -743,6 +744,9 @@ export const dkarfSources = [
         federation: "skif",
         monGrades: false,
       }),
+    calendars: [
+      facebookCalendar("https://www.facebook.com/aarhusshotokankarate"),
+    ],
   },
   {
     sourceId: "taastrup-karate",
