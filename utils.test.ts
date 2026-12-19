@@ -8,6 +8,7 @@ import {
   canBeSamePlace,
   compareEventTitles,
   isGenericTitle,
+  shareName,
   internationalChampionship,
   getAgeAndRankFromClassName,
   getNextStartAndEnd,
@@ -1222,6 +1223,29 @@ describe("isGenericTitle", () => {
     "2024",
   ])("%s names an event", (title) => {
     expect(isGenericTitle(title, federations)).toBe(false);
+  });
+});
+
+describe("shareName", () => {
+  it.each([
+    ["Seminar med Bob Nash, 7. dan", "Bob Nash seminar Rødovre - fra 3. kyu"],
+    ["DKU Sort- og brunbæltelejr", "Sort- og brunbælte seminar"],
+    ["Kaizen Kiuku cup - børn", "Kaizen Kiku Doryoku Cup 2024"],
+    ["Frokost på Dyrehavsbakken", "Dyrehavsbakken frokost"],
+  ])("%s and %s share a name", (a, b) => {
+    expect(shareName(a, b)).toBe(true);
+  });
+  it.each([
+    // Only part of a word
+    ["Fitnessboksning", "Kickboksning"],
+    // Only words for a kind of event, a club, filler or a year
+    ["Sommerlejr 2027", "Sommerlejr for børn 2027"],
+    ["Herning Karateklub Gasshuku", "Vejle Karateklub Gasshuku"],
+    ["Kata Seminar", "Kumite Seminar"],
+    // Too short
+    ["DKU Cup", "DKU Open"],
+  ])("%s and %s don't", (a, b) => {
+    expect(shareName(a, b)).toBe(false);
   });
 });
 

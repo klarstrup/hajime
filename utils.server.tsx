@@ -152,6 +152,53 @@ export const isGenericTitle = (
   );
 };
 
+// Whether two titles share a name of at least six letters, like "Bob Nash" in
+// "Seminar med Bob Nash, 7. dan" and "Bob Nash seminar Rødovre - fra 3. kyu".
+// The name is whole words of one title, found in the other with its words
+// written together: "Sort- og brunbælte seminar" names the camp in "DKU Sort-
+// og brunbæltelejr". But "Fitnessboksning" and "Kickboksning" only share part
+// of a word. Years, numbers, filler words, words for a kind of event and
+// words for a club don't count as a name
+const clubWords = new Set([
+  "klub",
+  "klubben",
+  "karateklub",
+  "karateklubben",
+  "karateskole",
+  "dojo",
+  "begyndere",
+]);
+const nameWords = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(yearRE, " ")
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(
+      (word) =>
+        word &&
+        !/^\d+$/.test(word) &&
+        !fillerWords.has(word) &&
+        !clubWords.has(word) &&
+        !eventKindRE.test(word),
+    )
+    .map(squashString);
+export const shareName = (a: string, b: string) => {
+  const [aWords, bWords] = [nameWords(a), nameWords(b)];
+  // Every run of one title's words, written together
+  const runs = (words: string[]) =>
+    words.flatMap((_, start) =>
+      words
+        .slice(start)
+        .map((_, i) => words.slice(start, start + i + 1).join("")),
+    );
+  return (
+    runs(aWords).some(
+      (run) => run.length >= 6 && bWords.join("").includes(run),
+    ) ||
+    runs(bWords).some((run) => run.length >= 6 && aWords.join("").includes(run))
+  );
+};
+
 // Whether two events' locations can be one place. One calendar names its
 // places alike each time: its "Den store sal" and "Den lille sal" are two.
 // Calendars name them too unlike to tell from the names, "Store dojo" and

@@ -25,6 +25,7 @@ import {
   compareEventTitles,
   internationalChampionship,
   isGenericTitle,
+  shareName,
   danishTime,
   facebookNextPage,
   parseEventsTable,
@@ -1387,15 +1388,23 @@ export const getSortedEvents = async ({
   // only names a kind of event, like "Sommerlejr" or "Gasshuku", matches
   // another only when the two clubs share a federation: in the same week, a
   // DAO club's "Sommerlejr" and a JKS club's "JKS Sommerlejr" are different
-  // camps
+  // camps. Titles that differ more but share a name, like "Seminar med Bob
+  // Nash, 7. dan" and "Bob Nash seminar Rødovre - fra 3. kyu", match when
+  // they're from two calendars whose clubs share a federation. One calendar
+  // names an event alike each time, so its "Shotokan Pandaerne" and "Shotokan
+  // Tigrene" are two teams. And "Kaizen Sakura Doryoku Cup" and another
+  // club's "Sakura Fest" aren't one event
   const haveSameTitle = (
     a: (typeof sortedEvents)[number],
     b: (typeof sortedEvents)[number],
   ) =>
-    compareEventTitles(a.title, b.title) < 0.3 &&
-    ((!isGenericTitle(a.title, allFederations) &&
-      !isGenericTitle(b.title, allFederations)) ||
-      shareFederation(a, b));
+    (compareEventTitles(a.title, b.title) < 0.3 &&
+      ((!isGenericTitle(a.title, allFederations) &&
+        !isGenericTitle(b.title, allFederations)) ||
+        shareFederation(a, b))) ||
+    (a.sourceCalendarUrl !== b.sourceCalendarUrl &&
+      shareFederation(a, b) &&
+      shareName(a.title, b.title));
 
   // Whether two events are the same EM or VM. Titles can't show that: on the
   // same days, two DKU clubs' "EKO EM" and "EM for voksne og U18" are one
