@@ -14550,26 +14550,6 @@ exports[`parseClassesSchedulesTree Klubmodul team plan kbhkarateklub.dk-teamover
   },
   {
     "ageRange": {
-      "max": null,
-      "min": 18,
-    },
-    "className": "Voksne, 8. kyu - 1. kyu",
-    "instructors": [
-      "Jan Henning Larsen",
-      "Magnus Ørum-Hansen",
-      "Nina Frifelt",
-    ],
-    "nextEnd": 2026-12-07T20:00:00.000Z,
-    "nextStart": 2026-12-07T18:45:00.000Z,
-    "rankRange": {
-      "max": -1,
-      "min": -8,
-    },
-    "type": null,
-    "weekday": "MO",
-  },
-  {
-    "ageRange": {
       "max": 13,
       "min": 6,
     },
@@ -14758,26 +14738,6 @@ exports[`parseClassesSchedulesTree Klubmodul team plan kbhkarateklub.dk-teamover
     "rankRange": {
       "max": null,
       "min": -10.5,
-    },
-    "type": null,
-    "weekday": "TH",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": 18,
-    },
-    "className": "Voksne, 8. kyu - 1. kyu",
-    "instructors": [
-      "Jan Henning Larsen",
-      "Magnus Ørum-Hansen",
-      "Nina Frifelt",
-    ],
-    "nextEnd": 2026-12-03T20:00:00.000Z,
-    "nextStart": 2026-12-03T18:45:00.000Z,
-    "rankRange": {
-      "max": -1,
-      "min": -8,
     },
     "type": null,
     "weekday": "TH",

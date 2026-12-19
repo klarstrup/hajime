@@ -1735,7 +1735,12 @@ export function parseKlubmodulTeamPlan(
   ) {
     for (const c of classes) delete c.instructors;
   }
-  return classes.map(withAgeGroups(options));
+  // A team in two of the club's groups is on the plan twice, alike in every
+  // way: København Karateklub's "Voksne, 8. kyu - 1. kyu"
+  const keys = classes.map((c) => JSON.stringify(c));
+  return classes
+    .filter((_, i) => keys.indexOf(keys[i]) === i)
+    .map(withAgeGroups(options));
 }
 
 // A training session in a club's calendar, for the teams it names
