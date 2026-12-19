@@ -76,10 +76,11 @@ const browserHeaders = {
 
 // Each web hotel's queue: a couple of requests at a time, or as many as it
 // takes and spaced out as it needs, the rest waiting their turn, and none
-// while it cools off after turning one away, or at all once it's shut us out
+// while it cools off after turning one away, or at all once it's shut us out.
+// A waiting request's priority says when its turn comes (see nextWaiting)
 type Hotel = {
   free: number;
-  waiting: (() => void)[];
+  waiting: { go: () => void; priority: number[] }[];
   // The time between one request starting and the next, and when the last
   // one did, in ms
   gap: number;
@@ -106,9 +107,33 @@ const hotelNamed = (
   hotels.set(name, hotel);
   return hotel;
 };
-const inSlot = async <T,>(hotel: Hotel, task: () => Promise<T>) => {
+// The waiting request that goes next: the one with the lowest priority, its
+// numbers compared one by one, and of those the one that's waited longest
+const comparePriorities = (a: number[], b: number[]) => {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const difference = (a[i] ?? 0) - (b[i] ?? 0);
+    if (difference) return difference;
+  }
+  return 0;
+};
+const nextWaiting = (hotel: Hotel) => {
+  let next = 0;
+  hotel.waiting.forEach((waiting, i) => {
+    if (comparePriorities(waiting.priority, hotel.waiting[next].priority) < 0) {
+      next = i;
+    }
+  });
+  return hotel.waiting.splice(next, 1).at(0);
+};
+const inSlot = async <T,>(
+  hotel: Hotel,
+  priority: number[] = [],
+  task: () => Promise<T>,
+) => {
   if (hotel.free > 0) hotel.free--;
-  else await new Promise<void>((go) => hotel.waiting.push(go));
+  else {
+    await new Promise<void>((go) => hotel.waiting.push({ go, priority }));
+  }
   try {
     // A cooldown can be extended while it's waited out
     const readyAt = () => Math.max(hotel.until, hotel.started + hotel.gap);
@@ -119,8 +144,8 @@ const inSlot = async <T,>(hotel: Hotel, task: () => Promise<T>) => {
     hotel.started = Date.now();
     return await task();
   } finally {
-    const next = hotel.waiting.shift();
-    if (next) next();
+    const next = nextWaiting(hotel);
+    if (next) next.go();
     else hotel.free++;
   }
 };
@@ -169,18 +194,20 @@ const coolDown = (hotel: Hotel, err: unknown) => {
 
 // A couple of requests at a time to each web hotel, or to the one named, and
 // those turned away tried again once it's cooled off. The cooldown starts
-// before the request gives up its place, or the next would go ahead of it
+// before the request gives up its place, or the next would go ahead of it.
+// priority places it in the queue (see nextWaiting)
 export const fetch1 = async (
   url: string | URL,
   hotelName?: string,
   init?: RequestInit,
+  priority?: number[],
 ) => {
   const hotel = hotelNamed(
     hotelName ?? (await webHotelOf(new URL(url).hostname)),
   );
   for (let attempt = 1; ; attempt++) {
     try {
-      return await inSlot(hotel, async () => {
+      return await inSlot(hotel, priority, async () => {
         try {
           const res = await fetch(url, {
             ...init,
@@ -567,11 +594,21 @@ const mentoclubTrainingsUrl = (baseUrl: string, start: string, end: string) => {
   url.searchParams.set("end", end);
   return url;
 };
-const fetchMentoclubTrainings = (baseUrl: string, start: string, end: string) =>
-  fetchJson<Mentoclub.GettrainingsTraining[]>(
-    mentoclubTrainingsUrl(baseUrl, start, end),
-    "mento.club",
-  );
+// A window from mento.club. Like fetchText, a build keeps the response for
+// the builds after it
+const fetchMentoclubTrainings = async (
+  baseUrl: string,
+  start: string,
+  end: string,
+  priority: number[],
+) => {
+  const url = mentoclubTrainingsUrl(baseUrl, start, end);
+  const text = await (
+    await fetch1(url, "mento.club", undefined, priority)
+  ).text();
+  if (building()) await keepResponse(url, text);
+  return JSON.parse(text) as Mentoclub.GettrainingsTraining[];
+};
 
 // Outside Next.js (scripts, tests) there's no cache to keep things in
 const keepFor = (profile: "minutes" | "max") => {
@@ -662,8 +699,21 @@ async function cachedMentoclubWindow(
       (building()
         ? await readKeptResponseWindow(baseUrl, start, end)
         : undefined);
+    // Its place in mento.club's queue. Windows still to come go ahead of
+    // those that are over, as they're what most visitors see. Of those, the
+    // ones no build has kept go first, then the ones kept more than a day
+    // ago, and the nearest first
+    const priority = over
+      ? [2]
+      : [
+          building() &&
+          (await readKeptResponseWindow(baseUrl, start, end, Infinity))
+            ? 1
+            : 0,
+          Date.parse(start),
+        ];
     const trainings =
-      kept ?? (await fetchMentoclubTrainings(baseUrl, start, end));
+      kept ?? (await fetchMentoclubTrainings(baseUrl, start, end, priority));
     if (over) {
       keepFor("max");
       if (!keptWindow && building()) {
@@ -726,11 +776,11 @@ const fetchMentoclubWindow = async (
   return pending;
 };
 
-// A site's calendar between two dates. It gives about two months at a time,
-// asked for in whole pairs of months (January–February, March–April, …) so
-// that any two ranges share their windows. Times are local: "2026-12-02
-// 17:00:00"
-const getMentoclubTrainings = async (baseUrl: string, from: Date, to: Date) => {
+// The windows a site's calendar is asked for in between two dates, as start
+// and end. It gives about two months at a time, asked for in whole pairs of
+// months (January–February, March–April, …) so that any two ranges share
+// their windows
+const mentoclubWindows = (from: Date, to: Date) => {
   const copenhagen = { in: tz("Europe/Copenhagen") };
   const first = startOfMonth(from, copenhagen);
   const windows: string[] = [];
@@ -744,19 +794,27 @@ const getMentoclubTrainings = async (baseUrl: string, from: Date, to: Date) => {
   windows.push(
     new Date(+addMonths(windows.at(-1)!, 2, copenhagen)).toISOString(),
   );
+  return windows
+    .slice(0, -1)
+    .map((start, i) => ({ start, end: windows[i + 1] }));
+};
+
+// A site's calendar between two dates. Times are local: "2026-12-02 17:00:00"
+const getMentoclubTrainings = async (baseUrl: string, from: Date, to: Date) => {
+  const copenhagen = { in: tz("Europe/Copenhagen") };
   const results = await Promise.allSettled(
-    windows
-      .slice(0, -1)
-      .map((start, i) => fetchMentoclubWindow(baseUrl, start, windows[i + 1])),
+    mentoclubWindows(from, to).map(({ start, end }) =>
+      fetchMentoclubWindow(baseUrl, start, end),
+    ),
   );
   // A window that couldn't be had leaves a gap, not the whole calendar empty
   const failed = results.filter((result) => result.status === "rejected");
   const had = results
     .filter((result) => result.status === "fulfilled")
     .map((result) => result.value);
-  // The build log says where each calendar's windows came from. A window
-  // fetched for one calendar and used again for another in the same build is
-  // counted as fetched both times
+  // The build log says where each calendar's windows came from: a copy kept by
+  // an earlier build or earlier in this one, mento.club, or nowhere. A window
+  // fetched for one calendar can be counted as fetched for another too
   if (building()) {
     const [first, last] = [from, to].map((date) =>
       format(date, "yyyy-MM-dd", copenhagen),
@@ -764,7 +822,7 @@ const getMentoclubTrainings = async (baseUrl: string, from: Date, to: Date) => {
     const kept = had.filter((window) => window.kept).length;
     console.log(
       `mento.club windows for ${new URL(baseUrl).hostname} ${first} to ${last}: ` +
-        `${kept} kept by earlier builds, ${had.length - kept} fetched, ${failed.length} missing`,
+        `${kept} from kept copies, ${had.length - kept} fetched, ${failed.length} missing`,
     );
   }
   if (failed.length === results.length) throw failed[0].reason;
@@ -798,6 +856,16 @@ export const fetchMentoclub = async (
 
   const from = cotemporality === "future" ? now : new Date(2019, 0);
   const to = cotemporality === "past" ? now : addYears(now, 1);
+
+  // A build loads past events first, and mento.club blocks it after about a
+  // dozen requests, before upcoming events or classes are loaded. So the
+  // upcoming windows are asked for now too: they go ahead of the past ones in
+  // mento.club's queue, and what's fetched is kept for the rest of the build
+  if (building() && cotemporality === "past") {
+    for (const { start, end } of mentoclubWindows(now, addYears(now, 1))) {
+      fetchMentoclubWindow(baseUrl, start, end).catch(() => {});
+    }
+  }
 
   return (
     await getMentoclubTrainings(baseUrl, from, to).catch((err) => {
