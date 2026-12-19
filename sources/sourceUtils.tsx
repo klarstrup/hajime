@@ -26,6 +26,7 @@ import {
   internationalChampionship,
   isGenericTitle,
   shareName,
+  withoutRepeatedPlaceParts,
   withoutClasses,
   withDaysJoined,
   danishTime,
@@ -1215,6 +1216,11 @@ export const getSortedEvents = async ({
       };
     })
     .filter((e): e is typeof e & { title: string } => Boolean(e.title))
+    .map((e) => ({
+      ...e,
+      location:
+        (e.location && withoutRepeatedPlaceParts(e.location)) || undefined,
+    }))
     // An end before the start is one a calendar gave without its time, as
     // midnight at the start of the day: Itosu-Kai Slagelse's
     // "Venskabsstævne" from 09.00 to 00.00. Such an event ends with its day

@@ -335,6 +335,34 @@ export function canBeSamePlace(
   );
 }
 
+// A location without the parts it repeats: Gentofte's Facebook place
+// "Ordruphallen, Ejgårdsvej 11, 2920 Charlottenlund, 2920 Charlottenlund", a
+// Tribe Events venue's "4000 Roskilde, 4000", and Ashihara Sønderborg's
+// "Viborg, 8800 Viborg", where a postcode or a town is given again by itself
+const postcodeAndTownRE = /^(\d[\d-]*\d)\s+(.+)$/u;
+export const withoutRepeatedPlaceParts = (location: string) => {
+  const parts = location
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const postcodesAndTowns = parts
+    .map((part) => part.match(postcodeAndTownRE))
+    .filter((match) => match !== null);
+  return parts
+    .filter(
+      (part, i) =>
+        // The last of a part given twice, where an address has its town
+        parts.findLastIndex((p) => p.toLowerCase() === part.toLowerCase()) ===
+          i &&
+        !postcodesAndTowns.some(
+          ([whole, postcode, town]) =>
+            whole !== part &&
+            (part === postcode || part.toLowerCase() === town.toLowerCase()),
+        ),
+    )
+    .join(", ");
+};
+
 // Items at one place, in groups: by their locations matching, also through
 // another's: "Ambolten 2" and "Kolding" are one place when a third has
 // "Ambolten 2, 6000 Kolding". In the items' order, without those that have no

@@ -13,6 +13,7 @@ import {
   shareName,
   withoutClasses,
   withDaysJoined,
+  withoutRepeatedPlaceParts,
   internationalChampionship,
   getAgeAndRankFromClassName,
   getNextStartAndEnd,
@@ -1670,6 +1671,40 @@ describe("canBeSamePlace", () => {
         event(roskildeWebsite, "Den store sal"),
       ),
     ).toBe(true);
+  });
+});
+
+describe("withoutRepeatedPlaceParts", () => {
+  it.each([
+    // A Facebook place typed with its town twice
+    [
+      "Ordruphallen, Ejgårdsvej 11, 2920 Charlottenlund, 2920 Charlottenlund",
+      "Ordruphallen, Ejgårdsvej 11, 2920 Charlottenlund",
+    ],
+    // A Tribe Events venue whose address has its postcode and town already
+    [
+      "Roskilde Karate Klub, Præstemarksvænge 10 C, 4000 Roskilde, 4000",
+      "Roskilde Karate Klub, Præstemarksvænge 10 C, 4000 Roskilde",
+    ],
+    [
+      "Hørsholm Karate Klub, Gl. Byvej 10, Hørsholm, Hørsholm, 2970",
+      "Hørsholm Karate Klub, Gl. Byvej 10, Hørsholm, 2970",
+    ],
+    ["Viborg, 8800 Viborg", "8800 Viborg"],
+    ["Kolding, Fynsvej 47, Kolding", "Fynsvej 47, Kolding"],
+    [
+      "Dojo Stara Wieś, 97-570 Przedbórz,, Przedbórz, Poland",
+      "Dojo Stara Wieś, 97-570 Przedbórz, Poland",
+    ],
+  ])("%s is %s", (location, tidied) => {
+    expect(withoutRepeatedPlaceParts(location)).toBe(tidied);
+  });
+  it.each([
+    "Holbæk Sportsby, Sports Allé 1, Holbæk, 4300",
+    "Kasernevej 7, Randers, Randers C",
+    "Svendborg Karateskole Kyokushinkai, Østre Havnevej 35, 2. sal, 5700 Svendborg",
+  ])("keeps %s", (location) => {
+    expect(withoutRepeatedPlaceParts(location)).toBe(location);
   });
 });
 
