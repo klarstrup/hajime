@@ -1302,8 +1302,6 @@ export const getSortedEvents = async ({
           !title.includes("polish open") &&
           !title.includes("belgien open") &&
           !title.includes("berlin") &&
-          !title.includes("swedish open") &&
-          !title.includes("slovakia grand prix") &&
           !title.includes("croatia") &&
           !title.includes("frankrig") &&
           !title.includes("prisuddeling") &&
@@ -1311,6 +1309,68 @@ export const getSortedEvents = async ({
           !title.includes("dyrehavsbakken") &&
           // SET Online's post of a competition's categories
           !title.includes("kategorier til") &&
+          // Meetings: "Udviklingsmøde", "best.møde", "Møde i DGI byen", but
+          // not "møder 17.30"
+          !/møde(?![\p{L}])/u.test(title) &&
+          // Parties, meals and outings
+          !/(?<![\p{L}])fest(?![\p{L}])/u.test(title) &&
+          !title.includes("spisning") &&
+          !title.includes("frokost") &&
+          !title.includes("smagning") &&
+          !title.includes("pølser") &&
+          !title.includes("reception") &&
+          !title.includes("airtrix") &&
+          // Chores and helping out
+          !title.includes("rengøring") &&
+          !title.includes("maledag") &&
+          !title.includes("arbejdsaften") &&
+          !title.includes("opsætning") &&
+          !title.includes("kæmper/coach") &&
+          !title.includes("frivillig") &&
+          !title.includes("hjælpe til") &&
+          !title.includes("køre fra") &&
+          // Recruiting and the town's events
+          !/(?<![\p{L}])prøv(?![\p{L}])/u.test(title) &&
+          !title.includes("introhold") &&
+          !title.includes("nyt hold") &&
+          !title.startsWith("begynderhold") &&
+          !title.includes("karateintro") &&
+          !title.includes("gymnasie-besøg") &&
+          !title.includes("kulturnat") &&
+          !title.includes("aftensalg") &&
+          !title.includes("lotteri") &&
+          !title.includes("stafet for livet") &&
+          !title.includes("gladsaxe dagen") &&
+          !title.includes("japansk marked") &&
+          !title.includes("fritidsfestival") &&
+          !title.includes("friluftsfestival") &&
+          !title.includes("bevæg festival") &&
+          !title.includes("cykelløb") &&
+          // The club's own: its youth council, weight club, teen nights and
+          // internal tournaments
+          !title.includes("ungeråd") &&
+          !title.includes("vægtklub") &&
+          !title.includes("teen aften") &&
+          !title.includes("klubturnering") &&
+          !title.includes("klub stævne") &&
+          !title.includes("kettelbell") &&
+          !title.includes("kettlebell") &&
+          // Postponed: "Weekendlejr i Hadsund er udsat."
+          !/(?<![\p{L}])udsat/u.test(title) &&
+          // Abroad
+          !title.includes("lund cup") &&
+          !title.includes("hamborg") &&
+          !title.includes("hamburg") &&
+          !title.includes("irish open") &&
+          !title.includes("tyskland") &&
+          !title.includes("liege") &&
+          !title.includes("liège") &&
+          !title.includes("dublin") &&
+          !title.includes("sävsjö") &&
+          !title.includes("gothenburg") &&
+          !title.includes("swedish") &&
+          !title.includes("helsingborg") &&
+          !title.includes("slovakia") &&
           !title.includes("grand prix slovakia") &&
           !title.match(/^test$/i) &&
           !title.match(/^test /i) &&
