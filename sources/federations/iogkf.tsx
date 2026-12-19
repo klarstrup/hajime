@@ -1,6 +1,11 @@
 import { tz } from "@date-fns/tz";
 import { endOfDay } from "date-fns";
-import { danishTime, parseFitplan, renderClasses } from "../../utils.server";
+import {
+  danishTime,
+  parseFitplan,
+  parsePiranyaEvents,
+  renderClasses,
+} from "../../utils.server";
 import type { LoadParams } from "../sourceTypes";
 import {
   facebookCalendar,
@@ -78,6 +83,21 @@ export const iogkfSources = [
         },
       );
     },
+    calendars: [
+      {
+        calendarUrl: "https://silkeborgkarateskole.dk/kalender",
+        // "?from=" with no month lists all its months
+        loadEvents: async () => {
+          const page = await fetchText(
+            "https://silkeborgkarateskole.dk/kalender?from=",
+          );
+          return parsePiranyaEvents(
+            page.startsWith("{") ? JSON.parse(page).maincontent : page,
+            "https://silkeborgkarateskole.dk/",
+          );
+        },
+      },
+    ],
   },
   {
     sourceId: "odense-karate-og-selvforsvarsklub",
@@ -128,6 +148,13 @@ export const iogkfSources = [
           voksne: { min: 15, max: null },
         },
       }),
+    calendars: [
+      {
+        calendarUrl: "https://karlslundekarate.dk/cms/Activity.aspx",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchKlubModul("https://karlslundekarate.dk/cms/", loadParams),
+      },
+    ],
   },
   {
     sourceId: "risskov-karate-skole",

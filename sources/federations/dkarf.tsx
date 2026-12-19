@@ -692,6 +692,13 @@ export const dkarfSources = [
         federation: "skif",
         monGrades: false,
       }),
+    calendars: [
+      {
+        calendarUrl: "https://sedokan-karate.dk/cms/Activity.aspx",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchKlubModul("https://sedokan-karate.dk/cms/", loadParams),
+      },
+    ],
   },
   {
     sourceId: "lystrup-shotokan-karate-do",

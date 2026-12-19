@@ -16,6 +16,7 @@ import {
   groupLocations,
   facebookNextPage,
   parseEventsTable,
+  parsePiranyaEvents,
   parseFacebookEvents,
   parseFitplan,
   parseIcsEvents,
@@ -977,6 +978,81 @@ describe("parseEventsTable", () => {
     expect(
       parseEventsTable(fixture("roedovrekarateskole.dk.html"), now),
     ).toEqual([]);
+  });
+});
+
+describe("parsePiranyaEvents", () => {
+  // The date and time in Danish time: "2026-12-13 00:00"
+  const danishDateTime = (date: Date) =>
+    new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "Europe/Copenhagen",
+      dateStyle: "short",
+      timeStyle: "short",
+    }).format(date);
+  const summarise = (html: string) =>
+    parsePiranyaEvents(html, "https://silkeborgkarateskole.dk/").map((e) => [
+      danishDateTime(e.start),
+      danishDateTime(e.end),
+      e.title,
+      e.url,
+    ]);
+
+  it("should handle silkeborgkarateskole.dk HTML structure", () => {
+    expect(summarise(fixture("silkeborgkarateskole.dk-kalender.html"))).toEqual(
+      [
+        [
+          "2026-12-13 00:00",
+          "2026-12-13 23:59",
+          "Dan graduering i IOGKF",
+          "https://silkeborgkarateskole.dk/events/dan-graduering-i-iogkf-e100",
+        ],
+        [
+          "2026-12-15 00:00",
+          "2026-12-15 23:59",
+          "Kyu graduering i klubben",
+          "https://silkeborgkarateskole.dk/events/kyu-graduering-i-klubben-e152",
+        ],
+        [
+          "2026-12-18 00:00",
+          "2026-12-18 23:59",
+          "Julefrokost i klubben 2026",
+          "https://silkeborgkarateskole.dk/events/julefrokost-i-klubben-2026-e206",
+        ],
+        [
+          "2026-12-22 00:00",
+          "2026-12-22 23:59",
+          "Sygegraduering i klubben",
+          "https://silkeborgkarateskole.dk/events/sygegraduering-i-klubben-e125",
+        ],
+        [
+          "2026-12-31 00:00",
+          "2026-12-31 23:59",
+          "Nytårskarate - 2027 slag",
+          "https://silkeborgkarateskole.dk/events/nytaarskarate-2027-slag-e198",
+        ],
+        [
+          "2027-07-26 00:00",
+          "2027-07-26 23:59",
+          "Europæisk Gasshuku - Frankrig",
+          "https://silkeborgkarateskole.dk/events/europaeisk-gasshuku-frankrig-e157",
+        ],
+      ],
+    );
+  });
+  it("should take an event's days from its first to its last", () => {
+    const card = `<div class="kalender-single-post-wrapper event"><div class="kalender-post-title"><a href="/events/lejr-e1">Lejr</a></div><div class="kalender-post-date"><p>fredag d. 30. jul 2027 - søndag d. 1. aug 2027</p></div></div>`;
+    expect(summarise(card)).toEqual([
+      [
+        "2027-07-30 00:00",
+        "2027-08-01 23:59",
+        "Lejr",
+        "https://silkeborgkarateskole.dk/events/lejr-e1",
+      ],
+    ]);
+  });
+  it("should leave out a card without a day", () => {
+    const card = `<div class="kalender-single-post-wrapper event"><div class="kalender-post-title"><a href="/events/snart-e2">Snart</a></div><div class="kalender-post-date"><p>Kommer snart</p></div></div>`;
+    expect(summarise(card)).toEqual([]);
   });
 });
 

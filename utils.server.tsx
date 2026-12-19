@@ -2032,6 +2032,48 @@ export function parseEventsTable(html: string, now: Date) {
     .flat();
 }
 
+// A day with its year: "d. 26. jul 2027"
+const danishDateRE = new RegExp(
+  `(\\d{1,2})\\.\\s*(${danishMonths.join("|")})[a-zæøå]*\\.?\\s+(\\d{4})`,
+  "gi",
+);
+
+// Events from a Piranya site's calendar page, "/kalender?from=" for all its
+// months: a card each, its title linking to the event's page, and its day,
+// "søndag d. 13. dec 2026". The cards give no times, so an event takes its
+// whole day in Danish time, or its days if a card gives a last one too
+export function parsePiranyaEvents(html: string, baseUrl: string) {
+  const $ = cheerio.load(html);
+  return $(".kalender-single-post-wrapper.event")
+    .toArray()
+    .map((card) => {
+      const link = $(card).find(".kalender-post-title a");
+      const days = [
+        ...$(card).find(".kalender-post-date").text().matchAll(danishDateRE),
+      ].map(
+        ([, day, month, year]) =>
+          [
+            Number(year),
+            danishMonths.indexOf(month.toLowerCase()),
+            Number(day),
+          ] as const,
+      );
+      if (!days.length) return undefined;
+      const [first, last] = [days[0], days.at(-1)!];
+      const url = new URL(link.attr("href") ?? "", baseUrl).toString();
+      return {
+        id: url,
+        title: link.text().replace(/\s+/g, " ").trim(),
+        url,
+        start: new Date(+new TZDate(...first, "Europe/Copenhagen")),
+        end: new Date(
+          +new TZDate(...last, 23, 59, 59, 999, "Europe/Copenhagen"),
+        ),
+      };
+    })
+    .filter((event) => event !== undefined);
+}
+
 interface FacebookEvent {
   id: string;
   __typename?: string;
