@@ -1574,6 +1574,61 @@ export const getSortedEvents = async ({
     }
   }
 
+  // One club's event that a group of at least two other clubs names alike,
+  // within a week of it, is theirs on a day the club got wrong: Hørsholm's
+  // calendar has "9. Shobu Ippon Tournament, Hørsholm" on Monday 1 March, its
+  // organiser and nine clubs on Saturday 6 March. The titles must share a
+  // name, and not only a kind of event: two clubs' "Sommerlejr" a week apart
+  // are two camps, and so are a DAO club's "Dangraduering" and a DKarF club's,
+  // or "Wado Danmarksmesterskaberne" and the DKarF championship a week before.
+  // Nor a group the club is in already: Bushi's "Opstilling 'kampen om
+  // Øresund'" the day before is its own. It's put last in the group, so the
+  // group shows the others' day
+  const kindOfEventRE = /\p{L}*(?:mesterskab|graduering|dommer)\p{L}*/giu;
+  const shareEventName = (a: string, b: string) =>
+    shareName(a.replace(kindOfEventRE, " "), b.replace(kindOfEventRE, " "));
+  const week = 7 * 24 * 60 * 60 * 1000;
+  const offDays = new Set<(typeof sortedEvents)[number]>();
+  for (const group of [...groupedEvents]) {
+    const sources = new Set(group.map((e) => e.sourceId));
+    if (sources.size !== 1) continue;
+    const [lone] = group;
+    if (isGenericTitle(lone.title, allFederations)) continue;
+    const [loneStart, loneEnd] = days.get(lone)!;
+    const gap = (e: (typeof sortedEvents)[number]) => {
+      const [start, end] = days.get(e)!;
+      return Math.max(start - loneEnd, loneStart - end);
+    };
+    const [nearest] = groupedEvents
+      .filter(
+        (other) =>
+          other !== group &&
+          other.every((e) => !sources.has(e.sourceId)) &&
+          new Set(other.map((e) => e.sourceId)).size >= 2 &&
+          other.some(
+            (e) =>
+              gap(e) <= week &&
+              !isGenericTitle(e.title, allFederations) &&
+              compareEventTitles(e.title, lone.title) < 0.3 &&
+              shareEventName(e.title, lone.title) &&
+              (e.location && lone.location
+                ? canBeSamePlace(
+                    { calendarUrl: e.sourceCalendarUrl, location: e.location },
+                    {
+                      calendarUrl: lone.sourceCalendarUrl,
+                      location: lone.location,
+                    },
+                  )
+                : true),
+          ),
+      )
+      .sort((a, b) => Math.min(...a.map(gap)) - Math.min(...b.map(gap)));
+    if (!nearest) continue;
+    nearest.push(...group);
+    for (const e of group) offDays.add(e);
+    groupedEvents.splice(groupedEvents.indexOf(group), 1);
+  }
+
   const groupedEvents2 = groupedEvents
     .map((events) =>
       events
@@ -1614,7 +1669,8 @@ export const getSortedEvents = async ({
               : 0;
 
           return bDays - aDays;
-        }),
+        })
+        .sort((a, b) => Number(offDays.has(a)) - Number(offDays.has(b))),
     )
     .sort(([a], [b]) =>
       cotemporality === "past"
