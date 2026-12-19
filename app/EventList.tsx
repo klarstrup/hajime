@@ -36,6 +36,24 @@ const timeRangeFormat = new Intl.DateTimeFormat("da", {
   timeZone,
 });
 
+// A title without a detail after a dash, in brackets or after a colon, and not
+// in capitals, to show for an event that several calendars list: "Seminar med
+// Bob Nash, 7. dan" rather than "Bob Nash seminar Rødovre - fra 3. kyu", and
+// "Shoshinsha Cup" rather than "Shoshin Cup(Kata) - Slagelse" or "COACH: 8.
+// Shobu Ippon Tournament"
+const isPlainTitle = (title: string) => {
+  const withoutYear = title.replace(/\b(?:19|20)\d{2}\b/g, "").trim();
+  return (
+    !/\s[-–]\s|\(|:/.test(withoutYear) &&
+    withoutYear !== withoutYear.toUpperCase()
+  );
+};
+const withoutDetail = (title: string) =>
+  title
+    .replace(/\s[-–]\s.*$/, "")
+    .replace(/\s*\(.*?\)/g, "")
+    .trim() || title;
+
 const isUTCOrLocalMidnight = (date: Date) =>
   date.getUTCHours() === 0 ||
   date.getHours() === 0 ||
@@ -200,7 +218,18 @@ export function EventList({
                         const event =
                           gEvents.find(
                             (e) => e.sourceId === "kumite-technology",
-                          ) ?? gEvents[0];
+                          ) ??
+                          gEvents.find((e) => isPlainTitle(e.title)) ??
+                          gEvents[0];
+                        // When the calendars give several titles and none
+                        // is plain, the first is shown without its detail:
+                        // "International JKA Bura Shihan Camp" for "… - 1
+                        // dage"
+                        const eventTitle =
+                          isPlainTitle(event.title) ||
+                          gEvents.every((e) => e.title === event.title)
+                            ? event.title
+                            : withoutDetail(event.title);
 
                         const uniqueSources = gEvents.filter(
                           (s, index, list) =>
@@ -220,7 +249,7 @@ export function EventList({
                         const url =
                           event.url ||
                           gEvents.find((e) => e.url?.trim().length)?.url;
-                        let title = event.title
+                        let title = eventTitle
                           .replace(
                             /(?<![\p{L}\p{N}])EM(?![\p{L}\p{N}])/gu,
                             "Europamesterskaberne",
