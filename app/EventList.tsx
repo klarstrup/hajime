@@ -15,9 +15,14 @@ const localTimeFormat = new Intl.DateTimeFormat("da-DK", {
   minute: "2-digit",
   second: "2-digit",
 });
-const dayFormat = new Intl.DateTimeFormat("da", { dateStyle: "short", timeZone });
+// A single day is written like a range of days: "6. nov. 2026", not
+// "06.11.2026"
+const dayFormat = new Intl.DateTimeFormat("da", {
+  dateStyle: "medium",
+  timeZone,
+});
 const timeFormat = new Intl.DateTimeFormat("da", {
-  dateStyle: "short",
+  dateStyle: "medium",
   timeStyle: "short",
   timeZone,
 });

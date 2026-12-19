@@ -1066,6 +1066,9 @@ const tidyTitle = (title: string) =>
     .replace(/^-/, "")
     .trim();
 
+const classNameRE =
+  /^(?:hold\s+)?(?:(?:børn|voksne|voksen|unge|junior|ungdom)[\s,]*(?:nybegyndere|begyndere|begynder|let\s*øvede|øvede)|(?:nybegyndere|begyndere|begynder|let\s*øvede|øvede)\s*(?:børn|voksne|voksen|unge|junior|ungdom))(?![\p{L}])/u;
+
 export const getSortedEvents = async ({
   cotemporality,
 }: {
@@ -1258,6 +1261,10 @@ export const getSortedEvents = async ({
           !title.includes("administration") &&
           !title.includes("klubstævne") &&
           !title.includes("bjj") &&
+          // A class named by its age group and level, which a calendar
+          // may list only once ahead: "Børn, begyndere", "Voksen øvede",
+          // "Begynder børn", "Hold junior øvede". Not "Begynderstævne"
+          !classNameRE.test(title) &&
           !title.includes("kr. himmelfartsdag") &&
           !title.includes("erstatningslokaler") &&
           !title.includes("store bededag") &&
@@ -1297,6 +1304,13 @@ export const getSortedEvents = async ({
           !title.includes("berlin") &&
           !title.includes("swedish open") &&
           !title.includes("slovakia grand prix") &&
+          !title.includes("croatia") &&
+          !title.includes("frankrig") &&
+          !title.includes("prisuddeling") &&
+          !title.includes("loppemarked") &&
+          !title.includes("dyrehavsbakken") &&
+          // SET Online's post of a competition's categories
+          !title.includes("kategorier til") &&
           !title.includes("grand prix slovakia") &&
           !title.match(/^test$/i) &&
           !title.match(/^test /i) &&
@@ -1327,6 +1341,12 @@ export const getSortedEvents = async ({
           !location.includes("malmø") &&
           !location.includes("erfurt") &&
           !location.includes("tyskland") &&
+          // Koblenz
+          !location.includes("oberwerth") &&
+          // Malmö
+          !location.includes("baltiska hallen") &&
+          !location.includes("england") &&
+          !location.includes("romania") &&
           !location.includes("zoom")
         );
       },
@@ -1367,26 +1387,33 @@ export const getSortedEvents = async ({
     return aStart < bEnd && bStart < aEnd;
   };
 
-  // Whether two events' clubs belong to the same federation. Umbrella bodies
-  // that clubs of every style belong to (DGI, DIF, DAI) don't count, and
-  // neither does "*"
+  // Whether two events belong to the same federation: their clubs', or one
+  // their titles name. A platform like Karatestævner has no federation, but
+  // its "DKarF Danmarksmesterskaberne" is DKarF's. Umbrella bodies that clubs
+  // of every style belong to (DGI, DIF, DAI) don't count, and neither does
+  // "*"
   const umbrellas = ["dgi", "dif", "dai", "*"];
-  const shareFederation = (
-    a: (typeof sortedEvents)[number],
-    b: (typeof sortedEvents)[number],
-  ) => {
-    const bFederations: readonly string[] = b.federation ?? [];
-    return Boolean(
-      a.federation?.some(
-        (f) => !umbrellas.includes(f) && bFederations.includes(f),
-      ),
-    );
-  };
   const allFederations = [
     ...new Set(
       sortedEvents.flatMap((e): readonly string[] => e.federation ?? []),
     ),
   ];
+  const federations = new Map(
+    sortedEvents.map((e) => {
+      const words = e.title.toLowerCase().split(/[^\p{L}\p{N}]+/u);
+      return [
+        e,
+        [
+          ...(e.federation ?? []),
+          ...allFederations.filter((f) => words.includes(f)),
+        ].filter((f) => !umbrellas.includes(f)),
+      ];
+    }),
+  );
+  const shareFederation = (
+    a: (typeof sortedEvents)[number],
+    b: (typeof sortedEvents)[number],
+  ) => federations.get(a)!.some((f) => federations.get(b)!.includes(f));
 
   // Whether two events have titles that name the same event. A title that
   // only names a kind of event, like "Sommerlejr" or "Gasshuku", matches
