@@ -1281,7 +1281,9 @@ export const getSortedEvents = async ({
           !title.includes("opstart") &&
           !title.includes("sæsonstart") &&
           !title.includes("nye hold") &&
-          !title.includes("arbejdsdag") &&
+          // Chores at the club: "Arbejdsdag", "Arbejdsfredag", "Arbejdsweekend
+          // med køkkenbyggeri i RKK"
+          !/(?<![\p{L}])arbejds/u.test(title) &&
           !title.includes("bestyrelsen") &&
           !title.includes("fastelavn") &&
           !title.includes("halloween") &&
