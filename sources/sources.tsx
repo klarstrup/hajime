@@ -770,13 +770,8 @@ export const eventsSources = (
       type: "club",
       federation: ["jka"],
       websiteUrl: "https://undloesekickboxing.klub-modul.dk/default.aspx",
-      calendars: [
-        {
-          calendarUrl: "https://undloese-sport.dk/cms/Activity.aspx",
-          loadEvents: (loadParams: LoadParams) =>
-            fetchKlubModul("https://undloese-sport.dk", loadParams),
-        },
-      ],
+      // No calendar: undloese-sport.dk's is the whole sports association's,
+      // with nothing for karate but its weekly class, and it ends in 2018
       classesUrl:
         "https://undloesekickboxing.klub-modul.dk/cms/TeamEnrollmentalt.aspx?TeamNameID=41",
       // A club with other sports too

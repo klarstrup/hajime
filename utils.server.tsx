@@ -89,7 +89,15 @@ export const fuseCompare = (aRaw: string, bRaw: string) => {
 const yearRE = /\b(?:19|20)\d{2}\b/g;
 const titleWords = (title: string) =>
   title.replace(yearRE, " ").split(/\s+/).map(squashString).filter(Boolean);
-export const compareEventTitles = (a: string, b: string) => {
+// A federation by its abbreviation, as most calendars name it: the union's own
+// "Dansk Karate Union Sommerlejr 2025" is the clubs' "DKU sommerlejr 2025"
+const withFederationAbbreviations = (title: string) =>
+  title
+    .replace(/dansk karate union/gi, "DKU")
+    .replace(/dansk karate forbund/gi, "DKarF");
+export const compareEventTitles = (aTitle: string, bTitle: string) => {
+  const a = withFederationAbbreviations(aTitle);
+  const b = withFederationAbbreviations(bTitle);
   const [short, long] = [titleWords(a), titleWords(b)].sort(
     (x, y) => x.join("").length - y.join("").length,
   );
@@ -303,9 +311,12 @@ export const withDaysJoined = <
 // places alike each time: its "Den store sal" and "Den lille sal" are two.
 // Calendars name them too unlike to tell from the names, "Store dojo" and
 // "Taifu, Industrivej 19b, 3300 Frederiksværk", even one club's website and
-// Facebook page, but not with other postcodes
+// Facebook page, but not with other postcodes, unless the rest of the address
+// is the same: the union's "Måløv Ny Hal, Måløv Hovedgade, 2720 Måløv" is
+// Måløv's 2760
+const postcodeRE = /\b[1-9]\d{3}\b/g;
 const postcodes = (location: string): string[] =>
-  location.match(/\b[1-9]\d{3}\b/g) ?? [];
+  location.match(postcodeRE) ?? [];
 export function canBeSamePlace(
   a: { calendarUrl: string; location: string },
   b: { calendarUrl: string; location: string },
@@ -318,7 +329,9 @@ export function canBeSamePlace(
   return (
     !aPostcodes.length ||
     !bPostcodes.length ||
-    aPostcodes.some((postcode) => bPostcodes.includes(postcode))
+    aPostcodes.some((postcode) => bPostcodes.includes(postcode)) ||
+    squashString(a.location.replace(postcodeRE, "")) ===
+      squashString(b.location.replace(postcodeRE, ""))
   );
 }
 

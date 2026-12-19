@@ -60,6 +60,17 @@ const withoutDetail = (title: string) =>
 const yearAtEndRE =
   /^(?:19|20)\d\d(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])(?:19|20)\d\d$/gu;
 
+// An end at 23.59 in Danish time is one a calendar gave without its time, as
+// the end of its last day: Kumite Technology's BS Cup "08.00–23.59"
+const isEndOfDay = (date: Date) =>
+  localTimeFormat.format(date).startsWith("23.59");
+// A start with its time and an end without: "27. feb. 2027, 10.00-28. feb.
+// 2027", or "11. apr. 2026, 08.00" when it's the same day
+const startAndLastDay = (start: Date, end: Date) =>
+  dayFormat.format(start) === dayFormat.format(end)
+    ? timeFormat.format(start)
+    : `${timeFormat.format(start)}-${dayFormat.format(end)}`;
+
 const isUTCOrLocalMidnight = (date: Date) =>
   date.getUTCHours() === 0 ||
   date.getHours() === 0 ||
@@ -406,10 +417,14 @@ export function EventList({
                               .map((e) => [
                                 e,
                                 e.start && e.end
-                                  ? (isUTCOrLocalMidnight(e.start)
-                                      ? dayRangeFormat
-                                      : timeRangeFormat
-                                    ).formatRange(e.start, e.end)
+                                  ? isUTCOrLocalMidnight(e.start)
+                                    ? dayRangeFormat.formatRange(e.start, e.end)
+                                    : isEndOfDay(e.end)
+                                      ? startAndLastDay(e.start, e.end)
+                                      : timeRangeFormat.formatRange(
+                                          e.start,
+                                          e.end,
+                                        )
                                   : e.start
                                     ? (isUTCOrLocalMidnight(e.start)
                                         ? dayFormat

@@ -1301,6 +1301,9 @@ describe("compareEventTitles", () => {
     ["CUP 2019", "Cup"],
     ["DM 2026", "DM"],
     ["VM", "VM i Tokyo"],
+    // A federation by its name or its abbreviation
+    ["Dansk Karate Union Sommerlejr 2025", "DKU sommerlejr 2025"],
+    ["Dansk Karate Forbund dommerkursus", "DKarF Dommerkursus"],
   ])("%s is %s", (a, b) => {
     expect(compareEventTitles(a, b)).toBeLessThan(sameEvent);
   });
@@ -1623,6 +1626,20 @@ describe("canBeSamePlace", () => {
           "Tuborgvej 185, 2400 København",
         ),
         event("https://www.amagerkarateskole.dk/", "tuborgvej 185,2400 kbh nv"),
+      ),
+    ).toBe(true);
+  });
+  it("should take places with one address and a postcode mistyped as one place", () => {
+    expect(
+      canBeSamePlace(
+        event(
+          "https://www.kyokushinkai.dk/",
+          "Måløv Ny Hal, Måløv hovedgade, 2760 Måløv",
+        ),
+        event(
+          "https://www.karate.dk/",
+          "Måløv Ny Hal, Måløv Hovedgade, 2720 Måløv",
+        ),
       ),
     ).toBe(true);
   });

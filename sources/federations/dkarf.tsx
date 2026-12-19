@@ -943,7 +943,7 @@ export const dkarfSources = [
                   ...e,
                   title: e.title.replace("GKC", "Gladsaxe Karate Cup"),
                   location:
-                    [e.location, e.address].filter(Boolean).join(", ") ||
+                    e.location ||
                     (e.title.includes("Kalundborg")
                       ? "Kalundborg Gymnasium og HF, J. Hagemann-Petersens Allé 4, 4400 Kalundborg"
                       : "") ||
