@@ -1655,7 +1655,12 @@ export const getSortedEvents = async ({
   // they're from two calendars whose clubs share a federation. One calendar
   // names an event alike each time, so its "Shotokan Pandaerne" and "Shotokan
   // Tigrene" are two teams. And "Kaizen Sakura Doryoku Cup" and another
-  // club's "Sakura Fest" aren't one event
+  // club's "Sakura Fest" aren't one event. A platform's event has no
+  // federation to share, but is some club's, so it matches by a name too:
+  // Kumite Technology's "Danish Open 2025 - Ashihara Karate" is Ashihara
+  // Sønderborg's "Danish Open Viborg"
+  const hasNoFederation = (e: (typeof sortedEvents)[number]) =>
+    federations.get(e)!.length === 0;
   const haveSameTitle = (
     a: (typeof sortedEvents)[number],
     b: (typeof sortedEvents)[number],
@@ -1665,7 +1670,7 @@ export const getSortedEvents = async ({
         !isGenericTitle(b.title, allFederations)) ||
         shareFederation(a, b))) ||
     (a.sourceCalendarUrl !== b.sourceCalendarUrl &&
-      shareFederation(a, b) &&
+      (shareFederation(a, b) || hasNoFederation(a) || hasNoFederation(b)) &&
       shareName(a.title, b.title));
 
   // Whether two events are the same EM or VM. Titles can't show that: on the

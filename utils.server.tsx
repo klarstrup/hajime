@@ -95,9 +95,13 @@ const withFederationAbbreviations = (title: string) =>
   title
     .replace(/dansk karate union/gi, "DKU")
     .replace(/dansk karate forbund/gi, "DKarF");
+// Kumite by its Danish word, as many calendars name it: DKU's "DKU Kumite
+// samling" is Kenzoku's "Kampsamling"
+const withKampForKumite = (title: string) =>
+  title.replace(/(?<!\p{L})kumite(?:-|\s+(?=samling|seminar))?/giu, "kamp");
 export const compareEventTitles = (aTitle: string, bTitle: string) => {
-  const a = withFederationAbbreviations(aTitle);
-  const b = withFederationAbbreviations(bTitle);
+  const a = withKampForKumite(withFederationAbbreviations(aTitle));
+  const b = withKampForKumite(withFederationAbbreviations(bTitle));
   const [short, long] = [titleWords(a), titleWords(b)].sort(
     (x, y) => x.join("").length - y.join("").length,
   );

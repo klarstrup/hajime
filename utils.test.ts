@@ -1367,6 +1367,9 @@ describe("compareEventTitles", () => {
     // A federation by its name or its abbreviation
     ["Dansk Karate Union Sommerlejr 2025", "DKU sommerlejr 2025"],
     ["Dansk Karate Forbund dommerkursus", "DKarF Dommerkursus"],
+    // Kumite by its Danish word
+    ["DKU Kumite samling", "Kampsamling"],
+    ["DKU kumite-samling", "DKU Kampsamling"],
   ])("%s is %s", (a, b) => {
     expect(compareEventTitles(a, b)).toBeLessThan(sameEvent);
   });
