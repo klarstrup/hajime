@@ -1658,7 +1658,7 @@ export const getSortedEvents = async ({
   // club's "Sakura Fest" aren't one event. A platform's event has no
   // federation to share, but is some club's, so it matches by a name too:
   // Kumite Technology's "Danish Open 2025 - Ashihara Karate" is Ashihara
-  // Sønderborg's "Danish Open Viborg"
+  // København's "Danish Open Viborg"
   const hasNoFederation = (e: (typeof sortedEvents)[number]) =>
     federations.get(e)!.length === 0;
   const haveSameTitle = (
