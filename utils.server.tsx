@@ -172,6 +172,15 @@ export const internationalChampionship = (title: string) =>
       ? "VM"
       : undefined;
 
+// Whether two titles can be one camp's. Not when only one is for children: a
+// federation can hold its "Børnelejr" and its "Sommerlejr" on the same days
+const campRE = /(?:lejr|lejer|camp|gasshuku)(?!\p{L})/iu;
+const childrensCampRE = /børn|junior|(?<!\p{L})(?:mini|kids)/iu;
+export const canBeSameCamp = (a: string, b: string) =>
+  campRE.test(a) &&
+  campRE.test(b) &&
+  childrensCampRE.test(a) === childrensCampRE.test(b);
+
 // Whether a title only names a kind of event, like "Sommerlejr 2024", "DAO
 // Sommerlejr" or "Kata Seminar". Many clubs and federations hold events with
 // such titles in the same weeks, so the titles alone can't show that two
@@ -263,6 +272,17 @@ export const shareName = (a: string, b: string) => {
     ) ||
     runs(bWords).some((run) => run.length >= 6 && aWords.join("").includes(run))
   );
+};
+
+// Whether a title names two events, each in its own half: "Oyama Cup og
+// Danmarksmesterskaberne/Fyn Open 2021" does "Oyama Cup" and
+// "Danmarksmesterskaberne i knockdown + Fyn Open"
+export const severalNamesRE = /\s(?:og|&|\+)\s/i;
+export const namesBoth = (title: string, a: string, b: string) => {
+  const parts = title.split(severalNamesRE);
+  const names = (event: string, other: string) =>
+    parts.some((part) => shareName(part, event) && !shareName(part, other));
+  return names(a, b) && names(b, a);
 };
 
 // Events without the club's classes. A class is a title that one calendar has

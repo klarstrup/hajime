@@ -6,11 +6,13 @@ import { describe, expect, it } from "bun:test";
 import type { ParseClassesOptions, TribeEvent } from "./utils.server";
 import {
   ageFromAgeGroups,
+  canBeSameCamp,
   canBeSamePlace,
   danishTime as fromDanishTime,
   compareEventTitles,
   isGenericTitle,
   mostUsedTitle,
+  namesBoth,
   shareName,
   withoutClasses,
   withDaysJoined,
@@ -1403,6 +1405,49 @@ describe("mostUsedTitle", () => {
   });
   it("should be the first when none is plain", () => {
     expect(titleOf(["a", "JKA CAMP"], ["b", "Camp - 1 dag"])).toBe("JKA CAMP");
+  });
+});
+
+describe("namesBoth", () => {
+  it.each([
+    [
+      "Oyama Cup og Danmarksmesterskaberne/Fyn Open 2021",
+      "Oyama Cup",
+      "Danmarksmesterskaberne i knockdown + Fyn Open",
+    ],
+  ])("%s is both %s and %s", (title, a, b) => {
+    expect(namesBoth(title, a, b)).toBe(true);
+    expect(namesBoth(title, b, a)).toBe(true);
+  });
+  it.each([
+    // One championship, whose name has two parts
+    [
+      "Danmarksmesterskaberne og Fyn Open",
+      "Danmarksmesterskaberne/Fyn Open",
+      "Danmarksmesterskaberne og Fyn Open 2026",
+    ],
+    // One cup's two days
+    [
+      "Gladsaxe Karate Cup 2026",
+      "Gladsaxe Karate Cup 2026 - Day 1 - Minimum age 14",
+      "Gladsaxe Karate Cup 2026 - Day 2 - Age 7-13",
+    ],
+    ["Kaizen Danish Open", "Kaisen Open", "Kaizen Open"],
+  ])("%s isn't both %s and %s", (title, a, b) => {
+    expect(namesBoth(title, a, b)).toBe(false);
+  });
+});
+
+describe("canBeSameCamp", () => {
+  it.each([
+    ["Sommerlejr 2026", "WKB Danish summer camp 2026", true],
+    ["Sommerlejr Præstø", "DAO sommerlejr - Bosei", true],
+    ["Børnelejr", "DKU Børne- og juniorlejr", true],
+    ["DKU Børne- og juniorlejr", "Sort- & brunbæltelejr", false],
+    ["Sommerlejr", "Oyama Cup", false],
+    ["Sommerlejr", "Campus Cup", false],
+  ])("%s and %s: %s", (a, b, same) => {
+    expect(canBeSameCamp(a, b)).toBe(same);
   });
 });
 

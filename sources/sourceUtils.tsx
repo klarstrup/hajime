@@ -21,10 +21,13 @@ import path from "node:path";
 import type { ParseClassesOptions, TribeEvent } from "../utils.server";
 import {
   allDayEnd,
+  canBeSameCamp,
   canBeSamePlace,
   compareEventTitles,
   internationalChampionship,
   isGenericTitle,
+  namesBoth,
+  severalNamesRE,
   shareName,
   withoutRepeatedPlaceParts,
   withoutOwnDate,
@@ -1091,6 +1094,9 @@ const tidyTitle = (title: string) =>
     .replace(/dan-graduering/i, "Dangraduering")
     .replace(/sortbæltegradueringen/i, "Dangraduering")
     .replace("DANMARKSMESTERSKABERNE", "Danmarksmesterskaberne")
+    // Roskilde's short names for the union's camps
+    .replace(/^DKU SB[ -]lejr/i, "DKU Sort- og brunbæltelejr")
+    .replace(/^DKU BJ[ -]lejr/i, "DKU Børne- og juniorlejr")
     .replace(/ - Holbæk/g, "")
     // As words, so "DM i Kata" is "Danmarksmesterskaberne i Kata"
     .replace(/(?<![\p{L}\p{N}])DM(?![\p{L}\p{N}])/gu, "Danmarksmesterskaberne")
@@ -1646,6 +1652,34 @@ export const getSortedEvents = async ({
     b: (typeof sortedEvents)[number],
   ) => federations.get(a)!.some((f) => federations.get(b)!.includes(f));
 
+  const firstAndLastDay = (e: (typeof sortedEvents)[number]) => {
+    const [start, end] = days.get(e)!;
+    // Not the day before for one that ends as it starts
+    const last = Math.max(start, end - 1);
+    return [start, +startOfDay(last, { in: tz("Europe/Copenhagen") })];
+  };
+  const areOnSameDays = (
+    a: (typeof sortedEvents)[number],
+    b: (typeof sortedEvents)[number],
+  ) => {
+    const [aFirst, aLast] = firstAndLastDay(a);
+    const [bFirst, bLast] = firstAndLastDay(b);
+    return aFirst === bFirst && aLast === bLast;
+  };
+  // Whether two events of several days only overlap, neither starting nor
+  // ending together: Gladsaxe's "Sommerlejr" from Sunday to Saturday and
+  // Bushi's "JKS Sommerlejr" from that Wednesday to the Sunday after
+  const onlyOverlap = (
+    a: (typeof sortedEvents)[number],
+    b: (typeof sortedEvents)[number],
+  ) => {
+    const [aFirst, aLast] = firstAndLastDay(a);
+    const [bFirst, bLast] = firstAndLastDay(b);
+    return (
+      aFirst < aLast && bFirst < bLast && aFirst !== bFirst && aLast !== bLast
+    );
+  };
+
   // Whether two events have titles that name the same event. A title that
   // only names a kind of event, like "Sommerlejr" or "Gasshuku", matches
   // another only when the two clubs share a federation: in the same week, a
@@ -1659,6 +1693,16 @@ export const getSortedEvents = async ({
   // federation to share, but is some club's, so it matches by a name too:
   // Kumite Technology's "Danish Open 2025 - Ashihara Karate" is Ashihara
   // København's "Danish Open Viborg"
+  // So do events on the same days at one address, postcode and all: Roskilde's
+  // "Danmarksmesterskaberne i knockdown + Fyn Open" and Ashihara Sønderborg's
+  // "Danmarksmesterskaberne i Knock-Down Karate samt Fyn Open i Semikontakt"
+  const areAtOneAddress = (
+    a: (typeof sortedEvents)[number],
+    b: (typeof sortedEvents)[number],
+  ) =>
+    Boolean(a.location && /\d.*\b[1-9]\d{3}\b/.test(a.location)) &&
+    a.location === b.location &&
+    areOnSameDays(a, b);
   const hasNoFederation = (e: (typeof sortedEvents)[number]) =>
     federations.get(e)!.length === 0;
   const haveSameTitle = (
@@ -1668,9 +1712,12 @@ export const getSortedEvents = async ({
     (compareEventTitles(a.title, b.title) < 0.3 &&
       ((!isGenericTitle(a.title, allFederations) &&
         !isGenericTitle(b.title, allFederations)) ||
-        shareFederation(a, b))) ||
+        (shareFederation(a, b) && !onlyOverlap(a, b)))) ||
     (a.sourceCalendarUrl !== b.sourceCalendarUrl &&
-      (shareFederation(a, b) || hasNoFederation(a) || hasNoFederation(b)) &&
+      (shareFederation(a, b) ||
+        hasNoFederation(a) ||
+        hasNoFederation(b) ||
+        areAtOneAddress(a, b)) &&
       shareName(a.title, b.title));
 
   // Whether two events are the same EM or VM. Titles can't show that: on the
@@ -1689,26 +1736,63 @@ export const getSortedEvents = async ({
     );
   };
 
+  // Whether two events are the same camp: one federation's, on the very same
+  // days, whatever each club calls it. BS Karate's "Sommerlejr" is Nivå's "WKB
+  // Danish summer camp". Camps that only overlap can be two, like the union's
+  // summer camp and a club's own
+  const isSameCamp = (
+    a: (typeof sortedEvents)[number],
+    b: (typeof sortedEvents)[number],
+  ) =>
+    a.sourceId !== b.sourceId &&
+    canBeSameCamp(a.title, b.title) &&
+    areOnSameDays(a, b) &&
+    firstAndLastDay(a)[0] < firstAndLastDay(a)[1] &&
+    shareFederation(a, b);
+
+  const isSameEvent = (
+    a: (typeof sortedEvents)[number],
+    b: (typeof sortedEvents)[number],
+  ) =>
+    areCoinciding(a, b) &&
+    (haveSameTitle(a, b) || isSameChampionship(a, b) || isSameCamp(a, b)) &&
+    (a.location && b.location
+      ? canBeSamePlace(
+          { calendarUrl: a.sourceCalendarUrl, location: a.location },
+          { calendarUrl: b.sourceCalendarUrl, location: b.location },
+        )
+      : true);
+
+  // An entry for two events at once: the union's "Oyama Cup og
+  // Danmarksmesterskaberne/Fyn Open 2021" is both "Oyama Cup" and
+  // "Danmarksmesterskaberne i knockdown + Fyn Open", which Roskilde's
+  // calendar has as two on that day. It's listed with each, and doesn't make
+  // them one
+  const isForSeveral = (event: (typeof sortedEvents)[number]) => {
+    if (!severalNamesRE.test(event.title)) return false;
+    const same = sortedEvents.filter(
+      (e) => e !== event && isSameEvent(e, event),
+    );
+    return same.some((a) =>
+      same.some(
+        (b) =>
+          a !== b &&
+          a.sourceCalendarUrl === b.sourceCalendarUrl &&
+          !isSameEvent(a, b) &&
+          namesBoth(event.title, a.title, b.title),
+      ),
+    );
+  };
+  const eventsForSeveral = sortedEvents.filter(isForSeveral);
+
   for (const event of sortedEvents) {
+    if (eventsForSeveral.includes(event)) continue;
     // if similar events are already in groupedEvents, add this to their group,
     // and join their groups if there are several: "JKA CAMP" is one event with
     // both "JKA BURA SHIHAN CAMP" and "International Bura Shihan Camp", which
     // are too unlike to be grouped by themselves
     const [existingGroup, ...otherGroups] = groupedEvents.filter((group) =>
-      group.some(
-        (e) =>
-          areCoinciding(e, event) &&
-          (haveSameTitle(e, event) || isSameChampionship(e, event)) &&
-          (e.location && event.location
-            ? canBeSamePlace(
-                { calendarUrl: e.sourceCalendarUrl, location: e.location },
-                {
-                  calendarUrl: event.sourceCalendarUrl,
-                  location: event.location,
-                },
-              )
-            : true),
-      ),
+      group.some((e) => isSameEvent(e, event)),
     );
 
     if (existingGroup) {
@@ -1718,6 +1802,11 @@ export const getSortedEvents = async ({
       }
     } else {
       groupedEvents.push([event]);
+    }
+  }
+  for (const event of eventsForSeveral) {
+    for (const group of groupedEvents) {
+      if (group.some((e) => isSameEvent(e, event))) group.push(event);
     }
   }
 
