@@ -113,6 +113,53 @@ export const compareEventTitles = (aTitle: string, bTitle: string) => {
   return fuseCompare(a.replace(yearRE, " "), b.replace(yearRE, " "));
 };
 
+// A title without a detail after a dash, in brackets or after a colon, and not
+// in capitals, to show for an event that several calendars list: "Seminar med
+// Bob Nash, 7. dan" rather than "Bob Nash seminar Rødovre - fra 3. kyu", and
+// "Shoshinsha Cup" rather than "Shoshin Cup(Kata) - Slagelse" or "COACH: 8.
+// Shobu Ippon Tournament"
+export const isPlainTitle = (title: string) => {
+  const withoutYear = title.replace(yearRE, "").trim();
+  return (
+    !/\s[-–]\s|\(|:/.test(withoutYear) &&
+    withoutYear !== withoutYear.toUpperCase()
+  );
+};
+
+// The event whose title to show for several that are one: of the plain
+// titles, the one most sources use, or the first of those used equally. One
+// club's "Shobu ippon stævne for stævnehold" is its note to its own team about
+// what the others call "8. Shobu Ippon Tournament". Titles that differ by the
+// year, the punctuation or a federation count as one, so "DKU Kataseminar"
+// stays over two clubs' "Kataseminar"
+export const mostUsedTitle = <T extends { title: string; sourceId: string }>(
+  events: readonly T[],
+  federations: readonly string[],
+) => {
+  const name = (title: string) =>
+    withFederationAbbreviations(title)
+      .replace(yearRE, " ")
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((word) => !federations.includes(word))
+      .join("");
+  const names = new Map(events.map((e) => [e, name(e.title)]));
+  const uses = (event: T) =>
+    new Set(
+      events
+        .filter((e) => names.get(e) === names.get(event))
+        .map((e) => e.sourceId),
+    ).size;
+  return (
+    events
+      .filter((e) => isPlainTitle(e.title))
+      .reduce<T | undefined>(
+        (a, b) => (a && uses(a) >= uses(b) ? a : b),
+        undefined,
+      ) ?? events[0]
+  );
+};
+
 // Which championship beyond Denmark an event is, if it's one: "EKO EM",
 // "Europamesterskaberne" and "European Championship" are all "EM". Their
 // titles tell one federation's EM from another's no better than that

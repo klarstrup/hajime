@@ -2,11 +2,17 @@ import { SourcesList } from "@/sources/SourcesList";
 import { getSortedEvents } from "@/sources/sourceUtils";
 import Link from "next/link";
 import { Fragment } from "react";
-import { eventsSources, sourceCalendars } from "../sources/sources";
+import {
+  eventsSources,
+  federations as federationSlugs,
+  ignoredFederations,
+  sourceCalendars,
+} from "../sources/sources";
 import { danishYearAndMonth } from "../utils";
-import { groupLocations } from "../utils.server";
+import { groupLocations, isPlainTitle, mostUsedTitle } from "../utils.server";
 
 const timeZone = "Europe/Copenhagen";
+const federationWords = [...federationSlugs, ...ignoredFederations];
 
 // Made once: making a formatter costs more than rendering the event it formats
 const localTimeFormat = new Intl.DateTimeFormat("da-DK", {
@@ -36,18 +42,6 @@ const timeRangeFormat = new Intl.DateTimeFormat("da", {
   timeZone,
 });
 
-// A title without a detail after a dash, in brackets or after a colon, and not
-// in capitals, to show for an event that several calendars list: "Seminar med
-// Bob Nash, 7. dan" rather than "Bob Nash seminar Rødovre - fra 3. kyu", and
-// "Shoshinsha Cup" rather than "Shoshin Cup(Kata) - Slagelse" or "COACH: 8.
-// Shobu Ippon Tournament"
-const isPlainTitle = (title: string) => {
-  const withoutYear = title.replace(/\b(?:19|20)\d{2}\b/g, "").trim();
-  return (
-    !/\s[-–]\s|\(|:/.test(withoutYear) &&
-    withoutYear !== withoutYear.toUpperCase()
-  );
-};
 const withoutDetail = (title: string) =>
   title
     .replace(/\s[-–]\s.*$/, "")
@@ -247,9 +241,7 @@ export function EventList({
                         const event =
                           gEvents.find(
                             (e) => e.sourceId === "kumite-technology",
-                          ) ??
-                          gEvents.find((e) => isPlainTitle(e.title)) ??
-                          gEvents[0];
+                          ) ?? mostUsedTitle(gEvents, federationWords);
                         // When the calendars give several titles and none
                         // is plain, the first is shown without its detail:
                         // "International JKA Bura Shihan Camp" for "… - 1

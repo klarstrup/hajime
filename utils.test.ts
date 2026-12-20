@@ -10,6 +10,7 @@ import {
   danishTime as fromDanishTime,
   compareEventTitles,
   isGenericTitle,
+  mostUsedTitle,
   shareName,
   withoutClasses,
   withDaysJoined,
@@ -1343,6 +1344,65 @@ describe("danishYearAndMonth", () => {
     ["2024-01-31T22:59:59.999Z", { year: 2024, month: 0 }],
   ])("%s", (time, expected) => {
     expect(danishYearAndMonth(new Date(time))).toEqual(expected);
+  });
+});
+
+describe("mostUsedTitle", () => {
+  const titleOf = (...events: [sourceId: string, title: string][]) =>
+    mostUsedTitle(
+      events.map(([sourceId, title]) => ({ sourceId, title })),
+      ["dku", "jks"],
+    ).title;
+  it("should be the tournament's, not a club's note to its team", () => {
+    expect(
+      titleOf(
+        ["hillerod", "Shobu ippon stævne for stævnehold"],
+        ["gilleleje", "COACH: 8. Shobu Ippon Tournament"],
+        ["taifu", "Shobu Ippon Tournament"],
+        ["karatestaevner", "8. Shobu Ippon Tournament"],
+        ["shobu-ippon", "8 Shobu Ippon Tournament"],
+      ),
+    ).toBe("8. Shobu Ippon Tournament");
+  });
+  it("should count a title with its year as the one without", () => {
+    expect(
+      titleOf(
+        ["bushi", "Danmarksmesterskaberne 2024 hjælper"],
+        ["gladsaxe", "Danmarksmesterskaberne 2024"],
+        ["sportskarate", "Danmarksmesterskaberne"],
+      ),
+    ).toBe("Danmarksmesterskaberne 2024");
+  });
+  it("should count a source once", () => {
+    expect(
+      titleOf(
+        ["a", "Gladsaxe Cup"],
+        ["b", "Stævne i Gladsaxe"],
+        ["b", "Stævne i Gladsaxe"],
+      ),
+    ).toBe("Gladsaxe Cup");
+  });
+  it("should keep the federation the first title names", () => {
+    expect(
+      titleOf(
+        ["union", "DKU Kataseminar"],
+        ["kenzoku", "Kataseminar"],
+        ["roskilde", "Kataseminar"],
+      ),
+    ).toBe("DKU Kataseminar");
+  });
+  it("should be a plain title over a more used one with a detail", () => {
+    expect(
+      titleOf(
+        ["a", "JKA CAMP"],
+        ["b", "Camp - 1 dag"],
+        ["c", "Camp - 1 dag"],
+        ["d", "Bura Shihan Camp"],
+      ),
+    ).toBe("Bura Shihan Camp");
+  });
+  it("should be the first when none is plain", () => {
+    expect(titleOf(["a", "JKA CAMP"], ["b", "Camp - 1 dag"])).toBe("JKA CAMP");
   });
 });
 
