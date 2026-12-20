@@ -92,7 +92,19 @@ export function EventList({
   years?: number[];
   year?: number;
 }) {
-  const eventsByYearAndMonth = events.reduce(
+  // A federation's page has the events one of its clubs lists, under only the
+  // months and years they're in
+  const listedEvents = federationSlug
+    ? events.filter((gEvents) =>
+        gEvents.some(
+          (e) =>
+            "federation" in e &&
+            Array.isArray(e.federation) &&
+            e.federation.includes(federationSlug),
+        ),
+      )
+    : events;
+  const eventsByYearAndMonth = listedEvents.reduce(
     (acc, gEvents) => {
       const event = gEvents[0];
       const { year, month } = danishYearAndMonth(event.start);
@@ -339,15 +351,6 @@ export function EventList({
                         }
                         if (federations.some((feds) => feds.includes("*"))) {
                           federation = "*";
-                        }
-
-                        if (
-                          federationSlug &&
-                          !federations.some((feds) =>
-                            feds.includes(federationSlug),
-                          )
-                        ) {
-                          return null;
                         }
 
                         return (
