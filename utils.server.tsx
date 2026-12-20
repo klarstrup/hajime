@@ -277,7 +277,7 @@ export const shareName = (a: string, b: string) => {
 // Whether a title names two events, each in its own half: "Oyama Cup og
 // Danmarksmesterskaberne/Fyn Open 2021" does "Oyama Cup" and
 // "Danmarksmesterskaberne i knockdown + Fyn Open"
-export const severalNamesRE = /\s(?:og|&|\+)\s/i;
+const severalNamesRE = /\s(?:og|&|\+)\s/i;
 export const namesBoth = (title: string, a: string, b: string) => {
   const parts = title.split(severalNamesRE);
   const names = (event: string, other: string) =>
@@ -384,15 +384,14 @@ export const withDaysJoined = <
 // "Taifu, Industrivej 19b, 3300 Frederiksværk", even one club's website and
 // Facebook page, but not with other postcodes, unless the rest of the address
 // is the same: the union's "Måløv Ny Hal, Måløv Hovedgade, 2720 Måløv" is
-// Måløv's 2760
+// Måløv's 2760. An event without a location can be anywhere
 const postcodeRE = /\b[1-9]\d{3}\b/g;
 const postcodes = (location: string): string[] =>
   location.match(postcodeRE) ?? [];
-export function canBeSamePlace(
-  a: { calendarUrl: string; location: string },
-  b: { calendarUrl: string; location: string },
-) {
-  if (a.calendarUrl === b.calendarUrl) {
+type Placed = { sourceCalendarUrl: string; location?: string };
+export function canBeSamePlace(a: Placed, b: Placed) {
+  if (!a.location || !b.location) return true;
+  if (a.sourceCalendarUrl === b.sourceCalendarUrl) {
     return fuseCompare(a.location, b.location) < 0.42;
   }
   const aPostcodes = postcodes(a.location);
@@ -405,6 +404,261 @@ export function canBeSamePlace(
       squashString(b.location.replace(postcodeRE, ""))
   );
 }
+
+// Items in groups of those that match, also through another: A and C are in
+// one group when B matches both. In the items' order
+function groupMatching<T>(items: T[], matches: (a: T, b: T) => boolean) {
+  const left = new Set(items);
+  const groups: T[][] = [];
+  for (const item of items) {
+    if (!left.delete(item)) continue;
+    const group = [item];
+    // Grows as it's gone through, until nothing left matches any in it
+    for (const member of group) {
+      for (const other of left) {
+        if (!matches(member, other)) continue;
+        left.delete(other);
+        group.push(other);
+      }
+    }
+    groups.push(group.sort((a, b) => items.indexOf(a) - items.indexOf(b)));
+  }
+  return groups;
+}
+
+export interface ListedEvent {
+  title: string;
+  start: Date;
+  end?: Date;
+  location?: string;
+  federation?: readonly string[];
+  sourceId: string;
+  sourceCalendarUrl: string;
+}
+
+// What grouping asks of an event, worked out once, as it asks it of every pair
+// of the thousands of past events
+interface Listing<T extends ListedEvent = ListedEvent> {
+  event: T;
+  // The start of its first day, and its end or the end of that day
+  from: number;
+  to: number;
+  // The start of its last day
+  lastDay: number;
+  federations: string[];
+  isGeneric: boolean;
+}
+
+// Umbrella bodies that clubs of every style belong to
+const umbrellaFederations = ["dgi", "dif", "dai", "*"];
+
+const toListings = <T extends ListedEvent>(events: T[]): Listing<T>[] => {
+  const inDenmark = { in: tz("Europe/Copenhagen") };
+  const allFederations = [
+    ...new Set(events.flatMap((e) => e.federation ?? [])),
+  ];
+  return events.map((event) => {
+    const from = +startOfDay(event.start, inDenmark);
+    const to = +(event.end ?? endOfDay(event.start, inDenmark));
+    const words = event.title.toLowerCase().split(/[^\p{L}\p{N}]+/u);
+    return {
+      event,
+      from,
+      to,
+      // An end at midnight is the end of the day before
+      lastDay: +startOfDay(Math.max(from, to - 1), inDenmark),
+      // Its club's, or one its title names: a platform like Karatestævner has
+      // no federation, but its "DKarF Danmarksmesterskaberne" is DKarF's
+      federations: allFederations.filter(
+        (f) =>
+          !umbrellaFederations.includes(f) &&
+          (event.federation?.includes(f) || words.includes(f)),
+      ),
+      isGeneric: isGenericTitle(event.title, allFederations),
+    };
+  });
+};
+
+// Whether two calendars' listings are of the same event
+const isSameEvent = (aListing: Listing, bListing: Listing) => {
+  const { event: a, ...aFacts } = aListing;
+  const { event: b, ...bFacts } = bListing;
+  // The days first, as comparing every pair's titles takes minutes
+  if (aFacts.from >= bFacts.to || bFacts.from >= aFacts.to) return false;
+  if (!canBeSamePlace(a, b)) return false;
+
+  const shareFederation = aFacts.federations.some((f) =>
+    bFacts.federations.includes(f),
+  );
+  const startTogether = aFacts.from === bFacts.from;
+  const endTogether = aFacts.lastDay === bFacts.lastDay;
+  const areOnSameDays = startTogether && endTogether;
+  const areSeveralDays =
+    aFacts.from < aFacts.lastDay && bFacts.from < bFacts.lastDay;
+
+  // A title that only names a kind of event, like "Sommerlejr", matches
+  // another only in one federation: in the same week, a DAO club's
+  // "Sommerlejr" and a JKS club's "JKS Sommerlejr" are different camps. Nor
+  // are two of several days that neither start nor end together one, like
+  // Gladsaxe's "Sommerlejr" from Sunday to Saturday and Bushi's "JKS
+  // Sommerlejr" from that Wednesday to the Sunday after
+  if (
+    compareEventTitles(a.title, b.title) < 0.3 &&
+    ((!aFacts.isGeneric && !bFacts.isGeneric) ||
+      (shareFederation && (startTogether || endTogether || !areSeveralDays)))
+  ) {
+    return true;
+  }
+
+  if (shareFederation) {
+    // An EM or a VM. On the same days, two DKU clubs' "EKO EM" and "EM for
+    // voksne og U18" are one championship, but a WKB club's "EM i Grækenland"
+    // is another
+    const championship = internationalChampionship(a.title);
+    if (championship && championship === internationalChampionship(b.title)) {
+      return true;
+    }
+    // A camp on the very same days, whatever each club calls it: BS Karate's
+    // "Sommerlejr" is Nivå's "WKB Danish summer camp"
+    if (
+      a.sourceId !== b.sourceId &&
+      areOnSameDays &&
+      areSeveralDays &&
+      canBeSameCamp(a.title, b.title)
+    ) {
+      return true;
+    }
+  }
+
+  // Titles that differ more but share a name, like "Seminar med Bob Nash, 7.
+  // dan" and "Bob Nash seminar Rødovre - fra 3. kyu". One calendar names an
+  // event alike each time, so its "Shotokan Pandaerne" and "Shotokan Tigrene"
+  // are two teams. Two calendars' need more in common, as "Kaizen Sakura
+  // Doryoku Cup" and another club's "Sakura Fest" aren't one event:
+  // - a federation, or a platform's event, which is some club's: Kumite
+  //   Technology's "Danish Open 2025 - Ashihara Karate" is Ashihara København's
+  //   "Danish Open Viborg"
+  // - or the days and the address, postcode and all: Roskilde's
+  //   "Danmarksmesterskaberne i knockdown + Fyn Open" and Ashihara Sønderborg's
+  //   "Danmarksmesterskaberne i Knock-Down Karate samt Fyn Open i Semikontakt"
+  return (
+    a.sourceCalendarUrl !== b.sourceCalendarUrl &&
+    (shareFederation ||
+      !aFacts.federations.length ||
+      !bFacts.federations.length ||
+      (areOnSameDays &&
+        a.location === b.location &&
+        /\d.*\b[1-9]\d{3}\b/.test(a.location ?? ""))) &&
+    shareName(a.title, b.title)
+  );
+};
+
+// Groups with each club's event that's on a day the club got wrong moved into
+// the others' group: Hørsholm's calendar has "9. Shobu Ippon Tournament,
+// Hørsholm" on Monday 1 March, its organiser and nine clubs on Saturday 6
+// March. That's a group of at least two other clubs, within a week, with a
+// title like it. They must share a name, and not only a kind of event: two
+// clubs' "Sommerlejr" a week apart are two camps, and so are a DAO club's
+// "Dangraduering" and a DKarF club's, or "Wado Danmarksmesterskaberne" and the
+// DKarF championship a week before. Nor is it a group the club is in already:
+// Bushi's "Opstilling 'kampen om Øresund'" the day before is its own
+const week = 7 * 24 * 60 * 60 * 1000;
+const kindOfEventRE = /\p{L}*(?:mesterskab|graduering|dommer)\p{L}*/giu;
+const withWrongDaysMoved = <T extends ListedEvent>(groups: Listing<T>[][]) => {
+  const clubs = (group: Listing[]) =>
+    new Set(group.map(({ event }) => event.sourceId));
+  const gap = (a: Listing, b: Listing) =>
+    Math.max(a.from - b.to, b.from - a.to);
+  const nameOf = ({ event }: Listing) =>
+    event.title.replace(kindOfEventRE, " ");
+
+  const left = new Set(groups);
+  const wrongDays = new Set<Listing<T>>();
+  for (const group of groups) {
+    const [lone] = group;
+    if (clubs(group).size > 1) continue;
+    const distance = (other: Listing[]) =>
+      Math.min(...other.map((listing) => gap(listing, lone)));
+    const [nearest] = [...left]
+      .filter(
+        (other) =>
+          clubs(other).size > 1 &&
+          !clubs(other).has(lone.event.sourceId) &&
+          other.some(
+            (listing) =>
+              gap(listing, lone) <= week &&
+              compareEventTitles(listing.event.title, lone.event.title) < 0.3 &&
+              shareName(nameOf(listing), nameOf(lone)) &&
+              canBeSamePlace(listing.event, lone.event),
+          ),
+      )
+      .sort((a, b) => distance(a) - distance(b));
+    if (!nearest) continue;
+    nearest.push(...group);
+    for (const listing of group) wrongDays.add(listing);
+    left.delete(group);
+  }
+  return { groups: [...left], wrongDays };
+};
+
+// The calendars' events in groups of those that are one. The groups are in
+// order of their days, from the next or from the latest past one. In a group,
+// the first event is the one whose time is shown: the one over most days, then
+// with the shortest time, as that's a time of day and not the whole day. One
+// on the wrong day is last
+export const groupEvents = <T extends ListedEvent>(
+  events: T[],
+  cotemporality: "past" | "future",
+): T[][] => {
+  const listings = toListings(events);
+
+  // An entry for two events at once: the union's "Oyama Cup og
+  // Danmarksmesterskaberne/Fyn Open 2021" is both "Oyama Cup" and
+  // "Danmarksmesterskaberne i knockdown + Fyn Open", which Roskilde's
+  // calendar has as two on that day. It's listed with each, and doesn't make
+  // them one
+  const isForTwo = (listing: Listing<T>) => {
+    const same = listings
+      .filter((other) => other !== listing && isSameEvent(other, listing))
+      .map(({ event }) => event);
+    return same.some((a) =>
+      same.some(
+        (b) =>
+          a.sourceCalendarUrl === b.sourceCalendarUrl &&
+          namesBoth(listing.event.title, a.title, b.title),
+      ),
+    );
+  };
+  const forTwo = listings.filter(isForTwo);
+  const { groups, wrongDays } = withWrongDaysMoved(
+    groupMatching(
+      listings.filter((listing) => !forTwo.includes(listing)),
+      isSameEvent,
+    ).map((group) => [
+      ...group,
+      ...forTwo.filter((both) => group.some((one) => isSameEvent(one, both))),
+    ]),
+  );
+
+  const byStart = (a: Listing, b: Listing) =>
+    (+a.event.start - +b.event.start) * (cotemporality === "past" ? -1 : 1);
+  const daysAfterFirst = ({ from, lastDay }: Listing) => lastDay - from;
+  // One without an end has no time to show
+  const length = ({ event: { start, end } }: Listing) =>
+    end ? +end - +start : Infinity;
+  return groups
+    .map((group) =>
+      group.sort(
+        (a, b) =>
+          Number(wrongDays.has(a)) - Number(wrongDays.has(b)) ||
+          daysAfterFirst(b) - daysAfterFirst(a) ||
+          length(a) - length(b) ||
+          byStart(a, b),
+      ),
+    )
+    .sort(([a], [b]) => byStart(a, b))
+    .map((group) => group.map(({ event }) => event));
+};
 
 // A location without the parts it repeats: Gentofte's Facebook place
 // "Ordruphallen, Ejgårdsvej 11, 2920 Charlottenlund, 2920 Charlottenlund", a
@@ -443,19 +697,10 @@ export function groupLocations<T extends { location?: string | null }>(
 ) {
   const isSamePlace = (a: string, b: string) =>
     fuseCompare(a.replaceAll(",", ""), b.replaceAll(",", "")) < 0.42;
-  let groups: T[][] = [];
-  for (const item of items) {
-    const { location } = item;
-    if (!location) continue;
-    const matching = groups.filter((group) =>
-      group.some((other) => isSamePlace(other.location!, location)),
-    );
-    const joined = [...matching.flat(), item].sort(
-      (a, b) => items.indexOf(a) - items.indexOf(b),
-    );
-    groups = [...groups.filter((g) => !matching.includes(g)), joined];
-  }
-  return groups.sort((a, b) => items.indexOf(a[0]) - items.indexOf(b[0]));
+  return groupMatching(
+    items.filter((item) => item.location),
+    (a, b) => isSamePlace(a.location!, b.location!),
+  );
 }
 
 export const fuzzyOverlap = (aRaw: string, bRaw: string, threshold = 0.25) =>

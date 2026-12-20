@@ -7,7 +7,6 @@ import {
   endOfDay,
   format,
   isDate,
-  startOfDay,
   startOfMonth,
   startOfToday,
   startOfTomorrow,
@@ -21,17 +20,10 @@ import path from "node:path";
 import type { ParseClassesOptions, TribeEvent } from "../utils.server";
 import {
   allDayEnd,
-  canBeSameCamp,
-  canBeSamePlace,
-  compareEventTitles,
-  internationalChampionship,
-  isGenericTitle,
-  namesBoth,
-  severalNamesRE,
-  shareName,
   withoutRepeatedPlaceParts,
   withoutOwnDate,
   withoutClasses,
+  groupEvents,
   withDaysJoined,
   danishTime,
   facebookNextPage,
@@ -992,14 +984,6 @@ export const getClasses = async () => {
   ).then((classes) => classes.flat().filter(Boolean));
 };
 
-// The days an event is on, as times: from the start of its first day to its
-// end, or the end of that day
-const eventDays = ({ start, end }: { start: Date; end?: Date }) =>
-  [
-    +startOfDay(start, { in: tz("Europe/Copenhagen") }),
-    +(end ?? endOfDay(start, { in: tz("Europe/Copenhagen") })),
-  ].sort((a, b) => a - b);
-
 // Past events hardly change, and fetching them all asks every source for
 // years of them: every few hours is often enough. Future events keep the
 // default, every 15 minutes
@@ -1125,6 +1109,8 @@ export const getSortedEvents = async ({
 
   const allEvents = await fetchEvents({ cotemporality });
 
+  const hours = ({ start, end }: { start: Date; end?: Date }) =>
+    +(end ?? start) - +start;
   const listedEvents = allEvents
     .map((e) => {
       const rawTitle =
@@ -1588,333 +1574,16 @@ export const getSortedEvents = async ({
         );
       },
     )
-    .sort((a, b) =>
-      cotemporality === "past"
-        ? (b.start?.valueOf() ?? 0) - (a.start?.valueOf() ?? 0)
-        : (a.start?.valueOf() ?? 0) - (b.start?.valueOf() ?? 0),
-    )
-    .sort((a, b) => {
-      // sort by event hours
-      const aLength = a.start
-        ? (a.end || a.start).valueOf() - a.start.valueOf()
-        : 0;
-      const bLength = b.start
-        ? (b.end || b.start).valueOf() - b.start.valueOf()
-        : 0;
-      return bLength - aLength;
-    })
-    .sort((a, b) => a.title.localeCompare(b.title));
-  const sortedEvents = withDaysJoined(withoutClasses(listedEvents));
+    // By title, with the longest of one title first
+    .sort(
+      (a, b) =>
+        a.title.localeCompare(b.title) ||
+        hours(b) - hours(a) ||
+        (cotemporality === "past" ? +b.start - +a.start : +a.start - +b.start),
+    );
 
-  const groupedEvents: [
-    (typeof sortedEvents)[number],
-    ...(typeof sortedEvents)[number][],
-  ][] = [];
-
-  // Whether two events are on the same days, from each one's days worked out
-  // once, and asked before comparing their titles: comparing the titles of
-  // every pair of the thousands of past events took minutes
-  const days = new Map(sortedEvents.map((e) => [e, eventDays(e)]));
-  const areCoinciding = (
-    a: (typeof sortedEvents)[number],
-    b: (typeof sortedEvents)[number],
-  ) => {
-    const [aStart, aEnd] = days.get(a)!;
-    const [bStart, bEnd] = days.get(b)!;
-    return aStart < bEnd && bStart < aEnd;
-  };
-
-  // Whether two events belong to the same federation: their clubs', or one
-  // their titles name. A platform like Karatestævner has no federation, but
-  // its "DKarF Danmarksmesterskaberne" is DKarF's. Umbrella bodies that clubs
-  // of every style belong to (DGI, DIF, DAI) don't count, and neither does
-  // "*"
-  const umbrellas = ["dgi", "dif", "dai", "*"];
-  const allFederations = [
-    ...new Set(
-      sortedEvents.flatMap((e): readonly string[] => e.federation ?? []),
-    ),
-  ];
-  const federations = new Map(
-    sortedEvents.map((e) => {
-      const words = e.title.toLowerCase().split(/[^\p{L}\p{N}]+/u);
-      return [
-        e,
-        [
-          ...(e.federation ?? []),
-          ...allFederations.filter((f) => words.includes(f)),
-        ].filter((f) => !umbrellas.includes(f)),
-      ];
-    }),
+  return groupEvents(
+    withDaysJoined(withoutClasses(listedEvents)),
+    cotemporality,
   );
-  const shareFederation = (
-    a: (typeof sortedEvents)[number],
-    b: (typeof sortedEvents)[number],
-  ) => federations.get(a)!.some((f) => federations.get(b)!.includes(f));
-
-  const firstAndLastDay = (e: (typeof sortedEvents)[number]) => {
-    const [start, end] = days.get(e)!;
-    // Not the day before for one that ends as it starts
-    const last = Math.max(start, end - 1);
-    return [start, +startOfDay(last, { in: tz("Europe/Copenhagen") })];
-  };
-  const areOnSameDays = (
-    a: (typeof sortedEvents)[number],
-    b: (typeof sortedEvents)[number],
-  ) => {
-    const [aFirst, aLast] = firstAndLastDay(a);
-    const [bFirst, bLast] = firstAndLastDay(b);
-    return aFirst === bFirst && aLast === bLast;
-  };
-  // Whether two events of several days only overlap, neither starting nor
-  // ending together: Gladsaxe's "Sommerlejr" from Sunday to Saturday and
-  // Bushi's "JKS Sommerlejr" from that Wednesday to the Sunday after
-  const onlyOverlap = (
-    a: (typeof sortedEvents)[number],
-    b: (typeof sortedEvents)[number],
-  ) => {
-    const [aFirst, aLast] = firstAndLastDay(a);
-    const [bFirst, bLast] = firstAndLastDay(b);
-    return (
-      aFirst < aLast && bFirst < bLast && aFirst !== bFirst && aLast !== bLast
-    );
-  };
-
-  // Whether two events have titles that name the same event. A title that
-  // only names a kind of event, like "Sommerlejr" or "Gasshuku", matches
-  // another only when the two clubs share a federation: in the same week, a
-  // DAO club's "Sommerlejr" and a JKS club's "JKS Sommerlejr" are different
-  // camps. Titles that differ more but share a name, like "Seminar med Bob
-  // Nash, 7. dan" and "Bob Nash seminar Rødovre - fra 3. kyu", match when
-  // they're from two calendars whose clubs share a federation. One calendar
-  // names an event alike each time, so its "Shotokan Pandaerne" and "Shotokan
-  // Tigrene" are two teams. And "Kaizen Sakura Doryoku Cup" and another
-  // club's "Sakura Fest" aren't one event. A platform's event has no
-  // federation to share, but is some club's, so it matches by a name too:
-  // Kumite Technology's "Danish Open 2025 - Ashihara Karate" is Ashihara
-  // København's "Danish Open Viborg"
-  // So do events on the same days at one address, postcode and all: Roskilde's
-  // "Danmarksmesterskaberne i knockdown + Fyn Open" and Ashihara Sønderborg's
-  // "Danmarksmesterskaberne i Knock-Down Karate samt Fyn Open i Semikontakt"
-  const areAtOneAddress = (
-    a: (typeof sortedEvents)[number],
-    b: (typeof sortedEvents)[number],
-  ) =>
-    Boolean(a.location && /\d.*\b[1-9]\d{3}\b/.test(a.location)) &&
-    a.location === b.location &&
-    areOnSameDays(a, b);
-  const hasNoFederation = (e: (typeof sortedEvents)[number]) =>
-    federations.get(e)!.length === 0;
-  const haveSameTitle = (
-    a: (typeof sortedEvents)[number],
-    b: (typeof sortedEvents)[number],
-  ) =>
-    (compareEventTitles(a.title, b.title) < 0.3 &&
-      ((!isGenericTitle(a.title, allFederations) &&
-        !isGenericTitle(b.title, allFederations)) ||
-        (shareFederation(a, b) && !onlyOverlap(a, b)))) ||
-    (a.sourceCalendarUrl !== b.sourceCalendarUrl &&
-      (shareFederation(a, b) ||
-        hasNoFederation(a) ||
-        hasNoFederation(b) ||
-        areAtOneAddress(a, b)) &&
-      shareName(a.title, b.title));
-
-  // Whether two events are the same EM or VM. Titles can't show that: on the
-  // same days, two DKU clubs' "EKO EM" and "EM for voksne og U18" are one
-  // championship, but a WKB club's "EM i Grækenland" is another. So it goes
-  // by the clubs' federation
-  const isSameChampionship = (
-    a: (typeof sortedEvents)[number],
-    b: (typeof sortedEvents)[number],
-  ) => {
-    const championship = internationalChampionship(a.title);
-    return Boolean(
-      championship &&
-      championship === internationalChampionship(b.title) &&
-      shareFederation(a, b),
-    );
-  };
-
-  // Whether two events are the same camp: one federation's, on the very same
-  // days, whatever each club calls it. BS Karate's "Sommerlejr" is Nivå's "WKB
-  // Danish summer camp". Camps that only overlap can be two, like the union's
-  // summer camp and a club's own
-  const isSameCamp = (
-    a: (typeof sortedEvents)[number],
-    b: (typeof sortedEvents)[number],
-  ) =>
-    a.sourceId !== b.sourceId &&
-    canBeSameCamp(a.title, b.title) &&
-    areOnSameDays(a, b) &&
-    firstAndLastDay(a)[0] < firstAndLastDay(a)[1] &&
-    shareFederation(a, b);
-
-  const isSameEvent = (
-    a: (typeof sortedEvents)[number],
-    b: (typeof sortedEvents)[number],
-  ) =>
-    areCoinciding(a, b) &&
-    (haveSameTitle(a, b) || isSameChampionship(a, b) || isSameCamp(a, b)) &&
-    (a.location && b.location
-      ? canBeSamePlace(
-          { calendarUrl: a.sourceCalendarUrl, location: a.location },
-          { calendarUrl: b.sourceCalendarUrl, location: b.location },
-        )
-      : true);
-
-  // An entry for two events at once: the union's "Oyama Cup og
-  // Danmarksmesterskaberne/Fyn Open 2021" is both "Oyama Cup" and
-  // "Danmarksmesterskaberne i knockdown + Fyn Open", which Roskilde's
-  // calendar has as two on that day. It's listed with each, and doesn't make
-  // them one
-  const isForSeveral = (event: (typeof sortedEvents)[number]) => {
-    if (!severalNamesRE.test(event.title)) return false;
-    const same = sortedEvents.filter(
-      (e) => e !== event && isSameEvent(e, event),
-    );
-    return same.some((a) =>
-      same.some(
-        (b) =>
-          a !== b &&
-          a.sourceCalendarUrl === b.sourceCalendarUrl &&
-          !isSameEvent(a, b) &&
-          namesBoth(event.title, a.title, b.title),
-      ),
-    );
-  };
-  const eventsForSeveral = sortedEvents.filter(isForSeveral);
-
-  for (const event of sortedEvents) {
-    if (eventsForSeveral.includes(event)) continue;
-    // if similar events are already in groupedEvents, add this to their group,
-    // and join their groups if there are several: "JKA CAMP" is one event with
-    // both "JKA BURA SHIHAN CAMP" and "International Bura Shihan Camp", which
-    // are too unlike to be grouped by themselves
-    const [existingGroup, ...otherGroups] = groupedEvents.filter((group) =>
-      group.some((e) => isSameEvent(e, event)),
-    );
-
-    if (existingGroup) {
-      existingGroup.push(...otherGroups.flat(), event);
-      for (const group of otherGroups) {
-        groupedEvents.splice(groupedEvents.indexOf(group), 1);
-      }
-    } else {
-      groupedEvents.push([event]);
-    }
-  }
-  for (const event of eventsForSeveral) {
-    for (const group of groupedEvents) {
-      if (group.some((e) => isSameEvent(e, event))) group.push(event);
-    }
-  }
-
-  // One club's event that a group of at least two other clubs names alike,
-  // within a week of it, is theirs on a day the club got wrong: Hørsholm's
-  // calendar has "9. Shobu Ippon Tournament, Hørsholm" on Monday 1 March, its
-  // organiser and nine clubs on Saturday 6 March. The titles must share a
-  // name, and not only a kind of event: two clubs' "Sommerlejr" a week apart
-  // are two camps, and so are a DAO club's "Dangraduering" and a DKarF club's,
-  // or "Wado Danmarksmesterskaberne" and the DKarF championship a week before.
-  // Nor a group the club is in already: Bushi's "Opstilling 'kampen om
-  // Øresund'" the day before is its own. It's put last in the group, so the
-  // group shows the others' day
-  const kindOfEventRE = /\p{L}*(?:mesterskab|graduering|dommer)\p{L}*/giu;
-  const shareEventName = (a: string, b: string) =>
-    shareName(a.replace(kindOfEventRE, " "), b.replace(kindOfEventRE, " "));
-  const week = 7 * 24 * 60 * 60 * 1000;
-  const offDays = new Set<(typeof sortedEvents)[number]>();
-  for (const group of [...groupedEvents]) {
-    const sources = new Set(group.map((e) => e.sourceId));
-    if (sources.size !== 1) continue;
-    const [lone] = group;
-    if (isGenericTitle(lone.title, allFederations)) continue;
-    const [loneStart, loneEnd] = days.get(lone)!;
-    const gap = (e: (typeof sortedEvents)[number]) => {
-      const [start, end] = days.get(e)!;
-      return Math.max(start - loneEnd, loneStart - end);
-    };
-    const [nearest] = groupedEvents
-      .filter(
-        (other) =>
-          other !== group &&
-          other.every((e) => !sources.has(e.sourceId)) &&
-          new Set(other.map((e) => e.sourceId)).size >= 2 &&
-          other.some(
-            (e) =>
-              gap(e) <= week &&
-              !isGenericTitle(e.title, allFederations) &&
-              compareEventTitles(e.title, lone.title) < 0.3 &&
-              shareEventName(e.title, lone.title) &&
-              (e.location && lone.location
-                ? canBeSamePlace(
-                    { calendarUrl: e.sourceCalendarUrl, location: e.location },
-                    {
-                      calendarUrl: lone.sourceCalendarUrl,
-                      location: lone.location,
-                    },
-                  )
-                : true),
-          ),
-      )
-      .sort((a, b) => Math.min(...a.map(gap)) - Math.min(...b.map(gap)));
-    if (!nearest) continue;
-    nearest.push(...group);
-    for (const e of group) offDays.add(e);
-    groupedEvents.splice(groupedEvents.indexOf(group), 1);
-  }
-
-  const groupedEvents2 = groupedEvents
-    .map((events) =>
-      events
-        .sort((a, b) =>
-          cotemporality === "past"
-            ? (b.start?.valueOf() ?? 0) - (a.start?.valueOf() ?? 0)
-            : (a.start?.valueOf() ?? 0) - (b.start?.valueOf() ?? 0),
-        )
-        .sort((a, b) => {
-          // sort by event hours
-          const aLength =
-            a.end && a.start ? a.end.valueOf() - a.start.valueOf() : 0;
-          const bLength =
-            b.end && b.start ? b.end.valueOf() - b.start.valueOf() : 0;
-          return aLength - bLength;
-        })
-        .sort((a, b) => {
-          // sort by event days
-          const aDays =
-            a.end && a.start
-              ? Math.ceil(
-                  (endOfDay(a.end, { in: tz("Europe/Copenhagen") }).valueOf() -
-                    startOfDay(a.start, {
-                      in: tz("Europe/Copenhagen"),
-                    }).valueOf()) /
-                    (1000 * 60 * 60 * 24),
-                )
-              : 0;
-          const bDays =
-            b.end && b.start
-              ? Math.ceil(
-                  (endOfDay(b.end, { in: tz("Europe/Copenhagen") }).valueOf() -
-                    startOfDay(b.start, {
-                      in: tz("Europe/Copenhagen"),
-                    }).valueOf()) /
-                    (1000 * 60 * 60 * 24),
-                )
-              : 0;
-
-          return bDays - aDays;
-        })
-        .sort((a, b) => Number(offDays.has(a)) - Number(offDays.has(b))),
-    )
-    .sort(([a], [b]) =>
-      cotemporality === "past"
-        ? (b.start?.valueOf() ?? 0) - (a.start?.valueOf() ?? 0)
-        : (a.start?.valueOf() ?? 0) - (b.start?.valueOf() ?? 0),
-    );
-
-  // console.log(groupedEvents2.map((group) => group.map((e) => e.title)));
-
-  return groupedEvents2;
 };

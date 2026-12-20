@@ -3,7 +3,11 @@ import * as cheerio from "cheerio";
 import { readFileSync } from "fs";
 import { RRule } from "rrule";
 import { describe, expect, it } from "bun:test";
-import type { ParseClassesOptions, TribeEvent } from "./utils.server";
+import type {
+  ListedEvent,
+  ParseClassesOptions,
+  TribeEvent,
+} from "./utils.server";
 import {
   ageFromAgeGroups,
   canBeSameCamp,
@@ -23,6 +27,7 @@ import {
   getNextStartAndEnd,
   getRankRangeFromBeltColors,
   getRRuleWeekdaysByFullDanishName,
+  groupEvents,
   groupLocations,
   facebookNextPage,
   parseEventsTable,
@@ -1730,6 +1735,632 @@ describe("withoutClasses", () => {
   });
 });
 
+describe("groupEvents", () => {
+  const federationsByClub: Record<string, string[]> = {
+    ashihara: ["dao"],
+    bosatsu: ["dkarf"],
+    bs: ["wkb"],
+    bushi: ["jks", "dkarf"],
+    dku: ["dku"],
+    gilleleje: ["jks"],
+    gladsaxe: ["dkarf", "dif"],
+    hadsund: ["dao", "dgi"],
+    hillerod: ["jka"],
+    horsholm: ["jks"],
+    kenzoku: ["dku", "dgi"],
+    niva: ["wkb"],
+    roskilde: ["dku", "dif"],
+    setonline: ["dkarf"],
+    taifu: ["dkarf"],
+    // A platform, with any club's events
+    karatestaevner: [],
+  };
+  // A club's event on a day, "2026-09-18", or from one to another,
+  // "2026-09-18/2026-09-20", whole days unless it has its times, "10:00-16:00"
+  // or "18:00" without an end
+  const event = (
+    sourceId: string,
+    title: string,
+    days: string,
+    {
+      times,
+      location,
+      calendar = "kalender",
+    }: { times?: string; location?: string; calendar?: string } = {},
+  ): ListedEvent => {
+    if (!federationsByClub[sourceId]) throw new Error(`No club ${sourceId}`);
+    const [first, last = first] = days.split("/");
+    const [from, to] = times?.split("-") ?? ["00:00", "23:59"];
+    return {
+      sourceId,
+      title,
+      start: fromDanishTime(`${first} ${from}`),
+      end: to ? fromDanishTime(`${last} ${to}`) : undefined,
+      location,
+      federation: federationsByClub[sourceId],
+      sourceCalendarUrl: `https://${sourceId}.dk/${calendar}`,
+    };
+  };
+  const label = (e: ListedEvent) => `${e.sourceId}: ${e.title}`;
+  const inEveryOrder = <T>(items: T[]): T[][] =>
+    items.length < 2
+      ? [items]
+      : items.flatMap((item, i) =>
+          inEveryOrder(items.toSpliced(i, 1)).map((rest) => [item, ...rest]),
+        );
+  // The groups the events come in, however they're ordered to begin with
+  const expectGroups = (events: ListedEvent[], groups: string[][]) => {
+    const sorted = (of: string[][]) =>
+      of
+        .map((group) => group.toSorted())
+        .toSorted((a, b) => a.join().localeCompare(b.join()));
+    for (const ordered of inEveryOrder(events)) {
+      for (const cotemporality of ["past", "future"] as const) {
+        expect(
+          sorted(groupEvents(ordered, cotemporality).map((g) => g.map(label))),
+        ).toEqual(sorted(groups));
+      }
+    }
+  };
+  const expectOne = (...events: ListedEvent[]) =>
+    expectGroups(events, [events.map(label)]);
+  const expectApart = (...events: ListedEvent[]) =>
+    expectGroups(
+      events,
+      events.map((e) => [label(e)]),
+    );
+
+  describe("by title and days", () => {
+    it("should join clubs' events with one name on the same day", () => {
+      expectOne(
+        event("kenzoku", "Oyama Cup 2026", "2026-10-03"),
+        event("ashihara", "Oyama Cup", "2026-10-03", { times: "10:00-18:00" }),
+        event("roskilde", "OyamaCup", "2026-10-03", { times: "09:00" }),
+      );
+    });
+    it("should join a day with the days it's in", () => {
+      expectOne(
+        event("gladsaxe", "Kaizen Danish Open", "2027-01-30/2027-01-31"),
+        event("bushi", "Kaizen Danish Open", "2027-01-31", {
+          times: "09:00-17:00",
+        }),
+      );
+    });
+    it("should keep apart one name on other days, as two clubs' alone", () => {
+      expectApart(
+        event("kenzoku", "Oyama Cup", "2026-10-03"),
+        event("ashihara", "Oyama Cup", "2026-10-04"),
+      );
+    });
+    it("should not count a day an event ends at the start of", () => {
+      expectApart(
+        event("kenzoku", "Oyama Cup", "2026-10-03/2026-10-04", {
+          times: "00:00-00:00",
+        }),
+        event("ashihara", "Oyama Cup", "2026-10-04"),
+      );
+    });
+    it("should keep apart other names on the same day", () => {
+      expectApart(
+        event("gladsaxe", "Lion Cup 2026", "2026-09-26"),
+        event("bushi", "Shoshinsha Cup 2026", "2026-09-26"),
+        event("taifu", "Danish Open 2026", "2026-09-26"),
+      );
+    });
+    it("should join two names through one that has both", () => {
+      expectApart(
+        event("taifu", "Kaizen Cup", "2027-01-29"),
+        event("bushi", "Doryoku Cup", "2027-01-29"),
+      );
+      expectOne(
+        event("taifu", "Kaizen Cup", "2027-01-29"),
+        event("gladsaxe", "Kaizen Doryoku Cup", "2027-01-29"),
+        event("bosatsu", "Doryoku Cup", "2027-01-29"),
+      );
+    });
+    // One club's two calendars, as another club's is moved to the others' by
+    // the rule for a wrong day
+    it("should join one club's two names through another club's", () => {
+      expectOne(
+        event("taifu", "Kaizen Cup", "2027-01-29"),
+        event("gladsaxe", "Kaizen Doryoku Cup", "2027-01-29"),
+        event("taifu", "Doryoku Cup", "2027-01-29", { calendar: "facebook" }),
+      );
+    });
+    it("should join one calendar's entries for an event", () => {
+      expectOne(
+        event("gilleleje", "COACH: 8. Shobu Ippon Tournament", "2026-03-07"),
+        event("gilleleje", "KÆMPER: 8. Shobu Ippon Tournament", "2026-03-07"),
+        event("taifu", "Shobu Ippon Tournament", "2026-03-07"),
+      );
+    });
+  });
+
+  describe("by place", () => {
+    it("should keep apart one name in two towns", () => {
+      expectApart(
+        event("gladsaxe", "Seminar med Tomi", "2026-10-16", {
+          location: "Vandtårnsvej 55, 2860 Søborg",
+        }),
+        event("ashihara", "Seminar med Tomi", "2026-10-16", {
+          location: "8800 Viborg",
+        }),
+      );
+    });
+    it("should join events when one has no place", () => {
+      expectOne(
+        event("gladsaxe", "Seminar med Tomi", "2026-10-16", {
+          location: "Vandtårnsvej 55, 2860 Søborg",
+        }),
+        event("ashihara", "Seminar med Tomi", "2026-10-16"),
+      );
+    });
+    it("should keep apart one calendar's two halls", () => {
+      expectApart(
+        event("roskilde", "Træningssamling", "2026-10-16", {
+          location: "Den store sal",
+        }),
+        event("roskilde", "Træningssamling", "2026-10-16", {
+          location: "Kælderen",
+        }),
+      );
+    });
+  });
+
+  describe("with a title for only a kind of event", () => {
+    it("should join those of one federation", () => {
+      expectOne(
+        event("kenzoku", "Vinterlejr", "2027-01-29/2027-01-31"),
+        event("roskilde", "DKU Vinterlejr 2027", "2027-01-29/2027-01-31"),
+      );
+    });
+    it("should keep apart those of two", () => {
+      expectApart(
+        event("ashihara", "Sommerlejr", "2025-07-02/2025-07-06"),
+        event("gilleleje", "JKS Sommerlejr", "2025-07-02/2025-07-06"),
+      );
+    });
+    it("should not count DGI or DIF, which clubs of every style are in", () => {
+      expectApart(
+        event("hadsund", "Sommerlejr", "2025-07-03"),
+        event("kenzoku", "Sommerlejr", "2025-07-03"),
+      );
+    });
+    it("should keep them apart from another federation's with a name", () => {
+      expectApart(
+        event("ashihara", "Sommerlejr", "2026-07-02/2026-07-05"),
+        event("gladsaxe", "Sommerlejr - Kalundborg", "2026-06-28/2026-07-04"),
+      );
+    });
+    it("should count a federation the title names", () => {
+      expectOne(
+        event("karatestaevner", "DKU Vinterlejr", "2027-01-29"),
+        event("kenzoku", "Vinterlejr", "2027-01-29"),
+      );
+    });
+    it("should join those that start or end together", () => {
+      expectOne(
+        event("bushi", "JKS SummerCamp 2026", "2026-07-01/2026-07-05"),
+        event("gilleleje", "Summer Camp 2026", "2026-07-02/2026-07-05"),
+      );
+      expectOne(
+        event("bushi", "JKS SummerCamp 2026", "2026-07-01/2026-07-05"),
+        event("gilleleje", "Summer Camp 2026", "2026-07-01/2026-07-04"),
+      );
+      expectOne(
+        event("kenzoku", "Vinterlejr", "2025-01-24/2025-01-26"),
+        event("dku", "DKU Vinterlejr", "2025-01-24", { times: "18:00" }),
+      );
+    });
+    it("should join one day with the days it's in", () => {
+      expectOne(
+        event("roskilde", "DKU Vinterlejr", "2022-01-28/2022-01-30"),
+        event("dku", "Vinterlejr 2022", "2022-01-29", { times: "09:30" }),
+      );
+    });
+    it("should keep apart those that only overlap", () => {
+      expectApart(
+        event("gladsaxe", "Sommerlejr", "2025-06-29/2025-07-05"),
+        event("bushi", "JKS Sommerlejr", "2025-07-02/2025-07-06"),
+      );
+    });
+  });
+
+  describe("by a name two titles share", () => {
+    const nash = event(
+      "kenzoku",
+      "Seminar med Bob Nash, 7. dan",
+      "2027-05-21/2027-05-23",
+    );
+    it("should join those of one federation", () => {
+      expectOne(
+        nash,
+        event("dku", "Bob Nash seminar Rødovre - fra 3. kyu", "2027-05-21"),
+      );
+    });
+    it("should keep apart those of two", () => {
+      expectApart(
+        nash,
+        event("bushi", "Bob Nash seminar Rødovre - fra 3. kyu", "2027-05-21"),
+      );
+    });
+    it("should join a platform's with any club's", () => {
+      expectOne(
+        event(
+          "karatestaevner",
+          "Danish Open 2025 - Ashihara Karate",
+          "2025-10-25",
+        ),
+        event("ashihara", "Danish Open Viborg", "2025-10-25"),
+      );
+    });
+    it("should keep apart one calendar's two teams", () => {
+      expectApart(
+        event("hillerod", "Shotokan Pandaerne", "2026-10-31"),
+        event("hillerod", "Shotokan Tigrene", "2026-10-31"),
+      );
+    });
+    it("should join one club's two calendars", () => {
+      expectOne(
+        event("hillerod", "Shotokan Pandaerne", "2026-10-31"),
+        event("hillerod", "Shotokan Tigrene", "2026-10-31", {
+          calendar: "facebook",
+        }),
+      );
+    });
+
+    const location = "SG Huset, Ryttervej 70, 5700 Svendborg";
+    const knockdown = "Danmarksmesterskaberne i knockdown + Fyn Open";
+    const semikontakt =
+      "Danmarksmesterskaberne i Knock-Down Karate samt Fyn Open i Semikontakt";
+    it("should join those at one address on the same days", () => {
+      expectOne(
+        event("roskilde", knockdown, "2021-10-09", { location }),
+        event("ashihara", semikontakt, "2021-10-09", { location }),
+      );
+    });
+    it("should keep apart those at two addresses in one town", () => {
+      expectApart(
+        event("roskilde", knockdown, "2021-10-09", { location }),
+        event("ashihara", semikontakt, "2021-10-09", {
+          location: "Svendborg Idrætscenter, Ryttervej 1, 5700 Svendborg",
+        }),
+      );
+    });
+    it("should keep them apart on other days, or without an address", () => {
+      expectApart(
+        event("roskilde", knockdown, "2021-10-09", { location }),
+        event("ashihara", semikontakt, "2021-10-09/2021-10-10", { location }),
+      );
+      expectApart(
+        event("roskilde", knockdown, "2021-10-09", { location: "Svendborg" }),
+        event("ashihara", semikontakt, "2021-10-09", { location: "Svendborg" }),
+      );
+    });
+  });
+
+  describe("for championships beyond Denmark", () => {
+    it("should join one federation's", () => {
+      expectOne(
+        event("kenzoku", "EKO EM", "2026-05-09/2026-05-10"),
+        event("roskilde", "EM for voksne og U18", "2026-05-09"),
+      );
+    });
+    it("should keep apart two federations', and an EM and a VM", () => {
+      expectApart(
+        event("kenzoku", "EM for voksne og U18", "2026-05-09"),
+        event("bs", "EM i Grækenland", "2026-05-09"),
+      );
+      expectApart(
+        event("kenzoku", "EM for voksne og U18", "2026-05-09"),
+        event("roskilde", "VM i Tokyo", "2026-05-09"),
+      );
+    });
+  });
+
+  describe("for camps", () => {
+    const summerCamp = event(
+      "niva",
+      "WKB Danish summer camp 2026",
+      "2026-09-18/2026-09-20",
+      { times: "18:00-14:00" },
+    );
+    it("should join one federation's on the same days", () => {
+      expectOne(
+        summerCamp,
+        event("bs", "Sommerlejr 2026", "2026-09-18/2026-09-20"),
+      );
+    });
+    it("should not count the day one ends at the start of", () => {
+      expectOne(
+        summerCamp,
+        event("bs", "Sommerlejr 2026", "2026-09-18/2026-09-21", {
+          times: "00:00-00:00",
+        }),
+      );
+    });
+    it("should keep them apart on other days, or of two federations", () => {
+      expectApart(
+        summerCamp,
+        event("bs", "Sommerlejr 2026", "2026-09-18/2026-09-19"),
+      );
+      expectApart(
+        summerCamp,
+        event("bushi", "Sommerlejr 2026", "2026-09-18/2026-09-20"),
+      );
+    });
+    it("should keep apart camps of a day, and one club's two", () => {
+      expectApart(
+        event("bs", "Sommerlejr 2026", "2026-09-18"),
+        event("niva", "WKB Danish training camp", "2026-09-18"),
+      );
+      expectApart(
+        event("bs", "Sommerlejr 2026", "2026-09-18/2026-09-20"),
+        event("bs", "WKB Danish training camp", "2026-09-18/2026-09-20"),
+      );
+    });
+    it("should keep the children's apart", () => {
+      expectApart(
+        event("roskilde", "DKU Børne- og juniorlejr", "2026-09-12/2026-09-13"),
+        event("kenzoku", "Sort- & brunbæltelejr", "2026-09-12/2026-09-13"),
+      );
+    });
+  });
+
+  describe("with an entry for two events", () => {
+    const both = event(
+      "dku",
+      "Oyama Cup og Danmarksmesterskaberne/Fyn Open 2021",
+      "2021-10-09",
+      { times: "08:00" },
+    );
+    const cup = event("roskilde", "Oyama Cup", "2021-10-09");
+    const championship = event(
+      "roskilde",
+      "Danmarksmesterskaberne i knockdown + Fyn Open",
+      "2021-10-09",
+    );
+    it("should list it with each, and keep them apart", () => {
+      expectGroups(
+        [both, cup, championship, event("ashihara", "Oyama Cup", "2021-10-09")],
+        [
+          [
+            "ashihara: Oyama Cup",
+            "dku: Oyama Cup og Danmarksmesterskaberne/Fyn Open 2021",
+            "roskilde: Oyama Cup",
+          ],
+          [
+            "dku: Oyama Cup og Danmarksmesterskaberne/Fyn Open 2021",
+            "roskilde: Danmarksmesterskaberne i knockdown + Fyn Open",
+          ],
+        ],
+      );
+    });
+    it("should be one of an event whose name is in two parts", () => {
+      expectOne(
+        event("dku", "Danmarksmesterskaberne og Fyn Open", "2027-03-20"),
+        event("roskilde", "Danmarksmesterskaberne/Fyn Open", "2027-03-20"),
+        event("kenzoku", "Danmarksmesterskaberne og Fyn Open", "2027-03-20"),
+      );
+    });
+    it("should be one of an event one calendar has once for each day", () => {
+      expectOne(
+        event("gladsaxe", "Gladsaxe Karate Cup", "2026-05-30/2026-05-31"),
+        event(
+          "setonline",
+          "Gladsaxe Karate Cup 2026 - Day 1 - Minimum age 14",
+          "2026-05-30",
+        ),
+        event(
+          "setonline",
+          "Gladsaxe Karate Cup 2026 - Day 2 - Age 7-13",
+          "2026-05-31",
+        ),
+      );
+    });
+    it("should join events only other calendars have as two", () => {
+      expectOne(
+        both,
+        cup,
+        event(
+          "kenzoku",
+          "Danmarksmesterskaberne i knockdown + Fyn Open",
+          "2021-10-09",
+        ),
+      );
+    });
+  });
+
+  describe("with a club's event on the wrong day", () => {
+    const tournament = [
+      event("taifu", "9. Shobu Ippon Tournament", "2027-03-06"),
+      event("gilleleje", "9 Shobu Ippon Tournament", "2027-03-06"),
+    ];
+    const offDay = (
+      day: string,
+      title = "9. Shobu Ippon Tournament, Hørsholm",
+      options?: Parameters<typeof event>[3],
+    ) => event("horsholm", title, day, options);
+    const expectKeptOut = (lone: ListedEvent, others = tournament) =>
+      expectGroups([lone, ...others], [[label(lone)], others.map(label)]);
+
+    it("should join the event two other clubs have within a week", () => {
+      expectOne(offDay("2027-03-01"), ...tournament);
+      expectOne(offDay("2027-03-12"), ...tournament);
+    });
+    it("should show the others' day", () => {
+      for (const day of ["2027-03-01", "2027-03-12", "2027-03-11/2027-03-12"]) {
+        for (const cotemporality of ["past", "future"] as const) {
+          const [group] = groupEvents(
+            [offDay(day), ...tournament],
+            cotemporality,
+          );
+          expect(group.at(-1)!.sourceId).toBe("horsholm");
+        }
+      }
+    });
+    it("should keep out one more than a week away", () => {
+      expectKeptOut(offDay("2027-02-20"));
+      expectKeptOut(offDay("2027-03-15"));
+    });
+    it("should need two other clubs", () => {
+      expectApart(offDay("2027-03-01"), tournament[0]);
+      expectGroups(
+        [
+          offDay("2027-03-01"),
+          tournament[0],
+          event("taifu", "9. Shobu Ippon Tournament", "2027-03-06", {
+            calendar: "facebook",
+          }),
+        ],
+        [
+          ["horsholm: 9. Shobu Ippon Tournament, Hørsholm"],
+          [
+            "taifu: 9. Shobu Ippon Tournament",
+            "taifu: 9. Shobu Ippon Tournament",
+          ],
+        ],
+      );
+    });
+    it("should keep out one whose club has the event already", () => {
+      expectKeptOut(offDay("2027-03-01"), [
+        ...tournament,
+        event("horsholm", "Shobu Ippon Tournament", "2027-03-06"),
+      ]);
+    });
+    it("should keep out one with only a kind of event in common", () => {
+      expectKeptOut(
+        event("gladsaxe", "Sommerlejr", "2027-06-28"),
+        ["bushi", "taifu"].map((club) =>
+          event(club, "Sommerlejr", "2027-07-03"),
+        ),
+      );
+      expectKeptOut(
+        event("ashihara", "Dangraduering", "2027-06-13"),
+        ["bushi", "taifu"].map((club) =>
+          event(club, "Dangraduering", "2027-06-19"),
+        ),
+      );
+      expectKeptOut(
+        event("horsholm", "Wado Danmarksmesterskaberne", "2027-11-01"),
+        ["bushi", "taifu"].map((club) =>
+          event(club, "Danmarksmesterskaberne", "2027-11-06"),
+        ),
+      );
+    });
+    it("should keep out one with another name", () => {
+      expectKeptOut(
+        event("gladsaxe", "Nordic Championships 2019", "2019-11-22"),
+        ["ashihara", "taifu"].map((club) =>
+          event(club, "Nordic Open", "2019-11-23"),
+        ),
+      );
+    });
+    it("should keep out one in another town", () => {
+      expectKeptOut(
+        offDay("2027-03-01", undefined, { location: "8800 Viborg" }),
+        tournament.map((e) => ({ ...e, location: "2970 Hørsholm" })),
+      );
+    });
+    it("should join the nearest of two", () => {
+      const before = ["taifu", "gilleleje"].map((club) =>
+        event(club, "Shobu Ippon Tournament", "2027-02-27"),
+      );
+      const after = ["bushi", "gladsaxe"].map((club) =>
+        event(club, "Shobu Ippon Tournament", "2027-03-07"),
+      );
+      const lone = offDay("2027-03-02", "Shobu Ippon Tournament");
+      expectGroups(
+        [...before, ...after, lone],
+        [[...before, lone].map(label), after.map(label)],
+      );
+    });
+  });
+
+  describe("in order", () => {
+    const starts = (cotemporality: "past" | "future") =>
+      groupEvents(
+        [
+          event("bs", "BS Cup", "2026-04-11"),
+          event("bs", "Nytårskarate", "2026-12-31"),
+          event("bs", "Kids Camp", "2026-05-30"),
+        ],
+        cotemporality,
+      ).map(([e]) => e.title);
+    it("should have the next event first, or the latest past one", () => {
+      expect(starts("future")).toEqual(["BS Cup", "Kids Camp", "Nytårskarate"]);
+      expect(starts("past")).toEqual(["Nytårskarate", "Kids Camp", "BS Cup"]);
+    });
+
+    // A group's first event is the one whose time is shown
+    const order = (events: ListedEvent[], cotemporality: "past" | "future") =>
+      inEveryOrder(events).map((ordered) =>
+        groupEvents(ordered, cotemporality).map((g) =>
+          g.map((e) => e.sourceId).join(" "),
+        ),
+      );
+    it("should have a group's events over most days first", () => {
+      for (const ordered of order(
+        [
+          event("gladsaxe", "Kaizen Danish Open", "2027-01-31"),
+          event("bushi", "Kaizen Danish Open", "2027-01-30/2027-01-31"),
+          event("taifu", "Kaizen Danish Open", "2027-01-29/2027-01-31"),
+        ],
+        "future",
+      )) {
+        expect(ordered).toEqual(["taifu bushi gladsaxe"]);
+      }
+    });
+    it("should have those with the shortest time of as many days first", () => {
+      for (const ordered of order(
+        [
+          event("gladsaxe", "Oyama Cup", "2026-10-03"),
+          event("bushi", "Oyama Cup", "2026-10-03", { times: "09:00-17:00" }),
+          event("taifu", "Oyama Cup", "2026-10-03", { times: "10:00-16:00" }),
+        ],
+        "future",
+      )) {
+        expect(ordered).toEqual(["taifu bushi gladsaxe"]);
+      }
+    });
+    it("should then have the earliest first, or the latest past one", () => {
+      const events = [
+        event("bushi", "Oyama Cup", "2026-10-03", { times: "09:00-15:00" }),
+        event("taifu", "Oyama Cup", "2026-10-03", { times: "10:00-16:00" }),
+      ];
+      for (const ordered of order(events, "future")) {
+        expect(ordered).toEqual(["bushi taifu"]);
+      }
+      for (const ordered of order(events, "past")) {
+        expect(ordered).toEqual(["taifu bushi"]);
+      }
+    });
+    it("should put one without an end last", () => {
+      for (const ordered of order(
+        [
+          event("bushi", "Oyama Cup", "2026-10-03", { times: "09:00" }),
+          event("taifu", "Oyama Cup", "2026-10-03"),
+        ],
+        "future",
+      )) {
+        expect(ordered).toEqual(["taifu bushi"]);
+      }
+    });
+  });
+
+  it("should leave the events it's given as they were", () => {
+    const events = [
+      event("taifu", "Oyama Cup", "2026-10-03"),
+      event("bushi", "BS Cup", "2026-04-11"),
+      event("gladsaxe", "Oyama Cup", "2026-10-03"),
+    ];
+    const before = structuredClone(events);
+    groupEvents(events, "future");
+    expect(events).toEqual(before);
+    expect(groupEvents([], "future")).toEqual([]);
+  });
+});
+
 describe("groupLocations", () => {
   const places = (...locations: string[]) =>
     groupLocations(locations.map((location) => ({ location }))).map((group) =>
@@ -1754,8 +2385,8 @@ describe("groupLocations", () => {
 });
 
 describe("canBeSamePlace", () => {
-  const event = (calendarUrl: string, location: string) => ({
-    calendarUrl,
+  const event = (sourceCalendarUrl: string, location?: string) => ({
+    sourceCalendarUrl,
     location,
   });
   const roskildeWebsite = "https://roskildekarateklub.dk/events";
