@@ -2179,6 +2179,120 @@ const nearestYear = ({ day, month }: DayOfYear, date: Date) => {
   );
 };
 
+// The months as titles write them: "jan.", "januar", "sept.", "September"
+const titleMonths = [
+  "jan(?:uar)?",
+  "feb(?:ruar)?",
+  "mar(?:ts)?",
+  "apr(?:il)?",
+  "maj",
+  "juni?",
+  "juli?",
+  "aug(?:ust)?",
+  "sep(?:t(?:ember)?)?",
+  "okt(?:ober)?",
+  "nov(?:ember)?",
+  "dec(?:ember)?",
+];
+const titleMonth = `(?:${titleMonths.join("|")})\\.?(?!\\p{L})`;
+const titleWeekday = "(?:man|tirs|ons|tors|fre|lør|søn)(?:dag(?:en)?)?\\.?";
+const titleWeekdays = `${titleWeekday}(?:\\s*[-/]\\s*${titleWeekday})?\\s+`;
+const titleDayPrefix = `(?:${titleWeekdays})?(?:(?:d\\.|den)\\s*)?`;
+// "-24", "-2019", " 2019", and " 201" at the end of a title cut short
+const titleYear =
+  "\\s*-\\s*(?<shortYear>\\d{2})(?!\\d)" +
+  "|\\s*-?\\s*(?<year>\\d{4})(?!\\d)" +
+  "|\\s+(?<cutYear>\\d{3})$";
+// "kl. 18-20.", "kl 10", " 17:15-18:30"
+const titleClock = "\\d{1,2}(?:[.:]\\d{2})?";
+const titleTime =
+  `,?\\s*kl\\.?\\s*${titleClock}(?:\\s*-\\s*${titleClock})?\\.?` +
+  "|\\s+\\d{1,2}[.:]\\d{2}\\s*-\\s*\\d{1,2}[.:]\\d{2}";
+// A date in a title, with what it says of the date: "Uge 7 - søndag 15/2",
+// "Lørdag-søndag d. 6 - 7 juni", "fre. 30. jan. 2026 kl. 18-20.", "27/6 -
+// 1/7-24", "onsdag 27/5 17:15-18:30", "d. 8. april 201" where the title is
+// cut short
+const titleDateRE = new RegExp(
+  "(?<![\\p{L}\\p{N}]|\\p{N}\\.?\\s*[-/]\\s*)(?:uge\\s+\\d{1,2}\\s*-\\s*)?" +
+    titleDayPrefix +
+    "(?<days>" +
+    // The first day of several
+    `(?:\\d{1,2}(?:/\\d{1,2})?\\.?\\s*(?:-|og)\\s*${titleDayPrefix})?` +
+    `(?:\\d{1,2}(?:\\s*\\.\\s*|\\s+)${titleMonth}|\\d{1,2}/\\d{1,2}(?!\\d))` +
+    ")" +
+    `(?:${titleYear})?` +
+    `(?:${titleTime})?`,
+  "giu",
+);
+const titleDayRE = new RegExp(
+  `(\\d{1,2})(?:/(\\d{1,2}))?\\.?\\s*(${titleMonth})?`,
+  "giu",
+);
+
+// A day's date in Copenhagen, as a UTC midnight to count days with
+const copenhagenDay = (date: Date) => {
+  const day = new TZDate(date, "Europe/Copenhagen");
+  return Date.UTC(day.getFullYear(), day.getMonth(), day.getDate());
+};
+
+// A title without the dates it gives of its event, which the list shows by
+// it already: BS Karate's "Lørdag 9/5: EM i Grækenland", DKU's "DKU Kumite
+// samling fre. 30. jan. 2026 kl. 18-20.". Only dates within a day of the
+// event's go. Others show the title or the calendar is wrong, like BS
+// Karate's "Lørdag d. 9. maj: Roskilde Cup" on the 5th of February, so they
+// stay for the reader to see
+export const withoutOwnDate = (title: string, start: Date, end?: Date) => {
+  const day = 24 * 60 * 60 * 1000;
+  const first = copenhagenDay(start) - day;
+  const last = copenhagenDay(end ?? start) + day;
+  const startYear = new TZDate(start, "Europe/Copenhagen").getFullYear();
+  const withoutDates = title.replace(
+    titleDateRE,
+    (match, ...args: unknown[]) => {
+      const groups = args.at(-1) as Record<string, string | undefined>;
+      const year = groups.year
+        ? Number(groups.year)
+        : groups.shortYear
+          ? 2000 + Number(groups.shortYear)
+          : undefined;
+      if (year !== undefined && year !== startYear) return match;
+      if (groups.cutYear && !String(startYear).startsWith(groups.cutYear)) {
+        return match;
+      }
+      // From the last, as a day without a month has the next one's
+      let month = -1;
+      const days = [...groups.days!.matchAll(titleDayRE)]
+        .reverse()
+        .map(([, dayOfMonth, monthNumber, monthName]) => {
+          if (monthNumber) month = Number(monthNumber) - 1;
+          else if (monthName) {
+            month = titleMonths.findIndex((name) =>
+              new RegExp(`^(?:${name})\\.?$`, "iu").test(monthName),
+            );
+          }
+          return { day: Number(dayOfMonth), month };
+        });
+      const isOwnDay = ({ day: dayOfMonth, month }: DayOfYear) => {
+        if (month < 0 || month > 11 || dayOfMonth < 1 || dayOfMonth > 31) {
+          return false;
+        }
+        const date = Date.UTC(
+          year ?? nearestYear({ day: dayOfMonth, month }, start),
+          month,
+          dayOfMonth,
+        );
+        return first <= date && date <= last;
+      };
+      return days.every(isOwnDay) ? " " : match;
+    },
+  );
+  const tidied = withoutDates
+    .replace(/\s+/g, " ")
+    .replace(/^[\s:,\-–/]+|[\s:,\-–/]+$/g, "")
+    .replace(/\s+([:,])/g, "$1");
+  return tidied || title;
+};
+
 // Events from a page's tables of them, with a "Dato" and an "Aktivitet"
 // column, and maybe a "Sted": "14. - 16. august", "Seminar med Takagi sensei,
 // 7. dan", "Silkeborg". The dates have no year, but are listed in order, so

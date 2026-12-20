@@ -27,6 +27,7 @@ import {
   isGenericTitle,
   shareName,
   withoutRepeatedPlaceParts,
+  withoutOwnDate,
   withoutClasses,
   withDaysJoined,
   danishTime,
@@ -1249,6 +1250,7 @@ export const getSortedEvents = async ({
         );
       },
     )
+    .map((e) => ({ ...e, title: withoutOwnDate(e.title, e.start, e.end) }))
     .filter(
       // roughly filter out training and internal club events for now
       (e) => {

@@ -14,6 +14,7 @@ import {
   withoutClasses,
   withDaysJoined,
   withoutRepeatedPlaceParts,
+  withoutOwnDate,
   internationalChampionship,
   getAgeAndRankFromClassName,
   getNextStartAndEnd,
@@ -1766,6 +1767,139 @@ describe("withoutRepeatedPlaceParts", () => {
     "Svendborg Karateskole Kyokushinkai, Østre Havnevej 35, 2. sal, 5700 Svendborg",
   ])("keeps %s", (location) => {
     expect(withoutRepeatedPlaceParts(location)).toBe(location);
+  });
+});
+
+describe("withoutOwnDate", () => {
+  const day = (date: string) => new TZDate(date, "Europe/Copenhagen");
+  it.each([
+    // BS Karate's, with the day first
+    [
+      "Lørdag 9/5: EM i Grækenland",
+      "2026-05-09",
+      "2026-05-10",
+      "EM i Grækenland",
+    ],
+    ["Lørdag d. 11/4: BS Cup", "2026-04-11", "2026-04-12", "BS Cup"],
+    [
+      "Søndag 12/4: Seminar med Angel Alvado, 7. dan",
+      "2026-04-12T10:00",
+      "2026-04-12T14:00",
+      "Seminar med Angel Alvado, 7. dan",
+    ],
+    [
+      "Lørdag-søndag d. 6 - 7 juni: Shin Go Ryu lejr",
+      "2026-06-06",
+      "2026-06-07T23:59:59",
+      "Shin Go Ryu lejr",
+    ],
+    [
+      "Lørdag-søndag 30 - 31. maj: Kids Camp",
+      "2026-05-30T09:00",
+      "2026-05-31T14:00",
+      "Kids Camp",
+    ],
+    // An all-day event a day later than its title has it
+    ["30/1 - 1/2: Lejr i Nyborg", "2026-01-31", "2026-02-02", "Lejr i Nyborg"],
+    [
+      "Uge 7 - søndag 15/2: Ingen træning",
+      "2026-02-15",
+      "2026-02-16",
+      "Ingen træning",
+    ],
+    // The day last, maybe with its year and time
+    [
+      "DKU Kumite samling fre. 30. jan. 2026 kl. 18-20.",
+      "2026-01-30T18:00",
+      undefined,
+      "DKU Kumite samling",
+    ],
+    [
+      "Klub Kumite mandag 18. dec. kl. 17-19",
+      "2023-12-18T17:00",
+      undefined,
+      "Klub Kumite",
+    ],
+    [
+      "Tonny P. fra Allerød underviser Dan holdet onsdag 27/5 17:15-18:30",
+      "2026-05-27T17:15",
+      "2026-05-27T18:30",
+      "Tonny P. fra Allerød underviser Dan holdet",
+    ],
+    ["Coach Cup 26. oktober 2024", "2024-10-26", undefined, "Coach Cup"],
+    [
+      "Vinterlejr 25. - 27. januar 2019",
+      "2019-01-25T18:00",
+      "2019-01-27T14:00",
+      "Vinterlejr",
+    ],
+    [
+      "SportskarateCamp 28-30. August 2015",
+      "2015-08-28",
+      "2015-08-30",
+      "SportskarateCamp",
+    ],
+    ["Juniorsamling 26/5-2019", "2019-05-26", undefined, "Juniorsamling"],
+    [
+      "Seminar og EM i Irland 27/6 - 1/7-24",
+      "2024-06-27",
+      "2024-07-01",
+      "Seminar og EM i Irland",
+    ],
+    [
+      "Sort- og brunbælteseminar lørdag den 19. September",
+      "2020-09-19",
+      undefined,
+      "Sort- og brunbælteseminar",
+    ],
+    [
+      "Oyama Cup - lørdag d. 6.oktober  2018",
+      "2018-10-06",
+      undefined,
+      "Oyama Cup",
+    ],
+    // A title cut short in its year
+    [
+      "Kampseminar lørdag d. 7. og søndag d. 8. april 201",
+      "2018-04-07",
+      "2018-04-08",
+      "Kampseminar",
+    ],
+    [
+      "3. oktober 2020, Oyama-Cup, kids og juniorer.",
+      "2020-10-03",
+      undefined,
+      "Oyama-Cup, kids og juniorer.",
+    ],
+  ])("%s on %s is %s", (title, start, end, tidied) => {
+    expect(withoutOwnDate(title, day(start), end ? day(end) : undefined)).toBe(
+      tidied,
+    );
+  });
+  it.each([
+    // A date that isn't the event's own: the title or the calendar is wrong,
+    // and the title shows which
+    ["Lørdag d. 9. maj: Roskilde Cup", "2026-02-05T08:00", "2026-02-05T17:00"],
+    [
+      "Mandag d. 15/6: Graduering til og med 3. kyu",
+      "2026-05-25T18:00",
+      "2026-05-25T22:00",
+    ],
+    ["Coach Cup 26. oktober 2023", "2024-10-26", undefined],
+    // Numbers that aren't dates
+    ["1. & 2. DAN Kollegie", "2027-01-16T11:30", "2027-01-16T15:30"],
+    ["9 Shobu Ippon Tournament", "2027-03-06", undefined],
+    ["50 Man Kumite", "2026-08-14T17:00", undefined],
+    ["Seminar 1. juniorhold", "2026-06-01", undefined],
+    ["Karateskolen uge 27 for børn og unge", "2018-07-02", undefined],
+    // A weekday without a date
+    ["Bilfri Søndag", "2026-09-20", undefined],
+    // Days run into the name, which taking the last of them would cut
+    ["Dansk Gasshuku14-15 november 2015", "2015-11-14", "2015-11-15"],
+  ])("keeps %s on %s", (title, start, end) => {
+    expect(withoutOwnDate(title, day(start), end ? day(end) : undefined)).toBe(
+      title,
+    );
   });
 });
 
