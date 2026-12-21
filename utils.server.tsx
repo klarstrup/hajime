@@ -113,6 +113,368 @@ export const compareEventTitles = (aTitle: string, bTitle: string) => {
   return fuseCompare(a.replace(yearRE, " "), b.replace(yearRE, " "));
 };
 
+// A title in the words other calendars use for the same: "DAO Graduering" is
+// a "Dangraduering", "DM" "Danmarksmesterskaberne". Not "EM" or "VM" (only
+// on the card): written out, "Europamesterskaberne" and "Verdensmesterskaberne"
+// are near "Danmarksmesterskaberne" to a fuzzy search, and so to one another
+export const tidyTitle = (title: string) =>
+  title
+    // Some of SET Online's are HTML-escaped
+    .replace(/&amp;/g, "&")
+    .replace(/–/g, "-")
+    .replace(/DAO Graduering/i, "Dangraduering")
+    // As a word of its own: "Shodan graduering" stays as it is
+    .replace(/(?<!\p{L})dan[ -]graduering/iu, "Dangraduering")
+    .replace(/sortbæltegradueringen/i, "Dangraduering")
+    .replace("DANMARKSMESTERSKABERNE", "Danmarksmesterskaberne")
+    // Roskilde's short names for the union's camps
+    .replace(/^DKU SB[ -]lejr/i, "DKU Sort- og brunbæltelejr")
+    .replace(/^DKU BJ[ -]lejr/i, "DKU Børne- og juniorlejr")
+    .replace(/ - Holbæk/g, "")
+    // As words, so "DM i Kata" is "Danmarksmesterskaberne i Kata"
+    .replace(/(?<![\p{L}\p{N}])DM(?![\p{L}\p{N}])/gu, "Danmarksmesterskaberne")
+    .replace("SAVE THE DATE", "")
+    // A Klubmodul event made as a copy of another: "NB! Kopi af: Nytårtræning
+    // med Bura Sensei"
+    .replace(/^NB! Kopi af:/i, "")
+    .trim()
+    .replace(/^-/, "")
+    .trim();
+
+const classNameRE =
+  /^(?:hold\s+)?(?:(?:børn|voksne|voksen|unge|junior|ungdom)[\s,]*(?:nybegyndere|begyndere|begynder|let\s*øvede|øvede)|(?:nybegyndere|begyndere|begynder|let\s*øvede|øvede)\s*(?:børn|voksne|voksen|unge|junior|ungdom))(?![\p{L}])/u;
+
+// Whether an event is one to list: roughly, not the trainings and the club's
+// own events its calendar also has, nor what isn't an event. What's open to
+// the public stays, though it's for everyone rather than karateka
+export const isForListing = (event: { title: string; location?: string }) => {
+  const title = event.title.toLowerCase();
+  const location = (event.location || "").toLowerCase();
+  return (
+    // A training with a guest instructor is a seminar: "Træning med
+    // Kagawa Shihan", "Shihan Murakami 8. dan - Træning". Not
+    // Hillerød's "Shihankai træning", a meeting of its instructors, or
+    // Holbæk's monthly "Dangradueringstræning Sensei Tonny N."
+    (!title.includes("træning") ||
+      (/(?<![\p{L}])(?:sensei|shihan)(?![\p{L}])/u.test(title) &&
+        !title.includes("graduering"))) &&
+    !title.includes("tilmelding") &&
+    !title.includes("prøvetime") &&
+    !title.includes("lukket") &&
+    !title.includes("bestyrelsesmøde") &&
+    !title.includes("bestyrelsemøde") &&
+    !title.includes("instruktørmøde") &&
+    !title.includes("assistentmøde") &&
+    !title.includes("åben dojo") &&
+    !title.includes("generalforsamling") &&
+    !title.includes("chefinstruktørmøde") &&
+    !title.includes("udviklingsgruppe") &&
+    !title.includes("trænerweekend") &&
+    !title.includes("aspirantsamling") &&
+    !title.includes("talent") &&
+    !title.includes("minikarate - kom og være med på vores sjoveste hold") &&
+    !title.includes("julefrokost") &&
+    !title.includes("julebanko") &&
+    !title.includes("juletræsfest") &&
+    !title.includes("ferie") &&
+    !title.includes("frivillig fredag") &&
+    !title.includes("tandlæge") &&
+    !title.includes("hudlæge") &&
+    !title.includes("prøve-dangraduering") &&
+    !title.includes("aflyst") &&
+    !title.includes("klublejr") &&
+    !title.includes("løbetur") &&
+    !title.includes("nytårskur") &&
+    !title.includes("udskydes") &&
+    !title.includes("placeholder") &&
+    !title.includes("afslutning") &&
+    !title.includes("aflsutning") &&
+    !title.includes("rengøringsdojo") &&
+    !title.includes("tekken") &&
+    !title.includes("juleklip") &&
+    !title.includes("julemiddag") &&
+    !title.includes("fælles middag") &&
+    !title.includes("nissecup") &&
+    !title.includes("hygge") &&
+    !title.includes("grill") &&
+    !title.includes("gløgg") &&
+    !title.includes("filmaften") &&
+    !title.includes("fællesmøde") &&
+    !title.includes("pizza og hygge") &&
+    !title.includes("lalandia") &&
+    !title.includes("kagami biraki") &&
+    !title.includes("opstart") &&
+    !title.includes("sæsonstart") &&
+    !title.includes("nye hold") &&
+    // Chores at the club: "Arbejdsdag", "Arbejdsfredag", "Arbejdsweekend
+    // med køkkenbyggeri i RKK"
+    !/(?<![\p{L}])arbejds/u.test(title) &&
+    !title.includes("bestyrelsen") &&
+    !title.includes("fastelavn") &&
+    !title.includes("halloween") &&
+    !title.includes("grundlovsdag") &&
+    !title.includes("miniput") &&
+    !title.includes("klubmesterskab") &&
+    !title.includes("administration") &&
+    !title.includes("klubstævne") &&
+    !title.includes("bjj") &&
+    // A class named by its age group and level, which a calendar
+    // may list only once ahead: "Børn, begyndere", "Voksen øvede",
+    // "Begynder børn", "Hold junior øvede". Not "Begynderstævne"
+    !classNameRE.test(title) &&
+    !title.includes("kr. himmelfartsdag") &&
+    !title.includes("erstatningslokaler") &&
+    !title.includes("store bededag") &&
+    !title.includes("aflysning") &&
+    !title.includes("bus til") &&
+    !title.includes("gæsteinstruktør") &&
+    !title.includes("førstehjælpskursus") &&
+    !title.includes("informationsaften") &&
+    !title.includes("nye medlemmer") &&
+    !title.includes("yoga") &&
+    !title.includes("popcorn") &&
+    !title.includes("videoaften") &&
+    !title.includes("konditest") &&
+    !title.includes("rengøringsdag") &&
+    !title.includes("vedligeholdelsesdag") &&
+    !title.includes("forældreugen") &&
+    !title.includes("indstilling") &&
+    // "Dangradueringinstilling"
+    !title.includes("instilling") &&
+    // Not "Udtagelsesstævne", a tournament
+    !title.includes("gradueringsudtagelse") &&
+    // Not "Vinterlejr 2017 med t-shirt", the camp
+    !(title.includes("t-shirt") && !title.includes("med t-shirt")) &&
+    !title.includes("tshirt") &&
+    !title.includes("entrebillet") &&
+    !title.includes("kristi himmelfartsdag") &&
+    // "2. Pinsedag"
+    !title.includes("pinsedag") &&
+    !title.includes("julefest") &&
+    !title.includes("høstfest") &&
+    !title.includes("sommerfest") &&
+    !title.includes("latvia grand prix") &&
+    !title.includes("arawaza cup") &&
+    !title.includes("czech open") &&
+    !title.includes("polish open") &&
+    !title.includes("belgien open") &&
+    !title.includes("berlin") &&
+    !title.includes("croatia") &&
+    !title.includes("frankrig") &&
+    !title.includes("prisuddeling") &&
+    !title.includes("loppemarked") &&
+    !title.includes("dyrehavsbakken") &&
+    // SET Online's post of a competition's categories
+    !title.includes("kategorier til") &&
+    // Meetings: "Udviklingsmøde", "best.møde", "Møde i DGI byen", but
+    // not "møder 17.30"
+    !/møde(?![\p{L}])/u.test(title) &&
+    // Parties, meals and outings
+    !/(?<![\p{L}])fest(?![\p{L}])/u.test(title) &&
+    !title.includes("spisning") &&
+    !title.includes("frokost") &&
+    !title.includes("smagning") &&
+    !title.includes("pølser") &&
+    // Not a jubilee's reception, which is open to all: "Roskilde Karate
+    // Klub 50 års jubilæumsreception"
+    !(title.includes("reception") && !title.includes("jubilæum")) &&
+    !title.includes("airtrix") &&
+    // Chores and helping out
+    !title.includes("rengøring") &&
+    !title.includes("maledag") &&
+    !title.includes("arbejdsaften") &&
+    !title.includes("opsætning") &&
+    !title.includes("kæmper/coach") &&
+    !title.includes("frivillig") &&
+    !title.includes("hjælpe til") &&
+    !title.includes("køre fra") &&
+    // Recruiting for classes, and sales. Not events open to the public,
+    // though they're for everyone rather than karateka: "Kulturnat",
+    // "Åbent hus", "Gladsaxe dagen", "Prøv en idræt"
+    !title.includes("introhold") &&
+    !title.includes("nyt hold") &&
+    !title.startsWith("begynderhold") &&
+    !title.includes("gymnasie-besøg") &&
+    !title.includes("aftensalg") &&
+    !title.includes("lotteri") &&
+    // Hillerød's "INFO: cykelløb i Hillerød, vær opmærksom på logistik"
+    !title.includes("cykelløb") &&
+    // The club's own: its youth council, weight club, teen nights and
+    // internal tournaments
+    !title.includes("ungeråd") &&
+    !title.includes("vægtklub") &&
+    !title.includes("teen aften") &&
+    !title.includes("klubturnering") &&
+    !title.includes("klub stævne") &&
+    !title.includes("kettelbell") &&
+    !title.includes("kettlebell") &&
+    // Holidays and days off: "Skærtorsdag (helligdag)", "Kr.
+    // Himmelfartsferie", "Grundlovsdag/ Skole fridag"
+    !title.includes("helligdag") &&
+    !title.includes("påskedag") &&
+    !title.includes("langfredag") &&
+    !title.includes("skærtorsdag") &&
+    !title.includes("palmesøndag") &&
+    !title.includes("himmelfart") &&
+    !title.includes("juleaften") &&
+    !title.includes("juledag") &&
+    !title.includes("nytårsaften") &&
+    !title.includes("nytårsdag") &&
+    !title.includes("skt. hans") &&
+    !title.includes("skole fridag") &&
+    !title.includes("sommertid") &&
+    title !== "påske" &&
+    title !== "pinse" &&
+    // Notices about the club's halls, hours and members: "Træning
+    // flyttet til Kildeskovshallen", "Al voksentræning SLÅET SAMMEN
+    // kl.18-19", "Vi optager nye elever"
+    !title.includes("lokaleændring") &&
+    !title.includes("holdændring") &&
+    !title.includes("flyttet til") &&
+    !title.includes("slået sammen") &&
+    !title.includes("træner samlet") &&
+    !title.includes("flytteweekend") &&
+    !title.includes("tilbage i ") &&
+    !title.includes("betalingsfrist") &&
+    !title.includes("optager nye") &&
+    !title.includes("åbent for nye") &&
+    !title.includes("modtager ny") &&
+    !title.includes("start til karate") &&
+    !title.includes("sæson start") &&
+    !title.includes("opsparingskonto") &&
+    !title.includes("indkøb af gi") &&
+    !title.includes("årsmærker") &&
+    !title.includes("website seminar") &&
+    !title.includes("klub-modul") &&
+    !title.includes("general forsamling") &&
+    // Things a club sells: Sportskarate.dk's "Sportskarate Mundbind",
+    // "DM 2024 (bestilling af t-shirts)"
+    !title.includes("bestilling") &&
+    !title.includes("mundbind") &&
+    !title.includes("keyhanger") &&
+    !title.includes("juleskrab") &&
+    !title.includes("brodering") &&
+    // Placeholders a calendar was left with: "Busy", "Dæk", "Læge"
+    title !== "busy" &&
+    title !== "dæk" &&
+    title !== "læge" &&
+    // Parties, outings and other sports. Not "Fælles
+    // fødselsdagstræning"
+    !(
+      (title.includes("fødselsdag") || title.includes("fødseldag")) &&
+      !title.includes("træning")
+    ) &&
+    !title.includes("middag") &&
+    !title.includes("pizza") &&
+    !title.includes("bowling") &&
+    !title.includes("kanotur") &&
+    !title.includes("oktoberfest") &&
+    !title.includes("pokalfest") &&
+    !title.includes("klubfest") &&
+    !title.includes("sakurafest") &&
+    !title.includes("diskofest") &&
+    !title.includes("diskotek") &&
+    !title.includes("juleforkost") &&
+    !title.includes("socialt") &&
+    !title.includes("socialdag") &&
+    !title.includes("teambuilding") &&
+    !title.includes("forældreaften") &&
+    !title.includes("forældredag") &&
+    !title.includes("familiedag") &&
+    !title.includes("gåtur") &&
+    !title.includes("natløb") &&
+    !title.includes("nat løb") &&
+    !title.includes("gadeløb") &&
+    !title.includes("skovløb") &&
+    !title.includes("-løb") &&
+    !title.includes("mtb") &&
+    !title.includes("tour de france") &&
+    !title.includes("bakkentur") &&
+    !title.includes("overnatning i skoven") &&
+    !title.includes("svømning") &&
+    !title.includes("håndbold") &&
+    !title.includes("triatlon") &&
+    !title.includes("trille-trolde") &&
+    !title.includes("katten af tønden") &&
+    title !== "jujitsu" &&
+    // Visits to a school's classes, which aren't open to the public:
+    // "Karateintro Idrætstime Grønnevang Skoles 7.klasser", "Undervise
+    // elever på Præstemoseskolen". Not "Kvindernes Kampidrætsdag -
+    // Karate-intro"
+    !(/karate-?intro/u.test(title) && /skole|klasse/u.test(title)) &&
+    !title.includes("skoleklasse") &&
+    !/(?<![\p{L}])undervise(?![\p{L}])/u.test(title) &&
+    // For those who signed up for something else: "for tilmeldte:
+    // klargøring til opvisning"
+    !title.startsWith("for tilmeldte:") &&
+    // Classes: "Elite - Hold 1 (lige uge)", "Børn (Hvid/blå bælter)",
+    // "Mini_karate 2", "Mikro Karate", "Kamphold"
+    !title.includes("elite - hold") &&
+    !/^(?:børn|voksne?)\s*[(/]/u.test(title) &&
+    !/^mini[-_ ]?karate/u.test(title) &&
+    !title.includes("mikro karate") &&
+    !title.includes("mikor karate") &&
+    !title.includes("kamphold") &&
+    !title.includes("fysisk test") &&
+    !title.startsWith("kidzz (") &&
+    title !== "kihon" &&
+    // Postponed: "Weekendlejr i Hadsund er udsat."
+    !/(?<![\p{L}])udsat/u.test(title) &&
+    // Abroad
+    !title.includes("lund cup") &&
+    !title.includes("hamborg") &&
+    !title.includes("hamburg") &&
+    !title.includes("irish open") &&
+    !title.includes("tyskland") &&
+    !title.includes("liege") &&
+    !title.includes("liège") &&
+    !title.includes("dublin") &&
+    !title.includes("sävsjö") &&
+    !title.includes("gothenburg") &&
+    !title.includes("swedish") &&
+    !title.includes("helsingborg") &&
+    !title.includes("slovakia") &&
+    !title.includes("grand prix slovakia") &&
+    !title.match(/^test$/i) &&
+    !title.match(/^test /i) &&
+    !title.includes("swedish karate open") &&
+    !(
+      (title.includes("graduering") || title.includes("gradering")) &&
+      !title.includes("dangraduering") &&
+      !title.includes("sortbæltegraduering") &&
+      // "Shodan graduering"
+      !/dan[ -]graduering/u.test(title)
+    ) &&
+    !(title.includes("graduering") && title.includes("junior")) &&
+    !location.includes("spanien") &&
+    !location.includes("ungarn") &&
+    !location.includes("finland") &&
+    !location.includes("montesilvano") &&
+    !location.includes("letland") &&
+    !location.includes("tokyo") &&
+    !location.includes("georgia") &&
+    !location.includes("sverige") &&
+    !location.includes("sweden") &&
+    !location.includes("barcelona") &&
+    !location.includes("united kingdom") &&
+    !location.includes("slovakia") &&
+    !location.includes("italy") &&
+    !location.includes("helsingborg") &&
+    !location.includes("halmstad") &&
+    !location.includes("norway") &&
+    !location.includes("malmø") &&
+    !location.includes("erfurt") &&
+    !location.includes("tyskland") &&
+    // Koblenz
+    !location.includes("oberwerth") &&
+    // Malmö
+    !location.includes("baltiska hallen") &&
+    !location.includes("england") &&
+    !location.includes("romania") &&
+    !location.includes("zoom")
+  );
+};
+
 // A title without a detail after a dash, in brackets or after a colon, and not
 // in capitals, to show for an event that several calendars list: "Seminar med
 // Bob Nash, 7. dan" rather than "Bob Nash seminar Rødovre - fra 3. kyu", and

@@ -14,6 +14,7 @@ import {
   canBeSamePlace,
   danishTime as fromDanishTime,
   compareEventTitles,
+  isForListing,
   isGenericTitle,
   mostUsedTitle,
   namesBoth,
@@ -44,6 +45,7 @@ import {
   renderClasses,
   renderTextTree,
   safeParseTimeRange,
+  tidyTitle,
 } from "./utils.server";
 import {
   danishYearAndMonth,
@@ -2752,5 +2754,523 @@ describe("facebookNextPage", () => {
         fixture("facebook.com-roskilde-karate-klub-upcoming.html"),
       ),
     ).toBeUndefined();
+  });
+});
+
+describe("tidyTitle", () => {
+  it.each([
+    ["DAO Graduering", "Dangraduering"],
+    ["DAO graduering Randers", "Dangraduering Randers"],
+    ["DAN graduering", "Dangraduering"],
+    ["1 & 3 Dan graduering", "1 & 3 Dangraduering"],
+    ["Dan-graduering - dag 1", "Dangraduering - dag 1"],
+    ["Sortbælte/Dan graduering", "Sortbælte/Dangraduering"],
+    ["Sortbæltegradueringen", "Dangraduering"],
+  ])("should call a dan grading one: %s", (title, tidied) => {
+    expect(tidyTitle(title)).toBe(tidied);
+  });
+  it.each([
+    "SHODAN graduering",
+    "Junior Shodan graduering",
+    "Sandan-graduering",
+  ])("should leave the name of a dan grade whole: %s", (title) => {
+    expect(tidyTitle(title)).toBe(title);
+  });
+  it.each([
+    ["DM", "Danmarksmesterskaberne"],
+    ["DM i Kata 2026", "Danmarksmesterskaberne i Kata 2026"],
+    ["SKIF DM 2025", "SKIF Danmarksmesterskaberne 2025"],
+    ["DM/Fyn Open", "Danmarksmesterskaberne/Fyn Open"],
+    ["DM-IOGKF", "Danmarksmesterskaberne-IOGKF"],
+    ["DANMARKSMESTERSKABERNE 2026", "Danmarksmesterskaberne 2026"],
+  ])("should write out the Danish championships: %s", (title, tidied) => {
+    expect(tidyTitle(title)).toBe(tidied);
+  });
+  it.each([
+    "EM",
+    "VM i Tokyo",
+    "NM 2021 - Stavanger, Norge",
+    "BDM Cup",
+    "DMU Cup",
+  ])(
+    "should not take other letters for the Danish championships: %s",
+    (title) => {
+      expect(tidyTitle(title)).toBe(title);
+    },
+  );
+  it.each([
+    ["DKU SB lejr", "DKU Sort- og brunbæltelejr"],
+    ["DKU SB-lejr", "DKU Sort- og brunbæltelejr"],
+    ["DKU BJ lejr", "DKU Børne- og juniorlejr"],
+    ["DKU BJ-lejr", "DKU Børne- og juniorlejr"],
+  ])("should write out the union's camps: %s", (title, tidied) => {
+    expect(tidyTitle(title)).toBe(tidied);
+  });
+  it.each([
+    ["DrageCup - Holbæk", "DrageCup"],
+    ["SAVE THE DATE - Roskilde Cup 2027", "Roskilde Cup 2027"],
+    [
+      "NB! Kopi af: Nytårtræning med Bura Sensei",
+      "Nytårtræning med Bura Sensei",
+    ],
+    ["– Familiedag afholdes", "Familiedag afholdes"],
+    [" Wado Kai Seminar ", "Wado Kai Seminar"],
+  ])("should drop what isn't the event's name: %s", (title, tidied) => {
+    expect(tidyTitle(title)).toBe(tidied);
+  });
+  it("should use plain characters", () => {
+    expect(tidyTitle("karate-kobudo &amp; budo &amp; cup")).toBe(
+      "karate-kobudo & budo & cup",
+    );
+    expect(tidyTitle("Børne Gasshuku – Efterår – 2027")).toBe(
+      "Børne Gasshuku - Efterår - 2027",
+    );
+  });
+});
+
+describe("isForListing", () => {
+  const listed = (titles: string[]) =>
+    titles.filter((title) => isForListing({ title }));
+
+  // Nearly every title here is caught by one rule alone, so that each rule
+  // has a title to show it's needed
+  it.each<[string, string[]]>([
+    [
+      "trainings",
+      [
+        "Træning øvede",
+        "Shihankai træning",
+        "Dangradueringstræning med Sensei",
+        "Gæsteinstruktør - Lucho Sensei",
+        "Åben Dojo",
+        "Talentcenter Øst - Kata",
+        "Aspirantsamling",
+        "Udviklingsgruppe",
+        "Kagami Biraki",
+        "Konditest jul 2013",
+        "Fysisk test Elite 1+2",
+        "Yoga i Nymosehave",
+        "Kettlebell",
+        "Kettelbell",
+        "Jujitsu",
+        "Kihon",
+      ],
+    ],
+    [
+      "classes",
+      [
+        "Børn, begyndere",
+        "Begynder børn",
+        "Voksen øvede",
+        "Hold junior øvede",
+        "Let øvede voksne",
+        "Elite - Hold 1 (lige uge)",
+        "Voksne (alle grader)",
+        "Børn (Hvid/blå bælter)",
+        "Børn/unge",
+        "Mini Karate",
+        "Mini_karate 2",
+        "Minikarate",
+        "MiniKarate - kom og være med på vores sjoveste hold",
+        "Mikro Karate",
+        "Mikor Karate",
+        "Miniput karate",
+        "Trille-trolde",
+        "Lørdags kamphold",
+        "Kidzz (6-7 år)",
+        "Vægtklubben starter",
+      ],
+    ],
+    [
+      "recruiting for classes",
+      [
+        "Prøvetimer",
+        "Nye medlemmer optages i August 2018",
+        "Vi starter nye hold",
+        "Nyt introhold for børn",
+        "Nyt hold på ungdomsskolen",
+        "Begynderhold",
+        "Vi optager nye elever",
+        "Åbent for nye elever PÅ ALLE HOLD",
+        "Modtager ny medlemmer",
+        "START TIL KARATE !",
+        "Opstart alle hold",
+        "Sæsonstart, børn",
+        "Sæson start",
+        "Informationsaften",
+      ],
+    ],
+    [
+      "gradings below dan",
+      [
+        "Graduering for børn",
+        "Kyu graduering",
+        "Gradering",
+        "Junior Dangraduering",
+        "Junior Shodan graduering",
+        "Prøve-Dangraduering",
+        "Dangradueringsindstilling",
+        "Dangradueringinstilling",
+        "Dangradueringsudtagelse Viborg",
+      ],
+    ],
+    [
+      "meetings",
+      [
+        "Generalforsamling 2026",
+        "General forsamling",
+        "Bestyrelsesmødet",
+        "Bestyrelsemødet",
+        "Instruktørmøder",
+        "Assistentmøder",
+        "Chefinstruktørmøder",
+        "Fællesmødet",
+        "Møde i DGI byen",
+        "Bestyrelsen",
+        "Administration",
+        "Ungeråd",
+      ],
+    ],
+    [
+      "courses for the club's own",
+      [
+        "Førstehjælpskursus for instruktører",
+        "Website seminar i Århus",
+        "Trænerweekend",
+        "GKK Instruktør teambuilding dag",
+      ],
+    ],
+    [
+      "chores",
+      [
+        "Arbejdsweekend med køkkenbyggeri i RKK",
+        "Forårs rengøring",
+        "Vedligeholdelsesdag",
+        "Maledag",
+        "GKK flytteweekend nr.1",
+        "OPSÆTNING - Asai Cup",
+        "KÆMPER/COACH - Asai Cup",
+        "Frivillige til trekampstævne",
+        "Hjælpe til ved stævnet",
+        "Køre fra kbh til lund",
+        "Bus til stævnet",
+        "for tilmeldte: klargøring til opvisning",
+      ],
+    ],
+    [
+      "holidays",
+      [
+        "Sommerferie",
+        "Kr. Himmelfart",
+        "Store Bededag",
+        "Grundlovsdag",
+        "2. Pinsedag",
+        "Pinse",
+        "Påske",
+        "2. Påskedag",
+        "Palmesøndag",
+        "Skærtorsdag",
+        "Langfredag",
+        "Helligdag",
+        "Juleaften",
+        "2. Juledag",
+        "Nytårsaften",
+        "Nytårsdag",
+        "Skt. Hans Aften",
+        "Skole fridag",
+        "SKIFT TIL SOMMERTID",
+      ],
+    ],
+    [
+      "notices",
+      [
+        "Sidste tilmelding til sommerlejr",
+        "Pinse lukket",
+        "AFLYST: Tigerholdet 6-9 år",
+        "Aflysning i Ordruphallen",
+        "UDSKYDES - DKU kampseminar",
+        "Weekendlejr i Hadsund er udsat.",
+        "Erstatningslokaler Munkegårdsskolen",
+        "LOKALEÆNDRING",
+        "HOLDÆNDRINGER HELE DAGEN",
+        "kl.19 + kl.20-hold: FLYTTET til kl.18",
+        "ALLE VOKSENHOLD SLÅET SAMMEN KL.18",
+        "BØRN+VOKSNE Kl.18+19+20 træner SAMLET kl.18-19",
+        "TILBAGE I ORDRUPHALLEN",
+        "Betalingsfrist for nybegyndere",
+        "KATEGORIER TIL KAIZEN OPEN",
+        "INFO: cykelløb i Hillerød, vær opmærksom på logistik",
+        "Klub-modul",
+        "Placeholder",
+        "Forældreugen",
+      ],
+    ],
+    [
+      "what a calendar was left with",
+      ["Busy", "Dæk", "Læge", "Tandlæge", "Hudlæge", "test", "Test igen"],
+    ],
+    [
+      "things to buy",
+      [
+        "DM T-Shirt",
+        "DM tshirt",
+        "Entrebillet 12år+",
+        "Jubilæums-Gasshuku merchandise bestilling",
+        "Sportskarate Mundbind",
+        "Sportskarate Keyhanger",
+        "SIFA Juleskrab",
+        "Lotteri",
+        "Aftensalg",
+        "Brodering af klublogo på gi",
+        "Indkøb af GI og beskyttelser for medlemmer",
+        "Årsmærker 2017",
+        "JKS Sommerlejr Opsparingskonto",
+      ],
+    ],
+    [
+      "parties and meals",
+      [
+        "Sommer fest",
+        "Sommerfest",
+        "Julefest",
+        "Høstfest",
+        "Klubfest",
+        "Oktoberfest i november",
+        "TIK Pokalfest 2023",
+        "Sakurafest for voksne medlemmer",
+        "Diskofest",
+        "Diskotek",
+        "Juletræsfest",
+        "Fastelavn for børneholdet",
+        "Vi slår katten af tønden kl. 18.00",
+        "Halloween-Karate",
+        "Juleafslutning",
+        "Juleaflsutning for Kidzz hold",
+        "Julebanko",
+        "Juleklip",
+        "Juleforkost",
+        "Jule frokost",
+        "Gløgg",
+        "Nytårskur for voksne medlemmer",
+        "DAN reception",
+        "KDG fødselsdag 11 år",
+        "10 års fødseldag",
+        "Fællesspisning",
+        "Middag for voksne medlemmer",
+        "Ølsmagning",
+        "Pølser i klubben",
+        "Teen Pizza aften",
+        "Natsu no Grillkai 2025",
+        "Voksenhygge",
+        "Filmaften for de voksne",
+        "Video og popcorn",
+        "Videoaften",
+        "GKK TEEN aften",
+        "Idrætsprisuddeling",
+      ],
+    ],
+    [
+      "outings and other sports",
+      [
+        "Klublejr i Løkken",
+        "Lalandia",
+        "FÆLLESTUR TIL DYREHAVSBAKKEN",
+        "Bakkentur",
+        "AirTrix",
+        "Bowling aften for voksen hold",
+        "Kanotur voksenhold",
+        "Overnatning i skoven",
+        "Svømning",
+        "Socialt arrangement for ungdom",
+        "Socialdag for Ungdom",
+        "Forældreaften i KDG",
+        "Forældredag",
+        "Familiedag i HKS",
+        "Løbetur Rold",
+        "Gåtur i Rebild Bakker",
+        "Natløb",
+        "Nat løb",
+        "Roskilde Gadeløb 2019",
+        "Skovløb",
+        "Fussingø-løb",
+        "Aalborg MTB Marathon",
+        "Tour de France Roskilde",
+        "Triatlon",
+        "Håndbold",
+        "Danish Open 2027 - BJJ",
+        "Tekken FightDay",
+        "Loppemarked",
+      ],
+    ],
+    [
+      "a club's own tournaments",
+      [
+        "Klubmesterskab",
+        "Klubstævne efterår 2019",
+        "Klub stævne for børn og unge",
+        "Klubturnering",
+        "Nissecup i Randers",
+      ],
+    ],
+    [
+      "visits to and from schools",
+      [
+        "Karate-intro Sophienborgskolen",
+        "Karateintro 9.klasse",
+        "Besøg af skoleklasse",
+        "Undervise elever på Præstemoseskolen",
+        "Gymnasie-besøg",
+      ],
+    ],
+    [
+      "events abroad",
+      [
+        "Latvia Grand Prix 2027",
+        "Slovakia Grand Prix 2027",
+        "Arawaza Cup 2027",
+        "Czech Open 2027",
+        "Polish Open 2025",
+        "Belgien Open",
+        "Swedish Open 2018",
+        "Irish Open",
+        "Lund Cup",
+        "Hamborg Open 2026",
+        "Hamburg Open",
+        "IKAT Berlin 2027",
+        "Liege Open 2026",
+        "Karaté de la Province de Liège",
+        "Seminar Dublin",
+        "Sävsjö Karate Cup 2026",
+        "Gothenburg Karate Open",
+        "Helsingborg Open",
+        "Croatia Open",
+        "Lejr i Frankrig",
+        "Lejr i Tyskland",
+      ],
+    ],
+  ])("should leave out %s", (_, titles) => {
+    expect(listed(titles)).toEqual([]);
+  });
+
+  it.each([
+    "Zaragoza, Spanien",
+    "Barcelona",
+    "Budapest, Ungarn",
+    "Nurmijärvi, Finland",
+    "Montesilvano, Italien",
+    "Bergamo, Italy",
+    "Riga, Letland",
+    "Tokyo",
+    "Tbilisi, Georgia",
+    "Lund, Sverige",
+    "Stockholm, Sweden",
+    "Malmø",
+    "Baltiska hallen",
+    "Helsingborg Arena",
+    "Halmstad",
+    "Oslo, Norway",
+    "Nottingham England",
+    "London, United Kingdom",
+    "Bratislava, Slovakia",
+    "Bucharest, Romania",
+    "Kiel, Tyskland",
+    "Erfurt",
+    "EPG ARENA / Sporthalle Oberwerth",
+    "Zoom",
+  ])("should leave out an event in or on %s", (location) => {
+    expect(isForListing({ title: "Karate Cup", location })).toBe(false);
+  });
+
+  it.each<[string, string[]]>([
+    [
+      "competitions, camps and seminars",
+      [
+        "Danmarksmesterskaberne",
+        "Danish Open",
+        "Begynderstævne",
+        "Udtagelsesstævne",
+        "Hillerød Cup",
+        "DKU Kampsamling",
+        "Dommerkursus",
+        "Instruktørkursus",
+        "Vinterlejr 2017 med t-shirt",
+        "Børne- og juniorlejr",
+        "Gennembrydningskursus for voksne - både hold 1 og hold 2 møder 17.30",
+      ],
+    ],
+    [
+      "trainings with a guest instructor",
+      [
+        "Træning med Kagawa Shihan",
+        "Shihan Murakami 8. dan - Træning",
+        "Træning med Takumi Shihan",
+        "Nytårtræning med Bura Sensei",
+      ],
+    ],
+    [
+      "dan gradings",
+      [
+        "Dangraduering",
+        "Dangraduering - Sommer 2027",
+        "Sortbæltegraduering",
+        "SHODAN graduering",
+        "Sandan-graduering",
+      ],
+    ],
+    [
+      "what's open to the public",
+      [
+        "Kulturnat",
+        "Kultur nat",
+        "Åbent hus",
+        "Japansk marked og åbent hus",
+        "Opvisning",
+        "Gladsaxe dagen",
+        "Gladsaxedagen",
+        "Foreningernes Dag 2025",
+        "Bilfri Søndag",
+        "Fritidsfestival",
+        "Prøv en idræt kl 10-12.30",
+        "Kvindernes Kampidrætsdag",
+        "Kvindernes Kampidrætsdag - Karate-intro",
+        "Roskilde Karate Klub 50 års jubilæumsreception",
+      ],
+    ],
+    [
+      "what only has a word like those left out",
+      [
+        "Friluftsfestival",
+        "Bushi International Karate Festival 2013",
+        "50-års jubilæumsfest med guldtema",
+        "Fødselsdagstræning med Toyama Sensei",
+        "Underviser: Lacho Sensei",
+        "Toyama Sensei kommer for at gæsteundervise",
+        "Seminar, forudsat at der er deltagere nok",
+        "Samarbejdsstævne",
+        "Tumlekids Test",
+        "Kumite test match",
+        "Stævne for begynderhold",
+        "Stævne for Kidzz (6-7 år)",
+        "Seminar for tilmeldte: Kata",
+        "Pinselejr",
+        "Påskelejr",
+        "Julekihon",
+        "Jujitsu seminar",
+        "Camp for begynder børn",
+        "Begynder ungdomsstævne",
+        "Roskilde Cup - børn, voksne (uerfarne), kata voksne",
+        "Mini Kata Stævne",
+        "Stævne for mini karate",
+      ],
+    ],
+  ])("should list %s", (_, titles) => {
+    expect(listed(titles)).toEqual(titles);
+  });
+
+  it("should list an event in Denmark, or without a place", () => {
+    expect(
+      isForListing({ title: "Karate Cup", location: "Grøndal MultiCenter" }),
+    ).toBe(true);
+    expect(isForListing({ title: "Karate Cup" })).toBe(true);
   });
 });
