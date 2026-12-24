@@ -22,6 +22,7 @@ import {
   withoutClasses,
   withDaysJoined,
   withoutRepeatedPlaceParts,
+  withoutPageTagline,
   withoutOwnDate,
   internationalChampionship,
   getAgeAndRankFromClassName,
@@ -2509,6 +2510,30 @@ describe("canBeSamePlace", () => {
         event(roskildeWebsite, "Den store sal"),
       ),
     ).toBe(true);
+  });
+});
+
+describe("withoutPageTagline", () => {
+  it.each([
+    // A Facebook page's name with the club's tagline after it
+    [
+      "Gentofte Shotokan Karate-Do Kai - Karate for hele familien, Charlottenlund",
+      "Gentofte Shotokan Karate-Do Kai",
+      "Gentofte Shotokan Karate-Do Kai, Charlottenlund",
+    ],
+    // Another club's name with a dash stays as it is
+    [
+      "Budokan - Solrød, Tingsryds Alle 27",
+      "Gentofte Shotokan Karate-Do Kai",
+      "Budokan - Solrød, Tingsryds Alle 27",
+    ],
+    [
+      "Gentofte Shotokan Karate-Do Kai, Charlottenlund",
+      "Gentofte Shotokan Karate-Do Kai",
+      "Gentofte Shotokan Karate-Do Kai, Charlottenlund",
+    ],
+  ])("%s at %s is %s", (location, name, tidied) => {
+    expect(withoutPageTagline(location, name)).toBe(tidied);
   });
 });
 

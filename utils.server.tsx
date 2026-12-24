@@ -1026,6 +1026,19 @@ export const groupEvents = <T extends ListedEvent>(
 // Tribe Events venue's "4000 Roskilde, 4000", and Ashihara Sønderborg's
 // "Viborg, 8800 Viborg", where a postcode or a town is given again by itself
 const postcodeAndTownRE = /^(\d[\d-]*\d)\s+(.+)$/u;
+// A club's own name as its Facebook page has it, with a tagline after a dash:
+// "Gentofte Shotokan Karate-Do Kai - Karate for hele familien". Only the
+// club's name stays
+export const withoutPageTagline = (location: string, name: string) =>
+  location
+    .split(", ")
+    .map((part) =>
+      name && part.toLowerCase().startsWith(`${name.toLowerCase()} - `)
+        ? name
+        : part,
+    )
+    .join(", ");
+
 export const withoutRepeatedPlaceParts = (location: string) => {
   const parts = location
     .split(",")

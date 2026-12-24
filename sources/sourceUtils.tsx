@@ -21,6 +21,7 @@ import path from "node:path";
 import type { ParseClassesOptions, TribeEvent } from "../utils.server";
 import {
   allDayEnd,
+  withoutPageTagline,
   withoutRepeatedPlaceParts,
   withoutOwnDate,
   withoutClasses,
@@ -1335,7 +1336,14 @@ export const getSortedEvents = async ({
     .map((e) => ({
       ...e,
       location:
-        (e.location && withoutRepeatedPlaceParts(e.location)) || undefined,
+        (e.location &&
+          withoutRepeatedPlaceParts(
+            withoutPageTagline(
+              e.location,
+              eventsSources.find((s) => s.sourceId === e.sourceId)?.name ?? "",
+            ),
+          )) ||
+        undefined,
     }))
     // An end before the start is one a calendar gave without its time, as
     // midnight at the start of the day: Itosu-Kai Slagelse's
