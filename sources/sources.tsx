@@ -988,6 +988,42 @@ export const eventsSources = (
       websiteUrl: "https://www.ashiharakarategrenaa.dk/",
     },
     {
+      sourceId: "ashihara-karate-ebeltoft",
+      name: "Ashihara Karate Ebeltoft",
+      zip: "8400",
+      type: "club",
+      federation: ["dao"],
+      // Its own domain is parked, so its page on DAO's site
+      websiteUrl: "https://ashihara.dk/klubber-i-dao/ebeltoft/",
+    },
+    {
+      sourceId: "ashihara-karate-gentofte",
+      name: "Ashihara Karate Gentofte",
+      zip: "2820",
+      type: "club",
+      federation: ["dao"],
+      // Only a page on DAO's site, with its days but not its times
+      websiteUrl: "https://ashihara.dk/klubber-i-dao/gentofte/",
+    },
+    {
+      sourceId: "hobro-kampsport",
+      name: "Hobro Kampsport",
+      zip: "9500",
+      type: "club",
+      federation: ["dao"],
+      // Only a page on DAO's site
+      websiteUrl: "https://ashihara.dk/klubber-i-dao/hobro/",
+    },
+    {
+      sourceId: "ashihara-karate-osterbro",
+      name: "Ashihara Karate Østerbro",
+      zip: "2100",
+      type: "club",
+      federation: ["dao"],
+      // Only a page on DAO's site
+      websiteUrl: "https://ashihara.dk/klubber-i-dao/osterbro/",
+    },
+    {
       sourceId: "randers-karate-skole",
       name: "Randers Karate Skole",
       zip: "8900",

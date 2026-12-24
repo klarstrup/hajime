@@ -344,6 +344,9 @@ export const isForListing = (event: { title: string; location?: string }) => {
     !title.includes("slået sammen") &&
     !title.includes("træner samlet") &&
     !title.includes("flytteweekend") &&
+    // The halls lent to others: "Klubben udlånt til Klaus", "Lokaler udlånt
+    // til Thomas Rytter Kaptain"
+    !title.includes("udlånt") &&
     !title.includes("tilbage i ") &&
     !title.includes("betalingsfrist") &&
     // Club admin: "Sidste frist for kontingentbetaling for perioden apr.-sep.
@@ -1500,6 +1503,8 @@ const genericHeadings = new Set(
 // holdplan for sæsonen 26/27", and the season alone: "SÆSON 26/27"
 const isGenericHeading = (text: string) =>
   /^sæson(?:en)?\s+\d/i.test(text) ||
+  // A page's greeting: "Velkommen til Herning Karate Klub"
+  /^velkommen\b/i.test(text) ||
   // …or with a year: "EFTERÅR 2026"
   /^(?:forår|efterår|sommer|vinter)\s+\d{4}\b/i.test(text) ||
   genericHeadings.has(
@@ -1619,8 +1624,9 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
   (rest) => /^lukket$/i.test(rest),
   // Offers and welcomes: "Gratis ekstra træning for medlemmer", "Medlemmer fra
   // andre Shotokan klubber er velkomne" (but not a class's "forældre
-  // velkomne")
-  (rest) => /^gratis\b|\ber velkomn/i.test(rest),
+  // velkomne"), and taking new members: "Vi optager løbende nye medlemmer
+  // på voksenholdet (fra 15 år), træning er"
+  (rest) => /^gratis\b|\ber velkomn|\boptager\b/i.test(rest),
   // Notes on joining: "Efter aftale med instruktør", "Kampudstyr
   // obligatorisk (tandbeskytter og kamphandsker)"
   (rest) => /^(?:efter aftale|\p{L}+ obligatorisk)\b/iu.test(rest),

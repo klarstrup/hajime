@@ -286,6 +286,8 @@ describe("parseClassesSchedulesTree", async () => {
     ["nippon-karate.dk.html"],
     ["tokon.mento.club.html"],
     ["halsnaeskaratedo.mento.club.html"],
+    // A mento.club site's facts about the club, under its welcome
+    ["herningkarateklub.dk.html"],
     ["budokan-solrod.dk.html", { federation: "jka" }],
     ["holbaek-karate.dk.html", { federation: "skif" }],
     ["ishojkarateklub.dk-29825.html", { className: "Børn Grp. 1" }],
@@ -3131,6 +3133,8 @@ describe("isForListing", () => {
         "ALLE VOKSENHOLD SLÅET SAMMEN KL.18",
         "BØRN+VOKSNE Kl.18+19+20 træner SAMLET kl.18-19",
         "TILBAGE I ORDRUPHALLEN",
+        "Klubben udlånt til Klaus",
+        "Lokaler udlånt til Thomas Rytter Kaptain",
         "Betalingsfrist for nybegyndere",
         "Sidste frist for kontingentbetaling for perioden apr.-sep. 2026",
         "Årsrapport for 2025 sendes til revision",

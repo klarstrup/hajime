@@ -1050,4 +1050,51 @@ export const dkarfSources = [
     loadClasses: ({ now }: { now: Date }) =>
       fetchClasses("https://odder-karate.dk/traening/", now),
   },
+  {
+    sourceId: "herning-karate-klub",
+    name: "Herning Karate Klub",
+    zip: "7400",
+    type: "club",
+    federation: ["dkarf"],
+    websiteUrl: "https://www.herningkarateklub.dk/",
+    calendars: [
+      {
+        calendarUrl: "https://www.herningkarateklub.dk/info/calendar",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchMentoclub("https://www.herningkarateklub.dk", loadParams),
+      },
+    ],
+    // The teams and times in the front page's facts about the club
+    classesUrl: "https://www.herningkarateklub.dk/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.herningkarateklub.dk/", now),
+  },
+  {
+    sourceId: "esbjerg-karate-klub",
+    name: "Esbjerg Karate Klub",
+    zip: "6700",
+    type: "club",
+    federation: ["dkarf"],
+    websiteUrl: "https://esbjergkarateklub.dk/",
+    // The timetable is a picture
+    classesUrl: "https://esbjergkarateklub.dk/timeplan/",
+  },
+  {
+    sourceId: "horsens-shotokan-karate",
+    name: "Horsens Shotokan Karate",
+    zip: "8700",
+    type: "club",
+    federation: ["skif", "dkarf"],
+    websiteUrl: "https://horsens-shotokan.dk/",
+  },
+  {
+    sourceId: "karatecenter-horsens",
+    name: "KarateCenter Horsens",
+    zip: "8700",
+    type: "club",
+    federation: ["skif", "dkarf"],
+    websiteUrl: "https://karatecenterhorsens.dk/",
+    // The timetable is a picture
+    classesUrl: "https://karatecenterhorsens.dk/Holdplan",
+  },
 ] as const;
