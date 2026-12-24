@@ -20586,3 +20586,1565 @@ exports[`parseClassesSchedulesTree page stevnskarateklub.dk.html 1`] = `
   },
 ]
 `;
+
+exports[`parseClassesSchedulesTree page karateklubben.dk.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": 6,
+      "min": 4,
+    },
+    "className": "Køge Karateklub, Nye børn 4-6 år",
+    "nextEnd": 2026-12-02T16:45:00.000Z,
+    "nextStart": 2026-12-02T16:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": 6,
+      "min": 4,
+    },
+    "className": "Køge Karateklub, Nye børn 4-6 år",
+    "nextEnd": 2026-12-03T16:45:00.000Z,
+    "nextStart": 2026-12-03T16:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": 10,
+      "min": 7,
+    },
+    "className": "Nye børn 7-10 år",
+    "nextEnd": 2026-12-01T16:45:00.000Z,
+    "nextStart": 2026-12-01T16:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": 10,
+      "min": 7,
+    },
+    "className": "Nye børn 7-10 år",
+    "nextEnd": 2026-12-03T17:30:00.000Z,
+    "nextStart": 2026-12-03T16:45:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": 14,
+      "min": 11,
+    },
+    "className": "Nye børn 11-14 år",
+    "nextEnd": 2026-12-01T17:30:00.000Z,
+    "nextStart": 2026-12-01T16:45:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": 14,
+      "min": 11,
+    },
+    "className": "Nye børn 11-14 år",
+    "nextEnd": 2026-12-02T17:30:00.000Z,
+    "nextStart": 2026-12-02T16:45:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Nye voksne",
+    "nextEnd": 2026-12-01T19:00:00.000Z,
+    "nextStart": 2026-12-01T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Nye voksne",
+    "nextEnd": 2026-12-03T19:00:00.000Z,
+    "nextStart": 2026-12-03T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": 10,
+      "min": 7,
+    },
+    "className": "Børn 2 (7-10 år)",
+    "nextEnd": 2026-12-01T16:45:00.000Z,
+    "nextStart": 2026-12-01T16:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": 14,
+      "min": 11,
+    },
+    "className": "Børn 3 (11-14 år)",
+    "nextEnd": 2026-12-01T17:30:00.000Z,
+    "nextStart": 2026-12-01T16:45:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Alle Voksne",
+    "nextEnd": 2026-12-01T19:00:00.000Z,
+    "nextStart": 2026-12-01T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": 6,
+      "min": 4,
+    },
+    "className": "Børn 1 (4-6 år)",
+    "nextEnd": 2026-12-02T16:45:00.000Z,
+    "nextStart": 2026-12-02T16:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": 14,
+      "min": 11,
+    },
+    "className": "Børn 3 (11-14 år)",
+    "nextEnd": 2026-12-02T17:30:00.000Z,
+    "nextStart": 2026-12-02T16:45:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Sortbælter og Ungdomshold",
+    "nextEnd": 2026-12-02T19:00:00.000Z,
+    "nextStart": 2026-12-02T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": 0,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": 6,
+      "min": 4,
+    },
+    "className": "Børn 1 (4-6 år)",
+    "nextEnd": 2026-12-03T16:45:00.000Z,
+    "nextStart": 2026-12-03T16:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": 10,
+      "min": 7,
+    },
+    "className": "Børn 2 (7-10 år)",
+    "nextEnd": 2026-12-03T17:30:00.000Z,
+    "nextStart": 2026-12-03T16:45:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Alle Voksne",
+    "nextEnd": 2026-12-03T19:00:00.000Z,
+    "nextStart": 2026-12-03T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Ungdomshold (brun og sortbælter)",
+    "nextEnd": 2026-12-03T19:00:00.000Z,
+    "nextStart": 2026-12-03T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -2,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Alle voksne og unge",
+    "nextEnd": 2026-12-05T09:00:00.000Z,
+    "nextStart": 2026-12-05T07:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "SA",
+  },
+]
+`;
+
+exports[`parseClassesSchedulesTree page syddjurskarateskole.dk.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": 10,
+      "min": 6,
+    },
+    "className": "Børne hold, 0. klasse til og med 4. klasse",
+    "instructors": [
+      "Tue",
+      "Henrik",
+    ],
+    "nextEnd": 2026-12-07T16:50:00.000Z,
+    "nextStart": 2026-12-07T16:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": 10,
+      "min": 6,
+    },
+    "className": "Børne hold, 0. klasse til og med 4. klasse",
+    "instructors": [
+      "Søren Hartvig",
+    ],
+    "nextEnd": 2026-12-03T16:50:00.000Z,
+    "nextStart": 2026-12-03T16:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksne begyndere",
+    "instructors": [
+      "Søren Hilmer",
+    ],
+    "nextEnd": 2026-12-07T18:00:00.000Z,
+    "nextStart": 2026-12-07T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksne begyndere",
+    "instructors": [
+      "Søren Hilmer",
+    ],
+    "nextEnd": 2026-12-03T18:00:00.000Z,
+    "nextStart": 2026-12-03T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 11,
+    },
+    "className": "Unge hold, 5. klasse og op",
+    "instructors": [
+      "Tue",
+      "Henrik",
+    ],
+    "nextEnd": 2026-12-07T18:00:00.000Z,
+    "nextStart": 2026-12-07T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 11,
+    },
+    "className": "Unge hold, 5. klasse og op",
+    "instructors": [
+      "Søren Hartvig",
+    ],
+    "nextEnd": 2026-12-03T18:00:00.000Z,
+    "nextStart": 2026-12-03T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksne øvede",
+    "instructors": [
+      "Tommi",
+    ],
+    "nextEnd": 2026-12-07T19:30:00.000Z,
+    "nextStart": 2026-12-07T18:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksne øvede",
+    "instructors": [
+      "Tommi",
+    ],
+    "nextEnd": 2026-12-03T19:30:00.000Z,
+    "nextStart": 2026-12-03T18:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksne Sortbælter",
+    "instructors": [
+      "Tommi",
+    ],
+    "nextEnd": 2026-12-07T19:30:00.000Z,
+    "nextStart": 2026-12-07T18:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": 0,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": 10,
+      "min": 6,
+    },
+    "className": "For 1.Kyu Børn Træning til dan-graduering",
+    "instructors": [
+      "Tommi",
+    ],
+    "nextEnd": 2026-12-07T17:00:00.000Z,
+    "nextStart": 2026-12-07T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "For 1.Kyu Voksne + Sortbælte Voksne Træning til dan-graduering",
+    "instructors": [
+      "Tommi",
+    ],
+    "nextEnd": 2026-12-03T17:00:00.000Z,
+    "nextStart": 2026-12-03T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -1,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+]
+`;
+
+exports[`parseClassesSchedulesTree page karateskole.dk.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": 16,
+      "min": 11,
+    },
+    "className": "Traner (Børn 11-16 år der gerne vil starte til karate kan tilmelde sig her)",
+    "nextEnd": 2026-12-07T17:30:00.000Z,
+    "nextStart": 2026-12-07T16:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": 7,
+      "min": 6,
+    },
+    "className": "Kobra (6-7år) (Her kan nye børn i denne alders gruppe starte)",
+    "nextEnd": 2026-12-01T16:30:00.000Z,
+    "nextStart": 2026-12-01T15:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kobra (5 årige) (De små træner en halv time )",
+    "nextEnd": 2026-12-01T16:00:00.000Z,
+    "nextStart": 2026-12-01T15:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": 7,
+      "min": 5,
+    },
+    "className": "Forældre til nye børn 5-7 år(træning med og på børnenes præmisser)",
+    "nextEnd": 2026-12-01T16:30:00.000Z,
+    "nextStart": 2026-12-01T15:30:00.000Z,
+    "rankRange": {
+      "max": -21,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": 10,
+      "min": 8,
+    },
+    "className": "Pandaer 8-10 år",
+    "nextEnd": 2026-12-01T17:30:00.000Z,
+    "nextStart": 2026-12-01T16:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksne Kyu grader alle aldre + 18 (juniorer fra 13 år er velkommen)",
+    "nextEnd": 2026-12-01T17:45:00.000Z,
+    "nextStart": 2026-12-01T16:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": 16,
+      "min": 11,
+    },
+    "className": "Traner (Børn 11-16 år der gerne vil starte til karate kan tilmelde sig her)",
+    "nextEnd": 2026-12-02T17:30:00.000Z,
+    "nextStart": 2026-12-02T16:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": 10,
+      "min": 8,
+    },
+    "className": "Pandaer ( 8-10 år)",
+    "nextEnd": 2026-12-03T17:30:00.000Z,
+    "nextStart": 2026-12-03T16:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksne Kyu grader (alle aldre og Juniorer der er fyldt 13 år er velkommen)",
+    "nextEnd": 2026-12-03T17:45:00.000Z,
+    "nextStart": 2026-12-03T16:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Aspiranttræning til sortbælte-graduering",
+    "nextEnd": 2026-12-06T11:00:00.000Z,
+    "nextStart": 2026-12-06T09:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": 0,
+    },
+    "type": null,
+    "weekday": "SU",
+  },
+]
+`;
+
+exports[`parseClassesSchedulesTree page gojuryu.dk.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kamp-træning (Alle Voksne + unge)",
+    "nextEnd": 2026-12-05T10:00:00.000Z,
+    "nextStart": 2026-12-05T08:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kamp",
+    "weekday": "SA",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Drager",
+    "nextEnd": 2026-12-07T16:45:00.000Z,
+    "nextStart": 2026-12-07T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Traner",
+    "nextEnd": 2026-12-07T17:00:00.000Z,
+    "nextStart": 2026-12-07T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Tigre",
+    "nextEnd": 2026-12-07T17:00:00.000Z,
+    "nextStart": 2026-12-07T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Leoparder",
+    "nextEnd": 2026-12-02T17:00:00.000Z,
+    "nextStart": 2026-12-02T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Traner",
+    "nextEnd": 2026-12-02T17:00:00.000Z,
+    "nextStart": 2026-12-02T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Tigre",
+    "nextEnd": 2026-12-02T17:00:00.000Z,
+    "nextStart": 2026-12-02T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Sortbælter",
+    "nextEnd": 2026-12-07T18:45:00.000Z,
+    "nextStart": 2026-12-07T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": 0,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Sortbælter*",
+    "nextEnd": 2026-12-02T18:45:00.000Z,
+    "nextStart": 2026-12-02T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": 0,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Junior Dan-aspiranter",
+    "nextEnd": 2026-12-03T18:45:00.000Z,
+    "nextStart": 2026-12-03T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": 0,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Hojo undo-træning (Alle Voksne + unge)",
+    "nextEnd": 2026-12-04T18:45:00.000Z,
+    "nextStart": 2026-12-04T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "FR",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksne Kyu-Grader",
+    "nextEnd": 2026-12-07T20:00:00.000Z,
+    "nextStart": 2026-12-07T18:45:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksne Kyu-Grader*",
+    "nextEnd": 2026-12-02T20:00:00.000Z,
+    "nextStart": 2026-12-02T18:45:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+]
+`;
+
+exports[`parseClassesSchedulesTree page karateklub.dk-voksne.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Junior 2.kyu - sortbælter",
+    "instructors": [
+      "Sensei Henrik Larsen",
+    ],
+    "nextEnd": 2026-12-07T17:00:00.000Z,
+    "nextStart": 2026-12-07T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -2,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "3. dan og op",
+    "instructors": [
+      "Sensei Henrik Larsen",
+    ],
+    "nextEnd": 2026-12-07T18:15:00.000Z,
+    "nextStart": 2026-12-07T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": 2,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "2. dan og op",
+    "instructors": [
+      "Sensei Henrik Larsen",
+    ],
+    "nextEnd": 2026-12-07T19:30:00.000Z,
+    "nextStart": 2026-12-07T18:15:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": 1,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Gradueringstræning",
+    "instructors": [
+      "Sensei Jan Meyer",
+    ],
+    "nextEnd": 2026-12-07T19:00:00.000Z,
+    "nextStart": 2026-12-07T18:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kata 2",
+    "instructors": [
+      "Sensei Liselotte Petersen",
+    ],
+    "nextEnd": 2026-12-01T17:00:00.000Z,
+    "nextStart": 2026-12-01T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kata",
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Nye voksne, 10 - 7. kyu",
+    "instructors": [
+      "Sensei Henrik Larsen",
+    ],
+    "nextEnd": 2026-12-01T18:15:00.000Z,
+    "nextStart": 2026-12-01T17:00:00.000Z,
+    "rankRange": {
+      "max": -7,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "6. kyu - 1. kyu",
+    "instructors": [
+      "Sensei Henrik Larsen",
+    ],
+    "nextEnd": 2026-12-01T19:30:00.000Z,
+    "nextStart": 2026-12-01T18:15:00.000Z,
+    "rankRange": {
+      "max": -1,
+      "min": -6,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Senior Kata",
+    "instructors": [
+      "Sensei Inge Nielsen",
+    ],
+    "nextEnd": 2026-12-01T11:00:00.000Z,
+    "nextStart": 2026-12-01T10:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kata",
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kata 1",
+    "instructors": [
+      "Sensei Henrik Larsen",
+    ],
+    "nextEnd": 2026-12-01T17:00:00.000Z,
+    "nextStart": 2026-12-01T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kata",
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 14,
+    },
+    "className": "Kumite åben + 14år",
+    "instructors": [
+      "Sensei Jesper Petersen",
+    ],
+    "nextEnd": 2026-12-01T18:45:00.000Z,
+    "nextStart": 2026-12-01T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kamp",
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Junior 2.kyu - dan",
+    "instructors": [
+      "Sensei Henrik Larsen",
+    ],
+    "nextEnd": 2026-12-02T17:00:00.000Z,
+    "nextStart": 2026-12-02T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -2,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "3. dan og op",
+    "instructors": [
+      "Sensei Henrik Larsen",
+    ],
+    "nextEnd": 2026-12-02T18:15:00.000Z,
+    "nextStart": 2026-12-02T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": 2,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "2. dan og op",
+    "instructors": [
+      "Sensei Henrik Larsen",
+    ],
+    "nextEnd": 2026-12-02T19:30:00.000Z,
+    "nextStart": 2026-12-02T18:15:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": 1,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Junior, 3. kyu - dan",
+    "instructors": [
+      "Sensei Jesper Sørensen",
+    ],
+    "nextEnd": 2026-12-03T17:00:00.000Z,
+    "nextStart": 2026-12-03T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -3,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Nye voksne, 10 - 7. kyu",
+    "instructors": [
+      "Sensei Henrik Larsen",
+    ],
+    "nextEnd": 2026-12-03T18:15:00.000Z,
+    "nextStart": 2026-12-03T17:00:00.000Z,
+    "rankRange": {
+      "max": -7,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "6. kyu - 1. kyu",
+    "instructors": [
+      "Sensei Henrik Larsen",
+    ],
+    "nextEnd": 2026-12-03T19:30:00.000Z,
+    "nextStart": 2026-12-03T18:15:00.000Z,
+    "rankRange": {
+      "max": -1,
+      "min": -6,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Senior Kata",
+    "instructors": [
+      "Sensei Inge Nielsen",
+    ],
+    "nextEnd": 2026-12-03T11:00:00.000Z,
+    "nextStart": 2026-12-03T10:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kata",
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kumite "Junior"",
+    "instructors": [
+      "Sensei Kenneth Rasmussen",
+    ],
+    "nextEnd": 2026-12-03T18:00:00.000Z,
+    "nextStart": 2026-12-03T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kamp",
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Senior træning",
+    "instructors": [
+      "Sensei Jan Meyer",
+    ],
+    "nextEnd": 2026-12-04T18:30:00.000Z,
+    "nextStart": 2026-12-04T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "FR",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Fællestræning - Alle grader",
+    "instructors": [
+      "Sensei Rolf Christensen",
+    ],
+    "nextEnd": 2026-12-04T18:30:00.000Z,
+    "nextStart": 2026-12-04T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "FR",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kumite, Børn og voksne",
+    "instructors": [
+      "Sensei Martin Rasmussen",
+    ],
+    "nextEnd": 2026-12-05T11:00:00.000Z,
+    "nextStart": 2026-12-05T10:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kamp",
+    "weekday": "SA",
+  },
+]
+`;
+
+exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": 9,
+      "min": 6,
+    },
+    "className": "Delfiner, 6 - 9 år, 7. kyu",
+    "instructors": [
+      "Sensei Marlene Johansen",
+    ],
+    "nextEnd": 2026-12-07T16:00:00.000Z,
+    "nextStart": 2026-12-07T15:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Junior 2.kyu - Dan",
+    "instructors": [
+      "Sensei Henrik Sensei Liselotte",
+    ],
+    "nextEnd": 2026-12-07T17:00:00.000Z,
+    "nextStart": 2026-12-07T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -2,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": 14,
+      "min": 10,
+    },
+    "className": "Leoparder, 10 - 14 år, 10-6. kyu",
+    "instructors": [
+      "Sempai Mette",
+    ],
+    "nextEnd": 2026-12-07T17:00:00.000Z,
+    "nextStart": 2026-12-07T16:00:00.000Z,
+    "rankRange": {
+      "max": -6,
+      "min": -10,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": 9,
+      "min": 7,
+    },
+    "className": "7 - 9 år, 10 - 9. kyu",
+    "instructors": [
+      "Sensei Pia Rasmussen",
+    ],
+    "nextEnd": 2026-12-01T16:00:00.000Z,
+    "nextStart": 2026-12-01T15:00:00.000Z,
+    "rankRange": {
+      "max": -9,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kata 2",
+    "instructors": [
+      "Sensei Liselotte Petersen",
+    ],
+    "nextEnd": 2026-12-01T17:00:00.000Z,
+    "nextStart": 2026-12-01T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kata",
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kata 1",
+    "instructors": [
+      "Sensei Henrik",
+    ],
+    "nextEnd": 2026-12-01T17:00:00.000Z,
+    "nextStart": 2026-12-01T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kata",
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": 7,
+      "min": 6,
+    },
+    "className": "Nye, 6 - 7 år",
+    "instructors": [
+      "Sensei Mikael Madsen",
+    ],
+    "nextEnd": 2026-12-02T16:00:00.000Z,
+    "nextStart": 2026-12-02T15:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Junior 2.kyu - dan",
+    "instructors": [
+      "Sensei Henrik Larsen",
+    ],
+    "nextEnd": 2026-12-02T17:00:00.000Z,
+    "nextStart": 2026-12-02T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -2,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kata 3, Ikke så øvede",
+    "instructors": [
+      "Sempai Anders",
+    ],
+    "nextEnd": 2026-12-02T16:00:00.000Z,
+    "nextStart": 2026-12-02T15:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10,
+    },
+    "type": "kata",
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": 11,
+      "min": 10,
+    },
+    "className": "Junior, 10 - 11 år, 7. - 4. Kyu",
+    "instructors": [
+      "Sensei Morten",
+    ],
+    "nextEnd": 2026-12-02T17:00:00.000Z,
+    "nextStart": 2026-12-02T16:00:00.000Z,
+    "rankRange": {
+      "max": -4,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": 9,
+      "min": 7,
+    },
+    "className": "Tigerne, 7 - 9 år, 10 kyu",
+    "instructors": [
+      "Sensei Jens",
+    ],
+    "nextEnd": 2026-12-03T16:00:00.000Z,
+    "nextStart": 2026-12-03T15:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Junior, 3. kyu - Dan",
+    "instructors": [
+      "Sensei Jesper",
+    ],
+    "nextEnd": 2026-12-03T17:00:00.000Z,
+    "nextStart": 2026-12-03T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -3,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kumite "Junior"",
+    "instructors": [
+      "Sensei Kenneth Rasmussen",
+    ],
+    "nextEnd": 2026-12-03T18:00:00.000Z,
+    "nextStart": 2026-12-03T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kamp",
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": 7,
+      "min": 5,
+    },
+    "className": "9. kyu, 5 - 7 år",
+    "instructors": [
+      "Sensei Liselotte Petersen",
+    ],
+    "nextEnd": 2026-12-04T16:00:00.000Z,
+    "nextStart": 2026-12-04T15:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "FR",
+  },
+  {
+    "ageRange": {
+      "max": 16,
+      "min": 10,
+    },
+    "className": "Skorpioner, 10 - 16 år, 4. - 1. kyu",
+    "instructors": [
+      "Sensei Liselotte Petersen",
+    ],
+    "nextEnd": 2026-12-04T17:00:00.000Z,
+    "nextStart": 2026-12-04T16:00:00.000Z,
+    "rankRange": {
+      "max": -1,
+      "min": -4,
+    },
+    "type": null,
+    "weekday": "FR",
+  },
+  {
+    "ageRange": {
+      "max": 9,
+      "min": 7,
+    },
+    "className": "Løver, 7. kyu, 7 - 9 år",
+    "instructors": [
+      "Sensei Karina",
+    ],
+    "nextEnd": 2026-12-05T09:00:00.000Z,
+    "nextStart": 2026-12-05T08:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "SA",
+  },
+  {
+    "ageRange": {
+      "max": 14,
+      "min": 10,
+    },
+    "className": "Isbjørnene, 8 .- 5. kyu, 10 - 14 år",
+    "instructors": [
+      "Sensei Martin Rasmussen",
+    ],
+    "nextEnd": 2026-12-05T10:00:00.000Z,
+    "nextStart": 2026-12-05T09:00:00.000Z,
+    "rankRange": {
+      "max": -5,
+      "min": -8,
+    },
+    "type": null,
+    "weekday": "SA",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kumite for alle: Børn og voksne",
+    "instructors": [
+      "Sensei Martin Rasmussen",
+    ],
+    "nextEnd": 2026-12-05T11:00:00.000Z,
+    "nextStart": 2026-12-05T10:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kamp",
+    "weekday": "SA",
+  },
+]
+`;

@@ -338,11 +338,20 @@ export const isForListing = (event: { title: string; location?: string }) => {
     !title.includes("flytteweekend") &&
     !title.includes("tilbage i ") &&
     !title.includes("betalingsfrist") &&
+    // Club admin: "Sidste frist for kontingentbetaling for perioden apr.-sep.
+    // 2026", "Årsrapport for 2025 sendes til revision", "Gi-salg ved Sal 4",
+    // "Info-aften for trane- og tiger-holdet"
+    !title.includes("sidste frist") &&
+    !title.includes("årsrapport") &&
+    !title.includes("gi-salg") &&
+    !title.includes("info-aften") &&
     !title.includes("optager nye") &&
     !title.includes("åbent for nye") &&
     !title.includes("modtager ny") &&
     !title.includes("start til karate") &&
     !title.includes("sæson start") &&
+    // "Forårssæsonen begynder"
+    !/sæsonen (?:begynder|starter)/.test(title) &&
     !title.includes("opsparingskonto") &&
     !title.includes("indkøb af gi") &&
     !title.includes("årsmærker") &&
@@ -1179,6 +1188,23 @@ function getHiddenNodes(node: AnyNode) {
   return hidden;
 }
 
+// Time ranges in words, as a dash between the times: "fra 18.00 til 19.30"
+// and "18.00 - kl. 19.30" are "18.00-19.30"
+const withDashedRanges = (text: string) =>
+  text.replace(
+    /\b(?:fra\s+)?(\d{1,2}[:.]\d{2})(?:\s+till?\s+(?:kl\.?\s*)?|\s*[-–]\s*kl\.?\s*)(\d{1,2}[:.]\d{2})\b/gi,
+    "$1-$2",
+  );
+
+// A table cell's lines, split on <br>, with its time ranges dashed
+const tableCellLines = ($: cheerio.CheerioAPI, cell: AnyNode) =>
+  cheerio
+    .load(($(cell).html() ?? "").replace(/<br\s*\/?>/gi, "\n"))
+    .text()
+    .split("\n")
+    .map((line) => withDashedRanges(line.replace(/\s+/g, " ").trim()))
+    .filter(Boolean);
+
 // A timetable grid with weekdays across the top, as one line per class:
 // - with times down the side and a class in each filled cell: "Tirsdag
 //   16.00-17:00 Børn, begynder"
@@ -1191,14 +1217,7 @@ function weekdayGrid(node: AnyNode): TextTree | null {
   if (node.type !== "tag" || node.tagName !== "table") return null;
   const $ = cheerio.load(node);
   if ($("[colspan]").length) return null;
-  // A cell's lines, split on <br>
-  const cellLines = (cell: AnyNode) =>
-    cheerio
-      .load(($(cell).html() ?? "").replace(/<br\s*\/?>/gi, "\n"))
-      .text()
-      .split("\n")
-      .map((line) => line.replace(/\s+/g, " ").trim())
-      .filter(Boolean);
+  const cellLines = (cell: AnyNode) => tableCellLines($, cell);
   // A cell spanning rows is in each of them: Sunday's "Se kalenderen og
   // Facebook for aktuelle søndags aktiviteter." beside three teams
   const spanning: { lines: string[]; rows: number }[] = [];
@@ -1229,13 +1248,33 @@ function weekdayGrid(node: AnyNode): TextTree | null {
   const isTime = (line: string) => timeRangeRE.test(line);
   const without = (cell: string[], time: string) =>
     cell.filter((line) => line !== time);
+  // A cell's classes: its lines as one, or under the halls they're in a class
+  // a line: "SAL 4:", "Drager (Slutter 17.45),", "STORE SAL:", "Traner",
+  // "Tigre"
+  const isHall = (line: string) => /^[^,]{1,20}:$/.test(line);
+  const cellClasses = (cell: string[]) =>
+    cell.some(isHall)
+      ? cell
+          .filter((line) => !isHall(line))
+          .map((line) => line.replace(/,$/, ""))
+      : cell.length
+        ? [cell.join(" ")]
+        : [];
 
   let lines: TextTree[] = [];
   if (header.length > 2 && days.slice(1).every(Boolean)) {
     if (rows.every(([time]) => time?.length === 1 && isTime(time[0]))) {
       lines = rows.flatMap(([[time], ...cells]) =>
         cells.flatMap((cell, i) =>
-          cell.length ? `${days[i + 1]} ${time} ${cell.join(" ")}` : [],
+          cellClasses(cell).map((name) => {
+            // A class ending before the row does: "Drager (Slutter 17.45)"
+            const early =
+              /\s*\(slutter (?:kl\.?\s*)?(\d{1,2}[:.]\d{2})\)/i.exec(name);
+            const times = early
+              ? time.replace(/[–—-]\s*\d{1,2}(?:[:.]\d{2})?/, `-${early[1]}`)
+              : time;
+            return `${days[i + 1]} ${times} ${name.replace(early?.[0] ?? "", "")}`;
+          }),
         ),
       );
     } else if (
@@ -1288,6 +1327,46 @@ function weekdayGrid(node: AnyNode): TextTree | null {
   return lines.length ? (lines as TextTree) : null;
 }
 
+// A table whose header row names its columns, "Tid", "Hold", "Instruktør",
+// and whose class cells give who they're for on lines of their own:
+// "Delfiner", "6 - 9 år", "7. kyu". Read cell by cell those lines would head
+// the rest, so it's a line per row of its time and class, the lines joined.
+// Its instructors go on a line of their own beneath, labelled, and its other
+// columns,
+// the assistants, are left out. Tables with a class a line, or with a column
+// for the day, read as they are
+function headedTable(node: AnyNode): TextTree | null {
+  if (node.type !== "tag" || node.tagName !== "table") return null;
+  const $ = cheerio.load(node);
+  const [header, ...rows] = $("tr")
+    .toArray()
+    .map((row) =>
+      $(row)
+        .children("td, th")
+        .toArray()
+        .map((cell) => tableCellLines($, cell)),
+    );
+  const column = (name: RegExp) =>
+    header?.findIndex((cell) => name.test(cell.join(" "))) ?? -1;
+  const time = column(/^(?:tid|tidspunkt|kl\.?)$/i);
+  const team = column(/^(?:hold|holdnavn|træning)$/i);
+  if (time < 0 || team < 0 || column(/^dag$/i) >= 0) return null;
+  if (!rows.some((row) => (row[team]?.length ?? 0) > 1)) return null;
+  const instructors = column(/^(?:instruktør(?:er)?|træner(?:e)?)$/i);
+  const lines = rows
+    .map((row): TextTree => {
+      const line =
+        `${row[time]?.join(" ") ?? ""} ${row[team]?.join(", ") ?? ""}`.trim();
+      // Under the column's own label: "Instruktør: Kassander/Mellisa"
+      const names = row[instructors]?.join(" ");
+      return line && names
+        ? [line, `${header[instructors].join(" ")}: ${names}`]
+        : line;
+    })
+    .filter((line) => line.length);
+  return lines.length ? (lines as TextTree) : null;
+}
+
 // Renders HTML, or a selection of it, to nested lines: inline content joins
 // into lines, split on <br>, and block elements nest. Empty blocks are
 // dropped, and a block of one item is that item
@@ -1316,6 +1395,9 @@ export function renderTextTree(node: string | ArrayLike<AnyNode>): TextTree[] {
 
     const visit = (node: AnyNode) => {
       if (hidden.has(node)) return;
+      // A form's choices aren't its page's schedule: a sign-up form's "Vælg
+      // hold" with "Børn 6-8 - Onsdag kl. 16-17"
+      if (node.type === "tag" && node.tagName === "select") return;
       if (node.type === "text") {
         // Elements laid out side by side without whitespace between them:
         // <span>Onsdag</span><span>18.00—20.00</span>
@@ -1333,7 +1415,7 @@ export function renderTextTree(node: string | ArrayLike<AnyNode>): TextTree[] {
           flush();
         } else if (isBlockTag(node.tagName)) {
           flush();
-          const child = weekdayGrid(node) ?? toTree(node);
+          const child = weekdayGrid(node) ?? headedTable(node) ?? toTree(node);
           if (child !== null) items.push(child);
         } else {
           atElementBoundary = true;
@@ -1400,7 +1482,7 @@ const genericHeadings = new Set(
   trænings- og holdplan, pris, tilmelding, prøvetime og tilmelding,
   tider og priser, schedule, timetable, training times, location,
   åbningstider, skip to content, spring til indhold, gå til indhold,
-  videre til indhold`.split(/\s*,\s*/),
+  videre til indhold, hop til indhold, hop til indholdet`.split(/\s*,\s*/),
 );
 // Also with a date: "Træningstider gældende fra 2/9-2019", "Trænings- og
 // holdplan for sæsonen 26/27", and the season alone: "SÆSON 26/27"
@@ -1421,7 +1503,9 @@ const isGenericHeading = (text: string) =>
       ),
   );
 
-const titles = "sensei|senpai|senpei|sempai|shihan|hanshi|kyoshi|renshi";
+// Instructors' titles, also plural for several: "Senseis Martin og Jan"
+const titles =
+  "senseis?|senpais?|senpeis?|sempais?|shihan|hanshi|kyoshi|renshi";
 // "Sensei A og Senpai B", "Instruktør: A, B", "Forskellige instruktører"
 const parseInstructors = (line: string): string[] | null => {
   // Names before a shared title: "Henrik Sensei", "Phu & Flemming Senpai"
@@ -1568,11 +1652,7 @@ const capitalise = (text: string) =>
 // What one line of a schedule says on its own. How lines combine, with the
 // headings above them and the classes around them, is up to visit
 function readLine(entry: string, now: Date) {
-  // "fra 18.00 til 19.30" -> "18.00-19.30"
-  const withRanges = entry.replace(
-    /\b(?:fra\s+)?(\d{1,2}[:.]\d{2})(?:\s+till?\s+(?:kl\.?\s*)?|\s*[-–]\s*kl\.?\s*)(\d{1,2}[:.]\d{2})\b/gi,
-    "$1-$2",
-  );
+  const withRanges = withDashedRanges(entry);
   // What a team does for now is a note, not its name or schedule: "Børn
   // (8-17 år) øvede Pt. fællestræning med voksne øvede". Who it trains with
   // is kept, to give it that team's times

@@ -16,6 +16,7 @@ import {
   fetchKlubModul,
   fetchKlubmodulCalendarClasses,
   fetchText,
+  fetchTribeEvents,
 } from "../sourceUtils";
 
 export const iogkfSources = [
@@ -228,6 +229,133 @@ export const iogkfSources = [
           (c) =>
             !/lukket hold/i.test(c.className) && !/kobudo/i.test(c.className),
         ),
+      ),
+  },
+  {
+    sourceId: "koge-karateklub",
+    name: "Køge Karateklub",
+    zip: "4600",
+    type: "club",
+    federation: ["iogkf", "dkarf"],
+    websiteUrl: "https://www.karateklubben.dk/",
+    classesUrl: "https://www.karateklubben.dk/",
+    // Its front page gives the times new members start on, "Nye børn 4-6 år",
+    // which are the same classes as its timetable's
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.karateklubben.dk/", now, {
+        federation: "iogkf",
+      }).then((classes) =>
+        classes.filter((c) => !/\bnye\b/i.test(c.className)),
+      ),
+  },
+  {
+    sourceId: "syddjurs-karateskole",
+    name: "Syddjurs Karateskole",
+    zip: "8543",
+    type: "club",
+    federation: ["iogkf", "dkarf"],
+    websiteUrl: "https://syddjurskarateskole.dk/",
+    calendars: [
+      {
+        calendarUrl: "https://syddjurskarateskole.dk/events/",
+        loadEvents: () => fetchTribeEvents("https://syddjurskarateskole.dk"),
+      },
+    ],
+    classesUrl:
+      "https://syddjurskarateskole.dk/hold-tilmelding/traeningstider-skema/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses(
+        "https://syddjurskarateskole.dk/hold-tilmelding/traeningstider-skema/",
+        now,
+        {
+          federation: "iogkf",
+          // Its teams by school year: "Børne hold, 0. klasse til og med 4.
+          // klasse", "Unge hold, 5. klasse og op"
+          ages: {
+            børn: { min: 6, max: 10 },
+            ungdom: { min: 11, max: null },
+          },
+        },
+      ).then((classes) =>
+        classes.map((c) =>
+          // "For 1.Kyu Børn Træning til dan-graduering"
+          /^for 1\.\s*kyu børn/i.test(c.className)
+            ? {
+                ...c,
+                ageRange: { min: null, max: null },
+                rankRange: { min: -1, max: -1 },
+              }
+            : c,
+        ),
+      ),
+  },
+  {
+    sourceId: "osterbro-karate-skole",
+    name: "Østerbro Karate Skole",
+    zip: "2100",
+    type: "club",
+    federation: ["iogkf", "dkarf"],
+    websiteUrl: "https://gojuryu.dk/",
+    // Its calendar page names only the kinds of things on it; they're on its
+    // Holdsport calendar, with its trainings
+    calendars: [
+      {
+        calendarUrl:
+          "https://www.holdsport.net/klub/osterbro-karate-skole/sider/kalender",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchHoldsportEvents(
+            "https://www.holdsport.net/klub/osterbro-karate-skole/sider/kalender",
+            loadParams,
+          ).then((events) => events.filter((e) => e.event_type !== 2)),
+      },
+    ],
+    classesUrl: "https://gojuryu.dk/hold-tider/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://gojuryu.dk/hold-tider/", now, {
+        federation: "iogkf",
+      }),
+  },
+  {
+    sourceId: "nykobing-f-karate-center",
+    name: "Nykøbing F. Karate Center",
+    zip: "4800",
+    type: "club",
+    federation: ["iogkf", "dkarf"],
+    websiteUrl: "https://www.karateklub.dk/karate/",
+    classesUrl: "https://www.karateklub.dk/karate/traeningstider/",
+    // A page each for its adults and children, with some classes on both,
+    // read as one page so those are each one class
+    loadClasses: ({ now }: { now: Date }) =>
+      Promise.all(
+        ["traeningstider-voksne", "traeningstider-boern"].map((page) =>
+          fetchText(`https://www.karateklub.dk/karate/traeningstider/${page}/`),
+        ),
+      ).then((pages) =>
+        renderClasses(pages.join(""), now, { federation: "iogkf" }),
+      ),
+  },
+  {
+    sourceId: "roskilde-karateskole",
+    name: "Roskilde Karateskole",
+    zip: "4000",
+    type: "club",
+    federation: ["iogkf"],
+    websiteUrl: "https://karateskole.dk/",
+    classesUrl: "https://karateskole.dk/traeningstider/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://karateskole.dk/traeningstider/", now, {
+        federation: "iogkf",
+      }).then((classes) =>
+        classes
+          // "Forældre til nye børn 5-7 år", for parents beside the children's
+          // class at the same time
+          .filter((c) => !/^forældre/i.test(c.className))
+          .map((c) =>
+            // "Kobra (5 årige)"
+            /\(5 årige\)/.test(c.className)
+              ? { ...c, ageRange: { min: 5, max: 5 } }
+              : c,
+          ),
       ),
   },
   {
