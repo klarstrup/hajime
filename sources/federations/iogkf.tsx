@@ -200,7 +200,7 @@ export const iogkfSources = [
           "https://www.holdsport.net/klub/hvidovre-karateskole/sider/kalender",
         loadEvents: (loadParams: LoadParams) =>
           fetchHoldsportEvents(
-            { clubId: 20708, contentId: 468935 },
+            "https://www.holdsport.net/klub/hvidovre-karateskole/sider/kalender",
             loadParams,
           ).then((events) => events.filter((e) => e.event_type !== 2)),
       },

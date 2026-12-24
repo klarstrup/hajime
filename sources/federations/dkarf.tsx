@@ -967,10 +967,10 @@ export const dkarfSources = [
     calendars: [
       {
         calendarUrl:
-          "https://www.taifu.dk/klub/taifu-karate-dojo/sider/aktiviteter",
+          "https://www.taifu.dk/klub/taifu-karate-dojo/sider/kalender-overblik",
         loadEvents: (loadParams: LoadParams) =>
           fetchHoldsportEvents(
-            { clubId: 26219, contentId: 3697598 },
+            "https://www.taifu.dk/klub/taifu-karate-dojo/sider/kalender-overblik",
             loadParams,
           ).then((events) => events.filter((e) => e.event_type !== 2)),
       },
@@ -978,15 +978,19 @@ export const dkarfSources = [
     federation: ["dkarf"],
     classesUrl: "https://www.taifu.dk/klub/taifu-karate-dojo/sider/aktiviteter",
     loadClasses: ({ now }: { now: Date }) =>
-      fetchHoldsportClasses({ clubId: 26219, contentId: 3697598 }, now, {
-        // Its teams: "Minikarate" for 4-6 år, children "fra 6 år" paying "for
-        // børn under 15 år", adults "fra 15 år"
-        ages: {
-          mini: { min: 4, max: 6 },
-          børn: { min: 6, max: 14 },
-          voksne: { min: 15, max: null },
+      fetchHoldsportClasses(
+        "https://www.taifu.dk/klub/taifu-karate-dojo/sider/kalender-overblik",
+        now,
+        {
+          // Its teams: "Minikarate" for 4-6 år, children "fra 6 år" paying "for
+          // børn under 15 år", adults "fra 15 år"
+          ages: {
+            mini: { min: 4, max: 6 },
+            børn: { min: 6, max: 14 },
+            voksne: { min: 15, max: null },
+          },
         },
-      }),
+      ),
   },
   {
     sourceId: "set-online-karate",

@@ -2681,18 +2681,27 @@ export function parseHoldsportActivities(
     end: string | Date | null;
     title: string;
     event_type: number;
+    color?: string;
   }[],
   now: Date,
   {
-    // Holdsport's training type is 2, but clubs can define their own
+    // Holdsport's training type is 2, but clubs can define their own, known
+    // by their colour: "#06fb00"
     trainingTypes = [2],
+    trainingColors = [],
     ...options
-  }: ParseClassesOptions & { trainingTypes?: number[] } = {},
+  }: ParseClassesOptions & {
+    trainingTypes?: number[];
+    trainingColors?: string[];
+  } = {},
 ): ParsedClass[] {
   const sessions = activities
     // Training, not events
     .filter(
-      (activity) => trainingTypes.includes(activity.event_type) && activity.end,
+      (activity) =>
+        (trainingTypes.includes(activity.event_type) ||
+          trainingColors.includes(holdsportColor(activity.color ?? ""))) &&
+        activity.end,
     )
     .map((activity): Session => {
       const $ = cheerio.load(activity.title);
@@ -2725,6 +2734,314 @@ export function parseHoldsportActivities(
     .filter((session) => session.teams.length);
   return parseRecurringSessions(sessions, now, options);
 }
+
+// A Holdsport colour as six hex digits in lower case. Some clubs' calendars
+// add a transparency to it, "#2eab6126", others don't, "#2EAB61"
+const holdsportColor = (color: string) => color.slice(0, 7).toLowerCase();
+// Holdsport's own activity types, each with the same colour in every club.
+// Types a club defines have colours of their own, and no number to be had
+const holdsportTypesByColor: Record<string, number> = {
+  "#287fb8": 1,
+  // Training
+  "#2eab61": 2,
+  "#f1c410": 3,
+  "#e6391f": 4,
+  "#8e59a0": 5,
+  "#344a5d": 7,
+  "#ff69b4": 9,
+};
+
+// A LiveView page as its replies leave it: the first reply renders all of
+// it, and each one after only what changed. A port of LiveView 1.2's merging
+// and rendering (assets/js/phoenix_live_view/rendered.js), without what it
+// does for the DOM. A rendered part has its static strings under "s", or the
+// number of a template under "p" or of a component whose strings it shares,
+// and its dynamic parts under "0", "1", …; a list has its entries under "k";
+// components are under "c" by number
+// JSON from the server, its parts told apart as they're used
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type LiveRendered = { [key: string]: any };
+const isLiveObject = (value: unknown): value is LiveRendered =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+export class LiveView {
+  rendered: LiveRendered = {};
+  merge(diff: LiveRendered) {
+    const { c: newComponents, ...rest } = diff;
+    if (rest.s !== undefined) this.rendered = rest;
+    else this.mergeInto(this.rendered, rest);
+    this.rendered.c ??= {};
+    if (newComponents) {
+      const oldComponents = this.rendered.c;
+      const found: LiveRendered = {};
+      for (const cid in newComponents) {
+        found[cid] = this.findComponent(
+          cid,
+          newComponents,
+          oldComponents,
+          found,
+        );
+      }
+      Object.assign(oldComponents, found);
+    }
+  }
+  // A component's new state: its diff merged into its old state, or into the
+  // component whose strings it shares, new (a positive number) or old
+  private findComponent(
+    cid: string,
+    newComponents: LiveRendered,
+    oldComponents: LiveRendered,
+    found: LiveRendered,
+  ): LiveRendered {
+    if (found[cid]) return found[cid];
+    const diff = newComponents[cid];
+    const shared = diff.s;
+    if (typeof shared === "number") {
+      const template =
+        shared > 0
+          ? this.findComponent(
+              String(shared),
+              newComponents,
+              oldComponents,
+              found,
+            )
+          : oldComponents[-shared];
+      found[cid] = { ...this.cloneMerge(template, diff), s: template.s };
+    } else {
+      found[cid] =
+        shared !== undefined || oldComponents[cid] === undefined
+          ? diff
+          : this.cloneMerge(oldComponents[cid], diff);
+    }
+    return found[cid];
+  }
+  private mergeInto(target: LiveRendered, source: LiveRendered) {
+    if (source.k) return this.mergeKeyed(target, source);
+    for (const key in source) {
+      const value = source[key];
+      if (
+        isLiveObject(value) &&
+        value.s === undefined &&
+        isLiveObject(target[key])
+      ) {
+        this.mergeInto(target[key], value);
+      } else {
+        target[key] = value;
+      }
+    }
+  }
+  // A list's entries: new ones, changed ones, ones moved from another place
+  // (a number, or the number and what changed), and its count
+  private mergeKeyed(target: LiveRendered, source: LiveRendered) {
+    const before = source.k.km ? structuredClone(target) : target;
+    for (const [i, entry] of Object.entries(source.k)) {
+      if (i === "kc" || i === "km") continue;
+      if (Array.isArray(entry)) {
+        target.k[i] = before.k[entry[0]];
+        this.mergeInto(target.k[i], entry[1]);
+      } else if (typeof entry === "number") {
+        target.k[i] = before.k[entry];
+      } else if (isLiveObject(entry)) {
+        target.k[i] ??= {};
+        this.mergeInto(target.k[i], entry);
+      }
+    }
+    for (let i = source.k.kc; i < target.k.kc; i++) delete target.k[i];
+    target.k.kc = source.k.kc;
+    if (source.p) target.p = source.p;
+  }
+  private cloneMerge(target: LiveRendered, source: LiveRendered) {
+    if (source.k) {
+      const merged = structuredClone(target);
+      this.mergeKeyed(merged, source);
+      return merged;
+    }
+    const merged: LiveRendered = { ...target, ...source };
+    for (const key in merged) {
+      const value = source[key];
+      const targetValue = target[key];
+      if (
+        isLiveObject(value) &&
+        value.s === undefined &&
+        isLiveObject(targetValue)
+      ) {
+        merged[key] = this.cloneMerge(targetValue, value);
+      } else if (value === undefined && isLiveObject(targetValue)) {
+        merged[key] = this.cloneMerge(targetValue, {});
+      }
+    }
+    return merged;
+  }
+  // The page's HTML. Like LiveView, this keeps the strings a part takes from
+  // a template, which later diffs leave out
+  html() {
+    const out: string[] = [];
+    this.write(this.rendered, undefined, out);
+    return out.join("");
+  }
+  private write(
+    node: LiveRendered,
+    templates: LiveRendered | undefined,
+    out: string[],
+  ) {
+    if (node.k) {
+      const entryTemplates = templates ?? node.p;
+      node.s = typeof node.s === "number" ? templates![node.s] : node.s;
+      delete node.p;
+      for (let i = 0; i < node.k.kc; i++) {
+        this.writeParts(node.k[i], node.s, entryTemplates, out);
+      }
+      return;
+    }
+    if (node.p) {
+      templates = node.p;
+      delete node.p;
+    }
+    node.s = typeof node.s === "number" ? templates![node.s] : node.s;
+    this.writeParts(node, node.s, templates, out);
+  }
+  private writeParts(
+    node: LiveRendered,
+    statics: string[],
+    templates: LiveRendered | undefined,
+    out: string[],
+  ) {
+    statics.forEach((text, i) => {
+      out.push(text);
+      if (i === statics.length - 1) return;
+      const part = node[i];
+      if (typeof part === "number")
+        this.write(this.rendered.c[part], undefined, out);
+      else if (isLiveObject(part)) this.write(part, templates, out);
+      else out.push(part ?? "");
+    });
+  }
+}
+// A LiveView page's HTML after each of its replies: { rendered } for joining
+// it, { diff } for an event
+export const renderLiveReplies = (
+  replies: ({ rendered: LiveRendered } | { diff: LiveRendered })[],
+) => {
+  const view = new LiveView();
+  return replies.map((reply) => {
+    view.merge(
+      structuredClone("rendered" in reply ? reply.rendered : reply.diff),
+    );
+    return view.html();
+  });
+};
+
+// One day's date and a number of days later: "2026-11-28", 1 > "2026-11-29"
+const isoDayPlus = (day: string, days: number) =>
+  new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+
+// The activities in a Holdsport club calendar's months, as the page shows
+// them, one month at a time, each with the days around it: an activity in
+// each day's cell, its name and teams, and a tooltip with its times
+// ("17:00 - 18:00", or "Hele dagen"), place and teams. One that lasts
+// several days is in the cell of its first day in each week, spanning the
+// rest (data-span). The calendar's colour for an activity is its type's. In
+// the shape Holdsport's activities had as JSON: a whole-day activity from
+// midnight to the midnight after it, in Danish time
+export function parseHoldsportCalendar(pages: string[]) {
+  const pieces = new Map<
+    string,
+    { day: string; span: number; $: cheerio.Cheerio<AnyNode> }[]
+  >();
+  for (const page of pages) {
+    const $ = cheerio.load(page);
+    $(".fc-daygrid-event[data-event-id]").each((_, el) => {
+      const event = $(el);
+      const id = event.attr("data-event-id")!;
+      const day = event.closest("td[data-date]").attr("data-date");
+      if (!day) return;
+      pieces.set(id, [
+        ...(pieces.get(id) ?? []),
+        { day, span: Number(event.attr("data-span") ?? 1), $: event },
+      ]);
+    });
+  }
+  return [...pieces].map(([id, seen]) => {
+    // Its first and last days, or as far as the months asked for show. A
+    // month can show the same piece as the month before
+    seen.sort((a, b) => a.day.localeCompare(b.day));
+    const first = seen[0];
+    const last = seen.at(-1)!;
+    const lastDay = isoDayPlus(last.day, last.span - 1);
+    const event = first.$;
+    const clock = event
+      .find(".activity_tooltip_subinfo")
+      .has(".fa-clock")
+      .text()
+      .replace(/\s+/g, " ")
+      .trim();
+    const [from, to] = clock.match(/\d\d:\d\d/g) ?? [];
+    const allDay = !from;
+    const color = holdsportColor(
+      event.attr("style")?.match(/--event-bg:\s*([^;]+)/)?.[1] ?? "",
+    );
+    return {
+      id: Number(id),
+      start: danishTime(`${first.day} ${allDay ? "00:00" : from}`),
+      end: allDay
+        ? danishTime(`${isoDayPlus(lastDay, 1)} 00:00`)
+        : to
+          ? danishTime(`${lastDay} ${to}`)
+          : null,
+      allDay,
+      // Holdsport's own types by their colour, and 0 for a club's own
+      event_type: holdsportTypesByColor[color] ?? 0,
+      color,
+      title: cheerio.load("").html(event.find(".inner_event_wrapper")).trim(),
+      tooltip: cheerio
+        .load("")
+        .html(event.find(".activity_tooltip_wrapper"))
+        .trim(),
+    };
+  });
+}
+
+// A Holdsport calendar's activities as events: named by the first line of
+// their name and time ("17:00 Juleafslutning"), described by their tooltip,
+// placed by its line with a pin. A whole-day one ends at the end of its last
+// day. Times kept as JSON (an earlier build's copy) are strings
+export const parseHoldsportEvents = <
+  T extends {
+    title: string;
+    tooltip: string;
+    start: Date | string;
+    end: Date | string | null;
+    allDay: boolean;
+  },
+>(
+  activities: T[],
+) =>
+  activities.map((activity) => {
+    const title = cheerio.load(activity.title);
+    const tooltip = cheerio.load(activity.tooltip);
+    const words = (text: string) => text.replace(/\s+/g, " ").trim();
+    const start = new Date(activity.start);
+    return {
+      ...activity,
+      title: words(
+        title(".inner_event_wrapper > div")
+          .eq(0)
+          .text()
+          .replace(title(".event_time").text(), ""),
+      ),
+      description: words(tooltip.text()),
+      start,
+      end: activity.end
+        ? activity.allDay
+          ? allDayEnd(start, new Date(activity.end))
+          : new Date(activity.end)
+        : null,
+      location: words(
+        tooltip(".activity_tooltip_subinfo").has(".fa-location-pin").text(),
+      ),
+    };
+  });
 
 // The names under a tooltip's instructor and coach labels, one a line:
 // "Instruktør:" > "Mathias", "Hjælpetræner:" > "Nicklas", but not a team

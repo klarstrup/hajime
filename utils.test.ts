@@ -37,12 +37,16 @@ import {
   parseFitplan,
   parseIcsEvents,
   parseHoldsportActivities,
+  parseHoldsportCalendar,
+  parseHoldsportEvents,
   parseKlubmodulCalendar,
   parseKlubmodulTeamPlan,
   parseMentoclubTrainings,
   parseTribeEvents,
   parseYearListEvents,
+  LiveView,
   renderClasses,
+  renderLiveReplies,
   renderTextTree,
   safeParseTimeRange,
   tidyTitle,
@@ -386,7 +390,7 @@ describe("parseClassesSchedulesTree", async () => {
     // The club's own training type, and sessions shared by two teams
     [
       "gilleleje-karate.dk-activities.json",
-      { trainingTypes: [2, 148927], monGrades: false },
+      { trainingColors: ["#06fb00"], monGrades: false },
     ],
     // Sessions for several teams, whose grades come from the team names:
     // "Nye - øvede 9-25år (ingen grad - 6kyu)"
@@ -412,6 +416,37 @@ describe("parseClassesSchedulesTree", async () => {
     expect(
       parseHoldsportActivities(JSON.parse(fixture(name)), now, options),
     ).toMatchSnapshot();
+  });
+  // The same clubs' calendars from their pages, recorded weeks later, give
+  // the same classes
+  it.each<[string, Parameters<typeof parseHoldsportActivities>[2]]>([
+    ["gilleleje-karate.dk", { trainingColors: ["#06fb00"], monGrades: false }],
+    [
+      "taifu.dk",
+      {
+        ages: {
+          mini: { min: 4, max: 6 },
+          børn: { min: 6, max: 14 },
+          voksne: { min: 15, max: null },
+        },
+      },
+    ],
+  ])("Holdsport calendar %s", (club, options) => {
+    expect(
+      parseHoldsportActivities(
+        parseHoldsportCalendar(
+          renderLiveReplies(JSON.parse(fixture(`${club}-calendar.json`))),
+        ),
+        now,
+        options,
+      ),
+    ).toEqual(
+      parseHoldsportActivities(
+        JSON.parse(fixture(`${club}-activities.json`)),
+        now,
+        options,
+      ),
+    );
   });
   // Fitplan timetables, a WordPress plugin
   it.each<[string, ParseClassesOptions?]>([
@@ -3284,5 +3319,210 @@ describe("isForListing", () => {
       isForListing({ title: "Karate Cup", location: "Grøndal MultiCenter" }),
     ).toBe(true);
     expect(isForListing({ title: "Karate Cup" })).toBe(true);
+  });
+});
+
+describe("LiveView", () => {
+  it("should render a page and what changes in it", () => {
+    const view = new LiveView();
+    view.merge({ s: ["<p>", " and ", "</p>"], 0: "a", 1: "b" });
+    expect(view.html()).toBe("<p>a and b</p>");
+    view.merge({ 1: "c" });
+    expect(view.html()).toBe("<p>a and c</p>");
+  });
+  it("should render a list, changed, moved and shortened", () => {
+    const view = new LiveView();
+    view.merge({
+      s: ["<ul>", "</ul>"],
+      0: { s: ["<li>", "</li>"], k: { 0: { 0: "a" }, 1: { 0: "b" }, kc: 2 } },
+    });
+    expect(view.html()).toBe("<ul><li>a</li><li>b</li></ul>");
+    view.merge({ 0: { k: { 0: 1, 1: [0, { 0: "c" }], kc: 2, km: 1 } } });
+    expect(view.html()).toBe("<ul><li>b</li><li>c</li></ul>");
+    view.merge({ 0: { k: { kc: 1 } } });
+    expect(view.html()).toBe("<ul><li>b</li></ul>");
+    // An entry added again is new, not what was in its place
+    view.merge({ 0: { k: { 1: { 0: "d" }, kc: 2 } } });
+    expect(view.html()).toBe("<ul><li>b</li><li>d</li></ul>");
+  });
+  it("should forget the parts of an entry a list dropped", () => {
+    const view = new LiveView();
+    view.merge({
+      s: ["<p>", "</p>"],
+      0: { s: ["", ":", ";"], k: { 0: { 0: "a", 1: "1" }, kc: 1 } },
+    });
+    view.merge({ 0: { k: { kc: 0 } } });
+    view.merge({ 0: { k: { 0: { 0: "b" }, kc: 1 } } });
+    expect(view.html()).toBe("<p>b:;</p>");
+  });
+  it("should render a list's entries with its templates", () => {
+    const view = new LiveView();
+    view.merge({
+      s: ["<ul>", "</ul>"],
+      0: {
+        s: ["<li>", "</li>"],
+        p: { 0: ["<b>", "</b>"] },
+        k: { 0: { 0: { s: 0, 0: "a" } }, kc: 1 },
+      },
+    });
+    expect(view.html()).toBe("<ul><li><b>a</b></li></ul>");
+    // The template's strings are kept for what comes later
+    view.merge({ 0: { k: { 0: { 0: { 0: "b" } }, kc: 1 } } });
+    expect(view.html()).toBe("<ul><li><b>b</b></li></ul>");
+  });
+  it("should render components, and one with another's strings", () => {
+    const view = new LiveView();
+    view.merge({
+      s: ["<div>", "</div>"],
+      0: 1,
+      c: { 1: { s: ["<i>", "</i>"], 0: "a" } },
+    });
+    expect(view.html()).toBe("<div><i>a</i></div>");
+    view.merge({ c: { 1: { 0: "b" } } });
+    expect(view.html()).toBe("<div><i>b</i></div>");
+    // Component 2 has the strings component 1 had before this diff
+    view.merge({ 0: 2, c: { 2: { s: -1, 0: "c" } } });
+    expect(view.html()).toBe("<div><i>c</i></div>");
+  });
+  it("should render a Holdsport calendar's months as they're stepped through", () => {
+    const pages = renderLiveReplies(
+      JSON.parse(fixture("gilleleje-karate.dk-calendar.json")),
+    );
+    expect(
+      pages.map((page) =>
+        cheerio.load(page)(".fc-toolbar-title").text().trim(),
+      ),
+    ).toEqual([
+      "december 2026",
+      "december 2026",
+      "november 2026",
+      "oktober 2026",
+    ]);
+  });
+});
+
+describe("parseHoldsportCalendar", () => {
+  const calendar = (club: string) =>
+    parseHoldsportCalendar(
+      renderLiveReplies(JSON.parse(fixture(`${club}-calendar.json`))),
+    );
+  const named = (activities: ReturnType<typeof calendar>, name: string) =>
+    activities.filter((activity) =>
+      cheerio.load(activity.title).text().includes(name),
+    );
+
+  it("should have each activity once, though months show the days around them", () => {
+    const activities = calendar("gilleleje-karate.dk");
+    expect(new Set(activities.map((a) => a.id)).size).toBe(activities.length);
+  });
+  it("should join a holiday's pieces in each week, as whole days", () => {
+    const [holiday] = named(calendar("gilleleje-karate.dk"), "Juleferie");
+    // As Holdsport's activities had it as JSON: midnight to midnight
+    expect([holiday.allDay, holiday.start, holiday.end]).toEqual([
+      true,
+      new Date("2026-12-19T00:00:00+01:00"),
+      new Date("2027-01-03T00:00:00+01:00"),
+    ]);
+  });
+  it("should end an activity over two days on its last day", () => {
+    const [gasshuku] = named(
+      calendar("holdsport.net-hvidovre-karateskole"),
+      "Dansk Gasshuku",
+    );
+    expect([gasshuku.allDay, gasshuku.start, gasshuku.end]).toEqual([
+      false,
+      new Date("2026-11-28T13:30:00+01:00"),
+      new Date("2026-11-29T15:30:00+01:00"),
+    ]);
+  });
+  it("should join an activity's pieces from months stepped through backwards", () => {
+    // A camp from Saturday 2 to Tuesday 5 January, in two weeks: a piece on
+    // the Saturday spanning two days, and one on the Monday spanning two.
+    // The later month is read first
+    const month = (day: string) =>
+      `<table><tr><td data-date="${day}">
+        <div class="fc-daygrid-event" data-event-id="1" data-span="2"
+          style="--event-bg: #e6391f26;">
+          <div class="inner_event_wrapper"><div>Vinterlejr</div></div>
+          <div class="activity_tooltip_wrapper">
+            <div class="activity_tooltip_subinfo"><i class="fa-clock"></i>
+              10:00 - 15:00</div>
+          </div>
+        </div>
+      </td></tr></table>`;
+    const [camp, ...others] = parseHoldsportCalendar([
+      month("2027-01-04"),
+      month("2027-01-02"),
+    ]);
+    expect(others).toEqual([]);
+    expect([camp.id, camp.event_type, camp.allDay]).toEqual([1, 4, false]);
+    expect([camp.start, camp.end]).toEqual([
+      new Date("2027-01-02T10:00:00+01:00"),
+      new Date("2027-01-05T15:00:00+01:00"),
+    ]);
+  });
+  it("should know Holdsport's own types by their colours, with or without transparency", () => {
+    const activities = calendar("taifu.dk");
+    expect(named(activities, "Toyama sensei")[0]).toMatchObject({
+      event_type: 9,
+      color: "#ff69b4",
+    });
+    expect(named(activities, "Øresund Kyu Cup")[0].event_type).toBe(4);
+    expect(named(activities, "Basis børn")[0].event_type).toBe(2);
+    // A club's own type, with no number
+    expect(named(activities, "Juleferie")[0]).toMatchObject({
+      event_type: 0,
+      color: "#808080",
+    });
+    expect(
+      named(calendar("gilleleje-karate.dk"), "Øvede - Træning")[0],
+    ).toMatchObject({
+      event_type: 0,
+      color: "#06fb00",
+    });
+  });
+  it("should give the times, place and teams in the tooltip, as Holdsport's JSON did", () => {
+    const [cup] = named(calendar("gilleleje-karate.dk"), "Øresunds Kyu Cup");
+    const $ = cheerio.load(cup.tooltip);
+    const line = (icon: string) =>
+      $(".activity_tooltip_subinfo").has(icon).text().trim();
+    expect(line(".fa-clock")).toBe("09:30 - 17:00");
+    expect(line(".fa-location-pin")).toBe(
+      "Usserød Skole: Gl. Byvej 10, 2970 Hørsholm",
+    );
+    expect(line(".fa-people-group")).toBe("Gilleleje Karate Klub");
+    expect(cup.start).toEqual(new Date("2026-11-01T09:30:00+01:00"));
+    expect(cup.end).toEqual(new Date("2026-11-01T17:00:00+01:00"));
+  });
+});
+
+describe("parseHoldsportEvents", () => {
+  const events = parseHoldsportEvents(
+    parseHoldsportCalendar(
+      renderLiveReplies(
+        JSON.parse(fixture("gilleleje-karate.dk-calendar.json")),
+      ),
+    ),
+  );
+  it("should name and place an event in plain words, without its time", () => {
+    expect(events.find((e) => e.title === "Øresunds Kyu Cup")).toMatchObject({
+      title: "Øresunds Kyu Cup",
+      location: "Usserød Skole: Gl. Byvej 10, 2970 Hørsholm",
+      description:
+        "Øresunds Kyu Cup 09:30 - 17:00 Usserød Skole: Gl. Byvej 10, 2970 Hørsholm Gilleleje Karate Klub",
+    });
+  });
+  it("should end a whole-day event at the end of its last day", () => {
+    const holiday = events.find((e) => e.title === "Juleferie Lukket")!;
+    expect([holiday.start, holiday.end]).toEqual([
+      new Date("2026-12-19T00:00:00+01:00"),
+      new Date("2027-01-02T23:59:59.999+01:00"),
+    ]);
+  });
+  it("should read times kept as JSON", () => {
+    const [kept] = parseHoldsportEvents(
+      JSON.parse(JSON.stringify(events.slice(0, 1))),
+    );
+    expect(kept.start).toEqual(events[0].start);
   });
 });

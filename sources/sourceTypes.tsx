@@ -96,17 +96,6 @@ export namespace KlubModul {
   }
 }
 
-export interface HoldsportActivity {
-  id: number;
-  start: Date;
-  title: string;
-  end: Date | null;
-  color: string;
-  event_type: number;
-  allDay: boolean;
-  tooltip: string;
-}
-
 export interface KumiteTechnologyEventsResponse {
   data: Data;
 }

@@ -4,6 +4,7 @@ import {
   addDays,
   addMonths,
   addYears,
+  differenceInCalendarMonths,
   endOfDay,
   format,
   isDate,
@@ -32,6 +33,8 @@ import {
   parseEventsTable,
   parseFacebookEvents,
   parseHoldsportActivities,
+  parseHoldsportCalendar,
+  parseHoldsportEvents,
   parseIcsEvents,
   parseKlubmodulCalendar,
   parseKlubmodulTeamPlan,
@@ -39,14 +42,10 @@ import {
   parseTribeEvents,
   parseYearListEvents,
   renderClasses,
+  renderLiveReplies,
 } from "../utils.server";
 import { eventsSources } from "./sources";
-import type {
-  HoldsportActivity,
-  KlubModul,
-  LoadParams,
-  Mentoclub,
-} from "./sourceTypes";
+import type { KlubModul, LoadParams, Mentoclub } from "./sourceTypes";
 
 class FetchError extends Error {
   status: number;
@@ -452,23 +451,174 @@ export const fetchKlubmodulClasses = async (
     options,
   );
 
-// Holdsport's activities between two dates, for a club's calendar
-const holdsportActivitiesUrl = (
-  { clubId, contentId }: { clubId: number; contentId: number },
-  start: Date,
-  end: Date,
+// A Holdsport club calendar's months, from a session with its page. The page
+// is a Phoenix LiveView: the calendar comes over a WebSocket, a month at a
+// time, as the page asks for it (MonthCalendar's "load_calendar") and as its
+// buttons step from month to month ("change_selected_month"). The socket
+// takes the page's cookie and tokens. back and ahead are how many months
+// before and after this one, in Danish time
+const fetchHoldsportMonths = async (
+  pageUrl: string,
+  back: number,
+  ahead: number,
 ) => {
-  const url = new URL(
-    "https://www.holdsport.net/klub/hvidovre-karateskole/activities",
-  );
-  url.searchParams.set("club_id", String(clubId));
-  url.searchParams.set("content_id", String(contentId));
-  url.searchParams.set("activity_types", "null");
-  url.searchParams.set("start", start.toISOString());
-  url.searchParams.set("end", end.toISOString());
-  url.searchParams.set("timeZone", "Europe/Copenhagen");
-  return url;
+  const hotel = hotelNamed(await webHotelOf(new URL(pageUrl).hostname));
+  return inSlot(hotel, [], async () => {
+    const res = await fetch(pageUrl, { headers: browserHeaders });
+    if (!res.ok) {
+      throw new FetchError(
+        `Failed to fetch ${pageUrl}: ${res.status} ${res.statusText}`,
+        res.status,
+        retryAfterOf(res),
+      );
+    }
+    const $ = cheerio.load(await res.text());
+    const main = $("[data-phx-main]").first();
+    const calendar = $('[phx-hook="MonthCalendar"]').first();
+    const csrfToken = $('meta[name="csrf-token"]').attr("content");
+    if (!main.length || !calendar.length || !csrfToken) {
+      throw new Error(`No Holdsport calendar on ${pageUrl}`);
+    }
+    const cid = Number(calendar.attr("phx-target"));
+    const topic = `lv:${main.attr("id")}`;
+    const page = new URL(res.url);
+    const socketUrl = new URL("/live/websocket", page);
+    socketUrl.protocol = "wss:";
+    socketUrl.searchParams.set("_csrf_token", csrfToken);
+    socketUrl.searchParams.set("vsn", "2.0.0");
+    // Bun's and Node's WebSockets take headers, unlike a browser's
+    const socket = new WebSocket(socketUrl.href, {
+      headers: {
+        ...browserHeaders,
+        Cookie: res.headers
+          .getSetCookie()
+          .map((cookie) => cookie.split(";")[0])
+          .join("; "),
+        Origin: page.origin,
+      },
+    } as unknown as string[]);
+    const replies: Parameters<typeof renderLiveReplies>[0] = [];
+    const waiting = new Map<
+      string,
+      { resolve: (response: never) => void; reject: (err: Error) => void }
+    >();
+    const failAll = (err: Error) => {
+      waiting.forEach(({ reject }) => reject(err));
+      waiting.clear();
+    };
+    let ref = 0;
+    // A message's reply. Each waits its turn, as the page's buttons do
+    const ask = (event: string, payload: object) =>
+      new Promise<never>((resolve, reject) => {
+        const key = String(++ref);
+        const timeout = setTimeout(() => {
+          waiting.delete(key);
+          reject(new Error(`No answer from ${pageUrl} to ${event}`));
+        }, 30_000);
+        waiting.set(key, {
+          resolve: (response) => {
+            clearTimeout(timeout);
+            resolve(response);
+          },
+          reject: (err) => {
+            clearTimeout(timeout);
+            reject(err);
+          },
+        });
+        socket.send(JSON.stringify(["1", key, topic, event, payload]));
+      });
+    socket.onmessage = (message) => {
+      const [, key, , event, payload] = JSON.parse(String(message.data));
+      // What changed without being asked for, between replies
+      if (event === "diff") replies.push({ diff: payload });
+      if (event !== "phx_reply") return;
+      const reply = waiting.get(key);
+      waiting.delete(key);
+      if (payload.status === "ok") reply?.resolve(payload.response as never);
+      else {
+        reply?.reject(
+          new Error(`${pageUrl} refused: ${JSON.stringify(payload.response)}`),
+        );
+      }
+    };
+    socket.onclose = () =>
+      failAll(new Error(`${pageUrl}'s live connection closed`));
+    // Phoenix closes a socket that's quiet for a minute
+    const heartbeat = setInterval(
+      () =>
+        socket.send(JSON.stringify([null, "hb", "phoenix", "heartbeat", {}])),
+      25_000,
+    );
+    try {
+      await new Promise<void>((open, fail) => {
+        socket.onopen = () => open();
+        socket.onerror = () =>
+          fail(new Error(`No live connection to ${pageUrl}`));
+      });
+      socket.onerror = () =>
+        failAll(new Error(`${pageUrl}'s live connection failed`));
+      const step = (direction: string) =>
+        ask("event", {
+          type: "click",
+          event: "change_selected_month",
+          value: { direction },
+          cid,
+        });
+      const { rendered } = await ask("phx_join", {
+        url: page.href,
+        params: { _csrf_token: csrfToken, _mounts: 0, _mount_attempts: 0 },
+        session: main.attr("data-phx-session"),
+        static: main.attr("data-phx-static"),
+        sticky: false,
+      });
+      replies.push({ rendered });
+      replies.push(
+        await ask("event", {
+          type: "hook",
+          event: "load_calendar",
+          value: {},
+          cid,
+        }),
+      );
+      for (let i = 0; i < back; i++) replies.push(await step("previous"));
+      if (back && ahead) replies.push(await step("today"));
+      for (let i = 0; i < ahead; i++) replies.push(await step("next"));
+      return renderLiveReplies(replies);
+    } finally {
+      clearInterval(heartbeat);
+      socket.onclose = null;
+      socket.close();
+    }
+  });
 };
+
+// A Holdsport club calendar's activities in the months from one date to
+// another, from its page. Like fetchText, a build uses an earlier build's
+// copy if there is one
+const fetchHoldsportCalendar = async (
+  pageUrl: string,
+  from: Date,
+  to: Date,
+) => {
+  const copenhagen = { in: tz("Europe/Copenhagen") };
+  // The page starts at this month, by Holdsport's clock
+  const now = new Date();
+  const back = Math.max(differenceInCalendarMonths(now, from, copenhagen), 0);
+  const ahead = Math.max(differenceInCalendarMonths(to, now, copenhagen), 0);
+  const key = `${pageUrl}#${format(now, "yyyy-MM", copenhagen)}-${back}+${ahead}`;
+  type Activity = ReturnType<typeof parseHoldsportCalendar>[number];
+  const kept = building() ? await readKeptResponse(key) : undefined;
+  if (kept !== undefined) return JSON.parse(kept) as Activity[];
+  const activities = parseHoldsportCalendar(
+    await fetchHoldsportMonths(pageUrl, back, ahead),
+  );
+  if (building()) await keepResponse(key, JSON.stringify(activities));
+  return activities;
+};
+// How far a Holdsport calendar's past and future events are asked for: each
+// month is a step through the calendar
+const holdsportMonthsBack = 24;
+const holdsportMonthsAhead = 12;
 
 // Weekly classes from the team trainings in a mento.club site's calendar
 // over the next five weeks. Not on the dev server: it takes a cache waiting
@@ -492,55 +642,31 @@ export const fetchMentoclubClasses = async (
 };
 
 // Weekly classes from the training sessions in a Holdsport club's calendar
-// over the next five weeks
+// over the next five weeks, from the page it's on
 export const fetchHoldsportClasses = async (
-  club: { clubId: number; contentId: number },
+  pageUrl: string,
   now: Date,
-  options?: ParseClassesOptions & { trainingTypes?: number[] },
+  options?: Parameters<typeof parseHoldsportActivities>[2],
 ) =>
   parseHoldsportActivities(
-    await fetchJson<HoldsportActivity[]>(
-      holdsportActivitiesUrl(club, now, addDays(now, 35)),
-    ),
+    await fetchHoldsportCalendar(pageUrl, now, addDays(now, 35)),
     now,
     options,
   );
 
+// A Holdsport club calendar's events, from the page it's on: the past two
+// years', or the next year's
 export const fetchHoldsportEvents = async (
-  {
-    clubId,
-    contentId,
-  }: {
-    clubId: number;
-    contentId: number;
-  },
+  pageUrl: string,
   { cotemporality, now }: LoadParams,
 ) => {
-  const start = cotemporality === "past" ? farPast : now;
-  const end = cotemporality === "future" ? farFuture : now;
-  const events = await fetchJson<HoldsportActivity[]>(
-    holdsportActivitiesUrl({ clubId, contentId }, start, end),
+  const start =
+    cotemporality === "past" ? addMonths(now, -holdsportMonthsBack) : now;
+  const end =
+    cotemporality === "future" ? addMonths(now, holdsportMonthsAhead) : now;
+  return parseHoldsportEvents(
+    await fetchHoldsportCalendar(pageUrl, start, end),
   );
-  return events.map((e) => ({
-    ...e,
-    title: cheerio
-      .load(e.title)(".inner_event_wrapper > div")
-      .eq(0)
-      .text()
-      .replace(cheerio.load(e.title)(".event_time").text(), ""),
-    description: cheerio.load(e.tooltip).text(),
-    start: new Date(e.start),
-    // An all-day event ends at the next day's midnight
-    end: e.end
-      ? e.allDay
-        ? allDayEnd(new Date(e.start), new Date(e.end))
-        : new Date(e.end)
-      : null,
-    location: cheerio
-      .load(e.tooltip)(".activity_tooltip_subinfo")
-      .has(".fa-location-pin")
-      .text(),
-  }));
 };
 
 // Weekly classes from a Klubmodul site's calendar over the next five weeks,

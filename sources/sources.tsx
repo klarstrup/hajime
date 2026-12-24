@@ -341,7 +341,7 @@ export const eventsSources = (
             "https://www.amagerkarateskole.dk/klub/jinzen-do/sider/h1-style-text-align-center-kalender-h1",
           loadEvents: (loadParams: LoadParams) =>
             fetchHoldsportEvents(
-              { clubId: 27671, contentId: 703630 },
+              "https://www.amagerkarateskole.dk/klub/jinzen-do/sider/h1-style-text-align-center-kalender-h1",
               loadParams,
             ).then((events) =>
               events.filter((e) => e.event_type !== 2 && e.event_type !== 3),
@@ -353,7 +353,10 @@ export const eventsSources = (
       // The site's times leave out when Sunday's class ends: "kl. 16:
       // Fælles kamptræning – Øvede"
       loadClasses: ({ now }: { now: Date }) =>
-        fetchHoldsportClasses({ clubId: 27671, contentId: 703630 }, now),
+        fetchHoldsportClasses(
+          "https://www.amagerkarateskole.dk/klub/jinzen-do/sider/h1-style-text-align-center-kalender-h1",
+          now,
+        ),
     },
     {
       sourceId: "kyokushin-karate-nykobing-sjaelland",
@@ -377,7 +380,7 @@ export const eventsSources = (
             "https://www.tstkarateskole.dk/klub/tst-karate-skole/sider/h1-style-text-align-center-kalender-h1",
           loadEvents: (loadParams: LoadParams) =>
             fetchHoldsportEvents(
-              { clubId: 19717, contentId: 709571 },
+              "https://www.tstkarateskole.dk/klub/tst-karate-skole/sider/h1-style-text-align-center-kalender-h1",
               loadParams,
             ).then((events) => events.filter((e) => e.event_type !== 2)),
         },
@@ -386,16 +389,20 @@ export const eventsSources = (
         "https://www.tstkarateskole.dk/klub/tst-karate-skole/sider/h1-style-text-align-center-kalender-h1",
       // "Stævnetræning KUN fra gult bælte og opefter"
       loadClasses: ({ now }: { now: Date }) =>
-        fetchHoldsportClasses({ clubId: 19717, contentId: 709571 }, now, {
-          monGrades: false,
-          federation: "dwk",
-          // Its teams: "Aldersgrænse: 9-13 år", juniors 14-17 år, "18 år og op"
-          ages: {
-            børn: { min: 9, max: 13 },
-            junior: { min: 14, max: 17 },
-            voksne: { min: 18, max: null },
+        fetchHoldsportClasses(
+          "https://www.tstkarateskole.dk/klub/tst-karate-skole/sider/h1-style-text-align-center-kalender-h1",
+          now,
+          {
+            monGrades: false,
+            federation: "dwk",
+            // Its teams: "Aldersgrænse: 9-13 år", juniors 14-17 år, "18 år og op"
+            ages: {
+              børn: { min: 9, max: 13 },
+              junior: { min: 14, max: 17 },
+              voksne: { min: 18, max: null },
+            },
           },
-        }),
+        ),
     },
     {
       sourceId: "hammel-karate-klub",
@@ -504,7 +511,7 @@ export const eventsSources = (
             "https://www.keikokan.dk/klub/keikokan-karate-kobudo-ryu/sider/h1-style-text-align-center-kalender-h1",
           loadEvents: (loadParams: LoadParams) =>
             fetchHoldsportEvents(
-              { clubId: 11214, contentId: 706501 },
+              "https://www.keikokan.dk/klub/keikokan-karate-kobudo-ryu/sider/h1-style-text-align-center-kalender-h1",
               loadParams,
             ).then((events) => events.filter((e) => e.event_type !== 2)),
         },
@@ -512,7 +519,10 @@ export const eventsSources = (
       classesUrl:
         "https://www.keikokan.dk/klub/keikokan-karate-kobudo-ryu/sider/h1-style-text-align-center-kalender-h1",
       loadClasses: ({ now }: { now: Date }) =>
-        fetchHoldsportClasses({ clubId: 11214, contentId: 706501 }, now),
+        fetchHoldsportClasses(
+          "https://www.keikokan.dk/klub/keikokan-karate-kobudo-ryu/sider/h1-style-text-align-center-kalender-h1",
+          now,
+        ),
     },
     {
       sourceId: "jks-danmark",
@@ -734,20 +744,22 @@ export const eventsSources = (
         "https://www.skanderborgkarateakademi.dk/klub/skanderborg-karate-akademi/holdtilmelding",
       // NinjaKidz is for 5-7 year olds, which its name doesn't say
       loadClasses: ({ now }: { now: Date }) =>
-        fetchHoldsportClasses({ clubId: 51478, contentId: 5129561 }, now).then(
-          (classes) =>
-            classes.map((c) =>
-              c.className === "NinjaKidz"
-                ? { ...c, ...getAgeAndRankFromClassName("NinjaKidz 5-7 år") }
-                : c,
-            ),
+        fetchHoldsportClasses(
+          "https://www.skanderborgkarateakademi.dk/",
+          now,
+        ).then((classes) =>
+          classes.map((c) =>
+            c.className === "NinjaKidz"
+              ? { ...c, ...getAgeAndRankFromClassName("NinjaKidz 5-7 år") }
+              : c,
+          ),
         ),
       calendars: [
         {
           calendarUrl: "https://www.skanderborgkarateakademi.dk/",
           loadEvents: (loadParams: LoadParams) =>
             fetchHoldsportEvents(
-              { clubId: 51478, contentId: 5129561 },
+              "https://www.skanderborgkarateakademi.dk/",
               loadParams,
             ).then((events) => events.filter((e) => e.event_type === 4)),
         },
@@ -829,19 +841,23 @@ export const eventsSources = (
             "https://www.gilleleje-karate.dk/klub/gilleleje-karate-klub/sider/h1-style-text-align-center-kalender-h1",
           loadEvents: (loadParams: LoadParams) =>
             fetchHoldsportEvents(
-              { clubId: 34372, contentId: 2921593 },
+              "https://www.gilleleje-karate.dk/klub/gilleleje-karate-klub/sider/h1-style-text-align-center-kalender-h1",
               loadParams,
-            ).then((events) => events.filter((e) => e.event_type !== 148927)),
+            ).then((events) => events.filter((e) => e.color !== "#06fb00")),
         },
       ],
       classesUrl:
         "https://www.gilleleje-karate.dk/klub/gilleleje-karate-klub/sider/h1-style-text-align-center-kalender-h1",
-      // Training is the club's own activity type, 148927
+      // Training is the club's own activity type, in green
       loadClasses: ({ now }: { now: Date }) =>
-        fetchHoldsportClasses({ clubId: 34372, contentId: 2921593 }, now, {
-          trainingTypes: [2, 148927],
-          monGrades: false,
-        }),
+        fetchHoldsportClasses(
+          "https://www.gilleleje-karate.dk/klub/gilleleje-karate-klub/sider/h1-style-text-align-center-kalender-h1",
+          now,
+          {
+            trainingColors: ["#06fb00"],
+            monGrades: false,
+          },
+        ),
     },
     {
       sourceId: "ashihara-karate-kobenhavn",
@@ -870,7 +886,7 @@ export const eventsSources = (
             "https://www.ak-kbh.dk/klub/ashihara-karate-kobenhavn/sider/aktiviteter",
           loadEvents: (loadParams: LoadParams) =>
             fetchHoldsportEvents(
-              { clubId: 43859, contentId: 3764362 },
+              "https://www.ak-kbh.dk/klub/ashihara-karate-kobenhavn/sider/aktiviteter",
               loadParams,
             ).then((events) =>
               events
