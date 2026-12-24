@@ -27,6 +27,17 @@ export const iogkfSources = [
     type: "club",
     federation: ["iogkf"],
     websiteUrl: "https://www.aarhus-karateklub.dk/",
+    calendars: [
+      {
+        calendarUrl:
+          "https://www.holdsport.net/klub/aarhus-karateklub/sider/kalender",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchHoldsportEvents(
+            "https://www.holdsport.net/klub/aarhus-karateklub/sider/kalender",
+            loadParams,
+          ).then((events) => events.filter((e) => e.event_type !== 2)),
+      },
+    ],
     // The times are on the practical info page, not the training page
     classesUrl: "https://www.aarhus-karateklub.dk/praktisk/",
     loadClasses: ({ now }: { now: Date }) =>
@@ -107,6 +118,17 @@ export const iogkfSources = [
     type: "club",
     federation: ["iogkf"],
     websiteUrl: "https://odensekarateskole.dk/",
+    calendars: [
+      {
+        calendarUrl:
+          "https://www.holdsport.net/klub/odense-karate-og-selvforsvarsklub/sider/kalender",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchHoldsportEvents(
+            "https://www.holdsport.net/klub/odense-karate-og-selvforsvarsklub/sider/kalender",
+            loadParams,
+          ).then((events) => events.filter((e) => e.event_type !== 2)),
+      },
+    ],
     // A Fitplan timetable
     classesUrl: "https://odensekarateskole.dk/odense/traeningstider/",
     loadClasses: async ({ now }: { now: Date }) =>
@@ -341,6 +363,17 @@ export const iogkfSources = [
     type: "club",
     federation: ["iogkf"],
     websiteUrl: "https://karateskole.dk/",
+    calendars: [
+      {
+        calendarUrl:
+          "https://www.holdsport.net/klub/roskilde-karateskole/sider/kalender",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchHoldsportEvents(
+            "https://www.holdsport.net/klub/roskilde-karateskole/sider/kalender",
+            loadParams,
+          ).then((events) => events.filter((e) => e.event_type !== 2)),
+      },
+    ],
     classesUrl: "https://karateskole.dk/traeningstider/",
     loadClasses: ({ now }: { now: Date }) =>
       fetchClasses("https://karateskole.dk/traeningstider/", now, {

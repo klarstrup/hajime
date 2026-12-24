@@ -2936,6 +2936,7 @@ describe("tidyTitle", () => {
     ],
     ["– Familiedag afholdes", "Familiedag afholdes"],
     [" Wado Kai Seminar ", "Wado Kai Seminar"],
+    ["Dansk Gasshuku - 1 dag (420 kr.)", "Dansk Gasshuku - 1 dag"],
   ])("should drop what isn't the event's name: %s", (title, tidied) => {
     expect(tidyTitle(title)).toBe(tidied);
   });
@@ -3076,6 +3077,9 @@ describe("isForListing", () => {
         "Hjælpe til ved stævnet",
         "Køre fra kbh til lund",
         "Bus til stævnet",
+        "Hjælp med stander til Aarhus Festuge",
+        "Renovering af klublokaler",
+        "Oprydning i klubben",
       ],
     ],
     [
@@ -3132,6 +3136,8 @@ describe("isForListing", () => {
         "Årsrapport for 2025 sendes til revision",
         "Gi-salg ved Sal 4 (indgangen på stadion-siden) kl. 17.30-18.00",
         "Info-aften for trane- og tiger-holdet",
+        "Indskrivning i sortbælte kartotek",
+        "Dan ceremoni",
         "KATEGORIER TIL KAIZEN OPEN",
         "INFO: cykelløb i Hillerød, vær opmærksom på logistik",
         "Klub-modul",
@@ -3183,6 +3189,7 @@ describe("isForListing", () => {
         "Juleaflsutning for Kidzz hold",
         "Julebanko",
         "Juleklip",
+        "Biograftur - Karate Kid Legends",
         "Juleforkost",
         "Jule frokost",
         "Gløgg",

@@ -137,6 +137,8 @@ export const tidyTitle = (title: string) =>
     // A Klubmodul event made as a copy of another: "NB! Kopi af: Nytårtræning
     // med Bura Sensei"
     .replace(/^NB! Kopi af:/i, "")
+    // A price per option of one event: "Dansk Gasshuku - 1 dag (420 kr.)"
+    .replace(/\s*\(\d+(?:[.,]\d+)?\s*kr\.?\)/gi, "")
     .trim()
     .replace(/^-/, "")
     .trim();
@@ -278,6 +280,7 @@ export const isForListing = (event: { title: string; location?: string }) => {
     !title.includes("frokost") &&
     !title.includes("smagning") &&
     !title.includes("pølser") &&
+    !title.includes("biograftur") &&
     // Not a jubilee's reception, which is open to all: "Roskilde Karate
     // Klub 50 års jubilæumsreception"
     !(title.includes("reception") && !title.includes("jubilæum")) &&
@@ -289,6 +292,11 @@ export const isForListing = (event: { title: string; location?: string }) => {
     !title.includes("kæmper/coach") &&
     !title.includes("frivillig") &&
     !title.includes("hjælpe til") &&
+    // "Hjælp med stander til Aarhus Festuge", "Renovering af klublokaler",
+    // "Oprydning i klubben"
+    !title.includes("hjælp med") &&
+    !title.includes("renovering") &&
+    !title.includes("oprydning") &&
     !title.includes("køre fra") &&
     // Recruiting for classes, and sales. Not events open to the public,
     // though they're for everyone rather than karateka: "Kulturnat",
@@ -345,6 +353,10 @@ export const isForListing = (event: { title: string; location?: string }) => {
     !title.includes("årsrapport") &&
     !title.includes("gi-salg") &&
     !title.includes("info-aften") &&
+    // The club's own: "Indskrivning i sortbælte kartotek", "Dan ceremoni",
+    // where it hands out the new black belts' diplomas
+    !title.includes("indskrivning") &&
+    !/dan[ -]?ceremoni/u.test(title) &&
     !title.includes("optager nye") &&
     !title.includes("åbent for nye") &&
     !title.includes("modtager ny") &&
