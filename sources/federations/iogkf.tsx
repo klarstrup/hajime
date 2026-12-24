@@ -41,7 +41,7 @@ export const iogkfSources = [
     name: "Rønde Karateklub",
     zip: "8410",
     type: "club",
-    federation: ["iogkf"],
+    federation: ["iogkf", "dkarf"],
     websiteUrl: "https://roendekarate.dk/",
     // Its weekly times; the upcoming sessions listed above them are dated
     classesUrl:
@@ -120,7 +120,7 @@ export const iogkfSources = [
     name: "København Karateklub",
     zip: "2000",
     type: "club",
-    federation: ["iogkf"],
+    federation: ["iogkf", "dkarf"],
     websiteUrl: "https://kbhkarateklub.dk/",
     classesUrl:
       "https://kbhkarateklub.klub-modul.dk/cms/TeamOverviewplan.aspx#schematic",

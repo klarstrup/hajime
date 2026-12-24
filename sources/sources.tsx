@@ -423,7 +423,7 @@ export const eventsSources = (
       name: "Hammel Karate Klub",
       zip: "8450",
       type: "club",
-      federation: ["dwk"],
+      federation: ["dwk", "dkarf"],
       websiteUrl: "https://hgfhammel.dk/karate/",
       calendars: [
         {
@@ -443,7 +443,7 @@ export const eventsSources = (
       name: "Rødovre Karateskole",
       zip: "2610",
       type: "club",
-      federation: ["dwk"],
+      federation: ["dwk", "dkarf"],
       websiteUrl: "https://www.roedovrekarateskole.dk/",
       classesUrl: "https://www.roedovrekarateskole.dk/tid-sted/",
       // DWK's kids grade in kyu, not mon
@@ -469,7 +469,7 @@ export const eventsSources = (
       name: "Århus Karate Skole",
       zip: "8200",
       type: "club",
-      federation: ["dwk"],
+      federation: ["dwk", "dkarf"],
       websiteUrl: "https://www.aarhus-karate-skole.dk/",
       classesUrl:
         "https://www.aarhus-karate-skole.dk/tr%C3%A6ning/hold%20og%20tider.html",
@@ -492,7 +492,7 @@ export const eventsSources = (
       name: "Silkeborg Karateklub",
       zip: "8600",
       type: "club",
-      federation: ["dwk"],
+      federation: ["dwk", "dkarf"],
       websiteUrl: "https://www.silkeborgkarateklub.dk/silkeborg_karateklub/",
       classesUrl: "https://www.silkeborgkarateklub.dk/traeningstider/",
       // DWK's kids grade in kyu, not mon
@@ -624,7 +624,7 @@ export const eventsSources = (
       name: "Ringsted Shotokan Karate-Do Kai JKA",
       zip: "4100",
       type: "club",
-      federation: ["jka"],
+      federation: ["jka", "dkarf"],
       websiteUrl: "https://www.ringstedshotokan-jka.dk/",
       classesUrl: "https://www.ringstedshotokan-jka.dk/traeningstider/",
       // "Farvede bælter …", "Sortbælte træning"
@@ -648,7 +648,7 @@ export const eventsSources = (
       name: "Hillerød Karate Do-Kai",
       zip: "3400",
       type: "club",
-      federation: ["jka"],
+      federation: ["jka", "dkarf"],
       websiteUrl: "https://xn--hillerdkarate-gnb.dk/",
       calendars: [
         {
@@ -848,7 +848,7 @@ export const eventsSources = (
       name: "Gilleleje Karate Klub",
       zip: "3250",
       type: "club",
-      federation: ["jks"],
+      federation: ["jks", "dkarf"],
       calendars: [
         {
           calendarUrl:

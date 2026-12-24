@@ -708,7 +708,7 @@ export const dkarfSources = [
     name: "Lystrup Shotokan Karate-Do",
     zip: "8520",
     type: "club",
-    federation: ["skif"],
+    federation: ["skif", "dkarf"],
     websiteUrl: "https://www.lystrup-shotokan.dk/",
     // A card per team: its name, ages and belts, then its days and times.
     // Kids grade in kyu, by the adults' belts
@@ -731,7 +731,7 @@ export const dkarfSources = [
     name: "Vejen Shotokan Karate-Do Kai",
     zip: "6600",
     type: "club",
-    federation: ["skif"],
+    federation: ["skif", "dkarf"],
     websiteUrl: "https://vejen-karate.dk/",
     // A table of its teams by weekday, named by their grades: "10-9 Kyu
     // (begyndere/gul)". Kids grade in kyu, by the adults' belts
@@ -747,7 +747,7 @@ export const dkarfSources = [
     name: "Aarhus Shotokan",
     zip: "8000",
     type: "club",
-    federation: ["skif"],
+    federation: ["skif", "dkarf"],
     websiteUrl: "https://aarhus-shotokan.dk/",
     // Kids grade in kyu, by the adults' belts
     // Its Klubmodul moved to a subdomain of its own
@@ -766,7 +766,7 @@ export const dkarfSources = [
     name: "Taastrup Karate",
     zip: "2630",
     type: "club",
-    federation: ["skif"],
+    federation: ["skif", "dkarf"],
     websiteUrl: "https://taastrup-karate.tik.dk/",
     // Teams named by their belts: "nybegyndere-gul", "orange-violet"
     classesUrl: "https://taastrup-karate.tik.dk/traeningstider/",
