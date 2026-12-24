@@ -34,6 +34,7 @@ import {
   facebookNextPage,
   parseEventsTable,
   parsePiranyaEvents,
+  parseViborgKampsportEvents,
   parseFacebookEvents,
   parseFitplan,
   parseIcsEvents,
@@ -1107,6 +1108,53 @@ describe("parseEventsTable", () => {
     expect(
       parseEventsTable(fixture("roedovrekarateskole.dk.html"), now),
     ).toEqual([]);
+  });
+});
+
+describe("parseViborgKampsportEvents", () => {
+  it("should handle viborgkampsport.dk HTML structure", () => {
+    expect(
+      parseViborgKampsportEvents(
+        fixture("viborgkampsport.dk-kalender.html"),
+        "https://www.viborgkampsport.dk/",
+      ).map((e) => [
+        e.start.toISOString(),
+        e.end.toISOString(),
+        e.title,
+        e.url,
+      ]),
+    ).toEqual([
+      [
+        "2027-01-29T23:00:00.000Z",
+        "2027-01-30T22:59:59.999Z",
+        "Julefrokost for karate og BJJ",
+        "https://www.viborgkampsport.dk/events/julefrokost/",
+      ],
+      [
+        "2027-04-02T22:00:00.000Z",
+        "2027-04-03T21:59:59.999Z",
+        "BS Cup",
+        "https://www.viborgkampsport.dk/events/bs-cup/",
+      ],
+      [
+        "2027-04-23T22:00:00.000Z",
+        "2027-04-24T21:59:59.999Z",
+        "Roskilde Cup",
+        "https://www.viborgkampsport.dk/events/roskilde-cup/",
+      ],
+      [
+        "2027-04-30T22:00:00.000Z",
+        "2027-05-01T21:59:59.999Z",
+        "ShinGo Ryu Cup",
+        "https://www.viborgkampsport.dk/events/shingo-ryu-cup/",
+      ],
+      [
+        "2027-09-24T22:00:00.000Z",
+        "2027-09-25T21:59:59.999Z",
+        "Danish Open 2027 - Ashihara Karate",
+        "https://www.viborgkampsport.dk/events/danish-open-2026-ashihara-karate/",
+      ],
+    ]);
   });
 });
 
@@ -3101,6 +3149,7 @@ describe("isForListing", () => {
         "Sommer fest",
         "Sommerfest",
         "Julefest",
+        "Julefrokost for karate og BJJ",
         "Høstfest",
         "Klubfest",
         "Oktoberfest i november",

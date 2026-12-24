@@ -253,6 +253,7 @@ export const isForListing = (event: { title: string; location?: string }) => {
     // "2. Pinsedag"
     !title.includes("pinsedag") &&
     !title.includes("julefest") &&
+    !title.includes("julefrokost") &&
     !title.includes("høstfest") &&
     !title.includes("sommerfest") &&
     !title.includes("latvia grand prix") &&
@@ -3490,6 +3491,43 @@ export function parsePiranyaEvents(html: string, baseUrl: string) {
         start: new Date(+new TZDate(...first, "Europe/Copenhagen")),
         end: new Date(
           +new TZDate(...last, 23, 59, 59, 999, "Europe/Copenhagen"),
+        ),
+      };
+    })
+    .filter((event) => event !== undefined);
+}
+
+// A day with its year and no full stop after the day: "03 apr. 2027"
+const viborgDayRE = new RegExp(
+  `(\\d{1,2})\\.?\\s+(${danishMonths.join("|")})[a-zæøå]*\\.?\\s+(\\d{4})`,
+  "i",
+);
+
+// Events from Viborg Kampsport's calendar page, upcoming only: a link each to
+// the event's page, with its title as a heading and its day, "03 apr. 2027".
+// The list gives no times, so an event takes its whole day in Danish time.
+// The page's own iCalendar download needs its Blazor connection
+export function parseViborgKampsportEvents(html: string, baseUrl: string) {
+  const $ = cheerio.load(html);
+  return $("a.subpage-list-link")
+    .toArray()
+    .map((link) => {
+      const day = $(link).find("span").first().text().match(viborgDayRE);
+      if (!day) return undefined;
+      const [, dayOfMonth, month, year] = day;
+      const date = [
+        Number(year),
+        danishMonths.indexOf(month.toLowerCase()),
+        Number(dayOfMonth),
+      ] as const;
+      const url = new URL($(link).attr("href") ?? "", baseUrl).toString();
+      return {
+        id: url,
+        title: $(link).find("h5").text().replace(/\s+/g, " ").trim(),
+        url,
+        start: new Date(+new TZDate(...date, "Europe/Copenhagen")),
+        end: new Date(
+          +new TZDate(...date, 23, 59, 59, 999, "Europe/Copenhagen"),
         ),
       };
     })

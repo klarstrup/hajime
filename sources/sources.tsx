@@ -5,6 +5,7 @@ import {
   ageFromAgeGroups,
   danishTime,
   getAgeAndRankFromClassName,
+  parseViborgKampsportEvents,
   renderClasses,
 } from "../utils.server";
 import { dkarfSources } from "./federations/dkarf";
@@ -26,6 +27,7 @@ import {
   fetchJson,
   fetchKlubModul,
   fetchKlubmodulClasses,
+  fetchText,
   fetchTableEvents,
 } from "./sourceUtils";
 
@@ -1010,6 +1012,11 @@ export const eventsSources = (
       calendars: [
         {
           calendarUrl: "https://www.viborgkampsport.dk/kalender",
+          loadEvents: async () =>
+            parseViborgKampsportEvents(
+              await fetchText("https://www.viborgkampsport.dk/kalender"),
+              "https://www.viborgkampsport.dk/",
+            ),
         },
       ],
       // Each team has its own page; the junior and adult pages don't name
