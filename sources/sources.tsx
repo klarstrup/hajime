@@ -145,6 +145,18 @@ export const eventsSources = (
         },
       ],
       classesUrl: "https://stevnskarateklub.dk/?page_id=54",
+      // "Træning for øvrige" on Thursdays follows the class for 10-8 kyu, so
+      // it's for 7 kyu and up
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://stevnskarateklub.dk/?page_id=54", now, {
+          federation: "ogkk",
+        }).then((classes) =>
+          classes.map((c) =>
+            c.className === "Træning for øvrige"
+              ? { ...c, rankRange: { min: -7, max: null } }
+              : c,
+          ),
+        ),
     },
     {
       sourceId: "faxe-karate-klub",

@@ -20506,3 +20506,83 @@ exports[`parseClassesSchedulesTree should handle saikoodense.dk-kampteknik-og-sp
   },
 ]
 `;
+
+exports[`parseClassesSchedulesTree page stevnskarateklub.dk.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Træning for 8 kyu (gul) og op",
+    "nextEnd": 2026-12-01T19:00:00.000Z,
+    "nextStart": 2026-12-01T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -8,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Fri træning",
+    "nextEnd": 2026-12-01T20:00:00.000Z,
+    "nextStart": 2026-12-01T19:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Træning for 10-8 kyu",
+    "nextEnd": 2026-12-03T18:00:00.000Z,
+    "nextStart": 2026-12-03T17:00:00.000Z,
+    "rankRange": {
+      "max": -8,
+      "min": -10,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Træning for øvrige",
+    "nextEnd": 2026-12-03T19:30:00.000Z,
+    "nextStart": 2026-12-03T18:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Fri træning",
+    "nextEnd": 2026-12-03T21:00:00.000Z,
+    "nextStart": 2026-12-03T19:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+]
+`;

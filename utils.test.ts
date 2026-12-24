@@ -265,6 +265,7 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ],
     ["praestoekarate.dk.html", { unnamed: "Træning", federation: "ogkk" }],
+    ["stevnskarateklub.dk.html", { federation: "ogkk" }],
     ["ashiharahadsund.dk.html"],
     ["ashihara-sonderborg.dk.html"],
     ["viborgkampsport.dk-boern.html", { unnamed: "Børnehold" }],
