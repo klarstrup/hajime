@@ -150,6 +150,19 @@ const classNameRE =
 export const isForListing = (event: { title: string; location?: string }) => {
   const title = event.title.toLowerCase();
   const location = (event.location || "").toLowerCase();
+  // A demonstration or an open house is for the public, whatever else goes
+  // on there: "Åbent hus og loppemarked i RCYN", "Opvisning ved
+  // Grundtvigskirkens sommerfest". Not when it's cancelled or a practice for
+  // one: "Træning AFLYST pga. Opvisninger", "for tilmeldte: klargøring til
+  // opvisning"
+  if (
+    /åbent? hus|opvisning/u.test(title) &&
+    !title.includes("aflyst") &&
+    !title.includes("træning") &&
+    !title.startsWith("for tilmeldte:")
+  ) {
+    return true;
+  }
   return (
     // A training with a guest instructor is a seminar: "Træning med
     // Kagawa Shihan", "Shihan Murakami 8. dan - Træning". Not
@@ -167,17 +180,13 @@ export const isForListing = (event: { title: string; location?: string }) => {
     !title.includes("assistentmøde") &&
     !title.includes("åben dojo") &&
     !title.includes("generalforsamling") &&
-    !title.includes("chefinstruktørmøde") &&
     !title.includes("udviklingsgruppe") &&
     !title.includes("trænerweekend") &&
     !title.includes("aspirantsamling") &&
     !title.includes("talent") &&
-    !title.includes("minikarate - kom og være med på vores sjoveste hold") &&
-    !title.includes("julefrokost") &&
     !title.includes("julebanko") &&
     !title.includes("juletræsfest") &&
     !title.includes("ferie") &&
-    !title.includes("frivillig fredag") &&
     !title.includes("tandlæge") &&
     !title.includes("hudlæge") &&
     !title.includes("prøve-dangraduering") &&
@@ -189,18 +198,14 @@ export const isForListing = (event: { title: string; location?: string }) => {
     !title.includes("placeholder") &&
     !title.includes("afslutning") &&
     !title.includes("aflsutning") &&
-    !title.includes("rengøringsdojo") &&
     !title.includes("tekken") &&
     !title.includes("juleklip") &&
-    !title.includes("julemiddag") &&
-    !title.includes("fælles middag") &&
     !title.includes("nissecup") &&
     !title.includes("hygge") &&
     !title.includes("grill") &&
     !title.includes("gløgg") &&
     !title.includes("filmaften") &&
     !title.includes("fællesmøde") &&
-    !title.includes("pizza og hygge") &&
     !title.includes("lalandia") &&
     !title.includes("kagami biraki") &&
     !title.includes("opstart") &&
@@ -222,7 +227,6 @@ export const isForListing = (event: { title: string; location?: string }) => {
     // may list only once ahead: "Børn, begyndere", "Voksen øvede",
     // "Begynder børn", "Hold junior øvede". Not "Begynderstævne"
     !classNameRE.test(title) &&
-    !title.includes("kr. himmelfartsdag") &&
     !title.includes("erstatningslokaler") &&
     !title.includes("store bededag") &&
     !title.includes("aflysning") &&
@@ -235,7 +239,6 @@ export const isForListing = (event: { title: string; location?: string }) => {
     !title.includes("popcorn") &&
     !title.includes("videoaften") &&
     !title.includes("konditest") &&
-    !title.includes("rengøringsdag") &&
     !title.includes("vedligeholdelsesdag") &&
     !title.includes("forældreugen") &&
     !title.includes("indstilling") &&
@@ -247,7 +250,6 @@ export const isForListing = (event: { title: string; location?: string }) => {
     !(title.includes("t-shirt") && !title.includes("med t-shirt")) &&
     !title.includes("tshirt") &&
     !title.includes("entrebillet") &&
-    !title.includes("kristi himmelfartsdag") &&
     // "2. Pinsedag"
     !title.includes("pinsedag") &&
     !title.includes("julefest") &&
@@ -282,7 +284,6 @@ export const isForListing = (event: { title: string; location?: string }) => {
     // Chores and helping out
     !title.includes("rengøring") &&
     !title.includes("maledag") &&
-    !title.includes("arbejdsaften") &&
     !title.includes("opsætning") &&
     !title.includes("kæmper/coach") &&
     !title.includes("frivillig") &&
@@ -434,10 +435,8 @@ export const isForListing = (event: { title: string; location?: string }) => {
     !title.includes("swedish") &&
     !title.includes("helsingborg") &&
     !title.includes("slovakia") &&
-    !title.includes("grand prix slovakia") &&
     !title.match(/^test$/i) &&
     !title.match(/^test /i) &&
-    !title.includes("swedish karate open") &&
     !(
       (title.includes("graduering") || title.includes("gradering")) &&
       !title.includes("dangraduering") &&
