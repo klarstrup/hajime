@@ -1065,6 +1065,25 @@ export const fetchMentoclub = async (
 const farPast = new Date(2010, 0, 1);
 const farFuture = new Date(2030, 0, 1);
 
+// A source's loader that failed, kept with what it loaded for the sources
+// page to show: a calendar's events, or else its classes
+export type LoadFailure = {
+  sourceId: string;
+  calendarUrl?: string;
+  error: string;
+};
+const failureOf = (
+  sourceId: string,
+  err: unknown,
+  calendarUrl?: string,
+): LoadFailure => ({
+  sourceId,
+  calendarUrl,
+  error: err instanceof Error ? err.message : String(err),
+});
+
+// The classes in the coming weeks, and the sources they couldn't be loaded
+// from
 export const getClasses = async () => {
   "use cache";
 
@@ -1074,7 +1093,8 @@ export const getClasses = async () => {
     (source) => "only" in source && source.only,
   );
 
-  return Promise.all(
+  const failures: LoadFailure[] = [];
+  const classes = await Promise.all(
     eventsSources
       .filter((source) =>
         anySourceHasOnly ? "only" in source && source.only : true,
@@ -1105,11 +1125,12 @@ export const getClasses = async () => {
                 `Error loading classes for source: ${source.sourceId}`,
                 err,
               );
-
+              failures.push(failureOf(source.sourceId, err));
               return [];
             }),
       ),
   ).then((classes) => classes.flat().filter(Boolean));
+  return { classes, failures };
 };
 
 // Past events hardly change, and fetching them all asks every source for
@@ -1121,6 +1142,7 @@ export const pastEventsLife = {
   expire: 365 * 24 * 60 * 60,
 };
 
+// Every calendar's events, and the calendars they couldn't be loaded from
 export const fetchEvents = async ({
   cotemporality,
 }: {
@@ -1147,7 +1169,8 @@ export const fetchEvents = async ({
     (source) => "only" in source && source.only,
   );
 
-  return Promise.all(
+  const failures: LoadFailure[] = [];
+  const events = await Promise.all(
     eventsSources
       .filter((source) =>
         anySourceHasOnly ? "only" in source && source.only : true,
@@ -1181,7 +1204,9 @@ export const fetchEvents = async ({
                 `Error loading events for source: ${source.name} ${calendar.calendarUrl}`,
                 err,
               );
-
+              failures.push(
+                failureOf(source.sourceId, err, calendar.calendarUrl),
+              );
               return [];
             })
             .finally(() => {
@@ -1190,6 +1215,7 @@ export const fetchEvents = async ({
         }),
       ),
   ).then((events) => events.flat());
+  return { events, failures };
 };
 
 export const getSortedEvents = async ({
@@ -1204,7 +1230,7 @@ export const getSortedEvents = async ({
       ? new Date(startOfTomorrow({ in: tz("Europe/Copenhagen") }))
       : new Date(startOfYesterday({ in: tz("Europe/Copenhagen") }));
 
-  const allEvents = await fetchEvents({ cotemporality });
+  const { events: allEvents } = await fetchEvents({ cotemporality });
 
   const hours = ({ start, end }: { start: Date; end?: Date }) =>
     +(end ?? start) - +start;

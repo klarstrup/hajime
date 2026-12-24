@@ -11,7 +11,7 @@ import { getClasses } from "../../sources/sourceUtils";
 import HoldListContents, { HoldListFallback } from "./HoldListContents";
 
 export default async function HoldList() {
-  const nextWeekOfClasses = await getClasses();
+  const { classes: nextWeekOfClasses } = await getClasses();
 
   return (
     <>

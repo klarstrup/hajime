@@ -37,7 +37,7 @@ const ZipMap = dynamic(() => import("../ZipMap"), {
   ),
 });
 
-type Class = Awaited<ReturnType<typeof getClasses>>[number];
+type Class = Awaited<ReturnType<typeof getClasses>>["classes"][number];
 type Rank = (typeof ranksByFederation)[keyof typeof ranksByFederation][number];
 
 const allRankSlugs = Object.values(ranksByFederation)
@@ -197,7 +197,7 @@ function prepareClasses(classes: Class[]) {
 type PreparedClass = ReturnType<typeof prepareClasses>[number];
 
 type HoldListProps = {
-  classes: Awaited<ReturnType<typeof getClasses>>;
+  classes: Awaited<ReturnType<typeof getClasses>>["classes"];
   ignoredFederations: string[];
   federations: typeof federationsD;
   clubs: typeof clubsD;
