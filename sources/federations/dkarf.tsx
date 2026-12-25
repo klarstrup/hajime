@@ -1166,7 +1166,8 @@ export const dkarfSources = [
     name: "Ronin Karate",
     zip: "8230",
     type: "club",
-    federation: ["dkarf"],
+    // Also on SKIF's list of clubs in Jylland
+    federation: ["skif", "dkarf"],
     websiteUrl: "https://roninkarate.dk/",
     classesUrl: "https://roninkarate.dk/",
     // The times under "Hvornår træner vi?", and not the teams described
@@ -1565,7 +1566,8 @@ export const dkarfSources = [
     name: "Ringsted Karate Klub",
     zip: "4100",
     type: "club",
-    federation: ["skif"],
+    // On DKarF's list of member clubs for 2026
+    federation: ["skif", "dkarf"],
     websiteUrl: "https://ringsted-karate.dk/",
   },
   {

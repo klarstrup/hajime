@@ -30,9 +30,27 @@ export const dkuSources = [
     ],
   },
   {
+    sourceId: "sydsjaellands-kyokushin-klub",
+    name: "Sydsjællands Kyokushin Klub",
+    // Parkvænget 12
+    zip: "4760",
+    type: "club",
+    federation: ["dku"],
+    // Its name is from the CVR register; DKU's list of dojos, which gives its
+    // address, still calls it Sydsjællands Kampsportsklub. Only a Facebook
+    // page, without its times
+    websiteUrl: "https://www.facebook.com/profile.php?id=100063728402652",
+    calendars: [
+      facebookCalendar(
+        "https://www.facebook.com/profile.php?id=100063728402652",
+      ),
+    ],
+  },
+  {
     sourceId: "kakushin-dojo",
     name: "Kakushin Dojo",
-    zip: "2700",
+    // Klitmøllervej 8, by DKU's list of dojos
+    zip: "2720",
     type: "club",
     federation: ["dku"],
     classesUrl: "https://kakushin.dk/",

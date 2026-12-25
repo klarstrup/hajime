@@ -2266,6 +2266,17 @@ function readLine(entry: string, now: Date) {
     time &&
     !beforeTime.replace(danishWeekDayREG, "").replace(/\bkl\.?|[\s:,&-]/gi, "");
   if (afterSchedule) rest = capitalise(rest);
+  // A team given only by its ages, in brackets beside the days or the time,
+  // is named by them: "Mandag og Onsdag (7-12 år) 17:30 - 18:30". On a line
+  // of its own they are a part of the team named above: "(6-10år):"
+  const agesOnly = /^\(([^()]+)\)$/.exec(rest)?.[1];
+  if (
+    time &&
+    agesOnly &&
+    isBounded(getAgeAndRankFromClassName(agesOnly).ageRange)
+  ) {
+    rest = agesOnly;
+  }
   // The verb before the time isn't the name's: "Minikarate er fra kl. 17,00
   // til kl 18,00"
   rest = rest.replace(/\s+(?:er|foregår)$/i, "");

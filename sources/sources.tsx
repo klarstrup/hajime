@@ -1085,7 +1085,9 @@ export const eventsSources = (
       name: "Viborg Karate Skole",
       zip: "8800",
       type: "club",
-      federation: ["dai"],
+      // On DKarF's list of member clubs for 2026 and IOGKF Danmark's map of
+      // dojos
+      federation: ["iogkf", "dkarf", "dai"],
       websiteUrl: "https://sabaki.dk/",
       // Its times are in team cards whose lines run together on the front
       // page, so from each team's page, where a card labels them ("Dage &
@@ -1231,6 +1233,28 @@ export const eventsSources = (
       federation: ["shuri-ryu"],
       websiteUrl: "https://www.facebook.com/shuriryuoeland",
       calendars: [facebookCalendar("https://www.facebook.com/shuriryuoeland")],
+    },
+    {
+      sourceId: "saeby-karate-klub",
+      name: "Sæby Karate Klub",
+      // Brorsonsvej 1
+      zip: "9300",
+      type: "club",
+      // On SKIF's list of clubs in Jylland. Karate is a part of Sæby Judo- &
+      // Karateklub
+      federation: ["skif"],
+      websiteUrl: "https://saeby-judo.dk/",
+      classesUrl: "https://saeby-judo.dk/karate/",
+      // The page's own list of times, not the prices beside it or the footer,
+      // which has judo's times too
+      loadClasses: ({ now }: { now: Date }) =>
+        fetch$("https://saeby-judo.dk/karate/").then(($) =>
+          renderClasses(
+            $('.usn_cmp_datalist:has(.list-title:contains("Træningstider"))'),
+            now,
+            { federation: "skif" },
+          ),
+        ),
     },
     {
       sourceId: "skif-danmark",

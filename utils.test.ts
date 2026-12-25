@@ -670,6 +670,24 @@ describe("parseClassesSchedulesTree", async () => {
       renderClasses($(".traeningstider-section").first(), now),
     ).toMatchSnapshot();
   });
+  it("should handle saeby-judo.dk-karate times list", async () => {
+    // Each team is named only by its ages, in brackets between its days and
+    // its time: "Mandag og Onsdag (7-12 år) 17:30 - 18:30". The footer has
+    // judo's times as well, so only the page's own list
+    const $ = cheerio.load(fixture("saeby-judo.dk-karate.html"));
+    expect(
+      renderClasses(
+        $('.usn_cmp_datalist:has(.list-title:contains("Træningstider"))'),
+        now,
+        { federation: "skif" },
+      ).map((c) => [c.weekday, c.className, c.ageRange]),
+    ).toEqual([
+      ["MO", "7-12 år", { min: 7, max: 12 }],
+      ["WE", "7-12 år", { min: 7, max: 12 }],
+      ["MO", "13+ år", { min: 13, max: null }],
+      ["WE", "13+ år", { min: 13, max: null }],
+    ]);
+  });
   it("should handle thgu.dk-sport-og-fritid karate section", async () => {
     // The sports association's page has every sport; karate's section labels
     // its times: "Træningstid: mandag og fredag kl. 17.15-20.15 i Minihallen"
