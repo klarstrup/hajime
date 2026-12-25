@@ -20825,6 +20825,8 @@ exports[`parseClassesSchedulesTree page syddjurskarateskole.dk.html 1`] = `
     "instructors": [
       "Tue",
       "Henrik",
+      "Mia",
+      "Ida",
     ],
     "nextEnd": 2026-12-07T16:50:00.000Z,
     "nextStart": 2026-12-07T16:00:00.000Z,
@@ -20843,6 +20845,8 @@ exports[`parseClassesSchedulesTree page syddjurskarateskole.dk.html 1`] = `
     "className": "Børne hold, 0. klasse til og med 4. klasse",
     "instructors": [
       "Søren Hartvig",
+      "Mette",
+      "Johannes",
     ],
     "nextEnd": 2026-12-03T16:50:00.000Z,
     "nextStart": 2026-12-03T16:00:00.000Z,
@@ -20916,6 +20920,7 @@ exports[`parseClassesSchedulesTree page syddjurskarateskole.dk.html 1`] = `
     "className": "Unge hold, 5. klasse og op",
     "instructors": [
       "Søren Hartvig",
+      "Rikke",
     ],
     "nextEnd": 2026-12-03T18:00:00.000Z,
     "nextStart": 2026-12-03T17:00:00.000Z,
@@ -21384,6 +21389,7 @@ exports[`parseClassesSchedulesTree page karateklub.dk-voksne.html 1`] = `
     "className": "Junior 2.kyu - sortbælter",
     "instructors": [
       "Sensei Henrik Larsen",
+      "Sensei Liselotte",
     ],
     "nextEnd": 2026-12-07T17:00:00.000Z,
     "nextStart": 2026-12-07T16:00:00.000Z,
@@ -21402,6 +21408,7 @@ exports[`parseClassesSchedulesTree page karateklub.dk-voksne.html 1`] = `
     "className": "3. dan og op",
     "instructors": [
       "Sensei Henrik Larsen",
+      "Sensei Jan",
     ],
     "nextEnd": 2026-12-07T18:15:00.000Z,
     "nextStart": 2026-12-07T17:00:00.000Z,
@@ -21420,6 +21427,7 @@ exports[`parseClassesSchedulesTree page karateklub.dk-voksne.html 1`] = `
     "className": "2. dan og op",
     "instructors": [
       "Sensei Henrik Larsen",
+      "Sensei Liselotte",
     ],
     "nextEnd": 2026-12-07T19:30:00.000Z,
     "nextStart": 2026-12-07T18:15:00.000Z,
@@ -21546,6 +21554,8 @@ exports[`parseClassesSchedulesTree page karateklub.dk-voksne.html 1`] = `
     "className": "Kumite åben + 14år",
     "instructors": [
       "Sensei Jesper Petersen",
+      "Senseis Martin",
+      "Jan",
     ],
     "nextEnd": 2026-12-01T18:45:00.000Z,
     "nextStart": 2026-12-01T17:00:00.000Z,
@@ -21564,6 +21574,7 @@ exports[`parseClassesSchedulesTree page karateklub.dk-voksne.html 1`] = `
     "className": "Junior 2.kyu - dan",
     "instructors": [
       "Sensei Henrik Larsen",
+      "Sensei Liselotte",
     ],
     "nextEnd": 2026-12-02T17:00:00.000Z,
     "nextStart": 2026-12-02T16:00:00.000Z,
@@ -21582,6 +21593,7 @@ exports[`parseClassesSchedulesTree page karateklub.dk-voksne.html 1`] = `
     "className": "3. dan og op",
     "instructors": [
       "Sensei Henrik Larsen",
+      "Sensei Jan",
     ],
     "nextEnd": 2026-12-02T18:15:00.000Z,
     "nextStart": 2026-12-02T17:00:00.000Z,
@@ -21600,6 +21612,7 @@ exports[`parseClassesSchedulesTree page karateklub.dk-voksne.html 1`] = `
     "className": "2. dan og op",
     "instructors": [
       "Sensei Henrik Larsen",
+      "Sensei Liselotte",
     ],
     "nextEnd": 2026-12-02T19:30:00.000Z,
     "nextStart": 2026-12-02T18:15:00.000Z,
@@ -21708,6 +21721,7 @@ exports[`parseClassesSchedulesTree page karateklub.dk-voksne.html 1`] = `
     "className": "Senior træning",
     "instructors": [
       "Sensei Jan Meyer",
+      "Sensei Majbritt",
     ],
     "nextEnd": 2026-12-04T18:30:00.000Z,
     "nextStart": 2026-12-04T17:00:00.000Z,
@@ -26165,5 +26179,207 @@ exports[`parseClassesSchedulesTree page shingoryu.dk-nakskov-traeningstider.html
     "type": "kamp",
     "weekday": "SA",
   },
+]
+`;
+
+exports[`parseClassesSchedulesTree should handle grevekarate.dk's season programme 1`] = `
+[
+  [
+    "TU",
+    "KIDS 1",
+    "17:15",
+    [
+      "Michelle Holmkjær",
+    ],
+  ],
+  [
+    "SA",
+    "KIDS 1",
+    "09:30",
+    [
+      "Michelle Holmkjær",
+    ],
+  ],
+  [
+    "TU",
+    "KIDS 2 - FOR HELT NYE KIDS",
+    "16:30",
+    [
+      "Michelle Holmkjær",
+      "Van Skov-Hansen",
+    ],
+  ],
+  [
+    "SA",
+    "KIDS 2 - FOR HELT NYE KIDS",
+    "09:30",
+    [
+      "Michelle Holmkjær",
+      "Van Skov-Hansen",
+    ],
+  ],
+  [
+    "MO",
+    "Kids/Børn 1",
+    "17:00",
+    undefined,
+  ],
+  [
+    "SA",
+    "Kids",
+    "09:30",
+    undefined,
+  ],
+  [
+    "SA",
+    "Børn (1. klasse)",
+    "10:00",
+    [
+      "Camilla Lauritzen",
+      "Van Skov-Hansen",
+    ],
+  ],
+  [
+    "TH",
+    "BØRN 3",
+    "17:00",
+    [
+      "Allan Kjærsgaard",
+      "Isabell",
+      "Emil",
+    ],
+  ],
+  [
+    "SA",
+    "BØRN 3",
+    "10:00",
+    [
+      "Allan Kjærsgaard",
+      "Isabell",
+      "Emil",
+    ],
+  ],
+  [
+    "TU",
+    "BØRN 4",
+    "16:00",
+    [
+      "Allan Kjærsgaard",
+      "Carla",
+    ],
+  ],
+  [
+    "SA",
+    "BØRN 4",
+    "10:00",
+    [
+      "Allan Kjærsgaard",
+      "Carla",
+    ],
+  ],
+  [
+    "MO",
+    "UNGDOM 1",
+    "16:00",
+    undefined,
+  ],
+  [
+    "TH",
+    "UNGDOM 1",
+    "16:00",
+    undefined,
+  ],
+  [
+    "MO",
+    "UNGDOM 2 – øvede",
+    "18:00",
+    [
+      "Allan Kjærsgaard",
+    ],
+  ],
+  [
+    "WE",
+    "UNGDOM 2 – øvede",
+    "16:00",
+    [
+      "Allan Kjærsgaard",
+    ],
+  ],
+  [
+    "TU",
+    "Voksenholdet",
+    "19:30",
+    undefined,
+  ],
+  [
+    "TH",
+    "Voksenholdet",
+    "19:30",
+    undefined,
+  ],
+  [
+    "MO",
+    "ELITETEAMET/ TEAMET",
+    "19:00",
+    undefined,
+  ],
+  [
+    "TU",
+    "ELITETEAMET/ TEAMET",
+    "18:00",
+    undefined,
+  ],
+  [
+    "WE",
+    "ELITETEAMET/ TEAMET",
+    "18:30",
+    undefined,
+  ],
+  [
+    "TH",
+    "ELITETEAMET/ TEAMET",
+    "18:00",
+    undefined,
+  ],
+  [
+    "MO",
+    "JUNIORTEAM",
+    "19:00",
+    [
+      "Allan Kjærsgaard",
+    ],
+  ],
+  [
+    "TU",
+    "JUNIORTEAM",
+    "18:00",
+    [
+      "Allan Kjærsgaard",
+    ],
+  ],
+  [
+    "WE",
+    "JUNIORTEAM",
+    "16:00",
+    [
+      "Allan Kjærsgaard",
+    ],
+  ],
+  [
+    "TH",
+    "JUNIORTEAM",
+    "18:00",
+    [
+      "Allan Kjærsgaard",
+    ],
+  ],
+  [
+    "FR",
+    "Hele konkurrenceholdet",
+    "16:30",
+    [
+      "Daniel Stokkebro",
+    ],
+  ],
 ]
 `;

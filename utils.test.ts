@@ -670,6 +670,20 @@ describe("parseClassesSchedulesTree", async () => {
       renderClasses($(".traeningstider-section").first(), now),
     ).toMatchSnapshot();
   });
+  it("should handle grevekarate.dk's season programme", () => {
+    // Each team: its name, who it's for, "Træning: Tirsdag 17:15-17:45 &
+    // Lørdag 09:30-10:00", then its fees, its trainers and a sign-up link
+    const $ = cheerio.load(fixture("grevekarate.dk-side-87160.html"));
+    const classes = renderClasses($("body"), now);
+    expect(
+      classes.map((c) => [
+        c.weekday,
+        c.className,
+        danishTime(c.nextStart),
+        c.instructors,
+      ]),
+    ).toMatchSnapshot();
+  });
   it("should handle saeby-judo.dk-karate times list", async () => {
     // Each team is named only by its ages, in brackets between its days and
     // its time: "Mandag og Onsdag (7-12 år) 17:30 - 18:30". The footer has

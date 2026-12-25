@@ -1,9 +1,11 @@
 import { tz } from "@date-fns/tz";
+import * as cheerio from "cheerio";
 import { endOfDay } from "date-fns";
 import type { LoadParams } from "../../sources/sourceTypes";
 import {
   facebookCalendar,
   fetch$,
+  fetch1,
   fetchClasses,
   fetchDatedListEvents,
   fetchHoldsportClasses,
@@ -14,6 +16,7 @@ import {
   fetchMentoclub,
   fetchMentoclubClasses,
   fetchNemtilmeldEvents,
+  fetchText,
   fetchTribeEvents,
   fetchYearListEvents,
   ownUserAgent,
@@ -1049,6 +1052,43 @@ export const dkarfSources = [
           ),
       },
     ],
+  },
+  {
+    sourceId: "greve-karate",
+    name: "Greve Karate",
+    // Håndværkerbyen 45
+    zip: "2670",
+    type: "club",
+    // On DKarF's list of member clubs for 2026
+    federation: ["dkarf"],
+    websiteUrl: "https://www.grevekarate.dk/",
+    classesUrl: "https://www.grevekarate.dk/side.asp?ID=87160",
+    // The site shows its splash page, of karate and fitness, until a visit to
+    // its karate part (/?outro) gives a session. That page links the season's
+    // programme: "Program 2027"
+    loadClasses: async ({ now }: { now: Date }) => {
+      const home = await fetch1("https://www.grevekarate.dk/?outro");
+      const Cookie = home.headers
+        .getSetCookie()
+        .map((cookie) => cookie.split(";")[0])
+        .join("; ");
+      const $ = cheerio.load(await home.text());
+      const programme =
+        $("a")
+          .toArray()
+          .find((a) => /^program\s+\d{4}$/i.test($(a).text().trim()))?.attribs
+          .href ?? "/side.asp?ID=87160";
+      return renderClasses(
+        await fetchText(
+          new URL(programme, "https://www.grevekarate.dk/"),
+          undefined,
+          { headers: { Cookie } },
+          (text) => /Træning:/.test(text),
+        ),
+        now,
+      );
+    },
+    calendars: [facebookCalendar("https://www.facebook.com/grevekarate")],
   },
   {
     sourceId: "egedal-karate",

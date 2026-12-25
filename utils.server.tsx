@@ -1916,9 +1916,11 @@ const parseInstructors = (line: string): string[] | null => {
       .map((name) => `${name} ${titledAfter[2]}`);
   }
   // …also after the room: "Dojo 2 Instruktører: Amanda Hesselberg / Vera
-  // Hansen", "Dojo: 2 Instruktører: …", "Dojo 1 + 3 Instruktører: …"
+  // Hansen", "Dojo: 2 Instruktører: …", "Dojo 1 + 3 Instruktører: …", and
+  // by their role: "Ansvarlig træner: Michelle Holmkjær", "Hjælpetræner:
+  // Isabell og Emil", "Cheftræner: Allan Kjærsgaard"
   const listed =
-    /^(?:(?:dojo|sal|lokale)\b:?\s*\d+(?:\s*\+\s*\d+)*\s+)?(?:instruktø(?:r|rer)|undervisere?|trænere?)\s*:\s*(.+)$/i.exec(
+    /^(?:(?:dojo|sal|lokale)\b:?\s*\d+(?:\s*\+\s*\d+)*\s+)?(?:ansvarlige?\s+|chef|hjælpe)?(?:instruktø(?:r|rer)|undervisere?|trænere?)\s*:\s*(.+)$/i.exec(
       line,
     )?.[1];
   // Names, not the links under a menu's "Instruktører": "Starte til karate",
@@ -1952,7 +1954,7 @@ const splitInstructors = (names: string) =>
 
 // Labels never naming a class: "Tid:", "Tid: Mandag kl. 17-18"
 const knownLabelRE =
-  /^(?:tid|tider|tidspunkt|alder|sted|pris|dag|dage|hvornår|hvor|niveau|grad|grader|instruktør|instruktører|underviser|undervisere|træner|trænere|træning|adresse|kontakt)$/i;
+  /^(?:tid|tider|tidspunkt|alder|sted|pris|dag|dage|hvornår|hvor|niveau|grad|grader|instruktør|instruktører|underviser|undervisere|træner|trænere|hjælpetræner|hjælpetrænere|cheftræner|træning|adresse|kontakt)$/i;
 // Several sentences, or very long: a note, not schedule data. A full stop
 // after a number or an initial doesn't end a sentence: "Hold 1. Lille
 // børnehold", "Tonny N. Sensei". A note in brackets doesn't make a class's
@@ -2000,14 +2002,26 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
   // 9. mon kyu II), fra 8 år."
   (_, line, timed) =>
     !timed &&
-    (/^(?:vi|der|det|du|man|her|hvis|når|for (?:alle|voksne|børn|unge))\b.*[a-zæøå][.:]$|\b(?:skal|kan|må)\b.*[a-zæøå]\.$/i.test(
+    (/^(?:vi|der|det|dette|denne|disse|holdet|du|man|her|hvis|når|for (?:alle|voksne|børn|unge|kids))\b.*[a-zæøå][.:]$|\b(?:skal|kan|må)\b.*[a-zæøå]\.$/i.test(
       line,
     ) ||
       /^(?:[^\s\d()]+\s+){7}[^\d()]*[a-zæøå]\.$/.test(line)),
   // Notes: "(opvarming fra 19:00)"
   (rest) => isNote(rest),
-  // Links: "Se alle kommende aktiviteter", "Læs mere om holdet"
-  (rest) => /^(?:se|læs)\s+(?:alle|mere)\b/i.test(rest),
+  // Notes for new members: "Nye medlemmer starter også på Ungdom 1"
+  (rest) => /^nye medlemmer\b/i.test(rest),
+  // Who a team is for, as a phrase of its own: "Højtgraduerede
+  // ungdomskæmpere samt talentcenterkæmpere."
+  (_, line, timed) =>
+    !timed && /^\p{Lu}\p{Ll}+(?:\s+\p{Ll}+){3,}\.$/u.test(line),
+  // A team's ages, told: "Aldersgruppen på Kids/Børnehold er fra 5-7 år",
+  // "På voksenholdet er aldersgruppen fra 14 år og opefter"
+  (rest) => /\baldersgruppen\b/i.test(rest),
+  // Links: "Se alle kommende aktiviteter", "Læs mere om holdet", "Klik her
+  // for tilmelding prøvetime og indmeldelse"
+  (rest) => /^(?:(?:se|læs)\s+(?:alle|mere)|klik her)\b/i.test(rest),
+  // Places left on a team: "KARATE+ (Plads til 1 medlem på KIDS 2)"
+  (rest) => /\bplads til \d+ medlem/i.test(rest),
   // Venues: "Faxehallen Hallen", "VUC Hallen", "Faxehallerne (Den lille
   // gymnastiksal)", "— sal 1", "Ørbæk Midtpunkt, Hal 2"
   (rest) =>
@@ -2042,7 +2056,10 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
   // A price, a season or an instructor's role, in the columns beside a
   // team's time: "500 kr./halvårligt", "kr. 700,-", "10 august 2026 til
   // medio juni 2027", "Uge 34 til 1 juni", "Chefinstruktør"
-  (rest) => /(?:^|\s)kr\.|\d\s*kr\b|,-$/i.test(rest),
+  // …and a team's fees, under its times: "Kontingent pr. sæson (Januar-Juni
+  // 2027): 900,- kr.", "I alt: 1100,- kr."
+  (rest) =>
+    /(?:^|\s)kr\.|\d(?:,-)?\s*kr\b|,-$|^kontingent\b|^i alt\b/i.test(rest),
   (rest) =>
     /^(?:fra\s+)?(?:\d{1,2}\.?\s*(?:jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec)\p{L}*|\d{1,2}\/\d{1,2})\s+\d{4}\b|^uge\s+\d+\s+til\b|\btil\s+medio\b/iu.test(
       rest,
@@ -2156,11 +2173,15 @@ function readLine(entry: string, now: Date) {
   // "Onsdag den 2. december: graduering for de små ninjaer fra kl. 17-18",
   // nor one not running: "Karabata - Kredsløbstræning - Ikke aktivt", one on
   // dates to come: "Følgende torsdage 17.30 - 21.00 - Datoer kommer senere",
-  // or a break: "kl.: 12.00 - 13.00 Pause"
+  // or a break: "kl.: 12.00 - 13.00 Pause", or a sentence opening on what
+  // there is: "Der er fællestræning for alle Kidshold om lørdagen kl.
+  // 9.30-10.00", "Der trænes ofte med Eliteteamet"
   if (
     !line ||
     /^\p{L}+dag\s+(?:den|d\.)\s*\d{1,2}\./iu.test(line) ||
-    /\bikke aktivt?$|\bdatoer kommer senere\b|\d\s+pause$/i.test(line) ||
+    /\bikke aktivt?$|\bdatoer kommer senere\b|\d\s+pause$|^det\s+er\s|^der\s+(?=[a-zæøå])/i.test(
+      line,
+    ) ||
     /\bmidlertidigt lukket\b|\baflyst\b|\bhverdage\b|\b(?:er|kan|skal|må|vil)\s+(?:(?:det|der|du|man|vi|de)\b|også\s)/i.test(
       line,
     ) ||
@@ -2265,7 +2286,8 @@ function readLine(entry: string, now: Date) {
   const afterSchedule =
     time &&
     !beforeTime.replace(danishWeekDayREG, "").replace(/\bkl\.?|[\s:,&-]/gi, "");
-  if (afterSchedule) rest = capitalise(rest);
+  // …and who it's for is the class: "Lørdag 09.30-10.00 for Kids"
+  if (afterSchedule) rest = capitalise(rest.replace(/^for\s+(?=\p{Lu})/u, ""));
   // A team given only by its ages, in brackets beside the days or the time,
   // is named by them: "Mandag og Onsdag (7-12 år) 17:30 - 18:30". On a line
   // of its own they are a part of the team named above: "(6-10år):"
@@ -2317,10 +2339,10 @@ function readLine(entry: string, now: Date) {
 
 // Between schedules on one line: "Mandag 18-19, onsdag 17-18", "Mandag
 // 18.45—20.30 Onsdag 18.00—20.00", "mandage 17:00 - 18:00 og torsdag 17.00
-// - 17.50", "Mandag kl. 17.30 – 18.30 + Sortbæltetræning Torsdag kl. 17.30 –
+// - 17.50", "Tirsdag 17:15-17:45 & Lørdag 09:30-10:00", "Mandag kl. 17.30 – 18.30 + Sortbæltetræning Torsdag kl. 17.30 –
 // 18.30"
 const scheduleSeparatorRE = new RegExp(
-  `(?<=\\d)\\s+\\+\\s+(?=[^+]*${danishWeekDayRE.source})|\\s*[,;/]\\s*(?=${danishWeekDayRE.source})|(?<=\\d)\\s+(?:og\\s+)?(?=${danishWeekDayRE.source})`,
+  `(?<=\\d)\\s+\\+\\s+(?=[^+]*${danishWeekDayRE.source})|\\s*[,;/]\\s*(?=${danishWeekDayRE.source})|(?<=\\d)\\s+(?:(?:og|&)\\s+)?(?=${danishWeekDayRE.source})`,
   "i",
 );
 
@@ -2337,6 +2359,16 @@ const splitSchedules = (line: string): string[] => {
   if (after) {
     const [, day, first, initial, second] = after;
     return [day + first, day + initial.toUpperCase() + second];
+  }
+  // …or for others: "Lørdag 09.30-10.00 for Kids og 10.00-11.00 for Børn (1.
+  // klasse)"
+  const forOthers = new RegExp(
+    `^(${danishWeekDayRE.source}\\D*?)(\\d.*?)\\s+og\\s+(\\d{1,2}[:.]\\d{2}\\s*[-–]\\s*\\d{1,2}[:.]\\d{2}\\s+for\\s.*)$`,
+    "i",
+  ).exec(line);
+  if (forOthers && /\d[:.]\d{2}\s+for\s/.test(forOthers[2])) {
+    const [, day, first, second] = forOthers;
+    return [day + first, day + second];
   }
   const parts = line.split(scheduleSeparatorRE);
   if (!parts.every((part) => timeRangeRE.test(part))) return [line];
@@ -2501,6 +2533,14 @@ const isPlainName = (item: TextTree | undefined, now: Date) => {
   return !!next.name && !next.timeRange && !next.weekdays;
 };
 
+// A team's fees, sign-up link or a label left empty, given after its times:
+// "Kontingent pr. sæson (Januar-Juni 2027): 900,- kr.", "I alt: 1100,- kr.",
+// "Klik her for tilmelding prøvetime og indmeldelse", "Hjælpetrænere:"
+const isTeamDetail = (line: string) =>
+  /(?:^|\s)kr\.|\d(?:,-)?\s*kr\b|^kontingent\b|^i alt\b|^klik her\b|^(?:ansvarlige?\s+|chef|hjælpe)?trænere?:$/i.test(
+    line,
+  );
+
 const keyName = (name: string) => name.toLowerCase().replace(/\s+/g, "");
 
 const length = (parsed: ParsedClass) =>
@@ -2541,6 +2581,13 @@ export function parseClassesSchedulesTree(
     const data: Context = { ...inherited };
     // Classes added by the previous line, for instructors listed right after
     let justAdded: ParsedClass[] = [];
+    // Classes given instructors by a line after them, which more such lines
+    // add to: "Ansvarlig træner: Michelle Holmkjær", "Hjælpetrænere: Van
+    // Skov-Hansen"
+    const trailed = new Set<ParsedClass>();
+    // Whether the line before gave instructors for what follows, which this
+    // one's add to
+    let instructorsAhead = false;
     // Whether this node has named a class itself, or only inherited one
     let namedHere = false;
     // A team named on its own line, which times naming their level qualify:
@@ -2570,6 +2617,8 @@ export function parseClassesSchedulesTree(
     for (const [index, entry] of items.entries()) {
       const previous = justAdded;
       justAdded = [];
+      const afterInstructors = instructorsAhead;
+      instructorsAhead = false;
 
       if (Array.isArray(entry)) {
         const classCount = classes.length;
@@ -2654,7 +2703,17 @@ export function parseClassesSchedulesTree(
       // A block's unused name names the times right after it, unnamed
       const blockNamed =
         line.timeRange && !line.name && !line.level ? blockName : undefined;
-      blockName = undefined;
+      // …past a line giving only the team's ages, "Aldersgruppen på
+      // Kids/Børnehold er fra 5-7 år", or who it's for: "For Kids som har
+      // trænet før, og allerede indmeldt."
+      if (
+        line.name ||
+        line.timeRange ||
+        line.weekdays ||
+        !(line.age || /^for\s/i.test(entry))
+      ) {
+        blockName = undefined;
+      }
       if (line.team) teamKey.set(keyName(line.team.name), line.team);
 
       // A card's labelled grades are its class's, and its instructors are
@@ -2677,10 +2736,18 @@ export function parseClassesSchedulesTree(
         // After a class it's that class's; before one, it's for what follows
         if (previous.length) {
           for (const parsed of previous) {
-            parsed.instructors = line.onlyInstructors;
+            parsed.instructors = trailed.has(parsed)
+              ? [...(parsed.instructors ?? []), ...line.onlyInstructors]
+              : line.onlyInstructors;
+            trailed.add(parsed);
           }
+          justAdded = previous;
         } else {
-          data.instructors = beside.instructors = line.onlyInstructors;
+          data.instructors = beside.instructors =
+            afterInstructors && data.instructors
+              ? [...data.instructors, ...line.onlyInstructors]
+              : line.onlyInstructors;
+          instructorsAhead = true;
         }
         continue;
       }
@@ -2780,12 +2847,18 @@ export function parseClassesSchedulesTree(
           inherited.classNameWeekdays === data.weekdays
             ? inherited.className
             : undefined;
-        // …unless the heading already says it: "Voksenhold" > "Voksen træner"
+        // …unless the heading already says it: "Voksenhold" > "Voksen træner",
+        // or the name says the heading: "Børnehold" > "BØRN 3"
         const above = teamOf?.name ?? qualified;
-        data.className =
-          above && !keyName(above).startsWith(keyName(lineName!))
-            ? `${above}, ${lineName}`
-            : (above ?? lineName);
+        data.className = !above
+          ? lineName
+          : keyName(above).startsWith(keyName(lineName!))
+            ? above
+            : keyName(lineName!).startsWith(
+                  keyName(above).replace(/(?:e|s)?hold(?:et)?$/, ""),
+                )
+              ? lineName
+              : `${above}, ${lineName}`;
         if (!line.timeRange) {
           team = {
             name: data.className!,
@@ -2811,13 +2884,25 @@ export function parseClassesSchedulesTree(
         !!line.timeRange && !named && isPlainName(items[index + 1], now);
       if (nameFollows && !namedHere && !options.className) continue;
       const { weekdays: days, timeRange: range } = data;
+      // The block's own name, given it from before, comes before a team named
+      // further up whose times came already: "KIDS 2" > "Træning: Tirsdag
+      // 16.30-17:00" > ["Kids/Børn 1", …] > ["Træning:", "Mandag 17.00-17.45"]
+      const fromBlockName =
+        line.timeRange && !lineName ? data.blockName : undefined;
       const className =
         options.className ??
         blockNamed ??
+        (data.classNameUsed && !namedHere ? fromBlockName : undefined) ??
         data.className ??
-        (line.timeRange && !lineName ? data.blockName : undefined) ??
+        fromBlockName ??
         (line.timeRange && !nameFollows ? options.unnamed : undefined);
       if ((!line.timeRange && !named) || !days || !range || !className) {
+        // A team's fees and sign-up link after its times don't come between
+        // its classes and their instructors: "Kontingent … 1000,- kr." >
+        // "Ansvarlig træner: Michelle Holmkjær"
+        if (!named && !line.timeRange && isTeamDetail(entry)) {
+          justAdded = previous;
+        }
         continue;
       }
 
@@ -2826,7 +2911,7 @@ export function parseClassesSchedulesTree(
         options,
       );
       const instructors = line.instructors ?? data.instructors;
-      justAdded = days.map((weekday) => ({
+      const made: ParsedClass[] = days.map((weekday) => ({
         className,
         weekday: weekday.toString() as WeekdayStr,
         ...getNextStartAndEnd(range, weekday, now),
@@ -2835,12 +2920,22 @@ export function parseClassesSchedulesTree(
         rankRange,
         ...(instructors && { instructors }),
       }));
-      classes.push(...justAdded);
+      classes.push(...made);
+      // A line of several schedules makes one team's classes: "Træning:
+      // Tirsdag 17:15-17:45 & Lørdag 09:30-10:00"
+      justAdded =
+        line.timeRange &&
+        previous.every((parsed) => parsed.className === className)
+          ? [...previous, ...made]
+          : made;
       described = inherited.card && !line.timeRange && named ? justAdded : [];
 
       if (line.timeRange) data.timeRange = undefined;
       // The team stays for its next times
       if (named) data.className = teamOf?.name ?? inherited.className;
+      // …as does a block's name, for the rest of its line: ["…", "KIDS 1"] >
+      // "Træning: Tirsdag 17:15-17:45 & Lørdag 09:30-10:00"
+      else if (blockNamed) data.className = blockNamed;
       nameUnused = false;
     }
 
