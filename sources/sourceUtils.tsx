@@ -3,6 +3,7 @@ import * as cheerio from "cheerio";
 import {
   addDays,
   addMonths,
+  addWeeks,
   addYears,
   differenceInCalendarMonths,
   endOfDay,
@@ -41,6 +42,8 @@ import {
   parseKlubmodulTeamPlan,
   parseMentoclubTrainings,
   parseTribeEvents,
+  parseDatedListEvents,
+  parseNemtilmeldEvents,
   parseYearListEvents,
   renderClasses,
   renderLiveReplies,
@@ -282,16 +285,32 @@ const keepResponse = async (url: string | URL, text: string) => {
 // A response's text. While building, an earlier build's copy is used if there
 // is one. isWorthKeeping decides which responses are saved for later builds,
 // and which saved copies may be used
+// A response's text in its own charset: the header's, or else the page's
+// <meta>, as Shin Go Ryu's "windows-1252" pages have it, or else UTF-8
+const responseText = async (res: Response) => {
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  const head = new TextDecoder("latin1").decode(bytes.slice(0, 4096));
+  const charset =
+    /charset=["']?([\w-]+)/i.exec(res.headers.get("content-type") ?? "")?.[1] ??
+    /<meta[^>]+charset=["']?([\w-]+)/i.exec(head)?.[1] ??
+    "utf-8";
+  try {
+    return new TextDecoder(charset).decode(bytes);
+  } catch {
+    return new TextDecoder().decode(bytes);
+  }
+};
+
 export const fetchText = async (
   url: string | URL,
   hotelName?: string,
   init?: RequestInit,
   isWorthKeeping: (text: string) => boolean = () => true,
 ) => {
-  if (!building()) return (await fetch1(url, hotelName, init)).text();
+  if (!building()) return responseText(await fetch1(url, hotelName, init));
   const kept = await readKeptResponse(url);
   if (kept !== undefined && isWorthKeeping(kept)) return kept;
-  const text = await (await fetch1(url, hotelName, init)).text();
+  const text = await responseText(await fetch1(url, hotelName, init));
   if (isWorthKeeping(text)) await keepResponse(url, text);
   return text;
 };
@@ -437,8 +456,21 @@ export const fetchTableEvents = async (
 ) => parseEventsTable(await fetchText(url), now);
 // Events from a page that lists them under their years: "2027", "1. marts -
 // 9. Shobu Ippon Tournament, Hørsholm"
-export const fetchYearListEvents = async (url: URL | string) =>
-  parseYearListEvents(await fetchText(url));
+export const fetchYearListEvents = async (
+  url: URL | string,
+  init?: RequestInit,
+) => parseYearListEvents(await fetchText(url, undefined, init));
+// Some web hotels, as SiteGround's, close the connection on a request that
+// says it's Chrome but doesn't connect like Chrome, and take one that says
+// what it is
+export const ownUserAgent = {
+  headers: { "User-Agent": "Mozilla/5.0 (compatible; Hajime.dk/6.7)" },
+};
+export const fetchDatedListEvents = async (url: URL | string) =>
+  parseDatedListEvents(await fetchText(url));
+// A NemTilmeld sign-up site's coming events, or one category's
+export const fetchNemtilmeldEvents = async (url: URL | string) =>
+  parseNemtilmeldEvents(await fetchText(url));
 // Classes from a Klubmodul site's team plan, given its /cms/ base URL like
 // fetchKlubModul's
 export const fetchKlubmodulClasses = async (
@@ -642,18 +674,48 @@ export const fetchMentoclubClasses = async (
   return parseMentoclubTrainings(trainings, now, options);
 };
 
+// Classes found in the weeks before now, at their next times after it, by
+// the clock in Denmark: for a calendar with no trainings ahead, as over
+// Christmas before the new season's are in
+const movedPast = <C extends { nextStart: Date; nextEnd: Date }>(
+  classes: C[],
+  now: Date,
+) =>
+  classes.map((c) => {
+    const copenhagen = { in: tz("Europe/Copenhagen") };
+    let weeks = 0;
+    while (addWeeks(c.nextStart, weeks, copenhagen) < now) weeks++;
+    return {
+      ...c,
+      nextStart: new Date(+addWeeks(c.nextStart, weeks, copenhagen)),
+      nextEnd: new Date(+addWeeks(c.nextEnd, weeks, copenhagen)),
+    };
+  });
+
 // Weekly classes from the training sessions in a Holdsport club's calendar
-// over the next five weeks, from the page it's on
+// over the next five weeks, from the page it's on, or else over the five
+// weeks before
 export const fetchHoldsportClasses = async (
   pageUrl: string,
   now: Date,
   options?: Parameters<typeof parseHoldsportActivities>[2],
-) =>
-  parseHoldsportActivities(
+) => {
+  const ahead = parseHoldsportActivities(
     await fetchHoldsportCalendar(pageUrl, now, addDays(now, 35)),
     now,
     options,
   );
+  if (ahead.length) return ahead;
+  const before = addDays(now, -35);
+  return movedPast(
+    parseHoldsportActivities(
+      await fetchHoldsportCalendar(pageUrl, before, now),
+      before,
+      options,
+    ),
+    now,
+  );
+};
 
 // A Holdsport club calendar's events, from the page it's on: the past two
 // years', or the next year's
@@ -671,26 +733,55 @@ export const fetchHoldsportEvents = async (
 };
 
 // Weekly classes from a Klubmodul site's calendar over the next five weeks,
-// for clubs whose team plan only lists memberships
+// or else over the five weeks before, for clubs whose team plan only lists
+// memberships
 export const fetchKlubmodulCalendarClasses = async (
   cmsUrl: string,
   now: Date,
   options?: ParseClassesOptions,
 ) => {
-  const url = new URL("/cms/include/api/calendarj.aspx", cmsUrl);
-  url.searchParams.set("start", now.toISOString());
-  url.searchParams.set("end", addDays(now, 35).toISOString());
-  return parseKlubmodulCalendar(
-    // As the JSON has them: "2026-12-01T18:30"
-    await fetchJson<
-      (Omit<KlubModul.Event, "start" | "end"> & {
-        start: string;
-        end: string;
-      })[]
-    >(url),
-    now,
-    options,
-  );
+  const weeksFrom = async (start: Date) => {
+    const url = new URL("/cms/include/api/calendarj.aspx", cmsUrl);
+    url.searchParams.set("start", start.toISOString());
+    url.searchParams.set("end", addDays(start, 35).toISOString());
+    return parseKlubmodulCalendar(
+      // As the JSON has them: "2026-12-01T18:30"
+      await fetchJson<
+        (Omit<KlubModul.Event, "start" | "end"> & {
+          start: string;
+          end: string;
+        })[]
+      >(url),
+      start,
+      options,
+    );
+  };
+  const ahead = await weeksFrom(now);
+  return ahead.length
+    ? ahead
+    : movedPast(await weeksFrom(addDays(now, -35)), now);
+};
+
+// Without the weekly trainings in a Klub-modul calendar: an event at the same
+// time of day in a week and the next, over and over, like Budo Sportskarate
+// Holstebro's "Mini/junior karate" at 16.45 on Tuesdays and Thursdays, and the
+// odd copy of one. By title, as a copy is an event of its own. Not a camp's
+// days, in a week or two, nor a monthly "TC Vest - Ålborg"
+const withoutWeekly = <T extends { title: string; start: string }>(
+  events: T[],
+) => {
+  // In Danish time: "2026-08-11T16:45"
+  const slot = (e: T) => `${e.title.toLowerCase()} ${e.start.slice(11, 16)}`;
+  // Weeks from Monday
+  const week = (e: T) =>
+    Math.floor((Date.parse(e.start.slice(0, 10)) / 86400000 + 3) / 7);
+  const weeks = new Map<string, Set<number>>();
+  for (const e of events) {
+    weeks.set(slot(e), (weeks.get(slot(e)) ?? new Set()).add(week(e)));
+  }
+  const isWeekly = (slotWeeks: Set<number>) =>
+    [...slotWeeks].filter((w) => slotWeeks.has(w + 1)).length >= 3;
+  return events.filter((e) => !isWeekly(weeks.get(slot(e))!));
 };
 
 export const fetchKlubModul = (
@@ -706,7 +797,7 @@ export const fetchKlubModul = (
   return fetchJson<
     (Omit<KlubModul.Event, "start" | "end"> & { start: string; end: string })[]
   >(calendarjUrl).then((events) =>
-    events.map((e) => ({
+    withoutWeekly(events).map((e) => ({
       ...e,
       // Its place and its address, unless the place has it already: Itosu-kai
       // Dragør's "ishøj" at "ishøj"

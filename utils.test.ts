@@ -44,7 +44,10 @@ import {
   parseKlubmodulCalendar,
   parseKlubmodulTeamPlan,
   parseMentoclubTrainings,
+  parseOrganizationSchedule,
   parseTribeEvents,
+  parseDatedListEvents,
+  parseNemtilmeldEvents,
   parseYearListEvents,
   LiveView,
   renderClasses,
@@ -288,6 +291,65 @@ describe("parseClassesSchedulesTree", async () => {
     ["halsnaeskaratedo.mento.club.html"],
     // A mento.club site's facts about the club, under its welcome
     ["herningkarateklub.dk.html"],
+    // School years for ages, "Børn 1. klasse til og med 3. klasse", and not
+    // the dated days above: "Onsdag den 2. december: graduering … kl. 17-18"
+    ["roninkarate.dk.html"],
+    // Not the menu's links under its "Instruktører" for instructors
+    ["shurite.dk-traeningstider.html"],
+    // Titled instructors after a bar: "Tirsdag 17:00-18:00 | Shusenshi Kim/
+    // Shusenshi Josephine"
+    ["esbjerg-karate.dk-traeningstider.html"],
+    // A price, a season and the instructor's role beside the time: "500
+    // kr./halvårligt", "10 august 2026 til medio juni 2027", "Chefinstruktør"
+    ["bujutsukan.dk-holstebro.html"],
+    ["bujutsukan.dk-kerteminde.html"],
+    ["hkks.dk.html", { federation: "skif" }],
+    // A note after the time: "(9-14 år): lørdag kl. 09:30–11:00 (ulige uger)"
+    ["tokugawa-karate.dk.html", { federation: "skif" }],
+    ["shinto.dk-teams.html", { federation: "skif" }],
+    // The hall beside the time isn't a name: "kl. 18:00 - 19:30, Ørbæk
+    // Midtpunkt, Hal 2."
+    [
+      "nyborgshotokan.dk-traeningstider.html",
+      { federation: "skif", unnamed: "Karate" },
+    ],
+    ["ekikinkarate.mento.club.html"],
+    ["kaizenkarate.dk.html"],
+    ["asiasportcenter.dk-karate.html"],
+    // Under "Seneste nyt": "Fast træning" > "mandage og onsdage fra kl. 17- 18"
+    ["brondbykarate.dk.html"],
+    ["taarnbykarateklub.dk-traeningstider.html"],
+    ["sydkystenskarateklub.dk.html"],
+    ["seiki-karate.dk.html"],
+    ["kofukan.dk-hold_tider.html"],
+    ["hinnerup-karate.dk-traeningstider.html"],
+    // Ages as "Voksne (>15 år)"
+    ["karatehelsingor.dk.html"],
+    ["sgrkarate.dk-traeningstider.html"],
+    ["nyborgkarateklub.dk.html"],
+    // A bulleted list of what the adults get ("- Selvforsvar") above their
+    // times doesn't name them
+    ["karate-klubben.dk.html"],
+    ["lyngbykarate.dk-hold.html"],
+    // Teams labelled by their ages: "Børnehold: Alder 7 – 12 år"
+    ["karatebornholm.dk.html", { federation: "jka" }],
+    ["fredericia-karate.dk.html"],
+    // A grid for each team in one table: "Karate Kids (7-9 år)", "Tirsdag",
+    // "Torsdag", … over "Alle uger", "17.00-17.45", "17.00-17.45", …
+    ["galten-skovby-karate.dk-hold.html"],
+    // A card of labelled rows, "Alder", "Dage & tider", under the team's name
+    // in the block before: "Børn/Juniorer (6–14 år)"
+    ["sabaki.dk-hold-born-juniorer.html"],
+    ["sabaki.dk-hold-konkurrenceholdet.html"],
+    // A label of times before a team's level, "Træningstider begyndere:
+    // Tirsdag og torsdag kl. 17:30-18:15", and a slip: "kl. 18.100 - 19.40"
+    ["karate-aalborg.dk-hold.html"],
+    // A Zyro site's embed, filled in from the page's data: "MANDAG &
+    // TORSDAG" > "16.30–17.15" > "Mini Ninja 1 + Mini Ninja 2"
+    ["shoshinkarate.dk-traeningstider.html"],
+    // Times with commas, "Børn der er fyldt 8 år træner mandag og onsdag
+    // 17,00 til 18,00", and "Minikarate er fra kl. 17,00 til kl 18,00"
+    ["shingoryu.dk-naestved.html"],
     ["budokan-solrod.dk.html", { federation: "jka" }],
     ["holbaek-karate.dk.html", { federation: "skif" }],
     ["ishojkarateklub.dk-29825.html", { className: "Børn Grp. 1" }],
@@ -465,6 +527,34 @@ describe("parseClassesSchedulesTree", async () => {
       ),
     );
   });
+  it("should leave out a cancelled Holdsport session", () => {
+    const activity = (start: string, label: string) => ({
+      start,
+      end: start.replace("T15", "T17"),
+      event_type: 2,
+      title: `<div class="inner_event_wrapper"><div><span class="event_time">16.00</span> ${label}</div><div class="team_names">Kamphold</div></div>`,
+    });
+    expect(
+      parseHoldsportActivities(
+        [
+          activity("2026-12-06T15:00:00Z", "Kamp Træning"),
+          activity("2026-12-13T15:00:00Z", "AFLYST: Kamp Træning"),
+          activity("2026-12-20T15:00:00Z", "Kamp Træning"),
+          activity("2026-12-27T15:00:00Z", "AFLYST: Kamp Træning"),
+        ],
+        now,
+      ).map((c) => c.className),
+    ).toEqual(["Kamp Træning"]);
+  });
+  // Dansk Karate Organisation's timetables: each class on a date of its
+  // weekday, and slots in the calendar ("Se DOJO Kalender") left out
+  it.each<[string, ParseClassesOptions?]>([
+    ["karate.dk-budo-karate-skole.html"],
+  ])("Dansk Karate Organisation timetable %s", (name, options = {}) => {
+    expect(
+      parseOrganizationSchedule(fixture(name), now, options),
+    ).toMatchSnapshot();
+  });
   // Fitplan timetables, a WordPress plugin
   it.each<[string, ParseClassesOptions?]>([
     ["odensekarateskole.dk.html", { federation: "iogkf" }],
@@ -579,6 +669,85 @@ describe("parseClassesSchedulesTree", async () => {
         federation: "skif",
       }),
     ).toMatchSnapshot();
+  });
+});
+
+describe("renderClasses", () => {
+  it("should read weekdays shortened before a time, but not before ages", () => {
+    const html = `
+      <h3>Børn/Juniorer</h3><ul><li>man+ons 17-18</li><li>lør 10-11</li></ul>
+      <h3>Voksne</h3><p>Her træner man 15-17 år sammen</p><p>tir og tors 18-19</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday }) => [className, weekday],
+      ),
+    ).toEqual([
+      ["Børn/Juniorer", "MO"],
+      ["Børn/Juniorer", "WE"],
+      ["Børn/Juniorer", "SA"],
+      ["Voksne", "TU"],
+      ["Voksne", "TH"],
+    ]);
+  });
+  it("should keep a team's name over a plain Træningstider heading", () => {
+    const html = `
+      <h2>Børn (6–14 år)</h2><h3>Træningstider</h3>
+      <p>Mandag kl. 17:00 – 18:00</p><p>Onsdag kl. 17:00 – 18:00</p>
+      <div><h2>Voksne</h2><div><h3>Træningstider</h3>
+      <p>Tirsdag kl. 19:00 – 20:30</p></div></div>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday }) => [className, weekday],
+      ),
+    ).toEqual([
+      ["Børn (6–14 år)", "MO"],
+      ["Børn (6–14 år)", "WE"],
+      ["Voksne", "TU"],
+    ]);
+  });
+  it("should split schedules joined by a plus, each under its team", () => {
+    const html = `
+      <p><strong>Børn 7 – 9 år</strong></p>
+      <div><p>For alle børn i aldersgruppen 7 – 9 år.<br>
+      <strong>Tid og sted<br></strong>Mandag kl. 17.30 – 18.30 + Onsdag kl.
+      17.30 – 18.30 + Sortbæltetræning Torsdag kl. 17.30 – 18.30 i klubbens
+      dojo</p></div>
+      <p><a href="/events">Se alle kommende aktiviteter</a></p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday }) => [className, weekday],
+      ),
+    ).toEqual([
+      ["Børn 7 – 9 år", "MO"],
+      ["Børn 7 – 9 år", "WE"],
+      ["Sortbæltetræning", "TH"],
+    ]);
+  });
+  it("should keep a team's name over its times' label, without prefixing names below it", () => {
+    const html = `
+      <h3>Miniput</h3><div><h4>Tider og instruktører</h4>
+      <div><p>Træningstider:</p><div><p>Lørdag – 10:00 – 11:00</p></div></div></div>
+      <p>Etabl. 1975</p><div><p>Træningstider:</p>
+      <div><p>Hold 2. Børn/unge 9 år og op</p><p>Mandag 17.00-18.00</p></div></div>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map((c) => c.className),
+    ).toEqual(["Miniput", "Hold 2. Børn/unge 9 år og op"]);
+  });
+  it("should take a team's page and the footer's times as one class", () => {
+    const html = `
+      <h2>Børneholdet</h2><div><p>Træningstider:</p>
+      <div><p>Tirsdag: 17.30 – 18.30</p></div></div>
+      <footer><p>Træningstider:</p>
+      <div><p>BØRN: Tirsdag: 17:30-18:30</p><p>VOKSNE: Tirsdag: 18:30-20:00</p></div></footer>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map((c) => c.className),
+    ).toEqual(["Børneholdet", "VOKSNE"]);
+  });
+  it("should not split a name with a plus in it", () => {
+    const html = `<p>Mandag 17.00-18.00 Børn (7-14 år) + Ungdom (15-17 år)</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map((c) => c.className),
+    ).toEqual(["Børn (7-14 år) + Ungdom (15-17 år)"]);
   });
 });
 
@@ -699,6 +868,10 @@ describe("getRRuleWeekdaysByFullDanishName", () => {
 
 describe("getAgeAndRankFromClassName", () => {
   const cases = {
+    "Begyndere (børn) 14-11 kyu": {
+      rankRange: { min: -24, max: -21 },
+      ageRange: { min: null, max: null },
+    },
     "minimum 3. kyu": {
       rankRange: { min: -3, max: null },
       ageRange: { min: null, max: null },
@@ -857,6 +1030,14 @@ describe("getAgeAndRankFromClassName", () => {
     "Voksne (14-)": {
       rankRange: { min: -10.5, max: null },
       ageRange: { min: 14, max: null },
+    },
+    "Voksenhold (15-xx år)": {
+      rankRange: { min: -10.5, max: null },
+      ageRange: { min: 15, max: null },
+    },
+    "Voksne (>15 år)": {
+      rankRange: { min: -10.5, max: null },
+      ageRange: { min: 15, max: null },
     },
     "Nye og let øvede – 8-7 kyu": {
       rankRange: { min: -10.5, max: -7 },
@@ -1022,6 +1203,8 @@ describe("safeParseTimeRange", () => {
     ["10-12", "10:00", "12:00"],
     ["10:00-12", "10:00", "12:00"],
     ["10.30-12.15", "10:30", "12:15"],
+    // A zero too many, a slip
+    ["18.100 - 19.40", "18:10", "19:40"],
   ])("%s", (input, start, end) => {
     const range = safeParseTimeRange(input, now);
     expect(range && [danishTime(range.start), danishTime(range.end)]).toEqual([
@@ -1281,10 +1464,163 @@ describe("parseYearListEvents", () => {
     ]);
   });
 
+  it("should not take a note under a date for its place", () => {
+    expect(
+      parseYearListEvents(
+        `<p>GRADUERING KYU</p><p>10. JUNI 2026</p>
+        <p>TILLYKKE til jer - FLOT GÅET</p>`,
+      ).map((e) => [danishDate(e.start), e.title, e.location]),
+    ).toEqual([["2026-06-10", "GRADUERING KYU", undefined]]);
+  });
+  it("should read a NemTilmeld list's events, but not its fees", () => {
+    expect(
+      parseNemtilmeldEvents(
+        readFileSync("fixtures/esbjergkarateklub.nemtilmeld.dk.html", "utf8"),
+      ).map((e) => [e.start.toISOString(), e.end.toISOString(), e.title]),
+    ).toEqual([
+      [
+        "2027-04-24T08:00:00.000Z",
+        "2027-04-24T15:30:00.000Z",
+        "Jack Heritage UK - Karate kata flowdrills and more",
+      ],
+      [
+        "2027-06-26T08:30:00.000Z",
+        "2027-06-27T14:00:00.000Z",
+        "Karatepraxis / Christian wedewardt seminar",
+      ],
+    ]);
+  });
+  it("should take a date in numbers under its title", () => {
+    expect(
+      parseYearListEvents(
+        readFileSync("fixtures/lyngbykarate.dk-aktiviteter.html", "utf8"),
+      ).map((e) => [danishDate(e.start), e.title]),
+    ).toEqual([
+      ["2026-08-16", "Niels Sensei 50 års karate jubilæum"],
+      ["2026-09-05", "Liv i Lyngby"],
+      // Its year from the date above: "Den 3/10 kl 9-12"
+      ["2026-10-03", "Fællestræning Shotogakusha dojo"],
+      ["2025-12-14", "Jubilæumstræning"],
+    ]);
+  });
+  it("should take a date on its own line with the title beside it", () => {
+    expect(
+      parseYearListEvents(
+        `<p>Næste aktivitet</p><p>JKS National Dan graduering</p>
+        <p>Honbu Dojo, Struer</p><p>28. november 2026 kl. 16.00</p>
+        <h3>JKS træninger</h3><p>JKS Danmark Instruktørtræning I</p>
+        <p>21. februar 2026 (kl. 11.00-15.30)</p><p>JKS DK Honbu Dojo</p>
+        <p>JKS Åben Kata weekend</p><p>m. Sensei Arimoto 5.Dan JKS</p>
+        <p>11.- 12.april 2026</p><p>Bushi, 3200 Helsinge</p>
+        <p>Fastelavn</p><p>22. februar 2026</p>
+        <p>JKS Asai Cup</p><p>7. November 2026</p>
+        <p>Klubben er lukket!</p><p>Vinterferie</p>
+        <h2>2027</h2><p>31. oktober</p><p>Shotokan Cup</p>
+        <p>BS Cup 3. april 2027</p><p>Publiceret: 25. januar 2025</p>
+        <p>HUSK KONTINGENT FØR</p><p>d. 15. JANUAR 2027</p>`,
+      ).map((e) => [
+        danishDate(e.start),
+        danishDate(e.end),
+        e.title,
+        e.location,
+      ]),
+    ).toEqual([
+      [
+        "2026-11-28",
+        "2026-11-28",
+        "JKS National Dan graduering",
+        "Honbu Dojo, Struer",
+      ],
+      [
+        "2026-02-21",
+        "2026-02-21",
+        "JKS Danmark Instruktørtræning I",
+        "JKS DK Honbu Dojo",
+      ],
+      [
+        "2026-04-11",
+        "2026-04-12",
+        "JKS Åben Kata weekend m. Sensei Arimoto 5.Dan JKS",
+        "Bushi, 3200 Helsinge",
+      ],
+      ["2026-02-22", "2026-02-22", "Fastelavn", undefined],
+      ["2026-11-07", "2026-11-07", "JKS Asai Cup", undefined],
+      ["2027-10-31", "2027-10-31", "Shotokan Cup", undefined],
+      ["2027-04-03", "2027-04-03", "BS Cup", undefined],
+    ]);
+  });
+
+  it("should take no places in a list where most dates have none", () => {
+    expect(
+      parseYearListEvents(
+        `<p>» Tilmelding til Dangraduering d. 24. januar 2027</p>
+        <h3>Kalender</h3><p>Dangraduering 1.-3. dan</p><p>24. januar 2027</p>
+        <p>SKIF Generalforsamling 2027</p><p>14. marts 2027</p>
+        <p>Shihan Manabu Murakami i Danmark</p><p>15. april 2027</p>
+        <p>Program følger</p><p>Dommerkursus 2027</p><p>16. oktober 2027</p>
+        <h2>SKIF Danmark</h2><p>Kalender</p>`,
+      ).map((e) => [danishDate(e.start), e.title, e.location]),
+    ).toEqual([
+      ["2027-01-24", "Dangraduering 1.-3. dan", undefined],
+      ["2027-03-14", "SKIF Generalforsamling 2027", undefined],
+      ["2027-04-15", "Shihan Manabu Murakami i Danmark", undefined],
+      ["2027-10-16", "Dommerkursus 2027", undefined],
+    ]);
+  });
+
+  it("should take the year the titles name, without a year above them", () => {
+    expect(
+      parseYearListEvents(
+        `<div class="acc"><button>25. April Asian Championships</button>
+        <div><p>25. - 26. April Tashkent, Uzbekistan</p></div></div>
+        <div class="acc"><button>28. Marts - Landsholdstræning</button></div>
+        <div class="acc"><button>28. Marts: Påskeferie</button></div>
+        <div class="acc"><button>2. Juli: Sommerlejr 2026</button></div>`,
+      ).map((e) => [
+        danishDate(e.start),
+        danishDate(e.end),
+        e.title,
+        e.location,
+      ]),
+    ).toEqual([
+      [
+        "2026-04-25",
+        "2026-04-26",
+        "Asian Championships",
+        "Tashkent, Uzbekistan",
+      ],
+      ["2026-03-28", "2026-03-28", "Landsholdstræning", undefined],
+      ["2026-03-28", "2026-03-28", "Påskeferie", undefined],
+      ["2026-07-02", "2026-07-02", "Sommerlejr 2026", undefined],
+    ]);
+  });
+
   it("should leave out dates before a year's heading", () => {
     expect(parseYearListEvents("<p>5. januar - Træning starter</p>")).toEqual(
       [],
     );
+  });
+});
+
+describe("parseDatedListEvents", () => {
+  it("should take each numbered date's title, over its lines", () => {
+    expect(
+      parseDatedListEvents(
+        `<p>2026</p>
+        <p>7-11-2026 Bushido Cup<br>Kampstævne i Helsingør</p>
+        <p>28-11-2026 Sort- og<br>brunbæltegraduering kl<br>13,00</p>
+        <p>15-12-2026 Minigraduering kl 17</p>
+        <p>2027</p><p>4-1-2027</p><p>Træningsopstart</p>
+        <p>1-5-2027 ShingoryCup</p><p>2028</p>
+        <p>Børnehold: 17.00-18.30</p>`,
+      ).map((e) => [e.start.toISOString(), e.title]),
+    ).toEqual([
+      ["2026-11-06T23:00:00.000Z", "Bushido Cup Kampstævne i Helsingør"],
+      ["2026-11-27T23:00:00.000Z", "Sort- og brunbæltegraduering"],
+      ["2026-12-14T23:00:00.000Z", "Minigraduering"],
+      ["2027-01-03T23:00:00.000Z", "Træningsopstart"],
+      ["2027-04-30T22:00:00.000Z", "ShingoryCup"],
+    ]);
   });
 });
 
@@ -2939,6 +3275,11 @@ describe("tidyTitle", () => {
     ["– Familiedag afholdes", "Familiedag afholdes"],
     [" Wado Kai Seminar ", "Wado Kai Seminar"],
     ["Dansk Gasshuku - 1 dag (420 kr.)", "Dansk Gasshuku - 1 dag"],
+    ["Shotokan-cup 2026 (mere info kommer)", "Shotokan-cup 2026"],
+    ["DAO - Dommerkursus (kl. 10.00)", "DAO - Dommerkursus"],
+    ["Prøv en idræt kl 10-12.30", "Prøv en idræt"],
+    ["FORLØBIG dato for Sommeraktivitet", "Sommeraktivitet"],
+    ["Sommerlejr (foreløbig dato)", "Sommerlejr"],
   ])("should drop what isn't the event's name: %s", (title, tidied) => {
     expect(tidyTitle(title)).toBe(tidied);
   });
@@ -2968,7 +3309,28 @@ describe("isForListing", () => {
         "Gæsteinstruktør - Lucho Sensei",
         "Åben Dojo",
         "Talentcenter Øst - Kata",
+        "TC Vest - Ålborg",
+        "LH og TC samling Helsinge",
+        "Landsholdssamling i Bushi",
+        "Landholdssamling (alle) - med optagelse",
+        "Landsholdsamling forud for NM",
+        "Senior Precamp EM",
+        "Dansk Karate Forbund - Træner 2B",
+        "Kata Landshold",
+        "Landshold kumite",
+        "Skif C-licens",
+        "B-licenskursus",
+        "SKIF GF",
+        "NYT STÆVNEHOLD! - GRATIS FOR MEDLEMMER",
+        "Kobudo (bemærk ændret tidspunkt)",
+        "Kobudo - bemærk ændret tidspunkt",
+        "Kata",
+        "Voksenfest",
+        "Dansk karateforbund - Træner 1",
+        "Dansk karateforbund - Assistenttræner",
         "Aspirantsamling",
+        "Instruktør samling",
+        "Randori",
         "Udviklingsgruppe",
         "Kagami Biraki",
         "Konditest jul 2013",
@@ -3082,6 +3444,8 @@ describe("isForListing", () => {
         "Hjælp med stander til Aarhus Festuge",
         "Renovering af klublokaler",
         "Oprydning i klubben",
+        "Osōji 2026 - klargøring af klubbens lokaler til det nye år",
+        "OPSTILLING Shoshincha Cuup",
       ],
     ],
     [
@@ -3100,6 +3464,8 @@ describe("isForListing", () => {
         "Kr. Himmelfart",
         "Store Bededag",
         "Grundlovsdag",
+        "1. Maj",
+        "Fridag",
         "2. Pinsedag",
         "Pinse",
         "Påske",
@@ -3177,6 +3543,11 @@ describe("isForListing", () => {
         "Sommer fest",
         "Sommerfest",
         "Julefest",
+        "Sommerhustur for voksne 2015",
+        "Video aften for børn og unge",
+        "Fællesbillede",
+        "Fælles foto i klubben",
+        "Fraflytning af lokalerne",
         "Julefrokost for karate og BJJ",
         "Høstfest",
         "Klubfest",
@@ -3213,6 +3584,7 @@ describe("isForListing", () => {
         "Videoaften",
         "GKK TEEN aften",
         "Idrætsprisuddeling",
+        "Sportsgalla 2025",
       ],
     ],
     [
@@ -3244,6 +3616,7 @@ describe("isForListing", () => {
         "Triatlon",
         "Håndbold",
         "Danish Open 2027 - BJJ",
+        "Brazilian Jiu-Jitsu CAMP",
         "Tekken FightDay",
         "Loppemarked",
       ],
@@ -3274,6 +3647,12 @@ describe("isForListing", () => {
         "Latvia Grand Prix 2027",
         "Slovakia Grand Prix 2027",
         "Arawaza Cup 2027",
+        "Lion Cup",
+        "SKIF karate grand prix Hradec Králové",
+        "SprottenWettkampf",
+        "Europamesterskaberne Lithauen",
+        "JKA Europamesterskaberne Bergen",
+        "JKS Verdensmesterskaberne i Amsterdam, Holland",
         "Czech Open 2027",
         "Polish Open 2025",
         "Belgien Open",
@@ -3292,6 +3671,19 @@ describe("isForListing", () => {
         "Croatia Open",
         "Lejr i Frankrig",
         "Lejr i Tyskland",
+        "Senior EM Armenien",
+        "U21 EM Cypern",
+        "NM Estland",
+        "Karate 1 series A Salzburg",
+        "Series A Coruna",
+        "Kofukan Cup 2027 i Paris",
+        "Senior EM Frankfurt",
+        "Chikara Cup - Erfuhrt",
+        "Lion cup Luxembourg- Kval stævne Dkarf",
+        "WIKF vinterlejr i Sverige",
+        "I.S.A Martial Arts Conference",
+        "Shurite Martial Arts International Conference",
+        "All-Japan",
       ],
     ],
   ])("should leave out %s", (_, titles) => {
@@ -3322,6 +3714,9 @@ describe("isForListing", () => {
     "Kiel, Tyskland",
     "Erfurt",
     "EPG ARENA / Sporthalle Oberwerth",
+    "Tashkent, Uzbekistan",
+    "Warzawa, Polen",
+    "Japan",
     "Zoom",
   ])("should leave out an event in or on %s", (location) => {
     expect(isForListing({ title: "Karate Cup", location })).toBe(false);
@@ -3333,6 +3728,9 @@ describe("isForListing", () => {
       [
         "Danmarksmesterskaberne",
         "Danish Open",
+        "Japan Karate Shotorenmei sommerlejr",
+        "Japan aften",
+        "Seminar med Keelan Gannon Sensei, 4. dan HDKI Ireland",
         "Begynderstævne",
         "Udtagelsesstævne",
         "Hillerød Cup",

@@ -5,6 +5,7 @@ import {
   ageFromAgeGroups,
   danishTime,
   getAgeAndRankFromClassName,
+  parseOrganizationSchedule,
   parseViborgKampsportEvents,
   renderClasses,
 } from "../utils.server";
@@ -29,6 +30,8 @@ import {
   fetchKlubmodulClasses,
   fetchText,
   fetchTableEvents,
+  fetchYearListEvents,
+  ownUserAgent,
 } from "./sourceUtils";
 
 export const eventsSources = (
@@ -49,6 +52,10 @@ export const eventsSources = (
       calendars: [
         {
           calendarUrl: "https://karatekbh.dk/events/",
+          loadEvents: () =>
+            fetchIcsEvents(
+              "https://calendar.google.com/calendar/ical/karatekbh%40gmail.com/public/basic.ics",
+            ),
         },
       ],
       classesUrl: "https://karatekbh.dk/traeningstider/",
@@ -63,12 +70,6 @@ export const eventsSources = (
             voksne: { min: 18, max: null },
           },
         }),
-      /* // Only classes, no events on their calendar
-    loadEvents: () =>
-      fetchIcsEvents(
-        `https://calendar.google.com/calendar/ical/karatekbh%40gmail.com/public/basic.ics`,
-      ),
-    */
     },
     {
       sourceId: "praesto-karate-klub",
@@ -79,6 +80,10 @@ export const eventsSources = (
       calendars: [
         {
           calendarUrl: "https://praestoekarate.dk/begivenheder/",
+          loadEvents: () =>
+            fetchIcsEvents(
+              "https://calendar.google.com/calendar/ical/praestoekarateklub@gmail.com/public/basic.ics",
+            ),
         },
       ],
       classesUrl: "https://praestoekarate.dk/traeningstider/",
@@ -93,12 +98,6 @@ export const eventsSources = (
             voksne: { min: 16, max: null },
           },
         }),
-      /* // Only classes, no events on their calendar
-    loadEvents: () =>
-      fetchIcsEvents(
-        `https://calendar.google.com/calendar/ical/praestoekarateklub@gmail.com/public/basic.ics`,
-      ),
-    */
     },
     {
       sourceId: "skovbo-karate-klub",
@@ -546,6 +545,11 @@ export const eventsSources = (
       calendars: [
         {
           calendarUrl: "https://jkskarate.dk/index.php/kalender",
+          loadEvents: () =>
+            fetchYearListEvents(
+              "https://jkskarate.dk/index.php/kalender",
+              ownUserAgent,
+            ),
         },
       ],
     },
@@ -558,6 +562,8 @@ export const eventsSources = (
       calendars: [
         {
           calendarUrl: "https://www.karate-akademi.dk/kalender/",
+          loadEvents: () =>
+            fetchYearListEvents("https://www.karate-akademi.dk/kalender/"),
         },
       ],
       classesUrl: "https://www.karate-akademi.dk/traeningstider/",
@@ -574,6 +580,8 @@ export const eventsSources = (
       calendars: [
         {
           calendarUrl: "https://www.helsingorkarate.dk/begivenheder/",
+          loadEvents: () =>
+            fetchYearListEvents("https://www.helsingorkarate.dk/begivenheder/"),
         },
       ],
       classesUrl: "https://www.helsingorkarate.dk/tr%C3%A6ning.html",
@@ -933,6 +941,8 @@ export const eventsSources = (
       calendars: [
         {
           calendarUrl: "https://aarhus.ashihara.dk/kalender/",
+          loadEvents: () =>
+            fetchYearListEvents("https://aarhus.ashihara.dk/kalender/"),
         },
       ],
       classesUrl: "https://aarhus.ashihara.dk/traening-og-hold/",
@@ -986,6 +996,215 @@ export const eventsSources = (
       type: "club",
       federation: ["dao"],
       websiteUrl: "https://www.ashiharakarategrenaa.dk/",
+    },
+    // Dansk Karate Organisation's two schools, kyokushin and kudo, with a
+    // timetable each on the organisation's site
+    {
+      sourceId: "budo-karate-skole",
+      name: "Budo Karate Skole",
+      zip: "2100",
+      type: "club",
+      federation: ["dko"],
+      websiteUrl: "https://karate.dk/",
+      classesUrl:
+        "https://karate.dk/da/floating_box_training_times?id=Budo%20Karate%20Skole&day=0",
+      loadClasses: async ({ now }: { now: Date }) =>
+        parseOrganizationSchedule(
+          await fetchText(
+            "https://karate.dk/da/floating_box_training_times?id=Budo%20Karate%20Skole&day=0",
+          ),
+          now,
+        ),
+    },
+    {
+      sourceId: "tollose-karate-skole",
+      name: "Tølløse Karate Skole",
+      zip: "4340",
+      type: "club",
+      federation: ["dko"],
+      websiteUrl: "https://karate.dk/",
+      classesUrl:
+        "https://karate.dk/da/floating_box_training_times?id=T%C3%B8ll%C3%B8se%20Karate%20Skole&day=0",
+      loadClasses: async ({ now }: { now: Date }) =>
+        parseOrganizationSchedule(
+          await fetchText(
+            "https://karate.dk/da/floating_box_training_times?id=T%C3%B8ll%C3%B8se%20Karate%20Skole&day=0",
+          ),
+          now,
+        ),
+    },
+    {
+      sourceId: "nyborg-karateklub",
+      name: "Nyborg Karateklub - To Sei Kai",
+      zip: "5800",
+      type: "club",
+      federation: ["dkko"],
+      websiteUrl: "https://www.nyborgkarateklub.dk/",
+      classesUrl: "https://www.nyborgkarateklub.dk/",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://www.nyborgkarateklub.dk/", now),
+    },
+    {
+      sourceId: "viborg-karate-skole",
+      name: "Viborg Karate Skole",
+      zip: "8800",
+      type: "club",
+      federation: ["dai"],
+      websiteUrl: "https://sabaki.dk/",
+      // Its times are in team cards whose lines run together on the front
+      // page, so from each team's page, where a card labels them ("Dage &
+      // tider") under the team's name. Its Kobudo and individual training
+      // have no fixed times
+      classesUrl: "https://sabaki.dk/#hold",
+      loadClasses: async ({ now }: { now: Date }) =>
+        (
+          await Promise.all(
+            ["born-juniorer", "konkurrenceholdet"].map((team) =>
+              fetchClasses(`https://sabaki.dk/hold/${team}/`, now),
+            ),
+          )
+        ).flat(),
+    },
+    {
+      sourceId: "ten-chi-jin-kampkunst-akademi",
+      name: "Ten Chi Jin Kampkunst Akademi",
+      zip: "8270",
+      type: "club",
+      // Its Holdsport site names no federation; its calendar page lists only
+      // holidays and its own gradings
+      websiteUrl: "https://www.karate-klubben.dk/",
+      classesUrl: "https://www.karate-klubben.dk/",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://www.karate-klubben.dk/", now),
+    },
+    {
+      sourceId: "lyngby-karate-klub",
+      name: "Lyngby Karate Klub",
+      zip: "2800",
+      type: "club",
+      // Shotokan, in Shotogakusha's training community, which names no
+      // federation
+      websiteUrl: "https://www.lyngbykarate.dk/",
+      classesUrl: "https://www.lyngbykarate.dk/hold",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://www.lyngbykarate.dk/hold", now),
+      calendars: [
+        {
+          // Its coming and past events, each with its date in numbers under
+          // it: "Liv i Lyngby" > "Lørdag den 5/9-2026 fra 10-17"
+          calendarUrl: "https://www.lyngbykarate.dk/aktiviteter",
+          loadEvents: () =>
+            fetchYearListEvents("https://www.lyngbykarate.dk/aktiviteter"),
+        },
+      ],
+    },
+    {
+      sourceId: "ronne-shotokan-karate-do-kai-jka",
+      name: "Rønne Shotokan Karate Do Kai JKA",
+      zip: "3700",
+      type: "club",
+      federation: ["jka"],
+      websiteUrl: "https://karatebornholm.dk/",
+      classesUrl: "https://karatebornholm.dk/",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://karatebornholm.dk/", now, { federation: "jka" }),
+    },
+    {
+      sourceId: "fredericia-karate",
+      name: "Fredericia Karate",
+      zip: "7000",
+      type: "club",
+      // Okinawa Goju Ryu, with no federation named on its site
+      websiteUrl: "https://www.fredericia-karate.dk/",
+      classesUrl: "https://www.fredericia-karate.dk/",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://www.fredericia-karate.dk/", now),
+    },
+    {
+      sourceId: "shin-gi-tai-karate-galten-skovby",
+      name: "Shin Gi Tai Karate Galten-Skovby",
+      zip: "8464",
+      type: "club",
+      // Wado Ryu, with no federation named on its site. A grid for each team,
+      // of its weeks and a time under each day; its events page is empty
+      websiteUrl: "https://www.galten-skovby-karate.dk/",
+      classesUrl:
+        "https://www.galten-skovby-karate.dk/Hold-og-tr%C3%A6ningstider-s567.html",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses(
+          "https://www.galten-skovby-karate.dk/Hold-og-tr%C3%A6ningstider-s567.html",
+          now,
+        ),
+    },
+    {
+      sourceId: "shin-gi-tai-kampkunst-center",
+      name: "Shin Gi Tai Kampkunst Center",
+      zip: "9400",
+      type: "club",
+      // Nørresundby, with no style or federation named on its site, which
+      // has no calendar; its newest activity plan is from spring 2024
+      websiteUrl: "https://www.karate-aalborg.dk/",
+      classesUrl: "https://www.karate-aalborg.dk/hold/",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://www.karate-aalborg.dk/hold/", now),
+    },
+    {
+      sourceId: "shoshin-karate-holbaek",
+      name: "Shoshin Karate Holbæk",
+      zip: "4300",
+      type: "club",
+      // Shotokan, founded in June 2026; its members went to WUKF's world
+      // championships, but it names no federation. Its timetable is a Zyro
+      // embed. The plan from January 2027 is a picture of a week drawn in
+      // SVG, which isn't read yet
+      websiteUrl: "https://shoshinkarate.dk/",
+      classesUrl: "https://shoshinkarate.dk/traeningstider",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://shoshinkarate.dk/traeningstider", now),
+    },
+    {
+      sourceId: "skif-danmark",
+      name: "SKIF Danmark",
+      type: "federation",
+      federation: ["skif"],
+      websiteUrl: "https://www.skif.dk/",
+      calendars: [
+        {
+          calendarUrl: "https://www.skif.dk/calendar.asp",
+          loadEvents: () =>
+            fetchYearListEvents("https://www.skif.dk/calendar.asp"),
+        },
+      ],
+    },
+    {
+      sourceId: "dansk-karate-forbund",
+      name: "Dansk Karate Forbund",
+      type: "federation",
+      federation: ["dkarf"],
+      websiteUrl: "https://www.danskkarateforbund.dk/",
+      calendars: [
+        {
+          calendarUrl: "https://www.danskkarateforbund.dk/calendar.asp",
+          loadEvents: () =>
+            fetchYearListEvents(
+              "https://www.danskkarateforbund.dk/calendar.asp",
+            ),
+        },
+      ],
+    },
+    {
+      sourceId: "dansk-ashihara-organisation",
+      name: "Dansk Ashihara Organisation",
+      type: "federation",
+      federation: ["dao"],
+      websiteUrl: "https://ashihara.dk/",
+      calendars: [
+        {
+          calendarUrl: "https://ashihara.dk/kalender/",
+          loadEvents: () =>
+            fetchYearListEvents("https://ashihara.dk/kalender/"),
+        },
+      ],
     },
     {
       sourceId: "ashihara-karate-ebeltoft",

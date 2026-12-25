@@ -139,12 +139,153 @@ export const tidyTitle = (title: string) =>
     .replace(/^NB! Kopi af:/i, "")
     // A price per option of one event: "Dansk Gasshuku - 1 dag (420 kr.)"
     .replace(/\s*\(\d+(?:[.,]\d+)?\s*kr\.?\)/gi, "")
+    // The time, which the event has: "DAO - Dommerkursus (kl. 10.00)",
+    // "Prøv en idræt kl 10-12.30"
+    .replace(/\s*\(kl\.?\s*[\d.:\s-]+\)/g, "")
+    .replace(
+      /\s+kl\.?\s*\d{1,2}(?:[.:]\d{2})?(?:\s*-\s*\d{1,2}(?:[.:]\d{2})?)?$/,
+      "",
+    )
+    // A date that may change, also misspelt: "FORLØBIG dato for
+    // Sommeraktivitet", "Sommerlejr (foreløbig dato)"
+    .replace(/^fore?l(?:ø|oe)big\s+dato\s*(?:for\s+|:\s*)/i, "")
+    .replace(/\s*\(fore?l(?:ø|oe)big\s+dato\)/gi, "")
+    // A note that more is to come: "Shotokan-cup 2026 (mere info kommer)"
+    .replace(
+      /\s*\((?:mere\s+)?info(?:rmation)?\s+(?:kommer|følger)[^)]*\)/gi,
+      "",
+    )
     .trim()
     .replace(/^-/, "")
     .trim();
 
 const classNameRE =
   /^(?:hold\s+)?(?:(?:børn|voksne|voksen|unge|junior|ungdom)[\s,]*(?:nybegyndere|begyndere|begynder|let\s*øvede|øvede)|(?:nybegyndere|begyndere|begynder|let\s*øvede|øvede)\s*(?:børn|voksne|voksen|unge|junior|ungdom))(?![\p{L}])/u;
+
+// Places abroad, in an event's title or where it is: "Senior EM Armenien",
+// "Lejr i Frankrig", "Zaragoza, Spanien". As words, so a Danish word with
+// one inside isn't abroad
+const abroadRE = new RegExp(
+  `(?<![\\p{L}])(?:${[
+    // Countries, in Danish and in English, and what's from them: "Polish
+    // Open", "Swedish Open"
+    "spanien",
+    "spain",
+    "ungarn",
+    "hungary",
+    "finland",
+    "italien",
+    "italy",
+    "letland",
+    "latvia",
+    "estland",
+    "estonia",
+    "litauen",
+    // Also misspelt: "Europamesterskaberne Lithauen"
+    "lithauen",
+    "lithuania",
+    "sverige",
+    "sweden",
+    "swedish",
+    "norge",
+    "norway",
+    "tyskland",
+    "germany",
+    "frankrig",
+    "france",
+    "belgien",
+    "belgium",
+    "nederlandene",
+    "netherlands",
+    "holland",
+    "polen",
+    "poland",
+    "polish",
+    "tjekkiet",
+    "czech",
+    "slovakiet",
+    "slovakia",
+    "kroatien",
+    "croatia",
+    "østrig",
+    "austria",
+    "schweiz",
+    "switzerland",
+    "portugal",
+    "grækenland",
+    "greece",
+    "cypern",
+    "cyprus",
+    "armenien",
+    "armenia",
+    "georgien",
+    "georgia",
+    "rumænien",
+    "romania",
+    "tyrkiet",
+    "turkey",
+    "serbien",
+    "serbia",
+    "england",
+    "united kingdom",
+    "irland",
+    "ireland",
+    "irish",
+    "luxembourg",
+    "usbekistan",
+    "uzbekistan",
+    // Where it ends a title or a place: "VM i Japan", "Tokyo, Japan". Not
+    // "Japan aften" at a club, or "Japan Karate Shotorenmei"
+    "japan(?=\\s*(?:$|[,.)]))",
+    // Cities, and halls by their names: Malmö's "Baltiska hallen", Koblenz's
+    // "Sporthalle Oberwerth". "Arawaza Cup" is in Belgium. Lund only with its
+    // cup, as it's a Danish name too
+    "barcelona",
+    "montesilvano",
+    "tokyo",
+    "amsterdam",
+    "bergen",
+    "halmstad",
+    "helsingborg",
+    "malmø",
+    "malmö",
+    "lund cup",
+    "sävsjö",
+    "gothenburg",
+    "göteborg",
+    "hamborg",
+    "hamburg",
+    "berlin",
+    "erfurt",
+    "erfuhrt",
+    "frankfurt",
+    "paris",
+    "salzburg",
+    "coruna",
+    "coruña",
+    "liege",
+    "liège",
+    "dublin",
+    "tashkent",
+    // Warsaw, also misspelt: "Sabaki Cup" > "Warzawa, Polen"
+    "warszawa",
+    "warzawa",
+    "warsaw",
+    // A tournament in Japan: "All-Japan Sabaki tournament"
+    "all-japan",
+    "oberwerth",
+    "baltiska hallen",
+    "arawaza cup",
+    "lion cup",
+    "hradec",
+    // A competition named in German: "SprottenWettkampf"
+    "\\p{L}*wettkampf",
+    // A conference in English is the style's abroad: "I.S.A Martial Arts
+    // Conference", "Shurite Martial Arts International Conference"
+    "conference",
+  ].join("|")})(?![\\p{L}])`,
+  "u",
+);
 
 // Whether an event is one to list: roughly, not the trainings and the club's
 // own events its calendar also has, nor what isn't an event. What's open to
@@ -181,11 +322,36 @@ export const isForListing = (event: { title: string; location?: string }) => {
     !title.includes("instruktørmøde") &&
     !title.includes("assistentmøde") &&
     !title.includes("åben dojo") &&
-    !title.includes("generalforsamling") &&
+    // Also misspelt: "Generald forsamling Præstø"
+    !/general\p{L}*\s*forsamling/u.test(title) &&
     !title.includes("udviklingsgruppe") &&
     !title.includes("trænerweekend") &&
     !title.includes("aspirantsamling") &&
+    !/instruktør\s*samling/u.test(title) &&
     !title.includes("talent") &&
+    // The union's talent centres and national team, for those picked: "TC
+    // Vest - Ålborg", "LH og TC samling Helsinge", "Landsholdssamling i
+    // Bushi", "Senior Precamp EM"
+    !/(?<![\p{L}])tc(?![\p{L}])/u.test(title) &&
+    // Also misspelt: "Landholdssamling (alle)"
+    !/lands?holds?samling/u.test(title) &&
+    // …or its training, by its discipline: "Kata Landshold", "Kumite
+    // landshold - samling"
+    !/(?<![\p{L}])(?:kata|kumite)\s+landshold(?![\p{L}])|(?<![\p{L}])landshold\s+(?:kata|kumite)(?![\p{L}])/u.test(
+      title,
+    ) &&
+    !title.includes("precamp") &&
+    // The union's courses for coaches: "Dansk Karate Forbund - Træner 2B",
+    // "Dansk karateforbund - Assistenttræner"
+    !/(?<![\p{L}])træner\s*(?:1|2a|2b|3)(?![\p{L}\p{N}])/u.test(title) &&
+    !title.includes("assistenttræner") &&
+    // …and a style's licences for coaches: "Skif C-licens", "B-licenskursus"
+    !/(?<![\p{L}])[a-d]-?licens/u.test(title) &&
+    // A general assembly, short: "SKIF GF", "Saiko GF"
+    !/(?<![\p{L}])gf(?![\p{L}])/u.test(title) &&
+    // A new team: "NYT STÆVNEHOLD! - GRATIS FOR MEDLEMMER"
+    !/(?<![\p{L}])nyt\s+\p{L}*hold(?![\p{L}])/u.test(title) &&
+    !title.includes("voksenfest") &&
     !title.includes("julebanko") &&
     !title.includes("juletræsfest") &&
     !title.includes("ferie") &&
@@ -220,15 +386,29 @@ export const isForListing = (event: { title: string; location?: string }) => {
     !title.includes("fastelavn") &&
     !title.includes("halloween") &&
     !title.includes("grundlovsdag") &&
+    // Days off: "1. Maj", "Fridag"
+    !/^1\. maj$|^fridag$/.test(title) &&
     !title.includes("miniput") &&
     !title.includes("klubmesterskab") &&
     !title.includes("administration") &&
     !title.includes("klubstævne") &&
     !title.includes("bjj") &&
+    // Written out: "Brazilian Jiu-Jitsu CAMP"
+    !title.includes("brazilian jiu") &&
     // A class named by its age group and level, which a calendar
     // may list only once ahead: "Børn, begyndere", "Voksen øvede",
     // "Begynder børn", "Hold junior øvede". Not "Begynderstævne"
     !classNameRE.test(title) &&
+    // A team's weekly class: "Ungdomshold/voksenhold", "Børnehold (fra 7
+    // år)"
+    !/^(?:(?:børne|ungdoms|voksen|junior|senior|mini|familie)hold(?:et)?(?:\s*[/&+]\s*|\s+og\s+|$|\s*(?=\()))+(?:\([^)]*\))?$/u.test(
+      title,
+    ) &&
+    // A discipline's weekly class, perhaps with a note: "Kobudo (bemærk
+    // ændret tidspunkt)", "Kata". Not "Kata Seminar"
+    !/^(?:kobudo|kata|kumite|kihon|sparring|randori)(?:\s*\((?![^)]*(?:seminar|stævne|cup|lejr))[^)]*\)|\s+[-–]\s+(?:bemærk|ændret|flyttet|ny tid)\b.*)?$/u.test(
+      title,
+    ) &&
     !title.includes("erstatningslokaler") &&
     !title.includes("store bededag") &&
     !title.includes("aflysning") &&
@@ -258,17 +438,17 @@ export const isForListing = (event: { title: string; location?: string }) => {
     !title.includes("julefrokost") &&
     !title.includes("høstfest") &&
     !title.includes("sommerfest") &&
-    !title.includes("latvia grand prix") &&
-    !title.includes("arawaza cup") &&
-    !title.includes("czech open") &&
-    !title.includes("polish open") &&
-    !title.includes("belgien open") &&
-    !title.includes("berlin") &&
-    !title.includes("croatia") &&
-    !title.includes("frankrig") &&
     !title.includes("prisuddeling") &&
+    !title.includes("sportsgalla") &&
     !title.includes("loppemarked") &&
     !title.includes("dyrehavsbakken") &&
+    // "Sommerhustur for voksne 2015", "Video aften for børn og unge",
+    // "Fællesbillede", "Fælles foto i klubben", "Fraflytning af lokalerne"
+    !title.includes("sommerhustur") &&
+    !/video\s*aften/u.test(title) &&
+    !title.includes("fællesbillede") &&
+    !/fælles\s*foto/u.test(title) &&
+    !title.includes("fraflytning") &&
     // SET Online's post of a competition's categories
     !title.includes("kategorier til") &&
     // Meetings: "Udviklingsmøde", "best.møde", "Møde i DGI byen", but
@@ -289,6 +469,8 @@ export const isForListing = (event: { title: string; location?: string }) => {
     !title.includes("rengøring") &&
     !title.includes("maledag") &&
     !title.includes("opsætning") &&
+    // "OPSTILLING Shoshincha Cuup"
+    !title.includes("opstilling") &&
     !title.includes("kæmper/coach") &&
     !title.includes("frivillig") &&
     !title.includes("hjælpe til") &&
@@ -297,6 +479,8 @@ export const isForListing = (event: { title: string; location?: string }) => {
     !title.includes("hjælp med") &&
     !title.includes("renovering") &&
     !title.includes("oprydning") &&
+    // "Osōji 2026 - klargøring af klubbens lokaler til det nye år"
+    !title.includes("klargøring af") &&
     !title.includes("køre fra") &&
     // Recruiting for classes, and sales. Not events open to the public,
     // though they're for everyone rather than karateka: "Kulturnat",
@@ -446,20 +630,12 @@ export const isForListing = (event: { title: string; location?: string }) => {
     title !== "kihon" &&
     // Postponed: "Weekendlejr i Hadsund er udsat."
     !/(?<![\p{L}])udsat/u.test(title) &&
-    // Abroad
-    !title.includes("lund cup") &&
-    !title.includes("hamborg") &&
-    !title.includes("hamburg") &&
-    !title.includes("irish open") &&
-    !title.includes("tyskland") &&
-    !title.includes("liege") &&
-    !title.includes("liège") &&
-    !title.includes("dublin") &&
-    !title.includes("sävsjö") &&
-    !title.includes("gothenburg") &&
-    !title.includes("swedish") &&
-    !title.includes("helsingborg") &&
-    !title.includes("slovakia") &&
+    // Not where a guest instructor is from: "Seminar med Keelan Gannon
+    // Sensei, 4. dan HDKI Ireland"
+    !abroadRE.test(
+      title.replace(/\d+\.\s*dan(?:\s+[a-z]{2,5})?\s+\p{L}+/gu, ""),
+    ) &&
+    !abroadRE.test(location) &&
     !title.match(/^test$/i) &&
     !title.match(/^test /i) &&
     !(
@@ -470,31 +646,6 @@ export const isForListing = (event: { title: string; location?: string }) => {
       !/dan[ -]graduering/u.test(title)
     ) &&
     !(title.includes("graduering") && title.includes("junior")) &&
-    !location.includes("spanien") &&
-    !location.includes("ungarn") &&
-    !location.includes("finland") &&
-    !location.includes("montesilvano") &&
-    !location.includes("letland") &&
-    !location.includes("tokyo") &&
-    !location.includes("georgia") &&
-    !location.includes("sverige") &&
-    !location.includes("sweden") &&
-    !location.includes("barcelona") &&
-    !location.includes("united kingdom") &&
-    !location.includes("slovakia") &&
-    !location.includes("italy") &&
-    !location.includes("helsingborg") &&
-    !location.includes("halmstad") &&
-    !location.includes("norway") &&
-    !location.includes("malmø") &&
-    !location.includes("erfurt") &&
-    !location.includes("tyskland") &&
-    // Koblenz
-    !location.includes("oberwerth") &&
-    // Malmö
-    !location.includes("baltiska hallen") &&
-    !location.includes("england") &&
-    !location.includes("romania") &&
     !location.includes("zoom")
   );
 };
@@ -1205,11 +1356,40 @@ function getHiddenNodes(node: AnyNode) {
 
 // Time ranges in words, as a dash between the times: "fra 18.00 til 19.30"
 // and "18.00 - kl. 19.30" are "18.00-19.30"
+// Weekdays shortened ahead of a time, written out: "man+ons 17-18", "lør
+// 10-11", "tir+tors 17-19". Only there, as "man" is a word too, and not
+// ahead of ages: "… man 15-17 år"
+const shortDays = "man|tirs?|ons|tors?|fre|lør|søn";
+const shortDaysRE = new RegExp(
+  `(?<![\\p{L}])(${shortDays})\\.?(?=(?:\\s*(?:[+,/&]|og)\\s*(?:${shortDays})\\.?)*\\s+(?:kl\\.?\\s*)?\\d{1,2}(?:[.:]\\d{2})?\\s*[-–]\\s*\\d{1,2}(?:[.:]\\d{2})?(?!\\d|\\s*år))`,
+  "giu",
+);
+const fullDays: Record<string, string> = {
+  man: "mandag",
+  tir: "tirsdag",
+  tirs: "tirsdag",
+  ons: "onsdag",
+  tor: "torsdag",
+  tors: "torsdag",
+  fre: "fredag",
+  lør: "lørdag",
+  søn: "søndag",
+};
+const withFullWeekdays = (text: string) =>
+  text.replace(shortDaysRE, (_, day: string) => fullDays[day.toLowerCase()]);
+
 const withDashedRanges = (text: string) =>
-  text.replace(
-    /\b(?:fra\s+)?(\d{1,2}[:.]\d{2})(?:\s+till?\s+(?:kl\.?\s*)?|\s*[-–]\s*kl\.?\s*)(\d{1,2}[:.]\d{2})\b/gi,
-    "$1-$2",
-  );
+  withFullWeekdays(text)
+    .replace(
+      /\b(?:fra\s+)?(\d{1,2}[:.]\d{2})(?:\s+till?\s+(?:kl\.?\s*)?|\s*[-–]\s*kl\.?\s*)(\d{1,2}[:.]\d{2})\b/gi,
+      "$1-$2",
+    )
+    // …also with commas: "mandag og onsdag 17,00 til 18,00", "fra kl. 17,00
+    // til kl 18,00"
+    .replace(
+      /\b(?:fra\s+)?(\d{1,2}),(\d{2})(?:\s+till?\s+|\s*[-–]\s*)(?:kl\.?\s*)?(\d{1,2}),(\d{2})\b/gi,
+      "$1.$2-$3.$4",
+    );
 
 // A table cell's lines, split on <br>, with its time ranges dashed
 const tableCellLines = ($: cheerio.CheerioAPI, cell: AnyNode) =>
@@ -1342,6 +1522,52 @@ function weekdayGrid(node: AnyNode): TextTree | null {
   return lines.length ? (lines as TextTree) : null;
 }
 
+// A grid for each team in one table: a row of the team's name and the
+// weekdays, "Karate Kids (7-9 år)", "Tirsdag", "Torsdag", "Fredag", "Søndag",
+// then rows of which weeks and a time under each day it trains, "Alle uger",
+// "17.00-17.45", "17.00-17.45", "", "". As a line per class: "Tirsdag
+// 17.00-17.45 Karate Kids (7-9 år)", with weeks other than all in brackets:
+// "(lige uger)". Empty rows between the grids are left out
+function teamGrids(node: AnyNode): TextTree | null {
+  if (node.type !== "tag" || node.tagName !== "table") return null;
+  const $ = cheerio.load(node);
+  const rows = $("tr")
+    .toArray()
+    .map((row) =>
+      $(row)
+        .children("td, th")
+        .toArray()
+        .map((cell) => tableCellLines($, cell).join(" ")),
+    )
+    .filter((cells) => cells.some(Boolean));
+  const isHeader = ([team, ...days]: string[]) =>
+    !!team &&
+    !danishWeekDayRE.test(team) &&
+    days.length > 1 &&
+    days.every(
+      (day) => danishWeekDayRE.test(day) && day.split(" ").length === 1,
+    );
+  if (rows.filter(isHeader).length < 2 || !isHeader(rows[0])) return null;
+  const lines: string[] = [];
+  let header: string[] = [];
+  for (const row of rows) {
+    if (isHeader(row)) {
+      header = row;
+      continue;
+    }
+    const [weeks, ...cells] = row;
+    const note = /^alle\s+uger$/i.test(weeks)
+      ? ""
+      : ` (${weeks.toLowerCase()})`;
+    cells.forEach((cell, i) => {
+      if (timeRangeRE.test(cell) && header[i + 1]) {
+        lines.push(`${header[i + 1]} ${cell} ${header[0]}${note}`);
+      }
+    });
+  }
+  return lines.length ? (lines as TextTree) : null;
+}
+
 // A table whose header row names its columns, "Tid", "Hold", "Instruktør",
 // and whose class cells give who they're for on lines of their own:
 // "Delfiner", "6 - 9 år", "7. kyu". Read cell by cell those lines would head
@@ -1382,14 +1608,47 @@ function headedTable(node: AnyNode): TextTree | null {
   return lines.length ? (lines as TextTree) : null;
 }
 
+// A Zyro site's embedded HTML, which its script puts in an empty element of
+// the embed's id: the page's data gives it, in Astro's encoding of each value
+// as [0, value]: {"zxeNTu":[0,{"type":[0,"GridEmbed"],"content":[0,"<div …"]}]}
+function fillEmbeds($: CheerioAPI) {
+  const fill = (value: unknown): void => {
+    if (Array.isArray(value)) return value.forEach(fill);
+    if (!value || typeof value !== "object") return;
+    for (const [id, entry] of Object.entries(value)) {
+      const element = Array.isArray(entry) ? entry[1] : undefined;
+      if (
+        element?.type?.[1] === "GridEmbed" &&
+        typeof element.content?.[1] === "string"
+      ) {
+        $(`[id="${id}"].grid-embed:empty`).html(element.content[1]);
+      }
+      fill(entry);
+    }
+  };
+  $("astro-island[props]").each((_, island) => {
+    const props = $(island).attr("props")!;
+    if (!props.includes("GridEmbed")) return;
+    try {
+      fill(JSON.parse(props));
+    } catch {
+      // Not data we know
+    }
+  });
+}
+
 // Renders HTML, or a selection of it, to nested lines: inline content joins
 // into lines, split on <br>, and block elements nest. Empty blocks are
 // dropped, and a block of one item is that item
 export function renderTextTree(node: string | ArrayLike<AnyNode>): TextTree[] {
-  const roots =
-    typeof node === "string"
-      ? [cheerio.load(node)("body")[0]]
-      : Array.from(node);
+  let roots: AnyNode[];
+  if (typeof node === "string") {
+    const $ = cheerio.load(node);
+    fillEmbeds($);
+    roots = [$("body")[0]];
+  } else {
+    roots = Array.from(node);
+  }
   if (!roots.length) return [];
   const hidden = getHiddenNodes(roots[0]);
 
@@ -1430,7 +1689,11 @@ export function renderTextTree(node: string | ArrayLike<AnyNode>): TextTree[] {
           flush();
         } else if (isBlockTag(node.tagName)) {
           flush();
-          const child = weekdayGrid(node) ?? headedTable(node) ?? toTree(node);
+          const child =
+            teamGrids(node) ??
+            weekdayGrid(node) ??
+            headedTable(node) ??
+            toTree(node);
           if (child !== null) items.push(child);
         } else {
           atElementBoundary = true;
@@ -1494,10 +1757,11 @@ const genericHeadings = new Set(
   `træningstider, trænings tider, træningstid, træningsskema, tider, hold,
   vores hold, holdoversigt, holdplan, skema, priser, sted, tid og sted,
   hold og tider, hold og træningstider, hold og kontingent, hold og priser, træning og tider,
-  trænings- og holdplan, pris, tilmelding, prøvetime og tilmelding,
+  trænings- og holdplan, pris, tilmelding, tilmeldning, prøvetime og tilmelding,
   tider og priser, schedule, timetable, training times, location,
-  åbningstider, skip to content, spring til indhold, gå til indhold,
-  videre til indhold, hop til indhold, hop til indholdet`.split(/\s*,\s*/),
+  åbningstider, åbningstid, skip to content, spring til indhold, gå til indhold,
+  videre til indhold, hop til indhold, hop til indholdet, kontingent, sæson, seneste nyt,
+  tider og instruktører, skema med holdtider`.split(/\s*,\s*/),
 );
 // Also with a date: "Træningstider gældende fra 2/9-2019", "Trænings- og
 // holdplan for sæsonen 26/27", and the season alone: "SÆSON 26/27"
@@ -1520,9 +1784,10 @@ const isGenericHeading = (text: string) =>
       ),
   );
 
-// Instructors' titles, also plural for several: "Senseis Martin og Jan"
+// Instructors' titles, also plural for several: "Senseis Martin og Jan", and
+// Shuri-ryu's assistants: "Shusenshi Kim"
 const titles =
-  "senseis?|senpais?|senpeis?|sempais?|shihan|hanshi|kyoshi|renshi";
+  "senseis?|senpais?|senpeis?|sempais?|shihan|hanshi|kyoshi|renshi|shusenshi";
 // "Sensei A og Senpai B", "Instruktør: A, B", "Forskellige instruktører"
 const parseInstructors = (line: string): string[] | null => {
   // Names before a shared title: "Henrik Sensei", "Phu & Flemming Senpai"
@@ -1537,10 +1802,22 @@ const parseInstructors = (line: string): string[] | null => {
   }
   // …also after the room: "Dojo 2 Instruktører: Amanda Hesselberg / Vera
   // Hansen", "Dojo: 2 Instruktører: …", "Dojo 1 + 3 Instruktører: …"
-  const labeled =
+  const listed =
     /^(?:(?:dojo|sal|lokale)\b:?\s*\d+(?:\s*\+\s*\d+)*\s+)?(?:instruktø(?:r|rer)|undervisere?|trænere?)\s*:\s*(.+)$/i.exec(
       line,
     )?.[1];
+  // Names, not the links under a menu's "Instruktører": "Starte til karate",
+  // "Om karate", "Træningstider"
+  const labeled =
+    listed &&
+    !splitInstructors(listed).some(
+      (name) =>
+        new RegExp(`(?:^|\\s)(?!(?:${titles})\\b)\\p{Ll}{3,}`, "u").test(
+          name,
+        ) || isGenericHeading(name),
+    )
+      ? listed
+      : undefined;
   // A title before a capitalised name ("Senpai hold" is a class), or
   // "Forskellige instruktører", but not a heading: "Vores andre instruktører"
   const initial = new RegExp(`^(?:${titles})\\s+(\\S)`, "i").exec(line)?.[1];
@@ -1554,7 +1831,7 @@ const splitInstructors = (names: string) =>
   names
     // A full stop ends the sentence, unless it's an initial: "Senpai Per A."
     .replace(/(?<!\b\p{L})\.$/u, "")
-    .split(/\s*[,/]\s*|\s+(?:og|eller|and|or)\s+/)
+    .split(/\s*[,/|]\s*|\s+(?:og|eller|and|or)\s+/)
     .map((name) => name.trim())
     .filter(Boolean);
 
@@ -1566,9 +1843,15 @@ const knownLabelRE =
 // børnehold", "Tonny N. Sensei". A note in brackets doesn't make a class's
 // line long: "kl.: 10.00 - 12.00 Fællestræning - For alle - (Undervisning på
 // skift alle instruktører - åbnes op til TKD arena – 410 m2)"
-const isProse = (line: string) =>
-  line.replace(/\s*\([^)]*\)/g, "").length > 120 ||
-  /(?<!\b(?:\d+|\p{Lu}))[.!?]\s+[A-ZÆØÅ]/u.test(line);
+// Not for what's in brackets: "BØRNEHOLDET (Børn 8 – 14 år. Nybegyndere og
+// øvede)"
+const isProse = (line: string) => {
+  const outside = line.replace(/\s*\([^)]*\)/g, "");
+  return (
+    outside.length > 120 ||
+    /(?<!\b(?:\d+|\p{Lu}))[.!?]\s+[A-ZÆØÅ]/u.test(outside)
+  );
+};
 // Only something in brackets: "(opvarming fra 19:00)"
 const isNote = (text: string) => /^\(.*\)$/.test(text);
 
@@ -1580,29 +1863,40 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
   // its class, and on its own, "Voksentræning:" introduces one
   (_, line, timed) => {
     const [, label, value] = /^([a-zæøå][^\s:]*):\s*(\S?)/i.exec(line) ?? [];
+    // …but a team given its ages is named: "Børnehold: Alder 7 – 12 år",
+    // "MINIPUT: Børn mellem 5 og 7 år:"
+    const aged =
+      !!label &&
+      isBounded(
+        getAgeAndRankFromClassName(line.slice(label.length + 1)).ageRange,
+      );
     return (
-      /^alder\b/i.test(line) ||
-      (!!label && (knownLabelRE.test(label) || (!timed && !!value)))
+      // …and a label of two words: "Dage & tider: Man+ons 17-18"
+      /^(?:alder\b|dage\s*(?:&|og)\s*tider:)/i.test(line) ||
+      (!!label && (knownLabelRE.test(label) || (!timed && !!value && !aged)))
     );
   },
   // Descriptive sentences: "Vi fokuserer særligt på kata.", "Forældre skal
   // træne sammen med deres børn.", "Der er tre separate hold som træner:",
-  // and long ones: "På vores voksenhold er der plads til alle, også selvom
-  // man har et par skavanker.", but not a name with a full stop: "Træning
+  // "For alle børn i aldersgruppen 7 – 9 år.", and long ones: "På vores
+  // voksenhold er der plads til alle, også selvom man har et par
+  // skavanker.", but not a name with a full stop: "Træning
   // for 9. kyu.", "CROSSGYM & Cardio.", "Begynderhold for børn (Nybegynder –
   // 9. mon kyu II), fra 8 år."
   (_, line, timed) =>
     !timed &&
-    (/^(?:vi|der|det|du|man|her|hvis|når)\b.*[a-zæøå][.:]$|\b(?:skal|kan|må)\b.*[a-zæøå]\.$/i.test(
+    (/^(?:vi|der|det|du|man|her|hvis|når|for (?:alle|voksne|børn|unge))\b.*[a-zæøå][.:]$|\b(?:skal|kan|må)\b.*[a-zæøå]\.$/i.test(
       line,
     ) ||
       /^(?:[^\s\d()]+\s+){7}[^\d()]*[a-zæøå]\.$/.test(line)),
   // Notes: "(opvarming fra 19:00)"
   (rest) => isNote(rest),
+  // Links: "Se alle kommende aktiviteter", "Læs mere om holdet"
+  (rest) => /^(?:se|læs)\s+(?:alle|mere)\b/i.test(rest),
   // Venues: "Faxehallen Hallen", "VUC Hallen", "Faxehallerne (Den lille
-  // gymnastiksal)", "— sal 1"
+  // gymnastiksal)", "— sal 1", "Ørbæk Midtpunkt, Hal 2"
   (rest) =>
-    /hall(?:en|erne)\b|gymnastiksal|skolen\b|salen\b|huset\b|\b(?:sal|dojo)\s*\d/i.test(
+    /hall(?:en|erne)\b|gymnastiksal|skolen\b|salen\b|huset\b|\b(?:sal|hal|dojo)\s*\d/i.test(
       rest,
     ),
   // What's left of a sentence: "mødes Junior holdet". Names start with a
@@ -1630,6 +1924,15 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
   // Notes on joining: "Efter aftale med instruktør", "Kampudstyr
   // obligatorisk (tandbeskytter og kamphandsker)"
   (rest) => /^(?:efter aftale|\p{L}+ obligatorisk)\b/iu.test(rest),
+  // A price, a season or an instructor's role, in the columns beside a
+  // team's time: "500 kr./halvårligt", "kr. 700,-", "10 august 2026 til
+  // medio juni 2027", "Uge 34 til 1 juni", "Chefinstruktør"
+  (rest) => /(?:^|\s)kr\.|\d\s*kr\b|,-$/i.test(rest),
+  (rest) =>
+    /^(?:fra\s+)?(?:\d{1,2}\.?\s*(?:jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec)\p{L}*|\d{1,2}\/\d{1,2})\s+\d{4}\b|^uge\s+\d+\s+til\b|\btil\s+medio\b/iu.test(
+      rest,
+    ),
+  (rest) => /^(?:chef|hjælpe)?instruktør$/i.test(rest),
 ];
 
 // The line's time: its first time range that isn't an age or grade range
@@ -1693,14 +1996,19 @@ function readLine(entry: string, now: Date) {
   const time = findTime(item, now);
   // Text after the time as its own sentence names the instructors:
   // "kl. 18.30 - 20.00. Senpai Leif / Ulrik", unless it's what the class is:
-  // "Kl. 16.45 – 17.45. Begynder 10-8 kyu (Dojo 2)"
+  // "Kl. 16.45 – 17.45. Begynder 10-8 kyu (Dojo 2)". After a bar, only
+  // titled names are: "Tirsdag 17:00-18:00 | Shusenshi Kim/ Shusenshi
+  // Josephine", but not "17.30 - 18.30 | Ungdomsholdet"
   const afterStop = time && /^\.\s+(\S.*)$/.exec(item.slice(time.end))?.[1];
+  const afterBar = time && /^\s*\|\s+(\S.*)$/.exec(item.slice(time.end))?.[1];
   const trailing =
     afterStop &&
     (parseInstructors(afterStop) ||
       !/\d|\(|begynd|øve|\bnye\b|\balle\b|\bkyu\b|\bdan\b/i.test(afterStop))
       ? afterStop
-      : undefined;
+      : afterBar && parseInstructors(afterBar)
+        ? afterBar
+        : undefined;
   let line = time && trailing ? item.slice(0, time.end) : item;
   if (time && !isProse(line)) {
     line =
@@ -1724,10 +2032,17 @@ function readLine(entry: string, now: Date) {
   // A class that isn't running: "Mandag kl. 17:00 til 18:00 – midlertidigt
   // lukket", a note: "(mandage og onsdage fra 16.30 - 18.30)", opening
   // hours: "hverdage 17.00-18.00", or a sentence, by its word order:
-  // "Henvendelse i klubben er det på tirsdage kl. 18:15"
+  // "Henvendelse i klubben er det på tirsdage kl. 18:15", "Voksne kan også
+  // træne mandag 17.30 - 19.00", or a day's date:
+  // "Onsdag den 2. december: graduering for de små ninjaer fra kl. 17-18",
+  // nor one not running: "Karabata - Kredsløbstræning - Ikke aktivt", one on
+  // dates to come: "Følgende torsdage 17.30 - 21.00 - Datoer kommer senere",
+  // or a break: "kl.: 12.00 - 13.00 Pause"
   if (
     !line ||
-    /\bmidlertidigt lukket\b|\baflyst\b|\bhverdage\b|\b(?:er|kan|skal|må|vil)\s+(?:det|der|du|man|vi|de)\b/i.test(
+    /^\p{L}+dag\s+(?:den|d\.)\s*\d{1,2}\./iu.test(line) ||
+    /\bikke aktivt?$|\bdatoer kommer senere\b|\d\s+pause$/i.test(line) ||
+    /\bmidlertidigt lukket\b|\baflyst\b|\bhverdage\b|\b(?:er|kan|skal|må|vil)\s+(?:(?:det|der|du|man|vi|de)\b|også\s)/i.test(
       line,
     ) ||
     isNote(line)
@@ -1781,7 +2096,12 @@ function readLine(entry: string, now: Date) {
       // not a bar between the time and the name: "16.30 - 17.30 | Børn, 10.
       // kyu"
       .replace(/(?<=\S)\s+(?:\|\s|\*).*$/, "")
-      .replace(/^(?:[\s:,.–/&|-]|(?:og|samt|hver|træner)\b)+/i, "")
+      // …and a label of times before the team's name: "Træningstider
+      // begyndere: Tirsdag og torsdag kl. 17:30-18:15"
+      .replace(
+        /^(?:[\s:,.–/&|-]|(?:og|samt|hver|træner|træningstid(?:er)?(?=\s+[a-zæøå]))\b)+/i,
+        "",
+      )
       // "Børn fra 17.15 -18.15" -> "Børn fra", but not "Karate Kids I"
       .replace(/\s+i$/, "")
       .replace(
@@ -1792,9 +2112,9 @@ function readLine(entry: string, now: Date) {
       .replace(/\s*\([^)]*$/, "")
       // The room: "Begynder (Dojo 2)", "Børnehold (lille sal i stueetagen)",
       // "VOKSEN 10. kyu-Dan, Dojo 1+2", "Multisal 2 - Miniputter (6-7 år)",
-      // "Kata B (for 9-15-årige) Dojo B"
+      // "Kata B (for 9-15-årige) Dojo B", "Sortbæltetræning i klubbens dojo"
       .replace(
-        /\s*\([^)]*\b(?:dojo|sal|hal(?:len)?)\b[^)]*\)|,?\s*\bdojo\s+(?:[a-z]|\d+(?:\+\d+)?)\b|^(?:multi)?(?:sal|dojo)\s*\d+\s*[-–]\s*/gi,
+        /\s*\([^)]*\b(?:dojo|sal|hal(?:len)?)\b[^)]*\)|\s*\bi\s+(?:klubbens|vores)\s+(?:dojo|sal|hal(?:len)?)\b|,?\s*\bdojo\s+(?:[a-z]|\d+(?:\+\d+)?)\b|^(?:multi)?(?:sal|dojo)\s*\d+\s*[-–]\s*/gi,
         "",
       )
       .trim();
@@ -1825,6 +2145,9 @@ function readLine(entry: string, now: Date) {
     time &&
     !beforeTime.replace(danishWeekDayREG, "").replace(/\bkl\.?|[\s:,&-]/gi, "");
   if (afterSchedule) rest = capitalise(rest);
+  // The verb before the time isn't the name's: "Minikarate er fra kl. 17,00
+  // til kl 18,00"
+  rest = rest.replace(/\s+(?:er|foregår)$/i, "");
   const heading = isGenericHeading(rest);
   // A line without a time can give its class's age: "Alder: Fra 13 år"
   const age = time ? undefined : getAgeAndRankFromClassName(item).ageRange;
@@ -1862,9 +2185,10 @@ function readLine(entry: string, now: Date) {
 
 // Between schedules on one line: "Mandag 18-19, onsdag 17-18", "Mandag
 // 18.45—20.30 Onsdag 18.00—20.00", "mandage 17:00 - 18:00 og torsdag 17.00
-// - 17.50"
+// - 17.50", "Mandag kl. 17.30 – 18.30 + Sortbæltetræning Torsdag kl. 17.30 –
+// 18.30"
 const scheduleSeparatorRE = new RegExp(
-  `\\s*[,;/]\\s*(?=${danishWeekDayRE.source})|(?<=\\d)\\s+(?:og\\s+)?(?=${danishWeekDayRE.source})`,
+  `(?<=\\d)\\s+\\+\\s+(?=[^+]*${danishWeekDayRE.source})|\\s*[,;/]\\s*(?=${danishWeekDayRE.source})|(?<=\\d)\\s+(?:og\\s+)?(?=${danishWeekDayRE.source})`,
   "i",
 );
 
@@ -1915,7 +2239,7 @@ function hoistWeekdays(node: TextTree[]): TextTree[] {
 
 // Labels a card's rows start with, but not names: "Træning", "Hold"
 const rowLabelRE =
-  /^(?:tid|tider|tidspunkt|grad|grader|niveau|alder|instruktør(?:er)?|undervisere?|trænere?|sted|dage?)$/i;
+  /^(?:tid|tider|tidspunkt|grad|grader|niveau|alder|instruktør(?:er)?|undervisere?|trænere?|sted|dage?|dage\s*(?:&|og)\s*tider)$/i;
 
 function normalize(node: TextTree[]): TextTree[] {
   const items: TextTree[] = [];
@@ -1976,7 +2300,7 @@ function normalize(node: TextTree[]): TextTree[] {
       ) {
         items.push(`${item} ${node[++i]}`);
       } else {
-        items.push(...splitSchedules(item));
+        items.push(...splitSchedules(withFullWeekdays(item)));
       }
     } else if (
       isAll(item, danishWeekDayRE) &&
@@ -2032,6 +2356,13 @@ type Beside = Pick<Context, "ageRange" | "instructors" | "className"> & {
 };
 
 // A line that only names a class, with no time or weekday of its own
+// A team's name, by its ages or the people it's for: "Børn (6–14 år)",
+// "Voksne"
+const isTeamName = (name: string | undefined, options: ParseClassesOptions) =>
+  !!name &&
+  (isBounded(getAgeAndRankFromClassName(name, options).ageRange) ||
+    /^(?:børn|voksne?|junior|senior|unge|mini|kids)/i.test(name));
+
 const isPlainName = (item: TextTree | undefined, now: Date) => {
   if (typeof item !== "string") return false;
   const next = readLine(item, now);
@@ -2094,6 +2425,8 @@ export function parseClassesSchedulesTree(
     let blockName: string | undefined;
     // The last name this node gave, as it gave it, not as qualified
     let ownName: string | undefined;
+    // How many of this node's lines are bulleted names
+    let bulletNames = 0;
     // "Alder: …" and instructor lines in this node also apply beside it
     const beside: Beside = {};
 
@@ -2116,16 +2449,33 @@ export function parseClassesSchedulesTree(
           typeof block === "string"
             ? timeRangeRE.test(block) || danishWeekDayRE.test(block)
             : block.some(hasTimes);
+        // …or a card's labelled rows, one of them its times: [["Alder", "6 –
+        // 14 årige"], ["Dage & tider", "Man+ons 17-18, lør 10-11"], …]
+        const isTimedCard = (block: TextTree): boolean =>
+          typeof block !== "string" &&
+          block.every(
+            (row) =>
+              typeof row !== "string" &&
+              typeof row[0] === "string" &&
+              row.every((cell) => typeof cell === "string"),
+          ) &&
+          block.some(
+            (row) =>
+              typeof row !== "string" &&
+              rowLabelRE.test(String(row[0])) &&
+              hasTimes(row),
+          );
         const opensWithTimes = (block: TextTree): boolean =>
           typeof block === "string"
             ? hasTimes(block)
-            : block.length > 0 &&
-              (typeof block[0] !== "string"
-                ? hasTimes(block[0])
-                : // A group of lines, its times after any notes
-                  block.every((item) => typeof item === "string")
-                  ? hasTimes(block)
-                  : opensWithTimes(block[0]));
+            : isTimedCard(block) ||
+              (block.length > 0 &&
+                (typeof block[0] !== "string"
+                  ? hasTimes(block[0]) || isTimedCard(block[0])
+                  : // A group of lines, its times after any notes
+                    block.every((item) => typeof item === "string")
+                    ? hasTimes(block)
+                    : opensWithTimes(block[0])));
         // …and on into that block's first, where its times are: [["Tirsdag",
         // "Kl. 17:30 - 18:30"], …]
         const fromBlock = opensWithTimes(entry)
@@ -2216,6 +2566,7 @@ export function parseClassesSchedulesTree(
       // A team training with another for now: "Børn (8-17 år) øvede Pt.
       // fællestræning med voksne øvede", or under "Voksne begyndere":
       // "Onsdag pt. fællestræning med voksne øvede"
+      if (lineName && /^[-–•*]\s/.test(entry)) bulletNames++;
       const sharer = lineName ?? data.className;
       if (line.trainsWith && sharer) {
         sharing.push({
@@ -2228,8 +2579,32 @@ export function parseClassesSchedulesTree(
       if (line.weekdays) data.weekdays = line.weekdays;
       if (line.timeRange) data.timeRange = line.timeRange;
       if (line.heading) {
-        // A new section starts: nothing named above it applies
-        data.className = undefined;
+        // A new section starts: nothing named above it applies, unless it
+        // labels the times of the team above: "Børn 7 – 9 år" > "Tid og
+        // sted" > "Mandag kl. 17.30 – 18.30"
+        // …or a team's own times: "Børn (6–14 år)" > "Træningstider" >
+        // "Mandag kl. 17:00 – 18:00", not a page's "Om holdet"
+        const teamTimes =
+          /^træningstider$/i.test(entry) &&
+          (namedHere
+            ? nameUnused && isTeamName(ownName, options)
+            : // …the last heading's own part of the name: not "MiniKarate 5-7
+              // år, Praktisk information"
+              isTeamName(data.className?.split(", ").at(-1), options));
+        if (
+          !teamTimes &&
+          (namedHere ||
+            !/^(?:(?:tid(?:spunkt)?(?: og sted)?|tider og instruktører):?|træningstider:)$/i.test(
+              entry,
+            ))
+        ) {
+          data.className = undefined;
+        } else {
+          // …which only names the times that don't name themselves:
+          // "Etabl. 1975" > "Træningstider:" > "Hold 2. Børn/unge" stays
+          // "Hold 2. Børn/unge"
+          data.classNameUsed = true;
+        }
         nameUnused = false;
         continue;
       }
@@ -2342,8 +2717,20 @@ export function parseClassesSchedulesTree(
     }
     // …a team's name, not a sentence: "Barnet kan starte i det kalenderår,
     // det bliver 6 år gammelt"
-    if (nameUnused && ownName && ownName.split(/\s+/).length <= 5) {
+    // …nor a list of names: "- Selvforsvar", "- Selvudvikling", "- Kom i form!"
+    if (
+      nameUnused &&
+      ownName &&
+      ownName.split(/\s+/).length <= 5 &&
+      bulletNames < 2
+    ) {
       beside.unusedName = ownName;
+    }
+    // …or the unused name of its last block, which nothing after it used:
+    // [["Forside", "Hold", "Børn/Juniorer (6–14 år)"], ["Børn/Juniorer (6–14
+    // år)", "Holdet for de 6-14 årige. …"]]
+    else if (blockName && !nameUnused) {
+      beside.unusedName = blockName;
     }
     return beside;
   }
@@ -2414,8 +2801,15 @@ export function parseClassesSchedulesTree(
     }
   }
 
-  // The same schedule shown twice, as in a footer repeated for mobile
-  const keys = classes.map((parsed) => JSON.stringify(parsed));
+  // The same schedule shown twice, as in a footer repeated for mobile, or
+  // the team's page above the club's footer: "Børneholdet" and "BØRN" at the
+  // same times
+  const keys = classes.map((parsed) =>
+    JSON.stringify({
+      ...parsed,
+      className: keyName(parsed.className).replace(/e?hold(?:et)?$/, ""),
+    }),
+  );
   return classes
     .filter((_, i) => keys.indexOf(keys[i]) === i)
     .map(withAgeGroups(options));
@@ -2517,6 +2911,73 @@ export function parseFitplan(
       const instructors = splitInstructors(
         text(".fitplan-planning-item-coach-name").replace(/\s*&\s*/g, " og "),
       );
+      return {
+        className,
+        weekday: weekday.toString() as WeekdayStr,
+        ...getNextStartAndEnd(timeRange, weekday, now),
+        ageRange,
+        type: classType(className),
+        rankRange,
+        ...(instructors.length && { instructors }),
+      };
+    })
+    .filter((parsed) => parsed !== null)
+    .map(withAgeGroups(options));
+}
+
+// Dansk Karate Organisation's schools' timetables (karate.dk): a script
+// (#organization_schedule_data) listing each class on a date of its
+// weekday, with its hours, its ages and its instructors. Not the slots
+// whose sessions are in the school's calendar: "Specialtræning", "Se DOJO
+// Kalender"
+export function parseOrganizationSchedule(
+  page: string | CheerioAPI,
+  now: Date,
+  options: ParseClassesOptions = {},
+): ParsedClass[] {
+  const $ = typeof page === "string" ? cheerio.load(page) : page;
+  const data = $("#organization_schedule_data").text().trim();
+  if (!data) return [];
+  const danishWeekdays = [
+    "søndag",
+    "mandag",
+    "tirsdag",
+    "onsdag",
+    "torsdag",
+    "fredag",
+    "lørdag",
+  ];
+  // With commas before closing brackets: `"teacher": "", }`
+  const entries = JSON.parse(data.replace(/,(\s*[\]}])/g, "$1")) as {
+    date: string;
+    start_time: string;
+    end_time: string;
+    title: string;
+    level: string;
+    notes: string;
+    teacher: string;
+    second_teacher: string;
+  }[];
+  return entries
+    .filter((entry) => !/kalender/i.test(entry.notes))
+    .map((entry): ParsedClass | null => {
+      const clean = (text: string) => text.replace(/\s+/g, " ").trim();
+      const level = clean(entry.level);
+      const className = clean(entry.title) + (level ? ` (${level})` : "");
+      const day = new Date(`${entry.date.slice(0, 10)}T12:00:00Z`).getUTCDay();
+      const weekday = rruleWeekdaysByFullDanishName[danishWeekdays[day]];
+      const timeRange = safeParseTimeRange(
+        `${entry.start_time}-${entry.end_time}`,
+        now,
+      );
+      if (!weekday || !timeRange) return null;
+      const { ageRange, rankRange } = getAgeAndRankFromClassName(
+        className,
+        options,
+      );
+      const instructors = [entry.teacher, entry.second_teacher]
+        .map(clean)
+        .filter(Boolean);
       return {
         className,
         weekday: weekday.toString() as WeekdayStr,
@@ -2722,7 +3183,8 @@ function parseRecurringSessions(
     }
   >();
   for (const { className, teams, start, end, instructors } of sessions) {
-    if (start < now) continue;
+    // Not a cancelled session: "AFLYST: Kamp Træning"
+    if (start < now || /aflyst/i.test(className)) continue;
     const [day, startTime] = local.format(start).split(" ");
     // "Kobudo ALLE" and "Kobudo Alle" are one class
     const key = [
@@ -3493,64 +3955,367 @@ export function parseEventsTable(html: string, now: Date) {
     .flat();
 }
 
+// A date of one or more days: "26.-28. juni", "30. juni - 4. juli", "8. - 18.
+// marts", "11.- 12.april"
+const listDate = `((?:\\d{1,2}\\.\\s*(?:(?:${danishMonths.join("|")})[a-zæøå]*\\.?\\s*)?[-–]?\\s*)*\\d{1,2}\\.\\s*(?:${danishMonths.join("|")})[a-zæøå]*\\.?)`;
 // A line's date and title: "26.-28. juni - Sommertræning", "30. juni - 4. juli
 // - JKS dk East Coast sommerlejr", "8. - 18. marts Træning med Sensei
 // Watanabe". The date ends at a month, so a title that starts with a number
-// keeps it: "7. marts - 8. Shobu Ippon Tournament"
-const datedLineRE = new RegExp(
-  `^((?:\\d{1,2}\\.\\s*(?:(?:${danishMonths.join("|")})[a-zæøå]*\\.?\\s*)?[-–]?\\s*)*\\d{1,2}\\.\\s*(?:${danishMonths.join("|")})[a-zæøå]*\\.?)\\s*[-–]?\\s*(.+)$`,
+// keeps it: "7. marts - 8. Shobu Ippon Tournament". Or after a colon: "5.
+// Januar: Træning starter"
+const datedLineRE = new RegExp(`^${listDate}(?:\\s*[-–:]\\s*|\\s+)(.+)$`, "i");
+// A title and then its date and year: "BS Cup 3. april 2027", "Sommerlejr
+// 18.-20. September 2026"
+const titleDatedLineRE = new RegExp(
+  `^(.+?)\\s+${listDate}\\s+(20\\d\\d)$`,
   "i",
 );
+// A date on a line of its own, maybe with its year and time: "31. oktober",
+// "21. februar 2026 (kl. 11.00-15.30)", "28. november 2026 kl. 16.00"
+const dateOnlyRE = new RegExp(
+  `^${listDate}(?:\\s+(20\\d\\d))?(?:\\s+kl\\.?\\s.*|\\s*\\([^)]*\\))?$`,
+  "i",
+);
+// A date in numbers starting a line, maybe after its weekday and maybe
+// without its year: "Lørdag den 5/9-2026 fra 10-17", "Den 3/10 kl 9-12"
+const numericDateRE =
+  /^((?:(?:man|tirs|ons|tors|fre|lør|søn)dag\s+)?(?:den\s+|d\.\s*)?)(\d{1,2})\/(\d{1,2})(?:[-/](20\d\d))?\b/i;
 
 // Events from a page that lists them under the years they're in: a line of
 // only "2027", then lines of a date without a year and a title, as
 // Hørsholm's calendar has them. Other lines, like the months' headings, are
-// left out. An event takes its whole days in Danish time
+// left out. An event takes its whole days in Danish time. Without a year
+// above them, the lines are in the year their titles name, if they all name
+// the same: "2. Juli: Sommerlejr 2026", as DAO's calendar has it
 export function parseYearListEvents(html: string) {
   const $ = cheerio.load(html);
   $("script, style").remove();
   $("br").replaceWith("\n");
   $("p, h1, h2, h3, h4, h5, h6, li, div").after("\n");
-  let heading: number | undefined;
-  return $.root()
+  const lines = $.root()
     .text()
     .split("\n")
-    .map((line) => line.replace(/\s+/g, " ").trim())
-    .map((line) => {
-      if (/^20\d\d$/.test(line)) heading = Number(line);
-      return { year: heading, match: line.match(datedLineRE) };
+    .map((line) => line.replace(/\s+/g, " ").trim());
+  const named = new Set(
+    lines
+      .filter((line) => !dateOnlyRE.test(line))
+      .map((line) => line.match(datedLineRE)?.[2])
+      .filter((title) => title !== undefined)
+      .map((title) => title.match(/\b20\d\d\b/)?.[0])
+      .filter((year) => year !== undefined),
+  );
+  let heading =
+    named.size === 1 && !lines.some((line) => /^20\d\d$/.test(line))
+      ? Number([...named][0])
+      : undefined;
+  const endOf = (year: number, from: DayOfYear, to: DayOfYear) =>
+    new Date(
+      +new TZDate(
+        // Over new year: "28. december - 2. januar"
+        to.month < from.month || (to.month === from.month && to.day < from.day)
+          ? year + 1
+          : year,
+        to.month,
+        to.day,
+        23,
+        59,
+        59,
+        999,
+        "Europe/Copenhagen",
+      ),
+    );
+  const events: {
+    id: string;
+    title: string;
+    start: Date;
+    end: Date;
+    location?: string;
+  }[] = [];
+  const dayEvents = (
+    year: number,
+    date: string,
+    title: string,
+    location?: string,
+  ) =>
+    parseDanishDays(date).map(({ from, to }) => ({
+      id: `${year}-${from.month + 1}-${from.day}-${title}`,
+      title,
+      start: new Date(
+        +new TZDate(year, from.month, from.day, "Europe/Copenhagen"),
+      ),
+      end: endOf(year, from, to),
+      ...(location && { location }),
+    }));
+  const isDate = (line?: string) =>
+    !!line &&
+    (/^20\d\d$/.test(line) || dateOnlyRE.test(line) || datedLineRE.test(line));
+  // The last line's event, if of one day, for a line of its days right under
+  let oneDay: { event: (typeof events)[number]; from: DayOfYear } | undefined;
+  const filled = lines.filter(Boolean);
+  // Whether the line under a date with its year can be its place: "JKS Summer
+  // camp" > "02. juli - 05. juli 2026" > "Nyborg". Not a heading under it:
+  // "JKS Asai Cup" > "7. November 2026" > "Klubben er lukket!" >
+  // "Vinterferie", nor a note: "Program følger"
+  const canBePlace = (index: number) =>
+    !isDate(filled[index + 1]) &&
+    !isDate(filled[index + 2]) &&
+    // Nor a note: "TILLYKKE til jer - FLOT GÅET" under a grading
+    !/[!:?]$|\b(?:følger|tilgår|kommer|tillykke)\b/i.test(
+      filled[index + 1] ?? "",
+    );
+  // …and only in a list where most dates have a place under them, not the
+  // last of one: "Dommerkursus 2027" > "16. oktober 2027" > "SKIF Danmark"
+  const cards = filled
+    .map((line, index) => ({ index, own: line.match(dateOnlyRE)?.[2] }))
+    .filter(({ own }) => own !== undefined);
+  const placesUnder =
+    cards.filter(({ index }) => canBePlace(index)).length * 2 > cards.length;
+  // The year of the last numbered date, for one without
+  let numericYear: number | undefined;
+  for (const [index, line] of filled.entries()) {
+    if (/^20\d\d$/.test(line)) heading = Number(line);
+    // A card's date in numbers under its title: "Liv i Lyngby" > "Lørdag den
+    // 5/9-2026 fra 10-17", as Lyngby Karate Klub has them
+    const numeric = line.match(numericDateRE);
+    if (numeric) {
+      oneDay = undefined;
+      const [, lead, day, month, ownYear] = numeric;
+      if (ownYear) numericYear = Number(ownYear);
+      // …without its year only after its weekday or "den", not a holiday
+      // list's "09/02 2026 - 15/02 2026" or a gallery's "1/6"
+      if (!ownYear && !lead) continue;
+      const before = filled[index - 1];
+      if (
+        numericYear !== undefined &&
+        +month >= 1 &&
+        +month <= 12 &&
+        before &&
+        !isDate(before) &&
+        !numericDateRE.test(before)
+      ) {
+        events.push(
+          ...dayEvents(
+            numericYear,
+            `${+day}. ${danishMonths[+month - 1]}`,
+            before,
+          ),
+        );
+      }
+      continue;
+    }
+    const only = line.match(dateOnlyRE);
+    if (only) {
+      oneDay = undefined;
+      const [, date, ownYear] = only;
+      const year = ownYear ? Number(ownYear) : heading;
+      const [before, next] = [filled[index - 1], filled[index + 1]];
+      // With its year, the date comes after its title and may have its place
+      // under it: "JKS Summer camp" > "02. juli - 05. juli 2026" > "Nyborg",
+      // or above it: "JKS National Dan graduering" > "Honbu Dojo, Struer" >
+      // "28. november 2026 kl. 16.00"
+      const placeAbove =
+        !!ownYear &&
+        /,\s*\p{Lu}/u.test(before ?? "") &&
+        !isDate(filled[index - 2]);
+      const placeUnder =
+        !!ownYear && !placeAbove && placesUnder && canBePlace(index);
+      // Without, under its year, the title comes after it: "2026" > "31.
+      // oktober" > "Shotokan Cup"
+      // A title's second line goes on from the first: "JKS Åben Kata
+      // weekend" > "m. Sensei Arimoto 5.Dan JKS" > "11.- 12.april 2026"
+      const title = ownYear
+        ? placeAbove
+          ? filled[index - 2]
+          : /^(?:m\.|med\s|\p{Ll})/u.test(before ?? "") &&
+              !isDate(filled[index - 2])
+            ? `${filled[index - 2]} ${before}`
+            : before
+        : next;
+      if (year !== undefined && title && !isDate(title)) {
+        events.push(
+          ...dayEvents(
+            year,
+            date,
+            title,
+            placeAbove ? before : placeUnder ? next : undefined,
+          ),
+        );
+      }
+      continue;
+    }
+    const titled = line.match(titleDatedLineRE);
+    // …but not a page's own date: "Publiceret: 25. januar 2025", a link
+    // to sign up: "Tilmelding til Dangraduering d. 24. januar 2027", or a
+    // date for the line above: "HUSK KONTINGENT FØR" > "d. 15. JANUAR 2027"
+    if (
+      titled &&
+      !datedLineRE.test(line) &&
+      !/:$|(?:^|\s)(?:d\.|den)$|^(?:publiceret|opdateret|oprettet|skrevet|sidst)\b/i.test(
+        titled[1],
+      )
+    ) {
+      oneDay = undefined;
+      const [, title, date, year] = titled;
+      events.push(...dayEvents(Number(year), date, title));
+      continue;
+    }
+    const match = line.match(datedLineRE);
+    if (heading === undefined || !match) {
+      oneDay = undefined;
+      continue;
+    }
+    const year = heading;
+    const [, date, title] = match;
+    const days = parseDanishDays(date);
+    // A day's event with its days and place under it: "25. April Asian
+    // Championships" > "25. - 26. April Tashkent, Uzbekistan"
+    const [first] = days;
+    if (
+      oneDay &&
+      days.length === 1 &&
+      first.from.month === oneDay.from.month &&
+      first.from.day === oneDay.from.day &&
+      (first.to.month !== first.from.month || first.to.day !== first.from.day)
+    ) {
+      oneDay.event.end = endOf(year, first.from, first.to);
+      oneDay.event.location = title.replace(/^[\s,]+/, "");
+      oneDay = undefined;
+      continue;
+    }
+    const added = dayEvents(year, date, title);
+    events.push(...added);
+    oneDay =
+      days.length === 1 &&
+      first.from.month === first.to.month &&
+      first.from.day === first.to.day
+        ? { event: added[0], from: first.from }
+        : undefined;
+  }
+  return events;
+}
+
+// Events from a page that lists them by numbered dates, as Shin Go Ryu's
+// calendar does: "16-12-2025 Graduering Minnihold". A title may go on over
+// the next lines, short ones up to the next date or year: "28-11-2026 Sort-
+// og" > "brunbæltegraduering kl" > "13,00". An event takes its whole day in
+// Danish time
+export function parseDatedListEvents(html: string) {
+  const $ = cheerio.load(html);
+  $("script, style").remove();
+  $("br").replaceWith("\n");
+  $("p, h1, h2, h3, h4, h5, h6, li, div, td").after("\n");
+  const entries: { date: [number, number, number]; lines: string[] }[] = [];
+  let current: (typeof entries)[number] | undefined;
+  for (const line of $.root()
+    .text()
+    .split("\n")
+    .map((text) => text.replace(/\s+/g, " ").trim())
+    .filter(Boolean)) {
+    const dated = /^(\d{1,2})-(\d{1,2})-(20\d\d)\b\s*(.*)$/.exec(line);
+    if (dated) {
+      const [, day, month, year, title] = dated;
+      current = { date: [+year, +month - 1, +day], lines: [title] };
+      entries.push(current);
+    } else if (
+      current &&
+      !/^20\d\d$/.test(line) &&
+      line.length <= 60 &&
+      current.lines.length < 4
+    ) {
+      current.lines.push(line);
+    } else {
+      current = undefined;
+    }
+  }
+  return entries
+    .map(({ date: [year, month, day], lines }) => ({
+      year,
+      month,
+      day,
+      // Without the time it starts: "Minigraduering kl 17"
+      title: lines
+        .filter(Boolean)
+        .join(" ")
+        .replace(/\s+kl\.?\s*\d{1,2}(?:[.,:]\d{2})?$/i, "")
+        .trim(),
+    }))
+    .filter(({ title }) => title)
+    .map(({ year, month, day, title }) => ({
+      id: `${year}-${month + 1}-${day}-${title}`,
+      title,
+      start: new Date(+new TZDate(year, month, day, "Europe/Copenhagen")),
+      end: new Date(
+        +new TZDate(year, month, day, 23, 59, 59, 999, "Europe/Copenhagen"),
+      ),
+    }));
+}
+
+// Events from a NemTilmeld sign-up site's list, as Esbjerg Karate Klub's:
+// each its title, its time in words, "Lørdag d. 24. april 2027 kl. 10:00 til
+// 17:30" or "Lørdag d. 26. juni 2027 kl. 10:30 til søndag d. 27. juni 2027
+// kl. 16:00", and its place. Memberships and fees for a season or a year are
+// on it too, which no event lasts
+export function parseNemtilmeldEvents(html: string) {
+  const $ = cheerio.load(html);
+  const timeRE =
+    /(\d{1,2})\.\s*(\p{L}+)\s+(20\d\d)\s+kl\.\s*(\d{1,2}):(\d{2})\s+til\s+(?:\p{L}+\s+d\.\s*(\d{1,2})\.\s*(\p{L}+)\s+(20\d\d)\s+kl\.\s*)?(\d{1,2}):(\d{2})/u;
+  const monthOf = (name: string) =>
+    danishMonths.indexOf(name.slice(0, 3).toLowerCase());
+  return $("article")
+    .toArray()
+    .map((article) => {
+      const link = $(article).find("a[href]").first();
+      const title = $(article)
+        .find("h3")
+        .first()
+        .text()
+        .replace(/\s+/g, " ")
+        .trim();
+      const time = timeRE.exec(
+        $(article).find(".time .sr-only").first().text().replace(/\s+/g, " "),
+      );
+      if (!title || !time) return undefined;
+      const [, day, month, year, hour, minute, endDay, endMonth, endYear] =
+        time;
+      const [endHour, endMinute] = time.slice(9, 11);
+      const start = new Date(
+        +new TZDate(
+          +year,
+          monthOf(month),
+          +day,
+          +hour,
+          +minute,
+          "Europe/Copenhagen",
+        ),
+      );
+      const end = new Date(
+        +new TZDate(
+          +(endYear ?? year),
+          monthOf(endMonth ?? month),
+          +(endDay ?? day),
+          +endHour,
+          +endMinute,
+          "Europe/Copenhagen",
+        ),
+      );
+      const location = $(article)
+        .find('[aria-label="Sted"]')
+        .first()
+        .closest("p")
+        .text()
+        .replace(/\s+/g, " ")
+        .trim();
+      return {
+        id: link.attr("href") ?? `${start.toISOString()}-${title}`,
+        title,
+        start,
+        end,
+        ...(location && { location }),
+        ...(link.attr("href") && { url: link.attr("href")! }),
+      };
     })
-    .filter(
-      (line): line is { year: number; match: RegExpMatchArray } =>
-        line.year !== undefined && line.match !== null,
-    )
-    .map(({ year, match: [, date, title] }) =>
-      parseDanishDays(date).map(({ from, to }) => {
-        const isOverNewYear =
-          to.month < from.month ||
-          (to.month === from.month && to.day < from.day);
-        return {
-          id: `${year}-${from.month + 1}-${from.day}-${title}`,
-          title,
-          start: new Date(
-            +new TZDate(year, from.month, from.day, "Europe/Copenhagen"),
-          ),
-          end: new Date(
-            +new TZDate(
-              isOverNewYear ? year + 1 : year,
-              to.month,
-              to.day,
-              23,
-              59,
-              59,
-              999,
-              "Europe/Copenhagen",
-            ),
-          ),
-        };
-      }),
-    )
-    .flat();
+    .filter((event) => event !== undefined)
+    .filter(({ start, end }) => +end - +start < 14 * 24 * 60 * 60 * 1000);
 }
 
 // A day with its year: "d. 26. jul 2027"
@@ -3971,12 +4736,13 @@ function getAgeAndRankFromGrades(
       ? { min: 3, max: 5 }
       : { min: null, max: null };
 
-  // An age and up: "Voksne (14-)", "15 år og opefter", "+13 år", "fra 15
-  // år", "over 15 år", "40+", "9 år+"
+  // An age and up: "Voksne (14-)", "Voksenhold (15-xx år)", "15 år og
+  // opefter", "+13 år", "Voksne (>15 år)", "fra 15 år", "over 15 år", "40+",
+  // "9 år+", "Børn der er fyldt 8 år"
   const minAge =
-    /\b([1-9][0-9]?)\s*-\s*(?:\)|$)/.exec(lClassName)?.[1] ??
+    /\b([1-9][0-9]?)\s*-\s*(?:xx\s*år|\)|$)/.exec(lClassName)?.[1] ??
     /([1-9][0-9]?) år og op/.exec(lClassName)?.[1] ??
-    /(?:\+|minimum|fra|over) ?(?:ca\. ?)?([1-9][0-9]?) ?år/.exec(
+    /(?:\+|>|minimum|fra|over|fyldt) ?(?:ca\. ?)?([1-9][0-9]?) ?år/.exec(
       lClassName,
     )?.[1] ??
     /([1-9][0-9]?) ?år ?\+|([1-9][0-9])\+/
@@ -3989,6 +4755,25 @@ function getAgeAndRankFromGrades(
   if (ages.length > 1) {
     ageRange.min = Math.min(...ages);
     ageRange.max = Math.max(...ages);
+  }
+  // School years, where there are no ages: 1. klasse is 7 years old. "1.-3.
+  // klasse", "Børn 1. klasse til og med 3. klasse", "fra 4. klasse og op",
+  // "Karate 4 kl.+"
+  const schoolYears = [
+    ...lClassName.matchAll(
+      /(\d{1,2})\.?(?:\s*[-–]\s*(\d{1,2})\.?)?\s*(?:klasse|kl\b\.?)(\s*\+|\s+og op)?/g,
+    ),
+  ];
+  if (!ages.length && !minAge && !maxAge && schoolYears.length) {
+    const years = schoolYears.flatMap(([, a, b]) =>
+      [a, b].filter(Boolean).map((n) => Number(n) + 6),
+    );
+    const open =
+      years.length === 1 &&
+      (!!schoolYears[0][3] ||
+        /\bfra\s*$/.test(lClassName.slice(0, schoolYears[0].index)));
+    ageRange.min = Math.min(...years);
+    ageRange.max = open ? null : Math.max(...years);
   }
 
   if (lClassName.includes("alle aldre")) {
@@ -4081,7 +4866,9 @@ function getAgeAndRankFromGrades(
   if (
     monGrades &&
     kidsRE.test(lClassName) &&
-    lClassName.includes("begyndere")
+    lClassName.includes("begyndere") &&
+    // …unless the grades given start below: "Begyndere (børn) 14-11 kyu"
+    !(rankRange.min !== null && rankRange.min < -20.5)
   ) {
     rankRange.min = -20.5;
   }
@@ -4150,9 +4937,10 @@ function getAgeAndRankFromGrades(
   return { rankRange, ageRange };
 }
 
-// Hyphens, en dashes and em dashes: "18-19", "18.00 – 20.00", "18.00—20.00"
+// Hyphens, en dashes and em dashes: "18-19", "18.00 – 20.00", "18.00—20.00".
+// A zero too many after the start's minutes is a slip: "18.100 - 19.40"
 export const timeRangeRE =
-  /(\d{1,2})([:\.]\d{2})? ?[–—-] ?(\d{1,2})([:\.]\d{2})?/;
+  /(\d{1,2})(?:([:\.]\d{2})0?)? ?[–—-] ?(\d{1,2})([:\.]\d{2})?/;
 // Every time range in a line, not running into another digit: "15 - 109 år"
 // isn't 15-10
 const timeRangesRE = new RegExp(`${timeRangeRE.source}(?!\\d)`, "g");

@@ -103,8 +103,18 @@ function cleanClassName(name: string) {
     .replace(/[-–,] alle grader/, "")
     .replace(/[-–,] Åben for alle/, "")
     .replace(/^Karate, /, "")
-    .replace(/^Kyokushin Karate /, "");
+    .replace(/^Kyokushin Karate /, "")
+    // A start long past: "Fra september: PANDAERNE - Børn/Ungdom (7-14år)"
+    .replace(/^Fra (?:januar|februar|marts|april|maj|juni|juli|august|september|oktober|november|december):\s*/i, "")
+    // Sign-ups, which the club's page has: "Unge & voksne begyndere (+13 år) - ÅBEN FOR TILMELDING"
+    .replace(/\s*[-–]\s*åben for tilmelding$/i, "")
+    // A colon ahead of a note: "Elite & Talent: (åben for talenter og landsholdsudøvere)"
+    .replace(/:\s*(?=\()/g, " ")
+    // Ages, which the list shows on their own: "Børnehold: Alder 7 – 12 år"
+    .replace(/:\s*alder\b.*$/i, "");
   className = className.replace(trailingWeekdaysRE, "") || className;
+  // A label rather than a name, from "Træningen foregår: onsdag 18.00 – 19.00"
+  if (/^træningen$/i.test(className)) return "";
 
   if (!className) return className;
   className = className[0].toUpperCase() + className.slice(1);
@@ -699,7 +709,7 @@ function HoldListFilters({
                   const club = clubs.find((c) => c.sourceId === myClub);
                   // If the currently selected club does not belong to the newly selected federation, reset the club selection
                   // @ts-expect-error TypeScript can't infer the type after filtering by federation
-                  if (club && !club.federation.includes(myFederation)) {
+                  if (club && !club.federation?.includes(myFederation)) {
                     setMyClub(null);
                   }
                 }

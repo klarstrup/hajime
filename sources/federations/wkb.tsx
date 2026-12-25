@@ -5,6 +5,7 @@ import {
   fetchIcsEvents,
   fetchKlubModul,
   fetchKlubmodulClasses,
+  fetchYearListEvents,
 } from "../sourceUtils";
 
 export const wkbSources = [
@@ -40,6 +41,8 @@ export const wkbSources = [
     calendars: [
       {
         calendarUrl: "https://kyokushin.org/begivenheder/",
+        loadEvents: () =>
+          fetchYearListEvents("https://kyokushin.org/begivenheder/"),
       },
     ],
   },

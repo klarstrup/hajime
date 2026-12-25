@@ -5,6 +5,7 @@ import {
   facebookCalendar,
   fetch$,
   fetchClasses,
+  fetchDatedListEvents,
   fetchHoldsportClasses,
   fetchHoldsportEvents,
   fetchIcsEvents,
@@ -12,7 +13,10 @@ import {
   fetchKlubmodulClasses,
   fetchMentoclub,
   fetchMentoclubClasses,
+  fetchNemtilmeldEvents,
+  fetchTribeEvents,
   fetchYearListEvents,
+  ownUserAgent,
 } from "../../sources/sourceUtils";
 import {
   danishTime,
@@ -96,6 +100,8 @@ export const dkarfSources = [
     calendars: [
       {
         calendarUrl: "https://kaigankarate.net/info.php",
+        loadEvents: () =>
+          fetchYearListEvents("https://kaigankarate.net/info.php"),
       },
     ],
   },
@@ -161,6 +167,11 @@ export const dkarfSources = [
     calendars: [
       {
         calendarUrl: "https://www.struerkarate.dk/index.php/kalender",
+        loadEvents: () =>
+          fetchYearListEvents(
+            "https://www.struerkarate.dk/index.php/kalender",
+            ownUserAgent,
+          ),
       },
     ],
   },
@@ -629,6 +640,28 @@ export const dkarfSources = [
       }),
   },
   {
+    sourceId: "charlottenlund-shotokan-karate-klub",
+    name: "Charlottenlund Shotokan Karate Klub",
+    zip: "2820", // Kildeskovshallen
+    type: "club",
+    // JKS Shotokan, at the official Danish championships
+    federation: ["jks", "dkarf"],
+    websiteUrl: "https://cskk.dk/",
+    calendars: [
+      {
+        calendarUrl: "https://cskk.mento.club/calendar",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchMentoclub("https://cskk.mento.club", loadParams),
+      },
+    ],
+    classesUrl: "https://cskk.mento.club/traening/dojo-tider",
+    // From the teams' trainings in its calendar
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchMentoclubClasses("https://cskk.mento.club", now, {
+        federation: "jks",
+      }),
+  },
+  {
     sourceId: "halsnaes-karate-do",
     name: "Halsnæs Karate Do",
     zip: "3300",
@@ -812,6 +845,7 @@ export const dkarfSources = [
     calendars: [
       {
         calendarUrl: "https://saikoodense.dk/kalender/",
+        loadEvents: () => fetchTribeEvents("https://saikoodense.dk"),
       },
       facebookCalendar("https://www.facebook.com/Saikoodense"),
     ],
@@ -1078,6 +1112,18 @@ export const dkarfSources = [
     websiteUrl: "https://esbjergkarateklub.dk/",
     // The timetable is a picture
     classesUrl: "https://esbjergkarateklub.dk/timeplan/",
+    calendars: [
+      {
+        // Its seminars' sign-ups; the site's other categories are fees and
+        // the Kyusho and Systema groups it hosts
+        calendarUrl:
+          "https://esbjergkarateklub.nemtilmeld.dk/category/seminar/",
+        loadEvents: () =>
+          fetchNemtilmeldEvents(
+            "https://esbjergkarateklub.nemtilmeld.dk/category/seminar/",
+          ),
+      },
+    ],
   },
   {
     sourceId: "horsens-shotokan-karate",
@@ -1096,5 +1142,494 @@ export const dkarfSources = [
     websiteUrl: "https://karatecenterhorsens.dk/",
     // The timetable is a picture
     classesUrl: "https://karatecenterhorsens.dk/Holdplan",
+  },
+  {
+    sourceId: "budo-sportskarate-holstebro",
+    name: "Budo Sportskarate Holstebro",
+    zip: "7500",
+    type: "club",
+    federation: ["dkarf"],
+    websiteUrl: "https://budosportskarate.dk/",
+    classesUrl: "https://budosportskarate.dk/cms/TeamOverviewplan.aspx",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchKlubmodulClasses("https://budosportskarate.dk/cms/", now),
+    calendars: [
+      {
+        calendarUrl: "https://budosportskarate.dk/cms/Activity.aspx",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchKlubModul("https://budosportskarate.dk/cms/", loadParams),
+      },
+    ],
+  },
+  {
+    sourceId: "ronin-karate",
+    name: "Ronin Karate",
+    zip: "8230",
+    type: "club",
+    federation: ["dkarf"],
+    websiteUrl: "https://roninkarate.dk/",
+    classesUrl: "https://roninkarate.dk/",
+    // The times under "Hvornår træner vi?", and not the teams described
+    // again under "Tilmeldning": "Karate 1.-3. klasse", "Karate 4 kl.+"
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://roninkarate.dk/", now).then((classes) =>
+        classes.filter((c) => !/^karate\b/i.test(c.className)),
+      ),
+    calendars: [
+      {
+        calendarUrl:
+          "https://calendar.google.com/calendar/embed?src=11f033baf093d4d64028e64a71db92d04bc400be63b8f925a9316e25029d28ac%40group.calendar.google.com",
+        loadEvents: () =>
+          fetchIcsEvents(
+            "https://calendar.google.com/calendar/ical/11f033baf093d4d64028e64a71db92d04bc400be63b8f925a9316e25029d28ac%40group.calendar.google.com/public/basic.ics",
+          ),
+      },
+    ],
+  },
+  {
+    sourceId: "shuri-ryu-danmark",
+    name: "Okinawan Shuri-ryu Danmark",
+    type: "federation",
+    federation: ["shuri-ryu"],
+    websiteUrl: "https://www.shuri-ryu.dk/",
+    calendars: [
+      {
+        calendarUrl: "https://www.shuri-ryu.dk/kalender/",
+        loadEvents: () => fetchTribeEvents("https://www.shuri-ryu.dk"),
+      },
+    ],
+  },
+  {
+    sourceId: "mons-karate-klub",
+    name: "Møns Karate Klub",
+    zip: "4780",
+    type: "club",
+    federation: ["shuri-ryu", "dkarf"],
+    websiteUrl: "https://www.moenkarate.dk/",
+    // Its teams, without their times
+    classesUrl: "https://www.moenkarate.dk/holdoversigt/",
+  },
+  {
+    sourceId: "aarhus-shuri-ryu-karate",
+    name: "Århus Shuri-ryu Karate",
+    zip: "8000",
+    type: "club",
+    federation: ["shuri-ryu", "dkarf"],
+    websiteUrl: "https://www.shurite.dk/",
+    classesUrl: "https://www.shurite.dk/Traeningstider",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.shurite.dk/Traeningstider", now),
+    calendars: [
+      facebookCalendar("https://www.facebook.com/aarhusshuriryukarate"),
+    ],
+  },
+  {
+    sourceId: "esbjerg-shuri-ryu-karate",
+    name: "Esbjerg Shuri-Ryu Karate",
+    zip: "6700",
+    type: "club",
+    federation: ["shuri-ryu", "dkarf"],
+    websiteUrl: "https://esbjerg-karate.dk/",
+    classesUrl: "https://esbjerg-karate.dk/traeningstider/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://esbjerg-karate.dk/traeningstider/", now),
+  },
+  {
+    sourceId: "goju-ryu-bujutsukan-danmark",
+    name: "Goju-Ryu Bujutsukan Danmark",
+    type: "federation",
+    federation: ["bujutsukan"],
+    websiteUrl: "https://bujutsukan.dk/",
+  },
+  {
+    sourceId: "vestjydsk-karate-klub",
+    name: "Vestjydsk Karate-klub",
+    zip: "7500",
+    type: "club",
+    federation: ["bujutsukan", "dkarf"],
+    websiteUrl: "https://bujutsukan.dk/holstebro/",
+    classesUrl: "https://bujutsukan.dk/holstebro/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://bujutsukan.dk/holstebro/", now),
+  },
+  {
+    sourceId: "vg-karate-vinderup",
+    name: "VG Karate – Bujutsukan, Vinderup",
+    zip: "7830",
+    type: "club",
+    federation: ["bujutsukan", "dkarf", "dgi"],
+    websiteUrl: "https://bujutsukan.dk/vinderup/",
+    // Each team's times sit under "Træningstider", away from its name
+    classesUrl: "https://bujutsukan.dk/vinderup/",
+  },
+  {
+    sourceId: "kerteminde-karate-klub",
+    name: "Kerteminde Karate-klub",
+    zip: "5300",
+    type: "club",
+    federation: ["bujutsukan", "dgi", "dif"],
+    websiteUrl: "https://bujutsukan.dk/kerteminde/",
+    classesUrl: "https://bujutsukan.dk/kerteminde/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://bujutsukan.dk/kerteminde/", now),
+  },
+  {
+    sourceId: "holstebro-karate-klub-shotokan",
+    name: "Holstebro Karate Klub Shotokan",
+    zip: "7500",
+    type: "club",
+    federation: ["skif", "dkarf"],
+    websiteUrl: "https://www.hkks.dk/",
+    calendars: [
+      {
+        calendarUrl: "https://www.hkks.dk/calendar",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchMentoclub("https://www.hkks.dk", loadParams),
+      },
+    ],
+    // The teams and times in the front page's facts about the club
+    classesUrl: "https://www.hkks.dk/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.hkks.dk/", now, { federation: "skif" }),
+  },
+  {
+    sourceId: "tokugawa-karate-aarhus",
+    name: "Tokugawa Karate Aarhus",
+    zip: "8240",
+    type: "club",
+    federation: ["skif", "dkarf"],
+    websiteUrl: "https://www.tokugawa-karate.dk/",
+    calendars: [
+      {
+        calendarUrl: "https://www.tokugawa-karate.dk/calendar",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchMentoclub("https://www.tokugawa-karate.dk", loadParams),
+      },
+    ],
+    // The teams and times in the front page's facts about the club
+    classesUrl: "https://www.tokugawa-karate.dk/klub-info/tid-og-sted",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.tokugawa-karate.dk/", now, {
+        federation: "skif",
+      }),
+  },
+  {
+    sourceId: "shin-to-shotokan-karate-do",
+    name: "Shin-to Shotokan Karate-do",
+    zip: "2300",
+    type: "club",
+    federation: ["skif", "dkarf"],
+    websiteUrl: "https://shinto.dk/",
+    classesUrl: "https://shinto.dk/teams",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://shinto.dk/teams", now, { federation: "skif" }),
+  },
+  {
+    sourceId: "nyborg-shotokan",
+    name: "Nyborg Shotokan",
+    // It trains in Ørbæk Midtpunkt
+    zip: "5853",
+    type: "club",
+    federation: ["skif", "dkarf"],
+    websiteUrl: "https://nyborgshotokan.dk/",
+    classesUrl: "https://nyborgshotokan.dk/133223293/133223295",
+    // One team, its times given with the hall
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://nyborgshotokan.dk/133223293/133223295", now, {
+        federation: "skif",
+        unnamed: "Karate",
+      }),
+  },
+  {
+    sourceId: "frederikshavn-budo-klub",
+    name: "Frederikshavn Budo Klub",
+    zip: "9900",
+    type: "club",
+    federation: ["skif"],
+    websiteUrl: "https://frederikshavnbudoklub.dk/",
+    classesUrl: "https://frederikshavnbudoklub.dk/karate.html",
+    // The adults' times on the karate page, and the children's, "Nye" and
+    // "Øvede", on a page of their own: "Børnehold, fra 7 til 13 år"
+    loadClasses: ({ now }: { now: Date }) =>
+      Promise.all([
+        fetchClasses("https://frederikshavnbudoklub.dk/karate.html", now, {
+          federation: "skif",
+        }),
+        fetchClasses(
+          "https://frederikshavnbudoklub.dk/b%25c3%25b8rnehold.html",
+          now,
+          { federation: "skif" },
+        ).then((classes) =>
+          classes.map((c) => ({
+            ...c,
+            className: `Børnehold, ${c.className}`,
+            ageRange: { min: 7, max: 13 },
+          })),
+        ),
+      ]).then((pages) => pages.flat()),
+  },
+  {
+    sourceId: "rodding-shotokan-karate-do-kai",
+    name: "Rødding Shotokan Karate-do Kai",
+    zip: "6630",
+    type: "club",
+    federation: ["skif", "dkarf"],
+    websiteUrl: "https://roedding-karate.dk/",
+    classesUrl: "https://roedding-karate.dk/information-nye/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://roedding-karate.dk/information-nye/", now, {
+        federation: "skif",
+      }),
+  },
+  {
+    sourceId: "tistrup-karate-klub",
+    name: "Tistrup Karate Klub",
+    zip: "6862",
+    type: "club",
+    federation: ["skif"],
+    // Its site turns away scripts
+    websiteUrl: "https://thgu.dk/",
+  },
+  {
+    sourceId: "zanshin-karate-do",
+    name: "Zanshin Karate Do",
+    zip: "2300",
+    type: "club",
+    federation: ["skif"],
+    websiteUrl: "https://zanshin-amager.dk/",
+    classesUrl: "https://motivu.dk/klubber/19854",
+  },
+  {
+    sourceId: "shin-go-ryu",
+    name: "Shin Go Ryu Karate",
+    type: "federation",
+    federation: ["shingoryu"],
+    websiteUrl: "https://shingoryu.dk/",
+    calendars: [
+      {
+        calendarUrl: "https://shingoryu.dk/kalender.htm",
+        loadEvents: () =>
+          fetchDatedListEvents("https://shingoryu.dk/kalender.htm"),
+      },
+    ],
+  },
+  {
+    sourceId: "naestved-karate-klub",
+    name: "Næstved Karateklub Shingoryu",
+    zip: "4700",
+    type: "club",
+    federation: ["shingoryu", "dkarf"],
+    websiteUrl: "https://shingoryu.dk/Naestved/Naestved.htm",
+    classesUrl: "https://shingoryu.dk/Naestved/Naestved.htm",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://shingoryu.dk/Naestved/Naestved.htm", now),
+  },
+  {
+    sourceId: "nakskov-karate-skole",
+    name: "Nakskov Karate Skole - Shingoryu",
+    zip: "4900",
+    type: "club",
+    federation: ["shingoryu", "dkarf"],
+    // Without its times
+    websiteUrl: "https://shingoryu.dk/Nakskov/Nakskov.htm",
+  },
+  {
+    sourceId: "shin-go-ryu-karate-helsingor",
+    name: "Shin Go Ryu Karate Helsingør",
+    zip: "3000",
+    type: "club",
+    federation: ["shingoryu"],
+    websiteUrl: "https://karatehelsingor.dk/",
+    classesUrl: "https://karatehelsingor.dk/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://karatehelsingor.dk/", now),
+  },
+  {
+    sourceId: "shin-go-ryu-karate-horsholm",
+    name: "Shin-Go-Ryu Karate Hørsholm",
+    zip: "2960",
+    type: "club",
+    federation: ["shingoryu"],
+    websiteUrl: "https://www.sgrkarate.dk/",
+    // The front page's list pairs each time with the next team's name
+    classesUrl: "https://www.sgrkarate.dk/traeningstider",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.sgrkarate.dk/traeningstider", now),
+  },
+  {
+    sourceId: "ekikin-karate-do",
+    name: "Ekikin Karate Do",
+    zip: "2650",
+    type: "club",
+    federation: ["dkarf"],
+    websiteUrl: "https://ekikin.dk/",
+    calendars: [
+      {
+        calendarUrl: "https://ekikinkarate.mento.club/calendar",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchMentoclub("https://ekikinkarate.mento.club", loadParams),
+      },
+    ],
+    // The teams and times in the front page's facts about the club
+    classesUrl: "https://ekikinkarate.mento.club/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://ekikinkarate.mento.club/", now),
+  },
+  {
+    sourceId: "kaizen-karate-do",
+    name: "Kaizen Karate Do",
+    zip: "6051",
+    type: "club",
+    federation: ["dkarf"],
+    websiteUrl: "https://www.kaizenkarate.dk/",
+    calendars: [
+      {
+        calendarUrl: "https://www.kaizenkarate.dk/calendar",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchMentoclub("https://www.kaizenkarate.dk", loadParams),
+      },
+    ],
+    // The teams and times in the front page's facts about the club
+    classesUrl: "https://www.kaizenkarate.dk/hold/traeningsplan",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.kaizenkarate.dk/", now),
+  },
+  {
+    sourceId: "asia-sport-center",
+    name: "Asia Sport Center",
+    zip: "6000",
+    type: "club",
+    federation: ["dkarf"],
+    websiteUrl: "https://asiasportcenter.dk/",
+    classesUrl: "https://asiasportcenter.dk/karate/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://asiasportcenter.dk/karate/", now),
+  },
+  {
+    sourceId: "brondby-karate-klub",
+    name: "Brøndby Karate Klub",
+    zip: "2660",
+    type: "club",
+    federation: ["dkarf"],
+    websiteUrl: "https://brondbykarate.dk/",
+    classesUrl: "https://brondbykarate.dk/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://brondbykarate.dk/", now),
+  },
+  {
+    sourceId: "taarnby-karate-klub",
+    name: "Tårnby Karate Klub",
+    zip: "2770",
+    type: "club",
+    federation: ["dkarf"],
+    websiteUrl: "https://www.taarnbykarateklub.dk/",
+    classesUrl: "https://www.taarnbykarateklub.dk/tr%C3%A6ningstider",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.taarnbykarateklub.dk/tr%C3%A6ningstider", now),
+  },
+  {
+    sourceId: "kami-karate-academy",
+    name: "Kami Karate Academy",
+    zip: "2400",
+    type: "club",
+    federation: ["dkarf"],
+    websiteUrl: "https://kamikarateacademy.dk/",
+  },
+  {
+    sourceId: "kofukan-karate-ballerup",
+    name: "Kofukan Karate Ballerup",
+    zip: "2750",
+    type: "club",
+    federation: ["dkarf"],
+    websiteUrl: "https://kofukan.dk/",
+    classesUrl: "https://kofukan.dk/hold_tider/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://kofukan.dk/hold_tider/", now),
+    calendars: [
+      {
+        calendarUrl: "https://kofukan.dk/events/",
+        loadEvents: () => fetchIcsEvents("https://kofukan.dk/?mec-ical-feed=1"),
+      },
+    ],
+  },
+  {
+    sourceId: "ringsted-karate-klub",
+    name: "Ringsted Karate Klub",
+    zip: "4100",
+    type: "club",
+    federation: ["skif"],
+    websiteUrl: "https://ringsted-karate.dk/",
+  },
+  {
+    sourceId: "haslev-karate-skole",
+    name: "Haslev Karate Skole",
+    zip: "4690",
+    type: "club",
+    federation: ["dkarf"],
+    websiteUrl: "https://haslevkarateskole.dk/",
+    classesUrl: "https://haslevkarateskole.dk/cms/TeamOverviewAlt.aspx",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchKlubmodulClasses("https://haslevkarateskole.dk/cms/", now),
+    calendars: [
+      {
+        calendarUrl: "https://haslevkarateskole.dk/cms/Activity.aspx",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchKlubModul("https://haslevkarateskole.dk/cms/", loadParams),
+      },
+    ],
+  },
+  {
+    sourceId: "sydkystens-karate-klub",
+    name: "Sydkystens Karate Klub",
+    zip: "2670",
+    type: "club",
+    federation: ["dkarf"],
+    websiteUrl: "https://sydkystenskarateklub.dk/",
+    classesUrl: "https://sydkystenskarateklub.dk/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://sydkystenskarateklub.dk/", now),
+  },
+  {
+    sourceId: "seiki-karate-do-kai",
+    name: "Seiki Karate Do-Kai",
+    zip: "4295",
+    type: "club",
+    federation: ["dkarf"],
+    websiteUrl: "https://seiki-karate.dk/",
+    classesUrl: "https://seiki-karate.dk/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://seiki-karate.dk/", now),
+  },
+  {
+    sourceId: "nippon-kenpo-karate-aarhus",
+    name: "Nippon Kenpo Karate Aarhus",
+    zip: "8210",
+    type: "club",
+    federation: ["dkarf"],
+    websiteUrl: "https://nipponkenpokarate.dk/",
+  },
+  {
+    sourceId: "hinnerup-karate",
+    name: "Hinnerup Karate",
+    zip: "8382",
+    type: "club",
+    federation: ["dkarf"],
+    websiteUrl: "https://hinnerup-karate.dk/",
+    // The site frames this Wix page
+    classesUrl: "https://hvt380.wixsite.com/my-site-1/tr%C3%A6ningstider",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses(
+        "https://hvt380.wixsite.com/my-site-1/tr%C3%A6ningstider",
+        now,
+      ),
+  },
+  {
+    sourceId: "aalborg-karate-skole",
+    name: "Aalborg Karate Skole",
+    zip: "9000",
+    type: "club",
+    federation: ["dkarf"],
+    websiteUrl: "https://www.aalborgkarateskole.com/",
+    classesUrl: "https://www.aalborgkarateskole.com/traeningstider",
   },
 ] as const;
