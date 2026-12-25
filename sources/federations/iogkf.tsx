@@ -379,17 +379,38 @@ export const iogkfSources = [
       fetchClasses("https://karateskole.dk/traeningstider/", now, {
         federation: "iogkf",
       }).then((classes) =>
-        classes
-          // "Forældre til nye børn 5-7 år", for parents beside the children's
-          // class at the same time
-          .filter((c) => !/^forældre/i.test(c.className))
-          .map((c) =>
-            // "Kobra (5 årige)"
-            /\(5 årige\)/.test(c.className)
-              ? { ...c, ageRange: { min: 5, max: 5 } }
-              : c,
-          ),
+        // "Forældre til nye børn 5-7 år", for parents beside the children's
+        // class at the same time
+        classes.filter((c) => !/^forældre/i.test(c.className)),
       ),
+  },
+  // Three of IOGKF's dojos (its "Find din dojo" map) with nothing to read:
+  // Tune's site is behind a bot check (Anubis), Vestfyns has no site, so
+  // IOGKF's page of dojos, and Thors' is on Simply.com, whose firewall we
+  // keep off
+  {
+    sourceId: "tune-if-karate",
+    name: "Tune IF Karate",
+    zip: "4030",
+    type: "club",
+    federation: ["iogkf"],
+    websiteUrl: "https://tune-if.dk/afdelinger/karate/indhold/forside/",
+  },
+  {
+    sourceId: "vestfyns-karate-skole",
+    name: "Vestfyns Karate Skole",
+    zip: "5592",
+    type: "club",
+    federation: ["iogkf"],
+    websiteUrl: "https://www.iogkf.dk/om-iogkf/find-dojo/",
+  },
+  {
+    sourceId: "thors-karate",
+    name: "Thors Karate",
+    zip: "8410",
+    type: "club",
+    federation: ["iogkf"],
+    websiteUrl: "https://thorskarate.eu/",
   },
   {
     sourceId: "international-okinawan-goju-ryu-karate-do-federation-danmark",

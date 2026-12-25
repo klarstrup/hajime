@@ -6000,7 +6000,7 @@ exports[`parseClassesSchedulesTree page holbaek-karate.dk.html 1`] = `
     "nextEnd": 2026-12-03T17:00:00.000Z,
     "nextStart": 2026-12-03T16:00:00.000Z,
     "rankRange": {
-      "max": null,
+      "max": -10,
       "min": -10.5,
     },
     "type": null,
@@ -7800,7 +7800,7 @@ exports[`parseClassesSchedulesTree page vordingborg-karate.dk.html 1`] = `
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 7,
     },
     "className": "KONKURRENCE Holdet (7+ år)",
     "nextEnd": 2026-12-02T17:30:00.000Z,
@@ -8291,7 +8291,7 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-boernehold-8-14-aar.html 
 [
   {
     "ageRange": {
-      "max": null,
+      "max": 9,
       "min": null,
     },
     "className": "Begyndere under 10 år (B1)",
@@ -8299,14 +8299,14 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-boernehold-8-14-aar.html 
     "nextStart": 2026-12-07T15:30:00.000Z,
     "rankRange": {
       "max": null,
-      "min": -10.5,
+      "min": null,
     },
     "type": null,
     "weekday": "MO",
   },
   {
     "ageRange": {
-      "max": null,
+      "max": 9,
       "min": null,
     },
     "className": "Begyndere under 10 år (B1)",
@@ -8314,7 +8314,7 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-boernehold-8-14-aar.html 
     "nextStart": 2026-12-02T15:30:00.000Z,
     "rankRange": {
       "max": null,
-      "min": -10.5,
+      "min": null,
     },
     "type": null,
     "weekday": "WE",
@@ -10596,7 +10596,7 @@ exports[`parseClassesSchedulesTree page kbhkarateklub.dk.html 1`] = `
     "nextEnd": 2026-12-07T20:00:00.000Z,
     "nextStart": 2026-12-07T18:45:00.000Z,
     "rankRange": {
-      "max": null,
+      "max": -10,
       "min": -10.5,
     },
     "type": null,
@@ -10772,7 +10772,7 @@ exports[`parseClassesSchedulesTree page kbhkarateklub.dk.html 1`] = `
     "nextEnd": 2026-12-03T20:00:00.000Z,
     "nextStart": 2026-12-03T18:45:00.000Z,
     "rankRange": {
-      "max": null,
+      "max": -10,
       "min": -10.5,
     },
     "type": null,
@@ -11060,7 +11060,7 @@ exports[`parseClassesSchedulesTree page sedokan-karate.dk.html 1`] = `
   },
   {
     "ageRange": {
-      "max": null,
+      "max": 14,
       "min": null,
     },
     "className": "Børn 6.– 4. kyu unge op til ca. 14 år",
@@ -21053,15 +21053,15 @@ exports[`parseClassesSchedulesTree page karateskole.dk.html 1`] = `
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 5,
+      "min": 5,
     },
     "className": "Kobra (5 årige) (De små træner en halv time )",
     "nextEnd": 2026-12-01T16:00:00.000Z,
     "nextStart": 2026-12-01T15:30:00.000Z,
     "rankRange": {
       "max": null,
-      "min": -10.5,
+      "min": null,
     },
     "type": null,
     "weekday": "TU",
@@ -23595,7 +23595,7 @@ exports[`parseClassesSchedulesTree page taarnbykarateklub.dk-traeningstider.html
       "max": null,
       "min": null,
     },
-    "className": "TÅRNBY KARATE KLUB",
+    "className": "Stævneholdet",
     "nextEnd": 2026-12-03T18:30:00.000Z,
     "nextStart": 2026-12-03T16:30:00.000Z,
     "rankRange": {
@@ -25728,6 +25728,186 @@ exports[`parseClassesSchedulesTree page shoshinkarate.dk-traeningstider.html 1`]
     },
     "type": "kamp",
     "weekday": "SA",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Mini Ninja 2",
+    "nextEnd": 2026-12-07T16:30:00.000Z,
+    "nextStart": 2026-12-07T15:45:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børnehold",
+    "nextEnd": 2026-12-07T17:15:00.000Z,
+    "nextStart": 2026-12-07T16:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Funktionel træning",
+    "nextEnd": 2026-12-07T18:45:00.000Z,
+    "nextStart": 2026-12-07T17:15:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Karatefundament",
+    "nextEnd": 2026-12-01T18:00:00.000Z,
+    "nextStart": 2026-12-01T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kamphold",
+    "nextEnd": 2026-12-01T19:00:00.000Z,
+    "nextStart": 2026-12-01T18:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kamp",
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kata fritræning",
+    "nextEnd": 2026-12-02T19:00:00.000Z,
+    "nextStart": 2026-12-02T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kata",
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Mini Ninja 1",
+    "nextEnd": 2026-12-03T16:30:00.000Z,
+    "nextStart": 2026-12-03T15:45:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Mini Ninja 2 + Børnehold",
+    "nextEnd": 2026-12-03T17:30:00.000Z,
+    "nextStart": 2026-12-03T16:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kamphold",
+    "nextEnd": 2026-12-03T19:00:00.000Z,
+    "nextStart": 2026-12-03T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kamp",
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Dragekrigere 2",
+    "nextEnd": 2026-12-05T10:15:00.000Z,
+    "nextStart": 2026-12-05T09:15:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "SA",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kamphold",
+    "nextEnd": 2026-12-05T11:45:00.000Z,
+    "nextStart": 2026-12-05T10:15:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kamp",
+    "weekday": "SA",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kata fritræning",
+    "nextEnd": 2026-12-06T12:00:00.000Z,
+    "nextStart": 2026-12-06T09:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kata",
+    "weekday": "SU",
   },
 ]
 `;

@@ -13,6 +13,7 @@ import {
   canBeSameCamp,
   canBeSamePlace,
   danishTime as fromDanishTime,
+  fillEmbeds,
   compareEventTitles,
   isForListing,
   isGenericTitle,
@@ -64,6 +65,7 @@ import {
   ogkkRanks,
   skifRanks,
 } from "./utils";
+import { cleanClassName } from "./app/hold/HoldListContents";
 
 // The day the fixtures were fetched around, for their classes' next times
 const now = new Date("2026-12-01T00:30:00.000Z");
@@ -345,7 +347,9 @@ describe("parseClassesSchedulesTree", async () => {
     // Tirsdag og torsdag kl. 17:30-18:15", and a slip: "kl. 18.100 - 19.40"
     ["karate-aalborg.dk-hold.html"],
     // A Zyro site's embed, filled in from the page's data: "MANDAG &
-    // TORSDAG" > "16.30–17.15" > "Mini Ninja 1 + Mini Ninja 2"
+    // TORSDAG" > "16.30–17.15" > "Mini Ninja 1 + Mini Ninja 2". The page
+    // has this year's plan and next year's, drawn in SVG, and gives both; its
+    // loader picks one by the date
     ["shoshinkarate.dk-traeningstider.html"],
     // Times with commas, "Børn der er fyldt 8 år træner mandag og onsdag
     // 17,00 til 18,00", and "Minikarate er fra kl. 17,00 til kl 18,00"
@@ -627,6 +631,38 @@ describe("parseClassesSchedulesTree", async () => {
       .filter((_, el) => $(el).text().includes("ØVRIGE TRÆNINGSTIDER"))
       .nextAll();
     expect(renderClasses(schedule, now)).toMatchSnapshot();
+  });
+  it("should read a week drawn in SVG", async () => {
+    // Shoshin's plan from January 2027: the days across the top, and under
+    // each a box with a class's name and time
+    const $ = cheerio.load(fixture("shoshinkarate.dk-traeningstider.html"));
+    fillEmbeds($);
+    const time = (date: Date) =>
+      date.toLocaleTimeString("da-DK", {
+        timeZone: "Europe/Copenhagen",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    expect(
+      renderClasses($('svg[aria-label^="Ugeskema"]'), now).map(
+        (c) =>
+          `${c.weekday} ${time(c.nextStart)}-${time(c.nextEnd)} ${c.className}`,
+      ),
+    ).toEqual([
+      "MO 16.45-17.30 Mini Ninja 2",
+      "MO 17.30-18.15 Børnehold",
+      "MO 18.15-19.45 Funktionel træning",
+      "TU 18.00-19.00 Karatefundament",
+      "TU 19.00-20.00 Kamphold",
+      "WE 17.00-20.00 Kata fritræning",
+      "TH 16.45-17.30 Mini Ninja 1",
+      "TH 17.30-18.30 Mini Ninja 2 + Børnehold",
+      "TH 18.30-20.00 Kamphold",
+      "SA 09.30-10.15 Dragekrigere 1",
+      "SA 10.15-11.15 Dragekrigere 2",
+      "SA 11.15-12.45 Kamphold",
+      "SU 10.00-13.00 Kata fritræning",
+    ]);
   });
   it("should handle odensesportscentrum.dk-karate HTML structure", async () => {
     const $ = cheerio.load(fixture("odensesportscentrum.dk-karate.html"));
@@ -1048,6 +1084,46 @@ describe("getAgeAndRankFromClassName", () => {
     "Voksne (>15 år)": {
       rankRange: { min: -10.5, max: null },
       ageRange: { min: 15, max: null },
+    },
+    "KONKURRENCE Holdet (7+ år)": {
+      rankRange: { min: -10.5, max: null },
+      ageRange: { min: 7, max: null },
+    },
+    // One age, for children of that age
+    "Kobra (5 årige)": {
+      rankRange: { min: null, max: null },
+      ageRange: { min: 5, max: 5 },
+    },
+    "Mini (5 år)": {
+      rankRange: { min: null, max: null },
+      ageRange: { min: 5, max: 5 },
+    },
+    // …but not a bound, which is one end, nor an adult's, which is where they
+    // start
+    "Junior (under 16 år)": {
+      rankRange: { min: -10.5, max: null },
+      ageRange: { min: null, max: 15 },
+    },
+    "Begyndere under 10 år (B1)": {
+      rankRange: { min: null, max: null },
+      ageRange: { min: null, max: 9 },
+    },
+    "Børn 6.– 4. kyu unge op til ca. 14 år": {
+      rankRange: { min: -6, max: -4 },
+      ageRange: { min: null, max: 14 },
+    },
+    "Voksne (18 år)": {
+      rankRange: { min: -10.5, max: null },
+      ageRange: { min: null, max: null },
+    },
+    // Beginners and one grade: beginners up to it
+    "Tradionel karate Begyndere (10. kyu/hvidt bælte)": {
+      rankRange: { min: -10.5, max: -10 },
+      ageRange: { min: null, max: null },
+    },
+    "Voksne, begyndere + 10. kyu": {
+      rankRange: { min: -10.5, max: -10 },
+      ageRange: { min: null, max: null },
     },
     "Nye og let øvede – 8-7 kyu": {
       rankRange: { min: -10.5, max: -7 },
@@ -3658,6 +3734,7 @@ describe("isForListing", () => {
         "Slovakia Grand Prix 2027",
         "Arawaza Cup 2027",
         "Lion Cup",
+        "LionCup",
         "SKIF karate grand prix Hradec Králové",
         "SprottenWettkampf",
         "Europamesterskaberne Lithauen",
@@ -4035,5 +4112,33 @@ describe("parseHoldsportEvents", () => {
       JSON.parse(JSON.stringify(events.slice(0, 1))),
     );
     expect(kept.start).toEqual(events[0].start);
+  });
+});
+
+// The class list's names, tidied for show. The list keeps a name's last two
+// words together with a no-break space, which isn't what's tested here
+describe("cleanClassName", () => {
+  it.each([
+    // Spaces just inside brackets, and none before one
+    ["Pandaer ( 8-10 år)", "Pandaer (8-10 år)"],
+    ["4 Kyu – Dan, (violet/brun/sort )", "4 Kyu – Dan, (violet/brun/sort)"],
+    ["Panter 4-6 år(nye+let øvede)", "Panter 4-6 år (nye+let øvede)"],
+    ["Instruktør(er)", "Instruktør(er)"],
+    // A team's year, but not a start date
+    ["Nybegyndere 2025 (7-13år)", "Nybegyndere (7-13år)"],
+    [
+      "Familiehold (Forældre & Barn) - Start januar 2027",
+      "Familiehold (Forældre & Barn) - Start januar 2027",
+    ],
+    // A sentence in brackets
+    ["Kobra (5 årige) (De små træner en halv time )", "Kobra (5 årige)"],
+    // What's left after a removal
+    [
+      "Kumite (alle grader) (obligatorisk for alle hold)",
+      "Kumite (obligatorisk for alle hold)",
+    ],
+    ["Traditionel karate Øvede (alle aldre)", "Traditionel karate Øvede"],
+  ])("%s", (name, expected) => {
+    expect(cleanClassName(name).replaceAll("\u00a0", " ")).toBe(expected);
   });
 });

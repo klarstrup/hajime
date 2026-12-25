@@ -4,6 +4,7 @@ import { omit } from "next/dist/shared/lib/router/utils/omit";
 import {
   ageFromAgeGroups,
   danishTime,
+  fillEmbeds,
   getAgeAndRankFromClassName,
   parseOrganizationSchedule,
   parseViborgKampsportEvents,
@@ -28,6 +29,7 @@ import {
   fetchJson,
   fetchKlubModul,
   fetchKlubmodulClasses,
+  fetchMentoclub,
   fetchText,
   fetchTableEvents,
   fetchYearListEvents,
@@ -46,7 +48,8 @@ export const eventsSources = (
     {
       sourceId: "jundokan-kobenhavn",
       name: "Jundokan København",
-      zip: "2720",
+      // It trains in DGI-byen, Tietgensgade 65
+      zip: "1704",
       type: "club",
       federation: ["ogkk", "dkarf"],
       calendars: [
@@ -211,7 +214,8 @@ export const eventsSources = (
     {
       sourceId: "vester-hjermitslev-karate-klub",
       name: "Vester Hjermitslev Karate Klub",
-      zip: "9690",
+      // Lunden, Assenbækvej 33, V. Hjermitslev
+      zip: "9700",
       type: "club",
       federation: ["ogkk"],
       classesUrl: "https://vhjermitslev.dk/idraetsforening/kreaklubben/",
@@ -223,6 +227,26 @@ export const eventsSources = (
           now,
           { className: "Træning" },
         ),
+    },
+    // Two of Jundokan's dojos without a site of their own, so its page of
+    // dojos, which gives their places and contacts
+    {
+      sourceId: "haarlev-karate-klub",
+      name: "Hårlev Karate Klub",
+      // Hotherskolen, Faxevej 4
+      zip: "4652",
+      type: "club",
+      federation: ["ogkk"],
+      websiteUrl: "https://jundokan.dk/dojoer",
+    },
+    {
+      sourceId: "susaa-karateklub",
+      name: "Suså Karateklub",
+      // Its contact address; the page names no hall
+      zip: "4690",
+      type: "club",
+      federation: ["ogkk"],
+      websiteUrl: "https://jundokan.dk/dojoer",
     },
     {
       sourceId: "karatestævner",
@@ -732,7 +756,8 @@ export const eventsSources = (
       name: "Copenhagen Budo Academy",
       zip: "2400",
       type: "club",
-      federation: ["jka"], //????
+      // It hosts JKA's camps: "International JKA Bura Shihan Camp 2027"
+      federation: ["jka"],
       websiteUrl: "https://budo-city.dk/",
       classesUrl: "https://budo-city.dk/",
       // The front page has offers, prices and the reception's hours besides
@@ -754,6 +779,17 @@ export const eventsSources = (
           ...c,
           className: c.className.replace(/\s*-\s*åben for tilmelding$/i, ""),
         })),
+      // Its members' sign-up site has its seminars and camps
+      calendars: [
+        {
+          calendarUrl: "https://copenhagenbudoacademy.mento.club/calendar",
+          loadEvents: (loadParams: LoadParams) =>
+            fetchMentoclub(
+              "https://copenhagenbudoacademy.mento.club",
+              loadParams,
+            ),
+        },
+      ],
     },
     {
       sourceId: "skanderborg-karate-akademi",
@@ -1114,7 +1150,9 @@ export const eventsSources = (
       name: "Fredericia Karate",
       zip: "7000",
       type: "club",
-      // Okinawa Goju Ryu, with no federation named on its site
+      // Okinawa Goju Ryu, with no federation named on its site; IOGKF's map of
+      // dojos has it
+      federation: ["iogkf"],
       websiteUrl: "https://www.fredericia-karate.dk/",
       classesUrl: "https://www.fredericia-karate.dk/",
       loadClasses: ({ now }: { now: Date }) =>
@@ -1154,13 +1192,45 @@ export const eventsSources = (
       zip: "4300",
       type: "club",
       // Shotokan, founded in June 2026; its members went to WUKF's world
-      // championships, but it names no federation. Its timetable is a Zyro
-      // embed. The plan from January 2027 is a picture of a week drawn in
-      // SVG, which isn't read yet
+      // championships, but it names no federation. Its timetables are Zyro
+      // embeds: this year's plan in text, and the one from January 2027 a
+      // picture of the week in SVG. Until the new year this year's, then the
+      // picture while there is one
       websiteUrl: "https://shoshinkarate.dk/",
       classesUrl: "https://shoshinkarate.dk/traeningstider",
       loadClasses: ({ now }: { now: Date }) =>
-        fetchClasses("https://shoshinkarate.dk/traeningstider", now),
+        fetch$("https://shoshinkarate.dk/traeningstider").then(($) => {
+          fillEmbeds($);
+          const week = $('svg[aria-label^="Ugeskema"]');
+          if (now < new TZDate(2027, 0, 1, "Europe/Copenhagen")) week.remove();
+          else if (week.length) return renderClasses(week, now);
+          return renderClasses($("body"), now);
+        }),
+    },
+    {
+      sourceId: "amager-budo-genseiryu-karate-klub",
+      name: "Amager Budo & Genseiryu Karate Klub",
+      zip: "2300", // Frankrigsgade 35, by Amager Bad
+      type: "club",
+      // Genseiryu; it names no federation. Only a Facebook page, without its
+      // times
+      websiteUrl: "https://www.facebook.com/profile.php?id=107325528939240",
+      calendars: [
+        facebookCalendar(
+          "https://www.facebook.com/profile.php?id=107325528939240",
+        ),
+      ],
+    },
+    {
+      sourceId: "karateklubben-shuri-ryu-oeland",
+      name: "Karateklubben Shuri-ryu Øland",
+      zip: "9460", // Øland, by Brovst
+      type: "club",
+      // On Okinawan Shuri-ryu Danmark's list of member clubs. Only a Facebook
+      // page, without its times; its events include its Shuri Cup
+      federation: ["shuri-ryu"],
+      websiteUrl: "https://www.facebook.com/shuriryuoeland",
+      calendars: [facebookCalendar("https://www.facebook.com/shuriryuoeland")],
     },
     {
       sourceId: "skif-danmark",
@@ -1214,6 +1284,16 @@ export const eventsSources = (
       federation: ["dao"],
       // Its own domain is parked, so its page on DAO's site
       websiteUrl: "https://ashihara.dk/klubber-i-dao/ebeltoft/",
+    },
+    {
+      sourceId: "ashihara-karate-toftlund",
+      name: "Ashihara Karate Toftlund",
+      zip: "6520",
+      type: "club",
+      federation: ["dao"],
+      // On DAO's list of towns with a club "idag", though its page there is
+      // empty and it has no site found
+      websiteUrl: "https://ashihara.dk/klubber-i-dao/toftlund/",
     },
     {
       sourceId: "ashihara-karate-gentofte",

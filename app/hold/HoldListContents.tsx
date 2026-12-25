@@ -95,7 +95,7 @@ const getRanksFromRankRange = (
       rank.index <= (rankRange.max ?? Infinity),
   );
 
-function cleanClassName(name: string) {
+export function cleanClassName(name: string) {
   let className = name
     .replace("(alle aldre)", "")
     .replace("(alle grader)", "")
@@ -110,8 +110,24 @@ function cleanClassName(name: string) {
     .replace(/\s*[-–]\s*åben for tilmelding$/i, "")
     // A colon ahead of a note: "Elite & Talent: (åben for talenter og landsholdsudøvere)"
     .replace(/:\s*(?=\()/g, " ")
+    // A sentence in brackets, about who can start or how long they train: "Kobra (6-7år) (Her kan nye børn i denne alders gruppe starte)",
+    // "Kobra (5 årige) (De små træner en halv time )"
+    .replace(/\s*\((?=[^)]*(?:\bkan\b|\btræner\b|\bstarte\b))[^)]*\)/gi, "")
+    // Spaces just inside brackets: "Pandaer ( 8-10 år)", "(violet/brun/sort )".
+    // And one before a bracket that has none: "Panter 4-6 år(nye+let øvede)",
+    // though not before an ending: "instruktør(er)"
+    .replace(/\(\s+/g, "(")
+    .replace(/\s+\)/g, ")")
+    .replace(/(?<=[\p{L}\d])\((?![\p{L}]{1,3}\))/gu, " (")
+    // A team's year, which goes stale: "Nybegyndere 2025 (7-13år)". Not a
+    // start date: "Familiehold (Forældre & Barn) - Start januar 2027"
+    .replace(/(?<!(?:januar|februar|marts|april|maj|juni|juli|august|september|oktober|november|december))\s+20\d\d(?=\s*(?:\(|$))/gi, "")
     // Ages, which the list shows on their own: "Børnehold: Alder 7 – 12 år"
-    .replace(/:\s*alder\b.*$/i, "");
+    .replace(/:\s*alder\b.*$/i, "")
+    // The spaces the removals leave: "Kumite  (obligatorisk for alle hold)",
+    // "Traditionel karate Øvede "
+    .replace(/\s+/g, " ")
+    .trim();
   className = className.replace(trailingWeekdaysRE, "") || className;
   // A label rather than a name, from "Træningen foregår: onsdag 18.00 – 19.00"
   if (/^træningen$/i.test(className)) return "";

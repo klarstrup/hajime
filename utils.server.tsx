@@ -1,7 +1,7 @@
 import { TZDate, tz } from "@date-fns/tz";
 import type { CheerioAPI } from "cheerio";
 import * as cheerio from "cheerio";
-import type { AnyNode } from "domhandler";
+import type { AnyNode, Element } from "domhandler";
 import Fuse from "fuse.js";
 import type { Weekday, WeekdayStr } from "rrule";
 import { RRule } from "rrule";
@@ -276,7 +276,8 @@ const abroadRE = new RegExp(
     "oberwerth",
     "baltiska hallen",
     "arawaza cup",
-    "lion cup",
+    // Luxembourg's, also run together: "LionCup"
+    "lion ?cup",
     "hradec",
     // A competition named in German: "SprottenWettkampf"
     "\\p{L}*wettkampf",
@@ -1628,10 +1629,91 @@ function headedTable(node: AnyNode): TextTree | null {
   return lines.length ? (lines as TextTree) : null;
 }
 
+// A week drawn in SVG: the days' names across the top, "MAN", "TIR", …,
+// and under a day a box for each class, its name and time on lines of their
+// own: "Mini Ninja 2", "16.45–17.30". As a line per class: "Mandag
+// 16.45–17.30 Mini Ninja 2". A text is in the day whose name it's under, and
+// in the smallest box around it; the times down the side are between days
+function svgWeekGrid(node: AnyNode): TextTree | null {
+  if (node.type !== "tag" || node.tagName !== "svg") return null;
+  // Read from the node as it is: loading it into cheerio would take it out
+  // of the page being read
+  const elements: Element[] = [];
+  const collect = (n: AnyNode) => {
+    if (n.type !== "tag") return;
+    elements.push(n);
+    n.children.forEach(collect);
+  };
+  collect(node);
+  const textOf = (n: AnyNode): string =>
+    n.type === "text"
+      ? n.data
+      : "children" in n
+        ? n.children.map(textOf).join("")
+        : "";
+  const at = (el: Element, name: string) => Number(el.attribs[name]);
+  const texts = elements
+    .filter((el) => el.tagName === "text")
+    .map((el) => ({
+      x: at(el, "x"),
+      y: at(el, "y"),
+      text: textOf(el).replace(/\s+/g, " ").trim(),
+    }))
+    .filter((t) => t.text && Number.isFinite(t.x) && Number.isFinite(t.y));
+  const dayOf = (text: string) => {
+    const word = text.toLowerCase().replace(/[^\p{L}]/gu, "");
+    return (
+      fullDays[word] ??
+      (/^(?:man|tirs|ons|tors|fre|lør|søn)dag$/.test(word) ? word : undefined)
+    );
+  };
+  const days = texts
+    .map((t) => ({ ...t, day: dayOf(t.text) }))
+    .filter((t) => t.day !== undefined)
+    .sort((a, b) => a.x - b.x);
+  if (days.length < 3) return null;
+  const spacing = Math.min(...days.slice(1).map((d, i) => d.x - days[i].x));
+  const boxes = elements
+    .filter((el) => el.tagName === "rect")
+    .map((el) => ({
+      x: at(el, "x"),
+      y: at(el, "y"),
+      width: at(el, "width"),
+      height: at(el, "height"),
+    }))
+    .filter((r) => [r.x, r.y, r.width, r.height].every(Number.isFinite));
+  const boxOf = ({ x, y }: { x: number; y: number }) =>
+    boxes
+      .filter(
+        (r) =>
+          x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height,
+      )
+      .sort((a, b) => a.width * a.height - b.width * b.height)[0];
+
+  const lines: string[] = [];
+  for (const { day, x, y } of days) {
+    const inBoxes = new Map<object | undefined, string[]>();
+    for (const t of texts
+      .filter((t) => t.y > y && Math.abs(t.x - x) < spacing / 2)
+      .sort((a, b) => a.y - b.y)) {
+      const box = boxOf(t);
+      inBoxes.set(box, [...(inBoxes.get(box) ?? []), t.text]);
+    }
+    for (const box of inBoxes.values()) {
+      const time = box.find((line) => timeRangeRE.test(line));
+      const name = box.filter((line) => line !== time).join(" ");
+      if (time) {
+        lines.push(`${day![0].toUpperCase()}${day!.slice(1)} ${time} ${name}`);
+      }
+    }
+  }
+  return lines.length ? (lines as TextTree) : null;
+}
+
 // A Zyro site's embedded HTML, which its script puts in an empty element of
 // the embed's id: the page's data gives it, in Astro's encoding of each value
 // as [0, value]: {"zxeNTu":[0,{"type":[0,"GridEmbed"],"content":[0,"<div …"]}]}
-function fillEmbeds($: CheerioAPI) {
+export function fillEmbeds($: CheerioAPI) {
   const fill = (value: unknown): void => {
     if (Array.isArray(value)) return value.forEach(fill);
     if (!value || typeof value !== "object") return;
@@ -1715,6 +1797,9 @@ export function renderTextTree(node: string | ArrayLike<AnyNode>): TextTree[] {
             headedTable(node) ??
             toTree(node);
           if (child !== null) items.push(child);
+        } else if (node.tagName === "svg" && svgWeekGrid(node)) {
+          flush();
+          items.push(svgWeekGrid(node)!);
         } else {
           atElementBoundary = true;
           for (const c of node.children) visit(c);
@@ -1730,7 +1815,17 @@ export function renderTextTree(node: string | ArrayLike<AnyNode>): TextTree[] {
     return items.length > 1 ? (items as TextTree) : (items[0] ?? null);
   }
 
-  const trees = roots.map(toTree).filter((tree) => tree !== null);
+  // A selection that is itself a table or a picture of a week reads as one
+  const trees = roots
+    .map(
+      (root) =>
+        teamGrids(root) ??
+        weekdayGrid(root) ??
+        headedTable(root) ??
+        svgWeekGrid(root) ??
+        toTree(root),
+    )
+    .filter((tree) => tree !== null);
   if (trees.length !== 1) return trees;
   return typeof trees[0] === "string" ? [trees[0]] : trees[0];
 }
@@ -2136,9 +2231,11 @@ function readLine(entry: string, now: Date) {
       .replace(/\s*\([^)]*$/, "")
       // The room: "Begynder (Dojo 2)", "Børnehold (lille sal i stueetagen)",
       // "VOKSEN 10. kyu-Dan, Dojo 1+2", "Multisal 2 - Miniputter (6-7 år)",
-      // "Kata B (for 9-15-årige) Dojo B", "Sortbæltetræning i klubbens dojo"
+      // "Kata B (for 9-15-årige) Dojo B", "Sortbæltetræning i klubbens dojo",
+      // and a hall named after the time: "Torsdag, Stævneholdet 17.30-19.30 i
+      // Vestamagerhallen"
       .replace(
-        /\s*\([^)]*\b(?:dojo|sal|hal(?:len)?)\b[^)]*\)|\s*\bi\s+(?:klubbens|vores)\s+(?:dojo|sal|hal(?:len)?)\b|,?\s*\bdojo\s+(?:[a-z]|\d+(?:\+\d+)?)\b|^(?:multi)?(?:sal|dojo)\s*\d+\s*[-–]\s*/gi,
+        /\s*\([^)]*\b(?:dojo|sal|hal(?:len)?)\b[^)]*\)|\s*\bi\s+(?:klubbens|vores)\s+(?:dojo|sal|hal(?:len)?)\b|\s+i\s+[a-zæøå-]*(?:hallen|salen)$|,?\s*\bdojo\s+(?:[a-z]|\d+(?:\+\d+)?)\b|^(?:multi)?(?:sal|dojo)\s*\d+\s*[-–]\s*/gi,
         "",
       )
       .trim();
@@ -4762,24 +4859,43 @@ function getAgeAndRankFromGrades(
 
   // An age and up: "Voksne (14-)", "Voksenhold (15-xx år)", "15 år og
   // opefter", "+13 år", "Voksne (>15 år)", "fra 15 år", "over 15 år", "40+",
-  // "9 år+", "Børn der er fyldt 8 år"
+  // "9 år+", "7+ år", "Børn der er fyldt 8 år"
   const minAge =
     /\b([1-9][0-9]?)\s*-\s*(?:xx\s*år|\)|$)/.exec(lClassName)?.[1] ??
     /([1-9][0-9]?) år og op/.exec(lClassName)?.[1] ??
     /(?:\+|>|minimum|fra|over|fyldt) ?(?:ca\. ?)?([1-9][0-9]?) ?år/.exec(
       lClassName,
     )?.[1] ??
-    /([1-9][0-9]?) ?år ?\+|([1-9][0-9])\+/
+    /([1-9][0-9]?) ?år ?\+|([1-9][0-9]?) ?\+ ?år|([1-9][0-9])\+/
       .exec(lClassName)
       ?.slice(1)
       .find(Boolean);
   if (minAge) ageRange.min = Number(minAge);
-  const maxAge = /til og med ([1-9][0-9]) år/.exec(lClassName)?.[1];
+  // An age and down: "til og med 15 år", "op til ca. 14 år", and "under 10
+  // år", which is up to 9
+  const under = /under ([1-9][0-9]?) ?år/.exec(lClassName)?.[1];
+  const maxAge =
+    /(?:til og med|op til) (?:ca\. ?)?([1-9][0-9]?) ?år/.exec(
+      lClassName,
+    )?.[1] ??
+    (under && String(Number(under) - 1));
   if (maxAge) ageRange.max = Number(maxAge);
   if (ages.length > 1) {
     ageRange.min = Math.min(...ages);
     ageRange.max = Math.max(...ages);
   }
+  // One age, for children of that age: "Kobra (5 årige)", "Mini (5 år)". Not
+  // after a word that makes it a bound, "under 16 år", nor an adult's age,
+  // which is where they start: "Voksne (18 år)"
+  const oneAge =
+    ages.length === 1 &&
+    ages[0] < 13 &&
+    !minAge &&
+    !maxAge &&
+    /(?<!under\s*)(?:(?<![\d\p{L}])\d+\s*-?\s*årige\b|\(\s*\d+\s*år\s*\))/u.test(
+      lClassName,
+    );
+  if (oneAge) ageRange.min = ageRange.max = ages[0];
   // School years, where there are no ages: 1. klasse is 7 years old. "1.-3.
   // klasse", "Børn 1. klasse til og med 3. klasse", "fra 4. klasse og op",
   // "Karate 4 kl.+"
@@ -4907,6 +5023,21 @@ function getAgeAndRankFromGrades(
   // new students start in white
   if (mentionsBeginners && rankRange.min !== null && rankRange.min > -10.5) {
     rankRange.min = -10.5;
+  }
+  // Beginners and one kyu grade are beginners up to it: "Begyndere (10.
+  // kyu/hvidt bælte)", "Voksne, begyndere + 10. kyu". Not a grade they start
+  // from: "fra 8. kyu", "5. kyu og op"
+  if (
+    mentionsBeginners &&
+    grades.length === 1 &&
+    grades[0] >= -10 &&
+    grades[0] < 0 &&
+    rankRange.max === null &&
+    !/(?:fra|over|min\.?|minimum)\s*\d+\.?\s*kyu|kyu\s*(?:\+|og op|op)/.test(
+      lClassName,
+    )
+  ) {
+    rankRange.max = grades[0];
   }
   // "Brun/sortbælter": brown belts are 3. to 1. kyu, unless brown is the top
   // of a range of colours: "GRØN- BLÅ – BRUN"
