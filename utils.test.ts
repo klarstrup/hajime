@@ -350,6 +350,10 @@ describe("parseClassesSchedulesTree", async () => {
     // Times with commas, "Børn der er fyldt 8 år træner mandag og onsdag
     // 17,00 til 18,00", and "Minikarate er fra kl. 17,00 til kl 18,00"
     ["shingoryu.dk-naestved.html"],
+    // A table with a day column, the team's lines in its cells ("Kamptræning",
+    // "Juniorer") and its weeks in the day's ("Lørdag (Lige uger)"), times
+    // with commas ("10,00 - 11,00"), one split over two elements
+    ["shingoryu.dk-nakskov-traeningstider.html"],
     ["budokan-solrod.dk.html", { federation: "jka" }],
     ["holbaek-karate.dk.html", { federation: "skif" }],
     ["ishojkarateklub.dk-29825.html", { className: "Børn Grp. 1" }],
@@ -629,6 +633,12 @@ describe("parseClassesSchedulesTree", async () => {
     expect(
       renderClasses($(".traeningstider-section").first(), now),
     ).toMatchSnapshot();
+  });
+  it("should handle thgu.dk-sport-og-fritid karate section", async () => {
+    // The sports association's page has every sport; karate's section labels
+    // its times: "Træningstid: mandag og fredag kl. 17.15-20.15 i Minihallen"
+    const $ = cheerio.load(fixture("thgu.dk-sport-og-fritid.html"));
+    expect(renderClasses($("#karate"), now)).toMatchSnapshot();
   });
   it("should handle skovbokarate.dk schedule cards", async () => {
     // As Skovbo's loadClasses reads them, before its age groups: the heading

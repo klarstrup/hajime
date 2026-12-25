@@ -1293,7 +1293,7 @@ export const getRRuleWeekdaysByFullDanishName = (
 
 const inlineElements = new Set(
   `a,abbr,acronym,audio,b,bdi,bdo,big,br,button,canvas,cite,code,data,
-  datalist,del,dfn,em,embed,i,iframe,img,input,ins,kbd,label,map,mark,
+  datalist,del,dfn,em,embed,font,i,iframe,img,input,ins,kbd,label,map,mark,
   meter,noscript,object,output,picture,progress,q,ruby,s,samp,script,
   select,slot,small,span,strong,sub,sup,svg,template,textarea,time,
   tt,u,var,video,wbr`
@@ -1574,8 +1574,12 @@ function teamGrids(node: AnyNode): TextTree | null {
 // the rest, so it's a line per row of its time and class, the lines joined.
 // Its instructors go on a line of their own beneath, labelled, and its other
 // columns,
-// the assistants, are left out. Tables with a class a line, or with a column
-// for the day, read as they are
+// the assistants, are left out. A column for the day leads the line, and
+// which weeks it gives other than all go after the class, as the team grids
+// write them:
+// "Lørdag (Lige uger)", "Kamptræning", "Juniorer", "10,00 - 11,00" ->
+// "Lørdag 10,00 - 11,00 Kamptræning, Juniorer (lige uger)". Tables with a
+// class a line read as they are
 function headedTable(node: AnyNode): TextTree | null {
   if (node.type !== "tag" || node.tagName !== "table") return null;
   const $ = cheerio.load(node);
@@ -1591,13 +1595,29 @@ function headedTable(node: AnyNode): TextTree | null {
     header?.findIndex((cell) => name.test(cell.join(" "))) ?? -1;
   const time = column(/^(?:tid|tidspunkt|kl\.?)$/i);
   const team = column(/^(?:hold|holdnavn|træning)$/i);
-  if (time < 0 || team < 0 || column(/^dag$/i) >= 0) return null;
+  if (time < 0 || team < 0) return null;
   if (!rows.some((row) => (row[team]?.length ?? 0) > 1)) return null;
+  const day = column(/^dag$/i);
+  // A day named once for its rows, "TIRSDAG" and empty cells under it for
+  // the rest of Tuesday's: read as they are
+  if (day >= 0 && rows.some((row) => !row[day]?.join(""))) return null;
   const instructors = column(/^(?:instruktør(?:er)?|træner(?:e)?)$/i);
   const lines = rows
     .map((row): TextTree => {
-      const line =
-        `${row[time]?.join(" ") ?? ""} ${row[team]?.join(", ") ?? ""}`.trim();
+      const [, days = "", weeks] =
+        /^(.*?)\s*(?:\((?:alle uger|(u?lige uger))\))?$/i.exec(
+          row[day]?.join(" ") ?? "",
+        ) ?? [];
+      const line = [
+        days,
+        row[time]?.join(" "),
+        // A number on a line of its own goes on with the one before: "Børn",
+        // "1"
+        row[team]?.join(", ").replace(/, (?=\d+(?:,|$))/g, " "),
+        weeks && `(${weeks.toLowerCase()})`,
+      ]
+        .filter(Boolean)
+        .join(" ");
       // Under the column's own label: "Instruktør: Kassander/Mellisa"
       const names = row[instructors]?.join(" ");
       return line && names
@@ -1982,7 +2002,11 @@ function readLine(entry: string, now: Date) {
   )?.[1];
   // So is a notice: "Begyndere (10. kyu/hvidt bælte) OBS! Kræver ikke
   // tilmelding", "OBS! Lukket for flere tilmeldinger!"
-  const item = withRanges.replace(/\s+pt\.\s.*$|\s*\bOBS!.*$/i, "");
+  // A label of times before the schedule names nothing: "Træningstid: mandag
+  // og fredag kl. 17.15-20.15 i Minihallen"
+  const item = withRanges
+    .replace(/\s+pt\.\s.*$|\s*\bOBS!.*$/i, "")
+    .replace(/^træningstid(?:er)?\s*:\s*(?=\p{L}+dag|kl\b|\d)/iu, "");
 
   // "Børn 1 - 5+6år" (where "1 - 5" isn't a time)
   const keyMatch = /^(\p{L}[^:]*?)\s+[-–]\s+(\S.*)$/u.exec(item);

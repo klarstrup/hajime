@@ -1387,8 +1387,14 @@ export const dkarfSources = [
     zip: "6862",
     type: "club",
     federation: ["skif"],
-    // Its site turns away scripts
     websiteUrl: "https://thgu.dk/",
+    classesUrl: "https://thgu.dk/sport-og-fritid/#karate",
+    // The sports association's page has every sport; karate is its own
+    // section
+    loadClasses: ({ now }: { now: Date }) =>
+      fetch$("https://thgu.dk/sport-og-fritid/").then(($) =>
+        renderClasses($("#karate"), now),
+      ),
   },
   {
     sourceId: "zanshin-karate-do",
@@ -1430,8 +1436,10 @@ export const dkarfSources = [
     zip: "4900",
     type: "club",
     federation: ["shingoryu", "dkarf"],
-    // Without its times
     websiteUrl: "https://shingoryu.dk/Nakskov/Nakskov.htm",
+    classesUrl: "https://shingoryu.dk/Nakskov/Traeningstider.htm",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://shingoryu.dk/Nakskov/Traeningstider.htm", now),
   },
   {
     sourceId: "shin-go-ryu-karate-helsingor",

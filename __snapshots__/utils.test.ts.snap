@@ -25731,3 +25731,259 @@ exports[`parseClassesSchedulesTree page shoshinkarate.dk-traeningstider.html 1`]
   },
 ]
 `;
+
+exports[`parseClassesSchedulesTree should handle thgu.dk-sport-og-fritid karate section 1`] = `
+[
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Karate",
+    "nextEnd": 2026-12-07T19:15:00.000Z,
+    "nextStart": 2026-12-07T16:15:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Karate",
+    "nextEnd": 2026-12-04T19:15:00.000Z,
+    "nextStart": 2026-12-04T16:15:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "FR",
+  },
+]
+`;
+
+exports[`parseClassesSchedulesTree page shingoryu.dk-nakskov-traeningstider.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kobudo (lige uger)",
+    "instructors": [
+      "Dorthe",
+      "Lasse",
+    ],
+    "nextEnd": 2026-12-07T20:00:00.000Z,
+    "nextStart": 2026-12-07T18:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kobudo/Karate (ulige uger)",
+    "nextEnd": 2026-12-07T20:00:00.000Z,
+    "nextStart": 2026-12-07T18:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Mini karate",
+    "instructors": [
+      "Katharina",
+    ],
+    "nextEnd": 2026-12-01T17:30:00.000Z,
+    "nextStart": 2026-12-01T16:30:00.000Z,
+    "rankRange": {
+      "max": -21,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børn 1",
+    "instructors": [
+      "Henrik T.",
+    ],
+    "nextEnd": 2026-12-01T17:30:00.000Z,
+    "nextStart": 2026-12-01T16:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børn 2",
+    "instructors": [
+      "Henrik T.",
+    ],
+    "nextEnd": 2026-12-01T18:30:00.000Z,
+    "nextStart": 2026-12-01T17:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Junior / Voksne",
+    "instructors": [
+      "Henrik T.",
+    ],
+    "nextEnd": 2026-12-01T19:45:00.000Z,
+    "nextStart": 2026-12-01T18:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børn 2",
+    "instructors": [
+      "Dorthe",
+      "Lasse",
+    ],
+    "nextEnd": 2026-12-03T18:30:00.000Z,
+    "nextStart": 2026-12-03T17:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Junior / Voksne",
+    "instructors": [
+      "Dorthe",
+      "Lasse",
+    ],
+    "nextEnd": 2026-12-03T19:45:00.000Z,
+    "nextStart": 2026-12-03T18:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kamptræning, Juniorer (lige uger)",
+    "instructors": [
+      "Henrik T.",
+    ],
+    "nextEnd": 2026-12-05T10:00:00.000Z,
+    "nextStart": 2026-12-05T09:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kamp",
+    "weekday": "SA",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kamptræning, Voksne (lige uger)",
+    "instructors": [
+      "Henrik T.",
+    ],
+    "nextEnd": 2026-12-05T11:00:00.000Z,
+    "nextStart": 2026-12-05T09:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kamp",
+    "weekday": "SA",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kamptræning, Juniorer (ulige uger)",
+    "instructors": [
+      "Andreas",
+    ],
+    "nextEnd": 2026-12-05T10:00:00.000Z,
+    "nextStart": 2026-12-05T09:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kamp",
+    "weekday": "SA",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kamptræning, Voksne (ulige uger)",
+    "instructors": [
+      "Andreas",
+    ],
+    "nextEnd": 2026-12-05T11:00:00.000Z,
+    "nextStart": 2026-12-05T09:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kamp",
+    "weekday": "SA",
+  },
+]
+`;
