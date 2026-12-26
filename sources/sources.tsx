@@ -442,6 +442,17 @@ export const eventsSources = (
         ),
     },
     {
+      sourceId: "wado-karate-academy",
+      name: "Wado Karate Academy",
+      zip: "8722", // Hedensted
+      type: "club",
+      // On Dansk Wado-Kai's list of clubs. Its teams are on Conventus, which
+      // turned us away, and its Facebook is a group, whose events aren't
+      // public
+      federation: ["dwk"],
+      websiteUrl: "https://wadokarate.dk/",
+    },
+    {
       sourceId: "hammel-karate-klub",
       name: "Hammel Karate Klub",
       zip: "8450",

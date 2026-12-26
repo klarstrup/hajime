@@ -2508,6 +2508,9 @@ interface Context {
   card?: boolean;
   // The name of the block before, for times with none of their own
   blockName?: string;
+  // Whether the line right before this block named it: "Shōrin-Ryū Kids
+  // 8+" > ["Mandag og Torsdag.", "Kl. 15:45-16:45", "Børnehold"]
+  headed?: boolean;
 }
 
 // Details a node gives for the classes beside it, not just inside it,
@@ -2590,6 +2593,11 @@ export function parseClassesSchedulesTree(
     let instructorsAhead = false;
     // Whether this node has named a class itself, or only inherited one
     let namedHere = false;
+    // Where this node last named a class, to tell a heading right before a
+    // block
+    let namedAt = -1;
+    // Whether this node's classes have used the heading right before it
+    let headingUsed = false;
     // A team named on its own line, which times naming their level qualify:
     // "Mini karate 5 – 7 år" > "Kl. 16.00 – 16.45. Begynder (Dojo 2)"
     // Also a team introducing its times: "Børnehold (lille sal i
@@ -2669,6 +2677,7 @@ export function parseClassesSchedulesTree(
           // A name its own times have used doesn't qualify names after it:
           // "Voksne øvede" > ["Mandag 17:30-18:30"], ["Fællestræning", …]
           classNameUsed: namedHere ? !nameUnused : data.classNameUsed,
+          headed: namedHere && nameUnused && namedAt === index - 1,
           card,
         });
         // Details given beside the times rather than above them:
@@ -2872,6 +2881,7 @@ export function parseClassesSchedulesTree(
         ownName = lineName;
         data.classNameWeekdays = data.weekdays;
         namedHere = true;
+        namedAt = index;
         nameUnused = true;
       } else if (line.age) {
         // A standalone age line ("Alder: Fra 13 år") applies to its class
@@ -2879,9 +2889,16 @@ export function parseClassesSchedulesTree(
         if (line.labeledAge) beside.ageRange = line.age;
       }
 
-      // A time before its name: ["18:00 – 19:00:", "Mon hold"]
+      // A time before its name: ["18:00 – 19:00:", "Mon hold"], unless the
+      // heading right before the block named it already and no times have
+      // used that name: "Shōrin-Ryū Kids 8+" > ["Mandag og Torsdag.", "Kl.
+      // 15:45-16:45", "Børnehold"]
+      const headed = !!inherited.headed && !namedHere && !headingUsed;
       const nameFollows =
-        !!line.timeRange && !named && isPlainName(items[index + 1], now);
+        !!line.timeRange &&
+        !named &&
+        !headed &&
+        isPlainName(items[index + 1], now);
       if (nameFollows && !namedHere && !options.className) continue;
       const { weekdays: days, timeRange: range } = data;
       // The block's own name, given it from before, comes before a team named
@@ -2921,6 +2938,7 @@ export function parseClassesSchedulesTree(
         ...(instructors && { instructors }),
       }));
       classes.push(...made);
+      headingUsed = true;
       // A line of several schedules makes one team's classes: "Træning:
       // Tirsdag 17:15-17:45 & Lørdag 09:30-10:00"
       justAdded =
@@ -4965,14 +4983,15 @@ function getAgeAndRankFromGrades(
 
   // An age and up: "Voksne (14-)", "Voksenhold (15-xx år)", "15 år og
   // opefter", "+13 år", "Voksne (>15 år)", "fra 15 år", "over 15 år", "40+",
-  // "9 år+", "7+ år", "Børn der er fyldt 8 år"
+  // "9 år+", "7+ år", "Børn der er fyldt 8 år", and one digit ending the
+  // name: "Shōrin-Ryū Kids 8+", but not "Børn 5+6"
   const minAge =
     /\b([1-9][0-9]?)\s*-\s*(?:xx\s*år|\)|$)/.exec(lClassName)?.[1] ??
     /([1-9][0-9]?) år og op/.exec(lClassName)?.[1] ??
     /(?:\+|>|minimum|fra|over|fyldt) ?(?:ca\. ?)?([1-9][0-9]?) ?år/.exec(
       lClassName,
     )?.[1] ??
-    /([1-9][0-9]?) ?år ?\+|([1-9][0-9]?) ?\+ ?år|([1-9][0-9])\+/
+    /([1-9][0-9]?) ?år ?\+|([1-9][0-9]?) ?\+ ?år|([1-9][0-9])\+|\s([1-9])\+$/
       .exec(lClassName)
       ?.slice(1)
       .find(Boolean);

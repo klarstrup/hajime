@@ -821,6 +821,28 @@ describe("renderClasses", () => {
       renderClasses(cheerio.load(html)("body"), now).map((c) => c.className),
     ).toEqual(["Børneholdet", "VOKSNE"]);
   });
+  it("should keep a heading's name over the label after its times", () => {
+    const html = `
+      <h3>Shōrin-Ryū Kids 8+</h3>
+      <div><p>Mandag og Torsdag.</p><p>Kl. 15:45-16:45</p><p>Børnehold</p></div>
+      <h3>Kōryu Jissen Shōrin-Ryū 13+</h3>
+      <div><p>Mandag og Torsdag.</p><p>Kl. 17:00-18:30</p>
+      <p>Selvforsvarstræning.</p><p>Unge/Teenager</p></div>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday, ageRange }) => [
+          className,
+          weekday,
+          ageRange.min,
+        ],
+      ),
+    ).toEqual([
+      ["Shōrin-Ryū Kids 8+", "MO", 8],
+      ["Shōrin-Ryū Kids 8+", "TH", 8],
+      ["Kōryu Jissen Shōrin-Ryū 13+", "MO", 13],
+      ["Kōryu Jissen Shōrin-Ryū 13+", "TH", 13],
+    ]);
+  });
   it("should not split a name with a plus in it", () => {
     const html = `<p>Mandag 17.00-18.00 Børn (7-14 år) + Ungdom (15-17 år)</p>`;
     expect(
@@ -1181,6 +1203,10 @@ describe("getAgeAndRankFromClassName", () => {
     "RIKAI +13 år 3-2-1kyu": {
       rankRange: { min: -3, max: -1 },
       ageRange: { min: 13, max: null },
+    },
+    "Shōrin-Ryū Kids 8+": {
+      rankRange: { min: null, max: -21 },
+      ageRange: { min: 8, max: null },
     },
     "SIHRU holdet er for 40+....": {
       rankRange: { min: -10.5, max: null },
