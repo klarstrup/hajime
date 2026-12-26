@@ -2137,7 +2137,7 @@ exports[`parseClassesSchedulesTree page rkos2020.wixsite.com.html 1`] = `
       "max": null,
       "min": null,
     },
-    "className": "Alle kan deltage",
+    "className": "Alle kan deltage (ulige uger)",
     "nextEnd": 2026-12-04T17:30:00.000Z,
     "nextStart": 2026-12-04T16:00:00.000Z,
     "rankRange": {
@@ -5168,7 +5168,7 @@ exports[`parseClassesSchedulesTree page nippon-karate.dk.html 1`] = `
       "max": 7,
       "min": 5,
     },
-    "className": "Mini (5-7 år)",
+    "className": "Mini (5-7 år), Hold I",
     "nextEnd": 2026-12-02T16:15:00.000Z,
     "nextStart": 2026-12-02T15:15:00.000Z,
     "rankRange": {
@@ -5183,7 +5183,7 @@ exports[`parseClassesSchedulesTree page nippon-karate.dk.html 1`] = `
       "max": 7,
       "min": 5,
     },
-    "className": "Mini (5-7 år)",
+    "className": "Mini (5-7 år), Hold II",
     "nextEnd": 2026-12-02T17:00:00.000Z,
     "nextStart": 2026-12-02T16:15:00.000Z,
     "rankRange": {
@@ -5923,8 +5923,8 @@ exports[`parseClassesSchedulesTree page holbaek-karate.dk.html 1`] = `
       "Susan",
       "Tonny N.",
     ],
-    "nextEnd": 2026-12-01T20:00:00.000Z,
-    "nextStart": 2026-12-01T18:30:00.000Z,
+    "nextEnd": 2026-12-08T20:00:00.000Z,
+    "nextStart": 2026-12-08T18:30:00.000Z,
     "rankRange": {
       "max": null,
       "min": -3,
@@ -6799,7 +6799,7 @@ exports[`parseClassesSchedulesTree page 2100-shotokan.dk.html 1`] = `
       "max": null,
       "min": null,
     },
-    "className": "KATA (grøn+)",
+    "className": "KATA (grøn+) (ulige uger)",
     "nextEnd": 2026-12-02T18:30:00.000Z,
     "nextStart": 2026-12-02T17:00:00.000Z,
     "rankRange": {
@@ -21798,7 +21798,8 @@ exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
     },
     "className": "Junior 2.kyu - Dan",
     "instructors": [
-      "Sensei Henrik Sensei Liselotte",
+      "Sensei Henrik",
+      "Sensei Liselotte",
     ],
     "nextEnd": 2026-12-07T17:00:00.000Z,
     "nextStart": 2026-12-07T16:00:00.000Z,
@@ -22765,8 +22766,8 @@ exports[`parseClassesSchedulesTree page tokugawa-karate.dk.html 1`] = `
       "min": 18,
     },
     "className": "Kata - voksen (Øvede) (fra 18 år): (lige uger)",
-    "nextEnd": 2026-12-05T10:00:00.000Z,
-    "nextStart": 2026-12-05T08:30:00.000Z,
+    "nextEnd": 2026-12-12T10:00:00.000Z,
+    "nextStart": 2026-12-12T08:30:00.000Z,
     "rankRange": {
       "max": null,
       "min": -10,
@@ -25219,8 +25220,8 @@ exports[`parseClassesSchedulesTree page galten-skovby-karate.dk-hold.html 1`] = 
       "min": null,
     },
     "className": "Karate voksne - øvede (lige uger)",
-    "nextEnd": 2026-12-01T19:30:00.000Z,
-    "nextStart": 2026-12-01T18:45:00.000Z,
+    "nextEnd": 2026-12-08T19:30:00.000Z,
+    "nextStart": 2026-12-08T18:45:00.000Z,
     "rankRange": {
       "max": null,
       "min": -10,
@@ -25234,8 +25235,8 @@ exports[`parseClassesSchedulesTree page galten-skovby-karate.dk-hold.html 1`] = 
       "min": null,
     },
     "className": "Karate voksne - øvede (lige uger)",
-    "nextEnd": 2026-12-03T19:30:00.000Z,
-    "nextStart": 2026-12-03T18:45:00.000Z,
+    "nextEnd": 2026-12-10T19:30:00.000Z,
+    "nextStart": 2026-12-10T18:45:00.000Z,
     "rankRange": {
       "max": null,
       "min": -10,
@@ -25518,7 +25519,7 @@ exports[`parseClassesSchedulesTree page karate-aalborg.dk-hold.html 1`] = `
       "max": null,
       "min": 15,
     },
-    "className": "Voksne (fra 15 år)",
+    "className": "Voksne (fra 15 år), Hvid til violet",
     "nextEnd": 2026-12-07T18:10:00.000Z,
     "nextStart": 2026-12-07T17:10:00.000Z,
     "rankRange": {
@@ -25533,7 +25534,7 @@ exports[`parseClassesSchedulesTree page karate-aalborg.dk-hold.html 1`] = `
       "max": null,
       "min": 15,
     },
-    "className": "Voksne (fra 15 år)",
+    "className": "Voksne (fra 15 år), Hvid til violet",
     "nextEnd": 2026-12-02T18:10:00.000Z,
     "nextStart": 2026-12-02T17:10:00.000Z,
     "rankRange": {
@@ -25548,12 +25549,12 @@ exports[`parseClassesSchedulesTree page karate-aalborg.dk-hold.html 1`] = `
       "max": null,
       "min": 15,
     },
-    "className": "Voksne (fra 15 år)",
+    "className": "Voksne (fra 15 år), Brun og sort",
     "nextEnd": 2026-12-07T18:40:00.000Z,
     "nextStart": 2026-12-07T17:10:00.000Z,
     "rankRange": {
       "max": null,
-      "min": -10.5,
+      "min": -3,
     },
     "type": null,
     "weekday": "MO",
@@ -25563,12 +25564,12 @@ exports[`parseClassesSchedulesTree page karate-aalborg.dk-hold.html 1`] = `
       "max": null,
       "min": 15,
     },
-    "className": "Voksne (fra 15 år)",
+    "className": "Voksne (fra 15 år), Brun og sort",
     "nextEnd": 2026-12-02T18:40:00.000Z,
     "nextStart": 2026-12-02T17:10:00.000Z,
     "rankRange": {
       "max": null,
-      "min": -10.5,
+      "min": -3,
     },
     "type": null,
     "weekday": "WE",
@@ -25988,8 +25989,8 @@ exports[`parseClassesSchedulesTree page shingoryu.dk-nakskov-traeningstider.html
       "min": null,
     },
     "className": "Kobudo/Karate (ulige uger)",
-    "nextEnd": 2026-12-07T20:00:00.000Z,
-    "nextStart": 2026-12-07T18:00:00.000Z,
+    "nextEnd": 2026-12-14T20:00:00.000Z,
+    "nextStart": 2026-12-14T18:00:00.000Z,
     "rankRange": {
       "max": null,
       "min": -10.5,
@@ -26116,8 +26117,8 @@ exports[`parseClassesSchedulesTree page shingoryu.dk-nakskov-traeningstider.html
     "instructors": [
       "Henrik T.",
     ],
-    "nextEnd": 2026-12-05T10:00:00.000Z,
-    "nextStart": 2026-12-05T09:00:00.000Z,
+    "nextEnd": 2026-12-12T10:00:00.000Z,
+    "nextStart": 2026-12-12T09:00:00.000Z,
     "rankRange": {
       "max": null,
       "min": -10.5,
@@ -26134,8 +26135,8 @@ exports[`parseClassesSchedulesTree page shingoryu.dk-nakskov-traeningstider.html
     "instructors": [
       "Henrik T.",
     ],
-    "nextEnd": 2026-12-05T11:00:00.000Z,
-    "nextStart": 2026-12-05T09:00:00.000Z,
+    "nextEnd": 2026-12-12T11:00:00.000Z,
+    "nextStart": 2026-12-12T09:00:00.000Z,
     "rankRange": {
       "max": null,
       "min": -10.5,
@@ -26380,6 +26381,1653 @@ exports[`parseClassesSchedulesTree should handle grevekarate.dk's season program
     [
       "Daniel Stokkebro",
     ],
+  ],
+]
+`;
+
+exports[`parseClassesSchedulesTree page kenpo.dk-traeningstider.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "SMALL KENPO TIGERS",
+    "nextEnd": 2026-12-05T11:00:00.000Z,
+    "nextStart": 2026-12-05T10:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "SA",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "JUNIOR TRÆNING",
+    "nextEnd": 2026-12-01T18:45:00.000Z,
+    "nextStart": 2026-12-01T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "JUNIOR TRÆNING",
+    "nextEnd": 2026-12-03T18:45:00.000Z,
+    "nextStart": 2026-12-03T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "SENIOR TRÆNING",
+    "nextEnd": 2026-12-01T20:45:00.000Z,
+    "nextStart": 2026-12-01T19:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "SENIOR TRÆNING",
+    "nextEnd": 2026-12-03T20:45:00.000Z,
+    "nextStart": 2026-12-03T19:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+]
+`;
+
+exports[`parseClassesSchedulesTree page ringkobingkarate.webnode.dk-om-klubben.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": 5,
+      "min": 3,
+    },
+    "className": "Ninja kids 3-5 år",
+    "nextEnd": 2026-12-01T18:00:00.000Z,
+    "nextStart": 2026-12-01T17:00:00.000Z,
+    "rankRange": {
+      "max": -21,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": 5,
+      "min": 3,
+    },
+    "className": "Ninja kids 3-5 år",
+    "nextEnd": 2026-12-03T18:00:00.000Z,
+    "nextStart": 2026-12-03T17:00:00.000Z,
+    "rankRange": {
+      "max": -21,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": 11,
+      "min": 6,
+    },
+    "className": "Børnehold 6-11 år",
+    "nextEnd": 2026-12-01T18:00:00.000Z,
+    "nextStart": 2026-12-01T17:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": 11,
+      "min": 6,
+    },
+    "className": "Børnehold 6-11 år",
+    "nextEnd": 2026-12-03T18:00:00.000Z,
+    "nextStart": 2026-12-03T17:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 12,
+    },
+    "className": "Junior- voksenhold 12+ år",
+    "nextEnd": 2026-12-01T19:30:00.000Z,
+    "nextStart": 2026-12-01T18:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 12,
+    },
+    "className": "Junior- voksenhold 12+ år",
+    "nextEnd": 2026-12-03T19:30:00.000Z,
+    "nextStart": 2026-12-03T18:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Fælleshold",
+    "nextEnd": 2026-12-07T17:30:00.000Z,
+    "nextStart": 2026-12-07T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Fælleshold",
+    "nextEnd": 2026-12-02T17:30:00.000Z,
+    "nextStart": 2026-12-02T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Fælleshold",
+    "nextEnd": 2026-12-01T17:30:00.000Z,
+    "nextStart": 2026-12-01T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Fælleshold",
+    "nextEnd": 2026-12-04T17:30:00.000Z,
+    "nextStart": 2026-12-04T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "FR",
+  },
+  {
+    "ageRange": {
+      "max": 11,
+      "min": 5,
+    },
+    "className": "Børnehold 5-11 år",
+    "nextEnd": 2026-12-07T18:30:00.000Z,
+    "nextStart": 2026-12-07T17:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": 11,
+      "min": 5,
+    },
+    "className": "Børnehold 5-11 år",
+    "nextEnd": 2026-12-02T18:30:00.000Z,
+    "nextStart": 2026-12-02T17:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 12,
+    },
+    "className": "Junior- og voksenhold 12 år+",
+    "nextEnd": 2026-12-07T20:00:00.000Z,
+    "nextStart": 2026-12-07T18:45:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 12,
+    },
+    "className": "Junior- og voksenhold 12 år+",
+    "nextEnd": 2026-12-02T20:00:00.000Z,
+    "nextStart": 2026-12-02T18:45:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+]
+`;
+
+exports[`parseClassesSchedulesTree page completekarate.dk-side-23.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": 15,
+      "min": 7,
+    },
+    "className": "Complete Kids og Junior (7 - ca.15 år)",
+    "nextEnd": 2026-12-07T17:00:00.000Z,
+    "nextStart": 2026-12-07T16:00:00.000Z,
+    "rankRange": {
+      "max": -21,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 15,
+    },
+    "className": "Voksen (ca. 15 år og opefter)",
+    "nextEnd": 2026-12-07T18:30:00.000Z,
+    "nextStart": 2026-12-07T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Fri træning for alle",
+    "nextEnd": 2026-12-04T17:45:00.000Z,
+    "nextStart": 2026-12-04T15:45:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "FR",
+  },
+]
+`;
+
+exports[`parseClassesSchedulesTree page roskildekaratecenter.dk-praktisk-info.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Træning",
+    "nextEnd": 2026-12-07T17:15:00.000Z,
+    "nextStart": 2026-12-07T16:15:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Træning",
+    "nextEnd": 2026-12-02T17:15:00.000Z,
+    "nextStart": 2026-12-02T16:15:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+]
+`;
+
+exports[`parseClassesSchedulesTree page shinchukai.dk-klubber.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Begyndere/Voksne",
+    "nextEnd": 2026-12-07T19:00:00.000Z,
+    "nextStart": 2026-12-07T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børn",
+    "nextEnd": 2026-12-02T18:30:00.000Z,
+    "nextStart": 2026-12-02T17:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Begyndere/Voksne",
+    "nextEnd": 2026-12-02T19:30:00.000Z,
+    "nextStart": 2026-12-02T18:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Klubber, København",
+    "nextEnd": 2026-12-07T21:00:00.000Z,
+    "nextStart": 2026-12-07T19:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Klubber, København",
+    "nextEnd": 2026-12-01T21:00:00.000Z,
+    "nextStart": 2026-12-01T19:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Klubber, København",
+    "nextEnd": 2026-12-06T14:00:00.000Z,
+    "nextStart": 2026-12-06T12:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "SU",
+  },
+]
+`;
+
+exports[`parseClassesSchedulesTree page roedding-karate.dk-kontakt.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "10 – 8 KYU (HVID – GUL – ORANGE)",
+    "nextEnd": 2026-12-02T18:00:00.000Z,
+    "nextStart": 2026-12-02T17:00:00.000Z,
+    "rankRange": {
+      "max": -8,
+      "min": -10,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 15,
+    },
+    "className": "7 – 1 KYU (GRØN – VIOLET – BRUN eller over 15 år)",
+    "nextEnd": 2026-12-02T19:00:00.000Z,
+    "nextStart": 2026-12-02T18:00:00.000Z,
+    "rankRange": {
+      "max": -1,
+      "min": -7,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+]
+`;
+
+exports[`parseClassesSchedulesTree page hvt380.wixsite.com-traeningstider.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Børn øvet",
+    "nextEnd": 2026-12-01T18:00:00.000Z,
+    "nextStart": 2026-12-01T17:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": -20,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksentræning",
+    "nextEnd": 2026-12-01T19:30:00.000Z,
+    "nextStart": 2026-12-01T18:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 15,
+    },
+    "className": "Kampsport og selvforsvar for kvinder +15 år",
+    "nextEnd": 2026-12-02T19:00:00.000Z,
+    "nextStart": 2026-12-02T18:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kamp",
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Sportskarate",
+    "nextEnd": 2026-12-03T17:00:00.000Z,
+    "nextStart": 2026-12-03T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Voksentræning",
+    "nextEnd": 2026-12-03T19:30:00.000Z,
+    "nextStart": 2026-12-03T18:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Selvstændig fritræning for alle - ingen fast instruktør, og der er uformelle rammer",
+    "nextEnd": 2026-12-05T09:00:00.000Z,
+    "nextStart": 2026-12-05T07:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "SA",
+  },
+]
+`;
+
+exports[`parseClassesSchedulesTree page frederikshavnbudoklub.dk-karate.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": null,
+      "min": 13,
+    },
+    "className": "Voksenhold, fra 13 år",
+    "nextEnd": 2026-12-01T18:30:00.000Z,
+    "nextStart": 2026-12-01T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 13,
+    },
+    "className": "Voksenhold, fra 13 år",
+    "nextEnd": 2026-12-03T18:30:00.000Z,
+    "nextStart": 2026-12-03T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+]
+`;
+
+exports[`parseClassesSchedulesTree page frederikshavnbudoklub.dk-boernehold.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Nye",
+    "nextEnd": 2026-12-01T17:00:00.000Z,
+    "nextStart": 2026-12-01T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Øvede",
+    "nextEnd": 2026-12-03T17:00:00.000Z,
+    "nextStart": 2026-12-03T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+]
+`;
+
+exports[`parseYearListEvents page karate-akademi.dk-kalender.html 1`] = `
+[
+  {
+    "end": 2026-08-22T21:59:59.999Z,
+    "id": "2026-8-22-HCA Karate Open – Odense",
+    "start": 2026-08-21T22:00:00.000Z,
+    "title": "HCA Karate Open – Odense",
+  },
+  {
+    "end": 2026-08-29T21:59:59.999Z,
+    "id": "2026-8-29-Landsholdstræning/dommertræning – Rønne Shotokan Karate Do Kai JKA",
+    "start": 2026-08-28T22:00:00.000Z,
+    "title": "Landsholdstræning/dommertræning – Rønne Shotokan Karate Do Kai JKA",
+  },
+  {
+    "end": 2026-09-19T21:59:59.999Z,
+    "id": "2026-9-19-JKA Instruktør træning/dangraduering/møde – Honbu Dojo",
+    "start": 2026-09-18T22:00:00.000Z,
+    "title": "JKA Instruktør træning/dangraduering/møde – Honbu Dojo",
+  },
+  {
+    "end": 2026-09-26T21:59:59.999Z,
+    "id": "2026-9-26-Landsholdstræning – Shotokan Karate Akademi",
+    "start": 2026-09-25T22:00:00.000Z,
+    "title": "Landsholdstræning – Shotokan Karate Akademi",
+  },
+  {
+    "end": 2026-10-31T22:59:59.999Z,
+    "id": "2026-10-31-Shotokan-cup 2026 (mere info kommer)",
+    "start": 2026-10-30T23:00:00.000Z,
+    "title": "Shotokan-cup 2026 (mere info kommer)",
+  },
+]
+`;
+
+exports[`parseYearListEvents page helsingorkarate.dk-begivenheder.html 1`] = `
+[
+  {
+    "end": 2026-10-31T22:59:59.999Z,
+    "id": "2026-10-31-Shotokan Cup",
+    "start": 2026-10-30T23:00:00.000Z,
+    "title": "Shotokan Cup",
+  },
+  {
+    "end": 2026-11-14T22:59:59.999Z,
+    "id": "2026-11-14-Shihankai, Træning og Møde – Honbu Dojo",
+    "start": 2026-11-13T23:00:00.000Z,
+    "title": "Shihankai, Træning og Møde – Honbu Dojo",
+  },
+  {
+    "end": 2026-11-29T22:59:59.999Z,
+    "id": "2026-11-27-EM ESKA – Nis, Serbien",
+    "start": 2026-11-26T23:00:00.000Z,
+    "title": "EM ESKA – Nis, Serbien",
+  },
+  {
+    "end": 2026-12-18T22:59:59.999Z,
+    "id": "2026-12-18-Klubgraduering",
+    "start": 2026-12-17T23:00:00.000Z,
+    "title": "Klubgraduering",
+  },
+]
+`;
+
+exports[`parseYearListEvents page aarhus.ashihara.dk-kalender.html 1`] = `
+[
+  {
+    "end": 2026-01-05T22:59:59.999Z,
+    "id": "2026-1-5-Træning starter",
+    "start": 2026-01-04T23:00:00.000Z,
+    "title": "Træning starter",
+  },
+  {
+    "end": 2026-01-24T22:59:59.999Z,
+    "id": "2026-1-24-Ashihara dommerkursus",
+    "start": 2026-01-23T23:00:00.000Z,
+    "title": "Ashihara dommerkursus",
+  },
+  {
+    "end": 2026-02-07T22:59:59.999Z,
+    "id": "2026-2-7-Vinterferie",
+    "start": 2026-02-06T23:00:00.000Z,
+    "title": "Vinterferie",
+  },
+  {
+    "end": 2026-02-26T22:59:59.999Z,
+    "id": "2026-2-26-Generalforsamling",
+    "start": 2026-02-25T23:00:00.000Z,
+    "title": "Generalforsamling",
+  },
+  {
+    "end": 2026-03-07T22:59:59.999Z,
+    "id": "2026-3-7-DM i knock Down og Fyn Open",
+    "start": 2026-03-06T23:00:00.000Z,
+    "title": "DM i knock Down og Fyn Open",
+  },
+  {
+    "end": 2026-03-08T22:59:59.999Z,
+    "id": "2026-3-8-SHE fights",
+    "start": 2026-03-07T23:00:00.000Z,
+    "title": "SHE fights",
+  },
+  {
+    "end": 2026-03-21T22:59:59.999Z,
+    "id": "2026-3-21-Kyu graduering",
+    "start": 2026-03-20T23:00:00.000Z,
+    "title": "Kyu graduering",
+  },
+  {
+    "end": 2026-03-28T22:59:59.999Z,
+    "id": "2026-3-28-Påskeferie",
+    "start": 2026-03-27T23:00:00.000Z,
+    "title": "Påskeferie",
+  },
+  {
+    "end": 2026-04-11T21:59:59.999Z,
+    "id": "2026-4-11-BS Cup",
+    "start": 2026-04-10T22:00:00.000Z,
+    "title": "BS Cup",
+  },
+  {
+    "end": 2026-04-18T21:59:59.999Z,
+    "id": "2026-4-18-DAO Gradueringsindstilling",
+    "start": 2026-04-17T22:00:00.000Z,
+    "title": "DAO Gradueringsindstilling",
+  },
+  {
+    "end": 2026-05-01T21:59:59.999Z,
+    "id": "2026-5-1-1. Maj",
+    "start": 2026-04-30T22:00:00.000Z,
+    "title": "1. Maj",
+  },
+  {
+    "end": 2026-05-02T21:59:59.999Z,
+    "id": "2026-5-2-ShinGo Ryu Cup",
+    "start": 2026-05-01T22:00:00.000Z,
+    "title": "ShinGo Ryu Cup",
+  },
+  {
+    "end": 2026-05-08T21:59:59.999Z,
+    "id": "2026-5-8-Ung i Ashihara AFLYST",
+    "start": 2026-05-07T22:00:00.000Z,
+    "title": "Ung i Ashihara AFLYST",
+  },
+  {
+    "end": 2026-05-09T21:59:59.999Z,
+    "id": "2026-5-9-Roskilde Cup",
+    "start": 2026-05-08T22:00:00.000Z,
+    "title": "Roskilde Cup",
+  },
+  {
+    "end": 2026-05-14T21:59:59.999Z,
+    "id": "2026-5-14-Kr. Himmelfartsdag",
+    "start": 2026-05-13T22:00:00.000Z,
+    "title": "Kr. Himmelfartsdag",
+  },
+  {
+    "end": 2026-05-15T21:59:59.999Z,
+    "id": "2026-5-15-Fridag",
+    "start": 2026-05-14T22:00:00.000Z,
+    "title": "Fridag",
+  },
+  {
+    "end": 2026-05-25T21:59:59.999Z,
+    "id": "2026-5-25-2. Pinsedag",
+    "start": 2026-05-24T22:00:00.000Z,
+    "title": "2. Pinsedag",
+  },
+  {
+    "end": 2026-05-30T21:59:59.999Z,
+    "id": "2026-5-30-Rengøringsdag",
+    "start": 2026-05-29T22:00:00.000Z,
+    "title": "Rengøringsdag",
+  },
+  {
+    "end": 2026-06-03T21:59:59.999Z,
+    "id": "2026-6-3-Graduering Børn & Juniorer",
+    "start": 2026-06-02T22:00:00.000Z,
+    "title": "Graduering Børn & Juniorer",
+  },
+  {
+    "end": 2026-06-05T21:59:59.999Z,
+    "id": "2026-6-5-Grundlovsdag",
+    "start": 2026-06-04T22:00:00.000Z,
+    "title": "Grundlovsdag",
+  },
+  {
+    "end": 2026-06-27T21:59:59.999Z,
+    "id": "2026-6-27-Sommerferie starter",
+    "start": 2026-06-26T22:00:00.000Z,
+    "title": "Sommerferie starter",
+  },
+  {
+    "end": 2026-07-02T21:59:59.999Z,
+    "id": "2026-7-2-Sommerlejr 2026",
+    "start": 2026-07-01T22:00:00.000Z,
+    "title": "Sommerlejr 2026",
+  },
+  {
+    "end": 2026-08-08T21:59:59.999Z,
+    "id": "2026-8-8-Grillfest",
+    "start": 2026-08-07T22:00:00.000Z,
+    "title": "Grillfest",
+  },
+  {
+    "end": 2026-08-11T21:59:59.999Z,
+    "id": "2026-8-11-Træning starter",
+    "start": 2026-08-10T22:00:00.000Z,
+    "title": "Træning starter",
+  },
+  {
+    "end": 2026-08-16T21:59:59.999Z,
+    "id": "2026-8-16-Kick-off camp for børn og juniorer",
+    "start": 2026-08-15T22:00:00.000Z,
+    "title": "Kick-off camp for børn og juniorer",
+  },
+  {
+    "end": 2026-08-22T21:59:59.999Z,
+    "id": "2026-8-22-Jubilæum i Hobro",
+    "start": 2026-08-21T22:00:00.000Z,
+    "title": "Jubilæum i Hobro",
+  },
+  {
+    "end": 2026-08-28T21:59:59.999Z,
+    "id": "2026-8-28-Kick Off Camp",
+    "start": 2026-08-27T22:00:00.000Z,
+    "title": "Kick Off Camp",
+  },
+  {
+    "end": 2026-09-26T21:59:59.999Z,
+    "id": "2026-9-26-Danish Open",
+    "start": 2026-09-25T22:00:00.000Z,
+    "title": "Danish Open",
+  },
+  {
+    "end": 2026-10-04T21:59:59.999Z,
+    "id": "2026-10-4-Oyama Cup",
+    "start": 2026-10-03T22:00:00.000Z,
+    "title": "Oyama Cup",
+  },
+  {
+    "end": 2026-10-10T21:59:59.999Z,
+    "id": "2026-10-10-Efterårsferie",
+    "start": 2026-10-09T22:00:00.000Z,
+    "title": "Efterårsferie",
+  },
+  {
+    "end": 2026-10-24T21:59:59.999Z,
+    "id": "2026-10-24-Gradueringsindstilling",
+    "start": 2026-10-23T22:00:00.000Z,
+    "title": "Gradueringsindstilling",
+  },
+  {
+    "end": 2026-11-21T22:59:59.999Z,
+    "id": "2026-11-21-Kyu Graduering",
+    "start": 2026-11-20T23:00:00.000Z,
+    "title": "Kyu Graduering",
+  },
+  {
+    "end": 2026-12-02T22:59:59.999Z,
+    "id": "2026-12-2-Graduering juniorhold",
+    "start": 2026-12-01T23:00:00.000Z,
+    "title": "Graduering juniorhold",
+  },
+  {
+    "end": 2026-12-12T22:59:59.999Z,
+    "id": "2026-12-12-DAO Graduering",
+    "start": 2026-12-11T23:00:00.000Z,
+    "title": "DAO Graduering",
+  },
+  {
+    "end": 2026-12-12T22:59:59.999Z,
+    "id": "2026-12-12-Julefrokost",
+    "start": 2026-12-11T23:00:00.000Z,
+    "title": "Julefrokost",
+  },
+  {
+    "end": 2026-12-17T22:59:59.999Z,
+    "id": "2026-12-17-Juleafslutning",
+    "start": 2026-12-16T23:00:00.000Z,
+    "title": "Juleafslutning",
+  },
+  {
+    "end": 2026-12-18T22:59:59.999Z,
+    "id": "2026-12-18-Juleferie",
+    "start": 2026-12-17T23:00:00.000Z,
+    "title": "Juleferie",
+  },
+]
+`;
+
+exports[`parseYearListEvents page ashihara.dk-kalender.html 1`] = `
+[
+  {
+    "end": 2026-01-05T22:59:59.999Z,
+    "id": "2026-1-5-Træning starter",
+    "start": 2026-01-04T23:00:00.000Z,
+    "title": "Træning starter",
+  },
+  {
+    "end": 2026-01-17T14:30:00.000Z,
+    "id": "2026-1-17-Landsholdstræning",
+    "start": 2026-01-17T11:00:00.000Z,
+    "title": "Landsholdstræning",
+  },
+  {
+    "end": 2026-01-24T22:59:59.999Z,
+    "id": "2026-1-24-Ashihara dommerkursus",
+    "start": 2026-01-23T23:00:00.000Z,
+    "title": "Ashihara dommerkursus",
+  },
+  {
+    "end": 2026-01-31T14:30:00.000Z,
+    "id": "2026-1-31-Landsholdstræning",
+    "start": 2026-01-31T11:00:00.000Z,
+    "title": "Landsholdstræning",
+  },
+  {
+    "end": 2026-02-07T22:59:59.999Z,
+    "id": "2026-2-7-Vinterferie",
+    "start": 2026-02-06T23:00:00.000Z,
+    "title": "Vinterferie",
+  },
+  {
+    "end": 2026-02-14T14:30:00.000Z,
+    "id": "2026-2-14-Landsholdstræning",
+    "start": 2026-02-14T11:00:00.000Z,
+    "title": "Landsholdstræning",
+  },
+  {
+    "end": 2026-02-28T14:30:00.000Z,
+    "id": "2026-2-28-Landsholdstræning",
+    "start": 2026-02-28T11:00:00.000Z,
+    "title": "Landsholdstræning",
+  },
+  {
+    "end": 2026-03-07T22:59:59.999Z,
+    "id": "2026-3-7-DM i knock Down og Fyn Open",
+    "start": 2026-03-06T23:00:00.000Z,
+    "title": "DM i knock Down og Fyn Open",
+  },
+  {
+    "end": 2026-03-08T22:59:59.999Z,
+    "id": "2026-3-8-SHE fights",
+    "start": 2026-03-07T23:00:00.000Z,
+    "title": "SHE fights",
+  },
+  {
+    "end": 2026-03-14T14:30:00.000Z,
+    "id": "2026-3-14-Landsholdstræning",
+    "start": 2026-03-14T11:00:00.000Z,
+    "title": "Landsholdstræning",
+  },
+  {
+    "end": 2026-03-21T22:59:59.999Z,
+    "id": "2026-3-21-Kyu graduering",
+    "start": 2026-03-20T23:00:00.000Z,
+    "title": "Kyu graduering",
+  },
+  {
+    "end": 2026-03-28T14:30:00.000Z,
+    "id": "2026-3-28-Landsholdstræning",
+    "start": 2026-03-28T11:00:00.000Z,
+    "title": "Landsholdstræning",
+  },
+  {
+    "end": 2026-03-28T22:59:59.999Z,
+    "id": "2026-3-28-Påskeferie",
+    "start": 2026-03-27T23:00:00.000Z,
+    "title": "Påskeferie",
+  },
+  {
+    "end": 2026-04-11T21:59:59.999Z,
+    "id": "2026-4-11-BS Cup",
+    "start": 2026-04-10T22:00:00.000Z,
+    "title": "BS Cup",
+  },
+  {
+    "end": 2026-04-18T21:59:59.999Z,
+    "id": "2026-4-18-DAO Gradueringsindstilling",
+    "start": 2026-04-17T22:00:00.000Z,
+    "title": "DAO Gradueringsindstilling",
+  },
+  {
+    "end": 2026-04-25T13:30:00.000Z,
+    "id": "2026-4-25-Landsholdstræning",
+    "start": 2026-04-25T10:00:00.000Z,
+    "title": "Landsholdstræning",
+  },
+  {
+    "end": 2026-04-26T21:59:59.999Z,
+    "id": "2026-4-25-Asian Championships",
+    "location": "Tashkent, Uzbekistan",
+    "start": 2026-04-24T22:00:00.000Z,
+    "title": "Asian Championships",
+  },
+  {
+    "end": 2026-05-01T21:59:59.999Z,
+    "id": "2026-5-1-1. Maj",
+    "start": 2026-04-30T22:00:00.000Z,
+    "title": "1. Maj",
+  },
+  {
+    "end": 2026-05-02T21:59:59.999Z,
+    "id": "2026-5-2-ShinGo Ryu Cup",
+    "start": 2026-05-01T22:00:00.000Z,
+    "title": "ShinGo Ryu Cup",
+  },
+  {
+    "end": 2026-05-08T21:59:59.999Z,
+    "id": "2026-5-8-Ung i Ashihara AFLYST",
+    "start": 2026-05-07T22:00:00.000Z,
+    "title": "Ung i Ashihara AFLYST",
+  },
+  {
+    "end": 2026-05-09T21:59:59.999Z,
+    "id": "2026-5-9-Roskilde Cup",
+    "start": 2026-05-08T22:00:00.000Z,
+    "title": "Roskilde Cup",
+  },
+  {
+    "end": 2026-05-14T21:59:59.999Z,
+    "id": "2026-5-14-Kr. Himmelfartsdag",
+    "start": 2026-05-13T22:00:00.000Z,
+    "title": "Kr. Himmelfartsdag",
+  },
+  {
+    "end": 2026-05-15T21:59:59.999Z,
+    "id": "2026-5-15-Fridag",
+    "start": 2026-05-14T22:00:00.000Z,
+    "title": "Fridag",
+  },
+  {
+    "end": 2026-05-25T21:59:59.999Z,
+    "id": "2026-5-25-2. Pinsedag",
+    "start": 2026-05-24T22:00:00.000Z,
+    "title": "2. Pinsedag",
+  },
+  {
+    "end": 2026-05-30T21:59:59.999Z,
+    "id": "2026-5-30-Sabaki Cup",
+    "start": 2026-05-29T22:00:00.000Z,
+    "title": "Sabaki Cup",
+  },
+  {
+    "end": 2026-06-03T21:59:59.999Z,
+    "id": "2026-6-3-Graduering Børn & Juniorer",
+    "start": 2026-06-02T22:00:00.000Z,
+    "title": "Graduering Børn & Juniorer",
+  },
+  {
+    "end": 2026-06-05T21:59:59.999Z,
+    "id": "2026-6-5-Grundlovsdag",
+    "start": 2026-06-04T22:00:00.000Z,
+    "title": "Grundlovsdag",
+  },
+  {
+    "end": 2026-06-27T21:59:59.999Z,
+    "id": "2026-6-27-Sommerferie starter",
+    "start": 2026-06-26T22:00:00.000Z,
+    "title": "Sommerferie starter",
+  },
+  {
+    "end": 2026-07-02T21:59:59.999Z,
+    "id": "2026-7-2-Sommerlejr 2026",
+    "start": 2026-07-01T22:00:00.000Z,
+    "title": "Sommerlejr 2026",
+  },
+  {
+    "end": 2026-08-11T21:59:59.999Z,
+    "id": "2026-8-11-Træning starter",
+    "start": 2026-08-10T22:00:00.000Z,
+    "title": "Træning starter",
+  },
+  {
+    "end": 2026-08-22T21:59:59.999Z,
+    "id": "2026-8-22-Jubilæum i Hobro",
+    "start": 2026-08-21T22:00:00.000Z,
+    "title": "Jubilæum i Hobro",
+  },
+  {
+    "end": 2026-08-28T21:59:59.999Z,
+    "id": "2026-8-28-Kick Off Camp",
+    "start": 2026-08-27T22:00:00.000Z,
+    "title": "Kick Off Camp",
+  },
+  {
+    "end": 2026-09-05T21:59:59.999Z,
+    "id": "2026-9-5-All-Japan",
+    "start": 2026-09-04T22:00:00.000Z,
+    "title": "All-Japan",
+  },
+  {
+    "end": 2026-09-26T21:59:59.999Z,
+    "id": "2026-9-26-Danish Open",
+    "start": 2026-09-25T22:00:00.000Z,
+    "title": "Danish Open",
+  },
+  {
+    "end": 2026-10-04T21:59:59.999Z,
+    "id": "2026-10-4-Oyama Cup",
+    "start": 2026-10-03T22:00:00.000Z,
+    "title": "Oyama Cup",
+  },
+  {
+    "end": 2026-10-10T21:59:59.999Z,
+    "id": "2026-10-10-Efterårsferie",
+    "start": 2026-10-09T22:00:00.000Z,
+    "title": "Efterårsferie",
+  },
+  {
+    "end": 2026-10-24T21:59:59.999Z,
+    "id": "2026-10-24-Gradueringsindstilling",
+    "start": 2026-10-23T22:00:00.000Z,
+    "title": "Gradueringsindstilling",
+  },
+  {
+    "end": 2026-11-21T22:59:59.999Z,
+    "id": "2026-11-21-Kyu Graduering",
+    "start": 2026-11-20T23:00:00.000Z,
+    "title": "Kyu Graduering",
+  },
+  {
+    "end": 2026-12-02T22:59:59.999Z,
+    "id": "2026-12-2-Graduering børne- og juniorhold",
+    "start": 2026-12-01T23:00:00.000Z,
+    "title": "Graduering børne- og juniorhold",
+  },
+  {
+    "end": 2026-12-12T22:59:59.999Z,
+    "id": "2026-12-12-DAO Graduering",
+    "start": 2026-12-11T23:00:00.000Z,
+    "title": "DAO Graduering",
+  },
+  {
+    "end": 2026-12-12T22:59:59.999Z,
+    "id": "2026-12-12-Julefrokost",
+    "start": 2026-12-11T23:00:00.000Z,
+    "title": "Julefrokost",
+  },
+  {
+    "end": 2026-12-17T22:59:59.999Z,
+    "id": "2026-12-17-Juleafslutning",
+    "start": 2026-12-16T23:00:00.000Z,
+    "title": "Juleafslutning",
+  },
+  {
+    "end": 2026-12-18T22:59:59.999Z,
+    "id": "2026-12-18-Juleferie",
+    "start": 2026-12-17T23:00:00.000Z,
+    "title": "Juleferie",
+  },
+]
+`;
+
+exports[`parseYearListEvents page kaigankarate.net-info.html 1`] = `
+[
+  {
+    "end": 2026-06-10T21:59:59.999Z,
+    "id": "2026-6-10-GRADUERING KYU",
+    "start": 2026-06-09T22:00:00.000Z,
+    "title": "GRADUERING KYU",
+  },
+]
+`;
+
+exports[`parseYearListEvents page kyokushin.org-begivenheder.html 1`] = `
+[
+  {
+    "end": 2027-04-03T21:59:59.999Z,
+    "id": "2027-4-3-BS Cup",
+    "start": 2027-04-02T22:00:00.000Z,
+    "title": "BS Cup",
+  },
+  {
+    "end": 2026-09-20T21:59:59.999Z,
+    "id": "2026-9-18-Sommerlejr",
+    "start": 2026-09-17T22:00:00.000Z,
+    "title": "Sommerlejr",
+  },
+]
+`;
+
+exports[`parseYearListEvents page jkskarate.dk-kalender.html 1`] = `
+[
+  {
+    "end": 2026-11-28T22:59:59.999Z,
+    "id": "2026-11-28-JKS National Dan graduering",
+    "location": "Honbu Dojo, Struer",
+    "start": 2026-11-28T15:00:00.000Z,
+    "title": "JKS National Dan graduering",
+  },
+  {
+    "end": 2026-02-21T14:30:00.000Z,
+    "id": "2026-2-21-JKS Danmark Instruktørtræning I",
+    "location": "JKS DK Honbu Dojo",
+    "start": 2026-02-21T10:00:00.000Z,
+    "title": "JKS Danmark Instruktørtræning I",
+  },
+  {
+    "end": 2026-04-10T21:59:59.999Z,
+    "id": "2026-4-10-JKS træning (alle grader)",
+    "location": "CSKK / Sjælland",
+    "start": 2026-04-10T16:00:00.000Z,
+    "title": "JKS træning (alle grader)",
+  },
+  {
+    "end": 2026-05-16T15:30:00.000Z,
+    "id": "2026-5-16-JKS Danmark Instruktørtræning II",
+    "location": "CSKK / Sjælland",
+    "start": 2026-05-16T11:00:00.000Z,
+    "title": "JKS Danmark Instruktørtræning II",
+  },
+  {
+    "end": 2026-09-26T13:30:00.000Z,
+    "id": "2026-9-26-JKS Danmark Instruktørtræning III",
+    "location": "Skanderborg Karate Akademi",
+    "start": 2026-09-26T09:00:00.000Z,
+    "title": "JKS Danmark Instruktørtræning III",
+  },
+  {
+    "end": 2026-11-28T14:30:00.000Z,
+    "id": "2026-11-28-JKS Danmark Instruktørtræning IV",
+    "location": "Gilleleje Karate klub / Sjælland",
+    "start": 2026-11-28T10:00:00.000Z,
+    "title": "JKS Danmark Instruktørtræning IV",
+  },
+  {
+    "end": 2026-07-05T21:59:59.999Z,
+    "id": "2026-7-2-JKS Summer camp",
+    "location": "Nyborg",
+    "start": 2026-07-01T22:00:00.000Z,
+    "title": "JKS Summer camp",
+  },
+  {
+    "end": 2026-11-07T22:59:59.999Z,
+    "id": "2026-11-7-JKS Asai Cup",
+    "location": "Gilleleje",
+    "start": 2026-11-06T23:00:00.000Z,
+    "title": "JKS Asai Cup",
+  },
+  {
+    "end": 2026-04-12T21:59:59.999Z,
+    "id": "2026-4-11-JKS Åben Kata weekend m. Sensei Arimoto 5.Dan JKS",
+    "location": "Bushi,Skovgårdsvej 15, 3200 Helsinge",
+    "start": 2026-04-10T22:00:00.000Z,
+    "title": "JKS Åben Kata weekend m. Sensei Arimoto 5.Dan JKS",
+  },
+  {
+    "end": 2026-10-25T22:59:59.999Z,
+    "id": "2026-10-23-JKS Åben Karate weekend m. Sensei Arimoto 5.Dan JKS",
+    "location": "Bushi,Skovgårdsvej 15, 3200 Helsinge",
+    "start": 2026-10-22T22:00:00.000Z,
+    "title": "JKS Åben Karate weekend m. Sensei Arimoto 5.Dan JKS",
+  },
+]
+`;
+
+exports[`parseYearListEvents page struerkarate.dk-kalender.html 1`] = `
+[
+  {
+    "end": 2026-02-22T22:59:59.999Z,
+    "id": "2026-2-22-Fastelavn",
+    "start": 2026-02-21T23:00:00.000Z,
+    "title": "Fastelavn",
+  },
+  {
+    "end": 2026-03-11T22:59:59.999Z,
+    "id": "2026-3-11-Generalforsamling",
+    "start": 2026-03-10T23:00:00.000Z,
+    "title": "Generalforsamling",
+  },
+  {
+    "end": 2026-04-12T21:59:59.999Z,
+    "id": "2026-4-11-JKS Træning (Arimoto Sensei) Sjælland",
+    "start": 2026-04-10T22:00:00.000Z,
+    "title": "JKS Træning (Arimoto Sensei) Sjælland",
+  },
+  {
+    "end": 2026-06-24T21:59:59.999Z,
+    "id": "2026-6-24-Sommerafslutning",
+    "start": 2026-06-23T22:00:00.000Z,
+    "title": "Sommerafslutning",
+  },
+  {
+    "end": 2026-07-05T21:59:59.999Z,
+    "id": "2026-7-1-JKS Sommerlejr",
+    "start": 2026-06-30T22:00:00.000Z,
+    "title": "JKS Sommerlejr",
+  },
+  {
+    "end": 2026-10-25T22:59:59.999Z,
+    "id": "2026-10-23-JKS Træning (Arimoto Sensei) Jylland",
+    "start": 2026-10-22T22:00:00.000Z,
+    "title": "JKS Træning (Arimoto Sensei) Jylland",
+  },
+  {
+    "end": 2026-11-07T22:59:59.999Z,
+    "id": "2026-11-7-JKS Asai Cup (Stævne) Gilleleje",
+    "start": 2026-11-06T23:00:00.000Z,
+    "title": "JKS Asai Cup (Stævne) Gilleleje",
+  },
+]
+`;
+
+exports[`parseYearListEvents page horsholmkarate.dk-kalender.html 1`] = `
+[
+  {
+    "end": 2026-01-25T22:59:59.999Z,
+    "id": "2026-1-23-Kata weekend med Sensei Yamaguchi, 7. dan JKS HQ",
+    "start": 2026-01-22T23:00:00.000Z,
+    "title": "Kata weekend med Sensei Yamaguchi, 7. dan JKS HQ",
+  },
+  {
+    "end": 2026-03-07T22:59:59.999Z,
+    "id": "2026-3-7-8. Shobu Ippon Tournament, Hørsholm",
+    "start": 2026-03-06T23:00:00.000Z,
+    "title": "8. Shobu Ippon Tournament, Hørsholm",
+  },
+  {
+    "end": 2026-03-25T22:59:59.999Z,
+    "id": "2026-3-10-Træning med Sensei Daisuki Watanabe 5. dan, JKS i Hørsholm",
+    "start": 2026-03-09T23:00:00.000Z,
+    "title": "Træning med Sensei Daisuki Watanabe 5. dan, JKS i Hørsholm",
+  },
+  {
+    "end": 2026-06-10T21:59:59.999Z,
+    "id": "2026-6-5-Træning med Sensei Daisuki Watanabe 5. dan, JKS i Hørsholm",
+    "start": 2026-06-04T22:00:00.000Z,
+    "title": "Træning med Sensei Daisuki Watanabe 5. dan, JKS i Hørsholm",
+  },
+  {
+    "end": 2026-06-06T21:59:59.999Z,
+    "id": "2026-6-6-Gradueringstræning",
+    "start": 2026-06-05T22:00:00.000Z,
+    "title": "Gradueringstræning",
+  },
+  {
+    "end": 2026-06-13T21:59:59.999Z,
+    "id": "2026-6-13-Udviklingsstævne, Taifu, Frederiksværk",
+    "start": 2026-06-12T22:00:00.000Z,
+    "title": "Udviklingsstævne, Taifu, Frederiksværk",
+  },
+  {
+    "end": 2026-06-28T21:59:59.999Z,
+    "id": "2026-6-26-Sommertræning og Kyu-graduering, Hørsholm - se opslag her",
+    "start": 2026-06-25T22:00:00.000Z,
+    "title": "Sommertræning og Kyu-graduering, Hørsholm - se opslag her",
+  },
+  {
+    "end": 2026-08-10T21:59:59.999Z,
+    "id": "2026-8-10-Sæsonstart",
+    "start": 2026-08-09T22:00:00.000Z,
+    "title": "Sæsonstart",
+  },
+  {
+    "end": 2026-09-06T21:59:59.999Z,
+    "id": "2026-9-4-Sensei Douglas Brose i Hørsholm",
+    "start": 2026-09-03T22:00:00.000Z,
+    "title": "Sensei Douglas Brose i Hørsholm",
+  },
+  {
+    "end": 2026-09-19T21:59:59.999Z,
+    "id": "2026-9-19-Nordic open, Oslo",
+    "start": 2026-09-18T22:00:00.000Z,
+    "title": "Nordic open, Oslo",
+  },
+  {
+    "end": 2026-11-01T22:59:59.999Z,
+    "id": "2026-11-1-Kampen om Öresund, Hørsholm",
+    "start": 2026-10-31T23:00:00.000Z,
+    "title": "Kampen om Öresund, Hørsholm",
+  },
+  {
+    "end": 2026-12-12T22:59:59.999Z,
+    "id": "2026-12-9-Træning med Sensei Toyama 5. dan i Hørsholm",
+    "start": 2026-12-08T23:00:00.000Z,
+    "title": "Træning med Sensei Toyama 5. dan i Hørsholm",
+  },
+  {
+    "end": 2026-12-19T22:59:59.999Z,
+    "id": "2026-12-19-Kyu-graduering",
+    "start": 2026-12-18T23:00:00.000Z,
+    "title": "Kyu-graduering",
+  },
+  {
+    "end": 2027-03-01T22:59:59.999Z,
+    "id": "2027-3-1-9. Shobu Ippon Tournament, Hørsholm",
+    "start": 2027-02-28T23:00:00.000Z,
+    "title": "9. Shobu Ippon Tournament, Hørsholm",
+  },
+  {
+    "end": 2027-03-18T22:59:59.999Z,
+    "id": "2027-3-8-Træning med Sensei Daisuke Watanabe 5. dan, JKS i Hørsholm",
+    "start": 2027-03-07T23:00:00.000Z,
+    "title": "Træning med Sensei Daisuke Watanabe 5. dan, JKS i Hørsholm",
+  },
+  {
+    "end": 2027-06-05T21:59:59.999Z,
+    "id": "2027-6-5-Udviklingsstævne, Taifu",
+    "start": 2027-06-04T22:00:00.000Z,
+    "title": "Udviklingsstævne, Taifu",
+  },
+  {
+    "end": 2027-06-24T21:59:59.999Z,
+    "id": "2027-6-24-Graduering for 10-5. kyu",
+    "start": 2027-06-23T22:00:00.000Z,
+    "title": "Graduering for 10-5. kyu",
+  },
+  {
+    "end": 2027-07-04T21:59:59.999Z,
+    "id": "2027-6-30-JKS dk East Coast sommerlejr på Bogå med Makita-Sensei",
+    "start": 2027-06-29T22:00:00.000Z,
+    "title": "JKS dk East Coast sommerlejr på Bogå med Makita-Sensei",
+  },
+  {
+    "end": 2027-08-08T21:59:59.999Z,
+    "id": "2027-8-6-JKS EM Entroncamento, Portugal",
+    "start": 2027-08-05T22:00:00.000Z,
+    "title": "JKS EM Entroncamento, Portugal",
+  },
+  {
+    "end": 2027-08-21T21:59:59.999Z,
+    "id": "2027-8-21-HCA Open, Odense",
+    "start": 2027-08-20T22:00:00.000Z,
+    "title": "HCA Open, Odense",
+  },
+  {
+    "end": 2028-08-20T21:59:59.999Z,
+    "id": "2028-8-17-JKS VM i Amsterdam, Holland",
+    "start": 2028-08-16T22:00:00.000Z,
+    "title": "JKS VM i Amsterdam, Holland",
+  },
+]
+`;
+
+exports[`parseDatedListEvents should read shingoryu.dk-kalender.html 1`] = `
+[
+  {
+    "end": 2025-12-16T22:59:59.999Z,
+    "id": "2025-12-16-Graduering Minnihold",
+    "start": 2025-12-15T23:00:00.000Z,
+    "title": "Graduering Minnihold",
+  },
+  {
+    "end": 2026-11-07T22:59:59.999Z,
+    "id": "2026-11-7-Bushido Cup Kampstævne i Helsingør",
+    "start": 2026-11-06T23:00:00.000Z,
+    "title": "Bushido Cup Kampstævne i Helsingør",
+  },
+  {
+    "end": 2026-11-28T22:59:59.999Z,
+    "id": "2026-11-28-Sort- og brunbæltegraduering",
+    "start": 2026-11-28T12:00:00.000Z,
+    "title": "Sort- og brunbæltegraduering",
+  },
+  {
+    "end": 2026-12-12T22:59:59.999Z,
+    "id": "2026-12-12-Bestyrelse og træner julefrokost",
+    "start": 2026-12-11T23:00:00.000Z,
+    "title": "Bestyrelse og træner julefrokost",
+  },
+  {
+    "end": 2026-12-15T22:59:59.999Z,
+    "id": "2026-12-15-Minigraduering",
+    "start": 2026-12-15T16:00:00.000Z,
+    "title": "Minigraduering",
+  },
+  {
+    "end": 2026-12-16T22:59:59.999Z,
+    "id": "2026-12-16-Børnegraduering",
+    "start": 2026-12-16T16:00:00.000Z,
+    "title": "Børnegraduering",
+  },
+  {
+    "end": 2026-12-17T22:59:59.999Z,
+    "id": "2026-12-17-Voksengraduering",
+    "start": 2026-12-17T17:00:00.000Z,
+    "title": "Voksengraduering",
+  },
+  {
+    "end": 2026-12-19T22:59:59.999Z,
+    "id": "2026-12-19-Juleafslutning",
+    "start": 2026-12-18T23:00:00.000Z,
+    "title": "Juleafslutning",
+  },
+  {
+    "end": 2026-12-28T22:59:59.999Z,
+    "id": "2026-12-28-Rengørings og reparationsdag",
+    "start": 2026-12-27T23:00:00.000Z,
+    "title": "Rengørings og reparationsdag",
+  },
+  {
+    "end": 2027-01-04T22:59:59.999Z,
+    "id": "2027-1-4-Træningsopstart",
+    "start": 2027-01-03T23:00:00.000Z,
+    "title": "Træningsopstart",
+  },
+  {
+    "end": 2027-01-06T22:59:59.999Z,
+    "id": "2027-1-6-Trænertræning",
+    "start": 2027-01-05T23:00:00.000Z,
+    "title": "Trænertræning",
+  },
+  {
+    "end": 2027-01-28T22:59:59.999Z,
+    "id": "2027-1-28-Generalforsamling",
+    "start": 2027-01-27T23:00:00.000Z,
+    "title": "Generalforsamling",
+  },
+  {
+    "end": 2027-01-18T22:59:59.999Z,
+    "id": "2027-1-18-Bestyrelsesmøde",
+    "start": 2027-01-18T18:00:00.000Z,
+    "title": "Bestyrelsesmøde",
+  },
+  {
+    "end": 2027-03-13T22:59:59.999Z,
+    "id": "2027-3-13-Dommer og official stævne",
+    "start": 2027-03-12T23:00:00.000Z,
+    "title": "Dommer og official stævne",
+  },
+  {
+    "end": 2027-04-03T21:59:59.999Z,
+    "id": "2027-4-3-BS Cup",
+    "start": 2027-04-02T22:00:00.000Z,
+    "title": "BS Cup",
+  },
+  {
+    "end": 2027-05-01T21:59:59.999Z,
+    "id": "2027-5-1-ShingoryCup",
+    "start": 2027-04-30T22:00:00.000Z,
+    "title": "ShingoryCup",
+  },
+]
+`;
+
+exports[`parseIcsEvents should read roninkarate.dk-calendar.ics 1`] = `
+[
+  [
+    "2026-12-02T16:00:00.000Z",
+    "2026-12-02T17:00:00.000Z",
+    "Graduering for de små ninjaer",
+    undefined,
+  ],
+  [
+    "2027-02-03T16:00:00.000Z",
+    "2027-02-03T18:00:00.000Z",
+    "Fælles træning med fastelavn",
+    undefined,
+  ],
+  [
+    "2026-12-09T16:00:00.000Z",
+    "2026-12-09T18:30:00.000Z",
+    "Graduering for voksne og øvede",
+    undefined,
+  ],
+  [
+    "2026-12-11T16:00:00.000Z",
+    "2026-12-11T22:00:00.000Z",
+    "Julefrokost voksne (kræves tilmelding)",
+    undefined,
+  ],
+  [
+    "2026-12-16T16:00:00.000Z",
+    "2026-12-16T18:00:00.000Z",
+    "Fælles træning fra kl. 17-18 og efterfølgende juleafslutning fra 18-19",
+    undefined,
   ],
 ]
 `;

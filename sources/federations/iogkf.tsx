@@ -63,6 +63,14 @@ export const iogkfSources = [
         "https://roendekarate.dk/ronde-karateklub/hold-og-traeningstider",
         now,
       ),
+    calendars: [
+      {
+        // Its Klubmodul site's events, gradings and gasshuku
+        calendarUrl: "https://medlem.roendekarate.dk/cms/EventOverview.aspx",
+        loadEvents: (loadParams: LoadParams) =>
+          fetchKlubModul("https://medlem.roendekarate.dk/cms/", loadParams),
+      },
+    ],
   },
   {
     sourceId: "silkeborg-karate-skole",
@@ -151,6 +159,7 @@ export const iogkfSources = [
       fetchKlubmodulClasses("https://kbhkarateklub.klub-modul.dk/cms/", now, {
         federation: "iogkf",
       }),
+    calendars: [facebookCalendar("https://www.facebook.com/kbhkarate")],
   },
   {
     sourceId: "karlslunde-karate-skole",

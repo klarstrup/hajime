@@ -63,13 +63,8 @@ export const wkbSources = [
     type: "club",
     federation: ["wkb"],
     classesUrl: "https://rkos2020.wixsite.com/website/hold",
-    // Friday's extra training is only in odd weeks, which a weekly class
-    // can't express
-    // TODO: handle odd classes generally
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses("https://rkos2020.wixsite.com/website/hold", now).then(
-        (classes) => classes.filter((c) => c.weekday !== "FR"),
-      ),
+      fetchClasses("https://rkos2020.wixsite.com/website/hold", now),
   },
   {
     sourceId: "niva-budoklub",

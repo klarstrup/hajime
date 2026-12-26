@@ -22,6 +22,7 @@ import type {
 import {
   facebookCalendar,
   fetch$,
+  fetch1,
   fetchClasses,
   fetchHoldsportClasses,
   fetchHoldsportEvents,
@@ -36,6 +37,28 @@ import {
   ownUserAgent,
 } from "./sourceUtils";
 
+// Shinchukai Karate Do's clubs share a page, a column each under its town:
+// "Sorø" > "Træningstider:" > "Mandag" > "Begyndere/Voksne: 18:30-20:00". The
+// town isn't a team, and times without a name of their own are trainings
+const shinchukaiClasses =
+  (town: string) =>
+  async ({ now }: { now: Date }) => {
+    const $ = cheerio.load(
+      await fetchText(
+        "https://www.shinchukai.dk/klubber/",
+        undefined,
+        undefined,
+        (text) => text.includes("Træningstider"),
+      ),
+    );
+    const column = $(".wpb_column")
+      .toArray()
+      .find((el) => $(el).find("h2").first().text().trim() === town);
+    if (!column) return [];
+    $(column).find("h2").remove();
+    return renderClasses($(column), now, { unnamed: "Træning" });
+  };
+
 export const eventsSources = (
   [
     {
@@ -44,6 +67,15 @@ export const eventsSources = (
       type: "federation",
       federation: ["ogkk"],
       websiteUrl: "https://jundokan.dk/",
+    },
+    {
+      sourceId: "dansk-wadokai-karatedo",
+      name: "Dansk Wadokai Karatedo",
+      type: "federation",
+      // JKF Wadokai's Danish branch. Its activities page names no dates and
+      // its Facebook is a group; its clubs are logos on "Vores klubber"
+      federation: ["dwk"],
+      websiteUrl: "https://wadokai.dk/",
     },
     {
       sourceId: "jundokan-kobenhavn",
@@ -134,6 +166,7 @@ export const eventsSources = (
               }));
             }),
         ),
+      calendars: [facebookCalendar("https://www.facebook.com/SkovboKarate")],
     },
     {
       sourceId: "stevns-karate-klub",
@@ -367,6 +400,135 @@ export const eventsSources = (
       ],
     },
     {
+      sourceId: "otterup-kenpo-selvforsvars-studio",
+      name: "Otterup Kenpo Selvforsvars Studio",
+      zip: "5450", // Otterup
+      type: "club",
+      // Ed Parker's Kenpo Karate, as Kenpo Studio Denmark, with no
+      // federation named on its site
+      websiteUrl: "https://kenpo.dk/",
+      classesUrl: "https://kenpo.dk/traeningstider/",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://kenpo.dk/traeningstider/", now),
+      calendars: [facebookCalendar("https://www.facebook.com/kenpodk")],
+    },
+    {
+      sourceId: "bushido-karate-organisation",
+      name: "Bushido Karate Organisation",
+      zip: "6950", // Ringkøbing
+      type: "club",
+      // One club training in Ringkøbing (Vesterhavshallen), Videbæk, Skjern
+      // and Kibæk, all of its teams on one page
+      websiteUrl: "https://ringkobingkarate.webnode.dk/",
+      classesUrl: "https://ringkobingkarate.webnode.dk/om-klubben/",
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://ringkobingkarate.webnode.dk/om-klubben/", now),
+    },
+    {
+      sourceId: "karateklubben-danish-kyokushin",
+      name: "Karateklubben Danish Kyokushin",
+      zip: "2100", // Idrætshuset, Gunnar Nu Hansens Plads, Østerbro
+      type: "club",
+      // Kyokushin, "independent of the organisations within Kyokushin", as
+      // Nordhavn Avis quotes it in October 2026. Its site is on Simply.com,
+      // whose firewall turns us away, so linked only
+      websiteUrl: "https://danish-kyokushin.dk/",
+    },
+    {
+      sourceId: "roskilde-karatecenter",
+      name: "Roskilde KarateCenter",
+      zip: "4000", // Roskilde Katedralskole
+      type: "club",
+      // Kyokushin, since 2025, with no organisation named on its site
+      websiteUrl: "https://www.roskildekaratecenter.dk/",
+      classesUrl: "https://www.roskildekaratecenter.dk/praktisk-info",
+      // One time for everyone, unnamed: "Vi træner: Mandag og onsdag kl.
+      // 17:15-18:15."
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://www.roskildekaratecenter.dk/praktisk-info", now, {
+          unnamed: "Træning",
+        }),
+    },
+    {
+      sourceId: "shinchukai-karate-do-soroe",
+      name: "Shinchukai Karate Do Sorø",
+      // Borgerskolen
+      zip: "4180",
+      type: "club",
+      // Sorø Karateklub in the CVR register, active
+      websiteUrl: "https://www.shinchukai.dk/",
+      classesUrl: "https://www.shinchukai.dk/klubber/",
+      loadClasses: shinchukaiClasses("Sorø"),
+    },
+    {
+      sourceId: "shinchukai-karate-do-koebenhavn",
+      name: "Shinchukai Karate Do København",
+      // Langelinieskolen and Vibenshus Skole, Østerbro
+      zip: "2100",
+      type: "club",
+      websiteUrl: "https://www.shinchukai.dk/",
+      classesUrl: "https://www.shinchukai.dk/klubber/",
+      loadClasses: shinchukaiClasses("København"),
+    },
+    {
+      sourceId: "budokan-aarhus",
+      name: "Budokan Aarhus",
+      zip: "8270", // Øster Parkvej 2, Højbjerg
+      type: "club",
+      // Karate with self-defence, its Saturdays in protective gear. Only on
+      // Motivu, whose Cloudflare check turns us away, so linked only
+      websiteUrl: "https://motivu.dk/klubber/2830/budokan-aarhus",
+    },
+    {
+      sourceId: "complete-karate",
+      name: "Complete Karate",
+      zip: "9600", // Aars, Aars Skole
+      type: "club",
+      // Its own self-defence system built on karate, since 1982
+      websiteUrl: "http://completekarate.dk/",
+      classesUrl: "http://completekarate.dk/side/23",
+      // The site asks which of its clubs first, by an ASP.NET form, and keeps
+      // the answer in the session: Aars, its only one
+      loadClasses: async ({ now }: { now: Date }) => {
+        const home = await fetch1("http://completekarate.dk/");
+        const $ = cheerio.load(await home.text());
+        const target = $("a")
+          .toArray()
+          .find((a) => $(a).text().trim() === "Aars")
+          ?.attribs.href?.match(/__doPostBack\('([^']+)'/)?.[1];
+        if (!target) return [];
+        const form = new URLSearchParams({
+          __EVENTTARGET: target,
+          __EVENTARGUMENT: "",
+        });
+        for (const input of $("input[type=hidden]").toArray()) {
+          if (input.attribs.name && input.attribs.name !== "__EVENTTARGET") {
+            form.set(input.attribs.name, input.attribs.value ?? "");
+          }
+        }
+        // The session the first visit gives keeps the club chosen
+        const Cookie = home.headers
+          .getSetCookie()
+          .map((cookie) => cookie.split(";")[0])
+          .join("; ");
+        await fetch1("http://completekarate.dk/", undefined, {
+          method: "POST",
+          body: form,
+          headers: { Cookie },
+        });
+        return renderClasses(
+          await fetchText(
+            "http://completekarate.dk/side/23",
+            undefined,
+            { headers: { Cookie } },
+            (text) => /Hvornår/.test(text),
+          ),
+          now,
+        );
+      },
+      calendars: [facebookCalendar("https://www.facebook.com/CompleteKarate")],
+    },
+    {
       sourceId: "amager-karateskole",
       name: "Amager Karateskole",
       zip: "2300",
@@ -404,6 +566,13 @@ export const eventsSources = (
       classesUrl: "https://kyokushin-karate.dk/cms/TeamOverviewAlt.aspx/",
       loadClasses: ({ now }: { now: Date }) =>
         fetchKlubmodulClasses("https://kyokushin-karate.dk/cms/", now),
+      calendars: [
+        {
+          calendarUrl: "https://kyokushin-karate.dk/cms/EventOverview.aspx",
+          loadEvents: (loadParams: LoadParams) =>
+            fetchKlubModul("https://kyokushin-karate.dk/cms/", loadParams),
+        },
+      ],
     },
     {
       sourceId: "tst-karate-skole",
@@ -661,6 +830,9 @@ export const eventsSources = (
             },
           },
         ),
+      calendars: [
+        facebookCalendar("https://www.facebook.com/NipponKarateDoKai"),
+      ],
     },
     {
       sourceId: "ringsted-shotokan-karate-do-kai-jka",
@@ -841,8 +1013,15 @@ export const eventsSources = (
       type: "club",
       federation: ["skif", "dkarf"],
       websiteUrl: "https://skanderborgkarate.dk/",
+      // Its training days and halls, without times, which it gives new
+      // members and on Facebook
       classesUrl:
         "https://skanderborgkarate.dk/tr%C3%A6ning/#SektionHvorn%C3%A5rTr%C3%A6nerVi",
+      calendars: [
+        facebookCalendar(
+          "https://www.facebook.com/Skanderborg-Shotokan-Karate-Klub-182616211764912",
+        ),
+      ],
     },
     {
       sourceId: "neko-ashi-dachi",
@@ -1043,6 +1222,11 @@ export const eventsSources = (
       type: "club",
       federation: ["dao"],
       websiteUrl: "https://www.ashiharakarategrenaa.dk/",
+      calendars: [
+        facebookCalendar(
+          "https://www.facebook.com/profile.php?id=61555127575656",
+        ),
+      ],
     },
     // Dansk Karate Organisation's two schools, kyokushin and kudo, with a
     // timetable each on the organisation's site
@@ -1193,11 +1377,15 @@ export const eventsSources = (
       zip: "9400",
       type: "club",
       // Nørresundby, with no style or federation named on its site, which
-      // has no calendar; its newest activity plan is from spring 2024
+      // has no calendar; its newest activity plan is from spring 2024. Its
+      // Facebook page's events stop in 2019
       websiteUrl: "https://www.karate-aalborg.dk/",
       classesUrl: "https://www.karate-aalborg.dk/hold/",
       loadClasses: ({ now }: { now: Date }) =>
         fetchClasses("https://www.karate-aalborg.dk/hold/", now),
+      calendars: [
+        facebookCalendar("https://www.facebook.com/shingitaikaratecenter/"),
+      ],
     },
     {
       sourceId: "shoshin-karate-holbaek",

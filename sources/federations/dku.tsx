@@ -66,6 +66,9 @@ export const dkuSources = [
     classesUrl: "https://www.ballerupkyokushin.dk/programmer",
     loadClasses: ({ now }: { now: Date }) =>
       fetchClasses("https://www.ballerupkyokushin.dk/programmer", now),
+    calendars: [
+      facebookCalendar("https://www.facebook.com/BallerupKyokushin/"),
+    ],
   },
   {
     sourceId: "enso-people-karate",

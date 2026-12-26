@@ -438,6 +438,30 @@ describe("parseClassesSchedulesTree", async () => {
     ["lystrup-shotokan.dk.html", { federation: "skif", monGrades: false }],
     // A weekday table, Sunday's note spanning its rows
     ["vejen-karate.dk.html", { federation: "skif", monGrades: false }],
+    // A heading of the page's title run into its author and the time it was
+    // posted: "Træningstideradmin 2020-08-21T23:37:56+02:00"
+    ["kenpo.dk-traeningstider.html"],
+    // A team's name, a full stop, then its days and times: "- Ninja kids 3-5
+    // år. Tirsdag og Torsdag 18:00 - 19:00", under a "Dojo.:" label
+    ["ringkobingkarate.webnode.dk-om-klubben.html"],
+    // Times with "til" under their weekday, and the room after the name:
+    // "18:00 til 19:30 Voksen (ca. 15 år og opefter) Stor sal"
+    ["completekarate.dk-side-23.html"],
+    // Its times under a skip link and a question, "Spring til hovedindhold" >
+    // "Hvornår?", neither naming them: "Vi træner: Mandag og onsdag kl.
+    // 17:15-18:15."
+    ["roskildekaratecenter.dk-praktisk-info.html", { unnamed: "Træning" }],
+    // Two clubs' columns, one naming its times by the venue's address: "20:00-22:00
+    // – Langelinieskole, Holsteingade 41, Østerbro"
+    ["shinchukai.dk-klubber.html"],
+    ["roedding-karate.dk-kontakt.html", { federation: "skif" }],
+    // A Wix page's times under their weekdays: "Tirsdag:" > "18.00-19.00
+    // Børn øvet"
+    ["hvt380.wixsite.com-traeningstider.html"],
+    // The adults' times, and the children's on a page of their own, named
+    // by level: "Nye", "Øvede"
+    ["frederikshavnbudoklub.dk-karate.html", { federation: "skif" }],
+    ["frederikshavnbudoklub.dk-boernehold.html", { federation: "skif" }],
   ])("page %s", (name, options = {}) => {
     expect(renderClasses(fixture(name), now, options)).toMatchSnapshot();
   });
@@ -767,6 +791,56 @@ describe("renderClasses", () => {
       ["Voksne", "TH"],
     ]);
   });
+  it("should read weekdays through to another, but a dash between two days as those two", () => {
+    const html = `
+      <p>Børn: mandag til torsdag kl. 17-18</p>
+      <p>Man- til onsdag: 19.00 - 20.00 Voksne</p>
+      <p>Tirsdag - Torsdag 16.30 - 17.30 Juniorer</p>
+      <p>Kata man-tors 20-21</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday }) => [className, weekday],
+      ),
+    ).toEqual([
+      ["Børn", "MO"],
+      ["Børn", "TU"],
+      ["Børn", "WE"],
+      ["Børn", "TH"],
+      ["Voksne", "MO"],
+      ["Voksne", "TU"],
+      ["Voksne", "WE"],
+      ["Juniorer", "TU"],
+      ["Juniorer", "TH"],
+      ["Kata", "MO"],
+      ["Kata", "TH"],
+    ]);
+  });
+  it("should read a weekend before its time as Saturday and Sunday, not as the day above", () => {
+    const html = `
+      <h3>Voksne</h3>
+      <p>Fredag: 19.00 - 21.00</p>
+      <p>Weekend: 10.00 - 14.00</p>
+      <p>Weekenden kl. 9-10 Kata</p>
+      <p>Weekender 11-12 Kumite</p>
+      <p>Weekend – træningsplan udleveres efter optagelse</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday, nextStart }) => [
+          className,
+          weekday,
+          nextStart.toISOString().slice(11, 16),
+        ],
+      ),
+    ).toEqual([
+      ["Voksne", "FR", "18:00"],
+      ["Voksne", "SA", "09:00"],
+      ["Voksne", "SU", "09:00"],
+      ["Kata", "SA", "08:00"],
+      ["Kata", "SU", "08:00"],
+      ["Kumite", "SA", "10:00"],
+      ["Kumite", "SU", "10:00"],
+    ]);
+  });
   it("should keep a team's name over a plain Træningstider heading", () => {
     const html = `
       <h2>Børn (6–14 år)</h2><h3>Træningstider</h3>
@@ -848,6 +922,140 @@ describe("renderClasses", () => {
     expect(
       renderClasses(cheerio.load(html)("body"), now).map((c) => c.className),
     ).toEqual(["Børn (7-14 år) + Ungdom (15-17 år)"]);
+  });
+  it("should qualify a team named further up with the level after its times", () => {
+    const html = `
+      <h3>Voksne (fra 15 år)</h3>
+      <div><p>Træningstider:</p><ul>
+        <li>Mandag kl. 18.10 - 19.10 (hvid til violet)</li>
+        <li>Mandag kl. 18.10 - 19.40 (brun og sort)</li>
+      </ul></div>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map((c) => c.className),
+    ).toEqual([
+      "Voksne (fra 15 år), Hvid til violet",
+      "Voksne (fra 15 år), Brun og sort",
+    ]);
+  });
+  it("should not read dates as times, nor a dated day as a weekly class", () => {
+    const html = `
+      <p>TRÆNINGSTIDER FRA DEN 12/8-26 TIL DEN 16/12-26:</p>
+      <p>Onsdag 18.00 – 19.00 Begyndere</p>
+      <p>Graduering</p>
+      <p>UGE 50 Onsdag 9/12 18.00-20.00</p>
+      <p>JULEFERIE FRA 17/12-26 – 6/1-27</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday }) => [className, weekday],
+      ),
+    ).toEqual([["Begyndere", "WE"]]);
+  });
+  it("should keep a class shown twice once, with its instructors' fullest names", () => {
+    const html = `
+      <div><p>Tirsdag 17.00 - 18.00 Kata 1</p>
+        <p>Instruktør: Sensei Henrik Larsen</p></div>
+      <div><p>Tirsdag 17.00 - 18.00 Kata 1</p>
+        <p>Instruktør: Sensei Henrik Sensei Liselotte</p></div>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, instructors }) => [className, instructors],
+      ),
+    ).toEqual([["Kata 1", ["Sensei Henrik Larsen", "Sensei Liselotte"]]]);
+  });
+  it("should give times that name nothing the name of the line before with its own time, but not past another day", () => {
+    const html = `
+      <p>Kata: onsdag 18.00-19.00</p>
+      <p>Fredag 18.00-20.00</p>
+      <p>Søndag træner vi i Præstøhallen</p>
+      <p>Kl 12:30-14:00</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday }) => [className, weekday],
+      ),
+    ).toEqual([
+      ["Kata", "WE"],
+      ["Kata", "FR"],
+    ]);
+  });
+  it("should read whole hours with til after kl. or before minutes, but not ages", () => {
+    const html = `
+      <p>Børn mandag kl. 17 til 18</p>
+      <p>Unge tirsdag fra kl. 17 til kl. 18</p>
+      <p>Voksne onsdag 18 til 19.30</p>
+      <p>Mini torsdag kl. 16.30-17.15 for 6 til 9 år</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday, nextStart, nextEnd }) => [
+          className,
+          weekday,
+          nextStart.toISOString().slice(11, 16),
+          nextEnd.toISOString().slice(11, 16),
+        ],
+      ),
+    ).toEqual([
+      ["Børn", "MO", "16:00", "17:00"],
+      ["Unge", "TU", "16:00", "17:00"],
+      ["Voksne", "WE", "17:00", "18:30"],
+      ["Mini for 6 til 9 år", "TH", "15:30", "16:15"],
+    ]);
+  });
+  it("should not qualify a name with a skip link above it", () => {
+    const html = `
+      <p>Skip to main content</p>
+      <div><p>Fri træning</p><p>Fredag 17.00-19.30</p></div>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className }) => className,
+      ),
+    ).toEqual(["Fri træning"]);
+  });
+  it("should give a team the ages on a line before its name", () => {
+    const html = `
+      <div><div><p>Fra 8 år</p><h3>Børnehold</h3></div><p>Onsdag 18.00-20.00</p></div>
+      <div><div><p>13-17 år</p><h3>Ungdom</h3></div><p>Fredag 18.00-20.00</p></div>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, ageRange }) => [className, ageRange],
+      ),
+    ).toEqual([
+      ["Børnehold", { min: 8, max: null }],
+      ["Ungdom", { min: 13, max: 17 }],
+    ]);
+  });
+  it("should start a class in even or odd weeks in the next week of those, named or given by its weekday", () => {
+    // Tuesday 1 December 2026 is in week 49
+    const html = `
+      <p>Mandag 17.00-18.00 Kobudo (lige uger)</p>
+      <p>Mandag 18.00-19.00 Kata (ulige uger)</p>
+      <p>Onsdag 17.00-18.00 Kamptræning (ulige uger)</p>
+      <p>Torsdag 17.00-18.00 Dangradueringstræning hver 2. torsdag i lige uger</p>
+      <p>Fredag 17.00-18.00 Voksne</p>
+      <div><p>Lørdage i lige uger</p><p>Fri træning fra 10:00 - 11:00</p></div>
+      <div><p>Søndag 10.00-11.00 Kobudo (lige uger)</p><p>11.00-12.00 Karate</p></div>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, nextStart }) => [
+          className,
+          nextStart.toISOString().slice(0, 10),
+        ],
+      ),
+    ).toEqual([
+      ["Kobudo (lige uger)", "2026-12-07"],
+      ["Kata (ulige uger)", "2026-12-14"],
+      ["Kamptræning (ulige uger)", "2026-12-02"],
+      ["Dangradueringstræning hver 2. torsdag i lige uger", "2026-12-10"],
+      ["Voksne", "2026-12-04"],
+      ["Fri træning (lige uger)", "2026-12-12"],
+      ["Kobudo (lige uger)", "2026-12-13"],
+      ["Karate", "2026-12-06"],
+    ]);
+    // Week 53 of 2026 and week 1 of 2027 are both odd
+    expect(
+      renderClasses(
+        cheerio.load("<p>Mandag 17.00-18.00 Kobudo (lige uger)</p>")("body"),
+        new Date("2026-12-29T12:00:00Z"),
+      ).map(({ nextStart }) => nextStart.toISOString().slice(0, 10)),
+    ).toEqual(["2027-01-11"]);
   });
 });
 
@@ -1583,6 +1791,49 @@ describe("parseYearListEvents", () => {
       dateStyle: "short",
     }).format(date);
 
+  it("should give a day's event the time on its line", () => {
+    const time = (date: Date) =>
+      new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Europe/Copenhagen",
+        dateStyle: "short",
+        timeStyle: "short",
+      }).format(date);
+    expect(
+      parseYearListEvents(
+        `<h2>2027</h2>
+        <p>6. marts kl. 10-14 Stævne</p>
+        <p>16. januar - Landsholdstræning kl. 12.00 - 15.30</p>
+        <p>Dan graduering</p><p>28. november 2027 kl. 16.00</p>
+        <p>2.-4. juli - Sommerlejr kl. 10</p>
+        <p>Liv i Lyngby</p><p>Lørdag den 5/9-2027 fra 10-17</p>
+        <p>8. maj - Træning for børn fra 6-9 år</p>`,
+      ).map((e) => [time(e.start), time(e.end), e.title]),
+    ).toEqual([
+      ["2027-03-06 10:00", "2027-03-06 14:00", "Stævne"],
+      ["2027-01-16 12:00", "2027-01-16 15:30", "Landsholdstræning"],
+      ["2027-11-28 16:00", "2027-11-28 23:59", "Dan graduering"],
+      ["2027-07-02 00:00", "2027-07-04 23:59", "Sommerlejr kl. 10"],
+      ["2027-09-05 10:00", "2027-09-05 17:00", "Liv i Lyngby"],
+      ["2027-05-08 00:00", "2027-05-08 23:59", "Træning for børn fra 6-9 år"],
+    ]);
+  });
+  it("should read a date after its weekday, and with its time before the title", () => {
+    expect(
+      parseYearListEvents(
+        `<h2>2027</h2>
+        <p>Lørdag d. 16. januar - Graduering</p>
+        <p>Søndag den 7. februar: Klubmesterskab</p>
+        <p>6. marts kl. 10-14 Stævne</p>
+        <p>Fredag 9. april kl. 17.00 - Kata seminar</p>
+        <p>lørdag 9.april allerede fra kl. 15</p>`,
+      ).map((e) => [danishDate(e.start), danishDate(e.end), e.title]),
+    ).toEqual([
+      ["2027-01-16", "2027-01-16", "Graduering"],
+      ["2027-02-07", "2027-02-07", "Klubmesterskab"],
+      ["2027-03-06", "2027-03-06", "Stævne"],
+      ["2027-04-09", "2027-04-09", "Kata seminar"],
+    ]);
+  });
   it("should take each line's days in the year above it", () => {
     expect(
       parseYearListEvents(
@@ -1744,9 +1995,43 @@ describe("parseYearListEvents", () => {
       [],
     );
   });
+  // The clubs' and federations' calendar pages it reads
+  it.each([
+    "karate-akademi.dk-kalender.html",
+    "helsingorkarate.dk-begivenheder.html",
+    "aarhus.ashihara.dk-kalender.html",
+    "ashihara.dk-kalender.html",
+    "kaigankarate.net-info.html",
+    "kyokushin.org-begivenheder.html",
+    "jkskarate.dk-kalender.html",
+    "struerkarate.dk-kalender.html",
+    "horsholmkarate.dk-kalender.html",
+  ])("page %s", (name) => {
+    expect(parseYearListEvents(fixture(name))).toMatchSnapshot();
+  });
 });
 
 describe("parseDatedListEvents", () => {
+  // Shin Go Ryu's calendar, which it reads live
+  it("should read shingoryu.dk-kalender.html", () => {
+    expect(
+      parseDatedListEvents(fixture("shingoryu.dk-kalender.html")),
+    ).toMatchSnapshot();
+  });
+  it("should read dates with dots or slashes, after a weekday, with a dash or colon before the title", () => {
+    expect(
+      parseDatedListEvents(
+        `<p>16.01.2027 Graduering</p>
+        <p>Lørdag 06/03/2027 - Klubmesterskab</p>
+        <p>24/4-2027: Forårslejr</p>
+        <p>31.13.2027 Ikke en dato</p>`,
+      ).map((e) => [e.start.toISOString().slice(0, 10), e.title]),
+    ).toEqual([
+      ["2027-01-15", "Graduering"],
+      ["2027-03-05", "Klubmesterskab"],
+      ["2027-04-23", "Forårslejr"],
+    ]);
+  });
   it("should take each numbered date's title, over its lines", () => {
     expect(
       parseDatedListEvents(
@@ -1760,8 +2045,9 @@ describe("parseDatedListEvents", () => {
       ).map((e) => [e.start.toISOString(), e.title]),
     ).toEqual([
       ["2026-11-06T23:00:00.000Z", "Bushido Cup Kampstævne i Helsingør"],
-      ["2026-11-27T23:00:00.000Z", "Sort- og brunbæltegraduering"],
-      ["2026-12-14T23:00:00.000Z", "Minigraduering"],
+      // …starting at its time: "kl 13,00"
+      ["2026-11-28T12:00:00.000Z", "Sort- og brunbæltegraduering"],
+      ["2026-12-15T16:00:00.000Z", "Minigraduering"],
       ["2027-01-03T23:00:00.000Z", "Træningsopstart"],
       ["2027-04-30T22:00:00.000Z", "ShingoryCup"],
     ]);
@@ -1850,6 +2136,17 @@ describe("parseTribeEvents", () => {
 });
 
 describe("parseIcsEvents", () => {
+  // Ronin Karate's Google Calendar, which it reads live
+  it("should read roninkarate.dk-calendar.ics", () => {
+    expect(
+      parseIcsEvents(fixture("roninkarate.dk-calendar.ics")).map((e) => [
+        e.start.date.toISOString(),
+        e.end?.date.toISOString(),
+        e.summary,
+        e.location,
+      ]),
+    ).toMatchSnapshot();
+  });
   const ics = (...lines: string[]) =>
     [
       "BEGIN:VCALENDAR",

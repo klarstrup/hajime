@@ -165,6 +165,7 @@ export const dkarfSources = [
     zip: "7600",
     type: "club",
     federation: ["jks", "dkarf", "dif"],
+    // Its "Træningstider" are the hall's opening hours, not its teams' times
     classesUrl:
       "https://www.struerkarate.dk/index.php/klub-info/traeningstider",
     calendars: [
@@ -549,7 +550,7 @@ export const dkarfSources = [
     name: "Vejle Shotokan Karate-Do",
     zip: "7100",
     type: "club",
-    federation: ["dkarf", "skif", "dif"],
+    federation: ["skif", "dkarf", "dif"],
     calendars: [
       {
         calendarUrl: "https://www.shotokan.dk/calendar",
@@ -867,15 +868,18 @@ export const dkarfSources = [
           days.set(href, $(card).find(".elementor-cta__description").text());
         }
       }
-      const teams = await Promise.all(
-        [...days].map(async ([href, day]) => {
-          const page$ = await fetch$(href);
-          const team = page$("title")
-            .text()
-            .replace(/ - Saiko Odense$/, "");
-          page$("body").prepend(page$("<p>").text(day));
-          const options = { monGrades: false, federation: "skif" } as const;
-          return renderClasses(page$("body"), now, {
+      // The team pages are fetched one at a time, because the site answers
+      // "500 Internal Server Error" when it's asked for all of them at once
+      const classes = [];
+      for (const [href, day] of days) {
+        const page$ = await fetch$(href);
+        const team = page$("title")
+          .text()
+          .replace(/ - Saiko Odense$/, "");
+        page$("body").prepend(page$("<p>").text(day));
+        const options = { monGrades: false, federation: "skif" } as const;
+        classes.push(
+          ...renderClasses(page$("body"), now, {
             ...options,
             unnamed: team,
           }).map((c) => {
@@ -886,10 +890,10 @@ export const dkarfSources = [
               className,
               ...getAgeAndRankFromClassName(className, options),
             };
-          });
-        }),
-      );
-      return teams.flat();
+          }),
+        );
+      }
+      return classes;
     },
   },
   {
@@ -1249,6 +1253,11 @@ export const dkarfSources = [
     websiteUrl: "https://www.moenkarate.dk/",
     // Its teams, without their times
     classesUrl: "https://www.moenkarate.dk/holdoversigt/",
+    calendars: [
+      facebookCalendar(
+        "https://www.facebook.com/profile.php?id=61565948291731",
+      ),
+    ],
   },
   {
     sourceId: "aarhus-shuri-ryu-karate",
@@ -1416,11 +1425,16 @@ export const dkarfSources = [
     type: "club",
     federation: ["skif", "dkarf"],
     websiteUrl: "https://roedding-karate.dk/",
-    classesUrl: "https://roedding-karate.dk/information-nye/",
+    // Its "Træning" page, with a class for each grade; "Information nye"
+    // gives only the first
+    classesUrl: "https://roedding-karate.dk/kontakt/",
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses("https://roedding-karate.dk/information-nye/", now, {
+      fetchClasses("https://roedding-karate.dk/kontakt/", now, {
         federation: "skif",
       }),
+    calendars: [
+      facebookCalendar("https://www.facebook.com/RoddingShotokanKarateDoKai"),
+    ],
   },
   {
     sourceId: "tistrup-karate-klub",
