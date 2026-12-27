@@ -66,6 +66,7 @@ import {
   skifRanks,
 } from "./utils";
 import { cleanClassName } from "./app/hold/HoldListContents";
+import { withoutMisdatedCopies } from "./sources/sourceUtils";
 
 // The day the fixtures were fetched around, for their classes' next times
 const now = new Date("2026-12-01T00:30:00.000Z");
@@ -2198,6 +2199,87 @@ describe("parseYearListEvents", () => {
     "horsholmkarate.dk-kalender.html",
   ])("page %s", (name) => {
     expect(parseYearListEvents(fixture(name))).toMatchSnapshot();
+  });
+});
+
+describe("withoutMisdatedCopies", () => {
+  it("should leave out an event's copy in a later year", () => {
+    expect(
+      withoutMisdatedCopies([
+        {
+          title: "Karate seminar Sandra Sanchez",
+          start: "2027-03-20T13:00",
+          end: "2027-03-21T12:00",
+        },
+        {
+          title: "Karate seminar med Sandra Sanchez",
+          start: "2029-03-20T13:00",
+          end: "2029-03-21T12:00",
+          linkEvent: "ProfileEventEnrollment.aspx?EventID=85",
+        },
+        {
+          title: "Shin Go Ryu Cup 2027",
+          start: "2027-05-01T08:00",
+          end: "2027-05-01T16:00",
+        },
+        {
+          title: "Shin Go Ryu Cup 2027",
+          start: "2028-05-01T08:00",
+          end: "2028-05-01T16:00",
+        },
+      ]),
+    ).toEqual([
+      {
+        title: "Karate seminar Sandra Sanchez",
+        start: "2027-03-20T13:00",
+        end: "2027-03-21T12:00",
+        linkEvent: "ProfileEventEnrollment.aspx?EventID=85",
+      },
+      {
+        title: "Shin Go Ryu Cup 2027",
+        start: "2027-05-01T08:00",
+        end: "2027-05-01T16:00",
+      },
+    ]);
+  });
+
+  it("should keep an event on the same date every year", () => {
+    const events = [
+      // Both on weekdays
+      {
+        title: "Nytårstræning",
+        start: "2026-12-31T10:00",
+        end: "2026-12-31T12:00",
+      },
+      {
+        title: "Nytårstræning",
+        start: "2027-12-31T10:00",
+        end: "2027-12-31T12:00",
+      },
+      // Both at weekends
+      {
+        title: "Juleafslutning",
+        start: "2027-12-19T10:00",
+        end: "2027-12-19T12:00",
+      },
+      {
+        title: "Juleafslutning",
+        start: "2032-12-19T10:00",
+        end: "2032-12-19T12:00",
+      },
+      // Another event
+      {
+        title: "Graduering",
+        start: "2027-03-20T13:00",
+        end: "2027-03-20T15:00",
+      },
+      {
+        title: "Sommerlejr",
+        start: "2029-03-20T13:00",
+        end: "2029-03-20T15:00",
+      },
+    ];
+    expect(withoutMisdatedCopies(events)).toEqual(events);
   });
 });
 

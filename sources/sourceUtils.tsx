@@ -784,6 +784,57 @@ const withoutWeekly = <T extends { title: string; start: string }>(
   return events.filter((e) => !isWeekly(weeks.get(slot(e))!));
 };
 
+// Without an event's copy entered in the wrong year: the same day and times
+// in a later year, with the same words to its title but for years and "med".
+// The copy names the event's year, "Shin Go Ryu Cup 2027" on 1 May 2028 as
+// well as 2027, or falls on a weekday where the event is at a weekend, "Karate
+// seminar med Sandra Sanchez" on Tuesday 20 March 2029 as well as Saturday 20
+// March 2027. The event takes the copy's sign-up link if it has none
+export const withoutMisdatedCopies = <
+  T extends { title: string; start: string; end: string; linkEvent?: string },
+>(
+  events: T[],
+) => {
+  const words = (title: string) =>
+    title
+      .toLowerCase()
+      .replace(/\b20\d\d\b|\bmed\b/g, " ")
+      .split(/[^\p{L}\d]+/u)
+      .filter(Boolean);
+  const sameWords = (a: string, b: string) => {
+    const [shorter, longer] = [words(a), words(b)].sort(
+      (x, y) => x.length - y.length,
+    );
+    return shorter.length > 0 && shorter.every((w) => longer.includes(w));
+  };
+  // In Danish time: "2027-03-20T13:00"
+  const weekend = (start: string) =>
+    [0, 6].includes(new Date(start.slice(0, 10)).getUTCDay());
+  const originalOf = (copy: T) =>
+    events.find(
+      (e) =>
+        e.start.slice(0, 4) < copy.start.slice(0, 4) &&
+        e.start.slice(5) === copy.start.slice(5) &&
+        e.end.slice(5) === copy.end.slice(5) &&
+        sameWords(e.title, copy.title) &&
+        (copy.title.includes(e.start.slice(0, 4)) ||
+          (weekend(e.start) && !weekend(copy.start))),
+    );
+  const copies = new Map(
+    events
+      .map((copy) => [copy, originalOf(copy)] as const)
+      .filter((pair): pair is [T, T] => pair[1] !== undefined),
+  );
+  return events
+    .filter((e) => !copies.has(e))
+    .map((e) => {
+      const copy = [...copies].find(([, original]) => original === e)?.[0];
+      return copy?.linkEvent && !e.linkEvent
+        ? { ...e, linkEvent: copy.linkEvent }
+        : e;
+    });
+};
+
 export const fetchKlubModul = (
   cmsUrl: string,
   { cotemporality, now }: LoadParams,
@@ -797,7 +848,7 @@ export const fetchKlubModul = (
   return fetchJson<
     (Omit<KlubModul.Event, "start" | "end"> & { start: string; end: string })[]
   >(calendarjUrl).then((events) =>
-    withoutWeekly(events).map((e) => ({
+    withoutMisdatedCopies(withoutWeekly(events)).map((e) => ({
       ...e,
       // Its place and its address, unless the place has it already: Itosu-kai
       // Dragør's "ishøj" at "ishøj"
