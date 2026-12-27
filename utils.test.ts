@@ -1972,6 +1972,41 @@ describe("parseYearListEvents", () => {
       ["2027-05-08 00:00", "2027-05-08 23:59", "Træning for børn fra 6-9 år"],
     ]);
   });
+
+  it("should take a day's time and place from the title above its date", () => {
+    const time = (date: Date) =>
+      new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Europe/Copenhagen",
+        dateStyle: "short",
+        timeStyle: "short",
+      }).format(date);
+    expect(
+      parseYearListEvents(
+        `<p>Dan kollegie - Saiko 10.30-14.00</p><p>6. februar 2027</p>
+        <p>Dan kollegie 10.30 - 14.00 i Saiko, Odense</p><p>8. maj 2027</p>
+        <p>Dan kollegie 11.30 - 15.00 AKD, Skovensvej 10, Allerød</p>
+        <p>11. september 2027</p>
+        <p>Dan kollegie 10.30 - 14.00, Saiko Odense</p><p>20. november 2027</p>
+        <p>Dommerkursus 2027</p><p>16. oktober 2027</p>`,
+      ).map((e) => [time(e.start), time(e.end), e.title, e.location]),
+    ).toEqual([
+      [
+        "2027-02-06 10:30",
+        "2027-02-06 14:00",
+        "Dan kollegie - Saiko",
+        undefined,
+      ],
+      ["2027-05-08 10:30", "2027-05-08 14:00", "Dan kollegie", "Saiko, Odense"],
+      [
+        "2027-09-11 11:30",
+        "2027-09-11 15:00",
+        "Dan kollegie",
+        "AKD, Skovensvej 10, Allerød",
+      ],
+      ["2027-11-20 10:30", "2027-11-20 14:00", "Dan kollegie", "Saiko Odense"],
+      ["2027-10-16 00:00", "2027-10-16 23:59", "Dommerkursus 2027", undefined],
+    ]);
+  });
   it("should read a date after its weekday, and with its time before the title", () => {
     expect(
       parseYearListEvents(

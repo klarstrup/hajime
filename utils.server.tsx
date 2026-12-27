@@ -4503,10 +4503,11 @@ export function parseYearListEvents(html: string) {
   // A day's event starts and ends at the time on its line, "6. marts kl.
   // 10-14 Stævne", "Landsholdstræning kl. 12.00 - 15.30", "28. november
   // 2026 kl. 16.00", or from and to: "Lørdag den 5/9-2026 fra 10-17", though
-  // not ages: "fra 6-9 år". The time then leaves its title. Events of
+  // not ages: "fra 6-9 år", or hours and minutes alone: "Dan kollegie 10.30 -
+  // 14.00 i Saiko, Odense". The time then leaves its title. Events of
   // several days take their whole days
   const dayTimeRE =
-    /\s*\(?\b(?:kl\.?\s*(\d{1,2})(?:[.:](\d{2}))?(?:\s*[-–]\s*(\d{1,2})(?:[.:](\d{2}))?)?|fra\s+(?:kl\.?\s*)?(\d{1,2})(?:[.:](\d{2}))?\s*[-–]\s*(\d{1,2})(?:[.:](\d{2}))?(?![\d.:]|\s*år))\)?/i;
+    /\s*\(?\b(?:kl\.?\s*(\d{1,2})(?:[.:](\d{2}))?(?:\s*[-–]\s*(\d{1,2})(?:[.:](\d{2}))?)?|fra\s+(?:kl\.?\s*)?(\d{1,2})(?:[.:](\d{2}))?\s*[-–]\s*(\d{1,2})(?:[.:](\d{2}))?(?![\d.:]|\s*år)|(?<![\d.:])(\d{1,2})[.:](\d{2})\s*[-–]\s*(\d{1,2})[.:](\d{2})(?![\d.:]))\)?/i;
   const dayEvents = (
     year: number,
     date: string,
@@ -4515,12 +4516,16 @@ export function parseYearListEvents(html: string) {
     line?: string,
   ) =>
     parseDanishDays(date).map(({ from, to }) => {
-      const time =
-        from.month === to.month && from.day === to.day
-          ? dayTimeRE.exec(line ?? title)
-          : null;
+      // …on the date's line, or else in the title above it
+      const sameDay = from.month === to.month && from.day === to.day;
+      const time = sameDay
+        ? (dayTimeRE.exec(line ?? title) ??
+          (line !== undefined ? dayTimeRE.exec(title) : null))
+        : null;
       const [startHour, startMinute = "0", endHour, endMinute = "0"] =
-        time?.[1] !== undefined ? time.slice(1, 5) : (time?.slice(5, 9) ?? []);
+        [1, 5, 9]
+          .map((group) => time?.slice(group, group + 4) ?? [])
+          .find(([hour]) => hour !== undefined) ?? [];
       const at = (hour?: string, minute?: string) =>
         hour !== undefined && +hour <= 23 && +minute! <= 59
           ? new Date(
@@ -4536,9 +4541,23 @@ export function parseYearListEvents(html: string) {
           : undefined;
       const start = at(startHour, startMinute);
       const end = start && at(endHour, endMinute);
+      // What follows a title's time is its place, after "i", a comma or a
+      // name: "Dan kollegie 10.30 - 14.00 i Saiko, Odense", "Dan kollegie
+      // 11.30 - 15.00 AKD, Skovensvej 10, Allerød"
+      const after =
+        start && time!.input === title
+          ? title.slice(time!.index + time![0].length)
+          : "";
+      const place = /^(?:\s*,|\s+i\s|\s+\p{Lu})/u.test(after)
+        ? after.replace(/^\s*,?\s*(?:i\s+)?/, "")
+        : undefined;
       const named = start
-        ? title.replace(dayTimeRE, "").trim() || title
+        ? (place
+            ? title.slice(0, time!.index)
+            : title.replace(dayTimeRE, "")
+          ).trim() || title
         : title;
+      const where = location ?? place;
       return {
         id: `${year}-${from.month + 1}-${from.day}-${named}`,
         title: named,
@@ -4548,7 +4567,7 @@ export function parseYearListEvents(html: string) {
             +new TZDate(year, from.month, from.day, "Europe/Copenhagen"),
           ),
         end: end && end > start! ? end : endOf(year, from, to),
-        ...(location && { location }),
+        ...(where && { location: where }),
       };
     });
   const isDate = (line?: string) =>
