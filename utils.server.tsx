@@ -729,6 +729,25 @@ export const canBeSameCamp = (a: string, b: string) =>
   campRE.test(b) &&
   childrensCampRE.test(a) === childrensCampRE.test(b);
 
+// Whether two titles can be one seminar's or weekend's, where at least one
+// names only its kind and what it trains: Bushi's "JKS Kata Seminar" is JKS
+// Danmark's "JKS Åben Kata weekend m. Sensei Arimoto 5.Dan JKS". Not when they
+// train different things or are for different ages: a "Kumite Seminar" and a
+// "Kata weekend", or a "Børneseminar" and a "Seminar"
+const courseRE = /(?<!\p{L})(?:seminar|weekend|kursus|samling)(?!\p{L})/iu;
+const disciplineRE = /kata|kumite|kobudo/giu;
+const audienceRE = /børn|junior|voksen|voksne/giu;
+const canBeSameCourse = (a: string, b: string) => {
+  const kinds = (title: string, re: RegExp) =>
+    [...new Set(title.toLowerCase().match(re))].sort().join();
+  return (
+    courseRE.test(a) &&
+    courseRE.test(b) &&
+    kinds(a, disciplineRE) === kinds(b, disciplineRE) &&
+    kinds(a, audienceRE) === kinds(b, audienceRE)
+  );
+};
+
 // Whether a title only names a kind of event, like "Sommerlejr 2024", "DAO
 // Sommerlejr" or "Kata Seminar". Many clubs and federations hold events with
 // such titles in the same weeks, so the titles alone can't show that two
@@ -1073,6 +1092,18 @@ const isSameEvent = (aListing: Listing, bListing: Listing) => {
       areOnSameDays &&
       areSeveralDays &&
       canBeSameCamp(a.title, b.title)
+    ) {
+      return true;
+    }
+    // …or a seminar on the very same days, one of them named only by its
+    // kind: Bushi's "JKS Kata-Weekend" is Hørsholm's "Kata weekend med Sensei
+    // Yamaguchi, 7. dan JKS HQ"
+    if (
+      a.sourceId !== b.sourceId &&
+      areOnSameDays &&
+      areSeveralDays &&
+      (aFacts.isGeneric || bFacts.isGeneric) &&
+      canBeSameCourse(a.title, b.title)
     ) {
       return true;
     }

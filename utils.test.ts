@@ -3257,6 +3257,37 @@ describe("groupEvents", () => {
     });
   });
 
+  describe("for seminars", () => {
+    it("should join one federation's on the same days, named by its kind", () => {
+      expectOne(
+        event("bushi", "JKS Kata-Weekend 2026", "2026-01-23/2026-01-25"),
+        event(
+          "horsholm",
+          "Kata weekend med Sensei Yamaguchi, 7. dan JKS HQ",
+          "2026-01-23/2026-01-25",
+        ),
+      );
+      expectOne(
+        event("bushi", "JKS Kata Seminar", "2026-04-11/2026-04-12"),
+        event(
+          "gilleleje",
+          "JKS Åben Kata weekend m. Sensei Arimoto 5.Dan JKS",
+          "2026-04-11/2026-04-12",
+        ),
+      );
+    });
+    it("should keep apart those of a day, and of other things", () => {
+      expectApart(
+        event("bushi", "JKS Kata Seminar", "2026-04-11"),
+        event("horsholm", "Kata seminar med Sensei Arimoto", "2026-04-11"),
+      );
+      expectApart(
+        event("bushi", "JKS Kumite Seminar", "2026-04-11/2026-04-12"),
+        event("horsholm", "Kata weekend med Sensei X", "2026-04-11/2026-04-12"),
+      );
+    });
+  });
+
   describe("with an entry for two events", () => {
     const both = event(
       "dku",
