@@ -524,16 +524,20 @@ export const isForListing = (event: { title: string; location?: string }) => {
     title !== "pinse" &&
     // Notices about the club's halls, hours and members: "Træning
     // flyttet til Kildeskovshallen", "Al voksentræning SLÅET SAMMEN
-    // kl.18-19", "Vi optager nye elever"
+    // kl.18-19", "Vi optager nye elever", "ALLE AFHOLDTE HOLD TRÆNER I
+    // JU-JUTSU"
     !title.includes("lokaleændring") &&
     !title.includes("holdændring") &&
     !title.includes("flyttet til") &&
     !title.includes("slået sammen") &&
     !title.includes("træner samlet") &&
+    !title.includes("afholdte hold") &&
     !title.includes("flytteweekend") &&
+    !title.includes("flyttedag") &&
     // The halls lent to others: "Klubben udlånt til Klaus", "Lokaler udlånt
-    // til Thomas Rytter Kaptain"
+    // til Thomas Rytter Kaptain", "Danser har den store Sal"
     !title.includes("udlånt") &&
+    !title.includes("danser har") &&
     !title.includes("tilbage i ") &&
     !title.includes("betalingsfrist") &&
     // Club admin: "Sidste frist for kontingentbetaling for perioden apr.-sep.
@@ -612,22 +616,26 @@ export const isForListing = (event: { title: string; location?: string }) => {
     title !== "jujitsu" &&
     // Visits to a school's classes, which aren't open to the public:
     // "Karateintro Idrætstime Grønnevang Skoles 7.klasser", "Undervise
-    // elever på Præstemoseskolen". Not "Kvindernes Kampidrætsdag -
+    // elever på Præstemoseskolen", "8 klasse fra Sønderlandsskolen",
+    // "Rolfkrake skolen's SFO". Not "Kvindernes Kampidrætsdag -
     // Karate-intro"
     !(/karate-?intro/u.test(title) && /skole|klasse/u.test(title)) &&
     !title.includes("skoleklasse") &&
+    !/\d\.?\s*klasse\s+fra\s/u.test(title) &&
+    !/(?<![\p{L}])sfo(?![\p{L}])/u.test(title) &&
     !/(?<![\p{L}])undervise(?![\p{L}])/u.test(title) &&
     // For those who signed up for something else: "for tilmeldte:
     // klargøring til opvisning"
     !title.startsWith("for tilmeldte:") &&
     // Classes: "Elite - Hold 1 (lige uge)", "Børn (Hvid/blå bælter)",
-    // "Mini_karate 2", "Mikro Karate", "Kamphold"
+    // "Mini_karate 2", "Mikro Karate", "Kamphold", "Lynhold"
     !title.includes("elite - hold") &&
     !/^(?:børn|voksne?)\s*[(/]/u.test(title) &&
     !/^mini[-_ ]?karate/u.test(title) &&
     !title.includes("mikro karate") &&
     !title.includes("mikor karate") &&
     !title.includes("kamphold") &&
+    !title.startsWith("lynhold") &&
     !title.includes("fysisk test") &&
     !title.startsWith("kidzz (") &&
     title !== "kihon" &&
@@ -1218,11 +1226,15 @@ export const withoutPageTagline = (location: string, name: string) =>
     )
     .join(", ");
 
+// …nor parts that aren't places yet, a dash, "TBA", "tilgår", "Mere
+// information følger", or a map's link: "https://maps.apple/p/1W1a80t1uBUUX-"
+const noPlaceRE =
+  /^(?:[-–—?.]+|tba|tbd|tilgår|(?:mere\s+)?info(?:rmation)?\s+(?:følger|kommer)(?:\s+senere)?|https?:\/\/\S+)$/iu;
 export const withoutRepeatedPlaceParts = (location: string) => {
   const parts = location
     .split(",")
     .map((part) => part.trim())
-    .filter(Boolean);
+    .filter((part) => part && !noPlaceRE.test(part));
   const postcodesAndTowns = parts
     .map((part) => part.match(postcodeAndTownRE))
     .filter((match) => match !== null);
