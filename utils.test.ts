@@ -943,12 +943,17 @@ describe("renderClasses", () => {
       <p>Onsdag 18.00 – 19.00 Begyndere</p>
       <p>Graduering</p>
       <p>UGE 50 Onsdag 9/12 18.00-20.00</p>
-      <p>JULEFERIE FRA 17/12-26 – 6/1-27</p>`;
+      <p>JULEFERIE FRA 17/12-26 – 6/1-27</p>
+      <div><p>TRÆNINGSTIDERNE FRA DEN 6/1-2027 TIL DEN 24/6-2027:</p>
+      <p>Torsdag 18.00 – 19.00 10 – 8 KYU (HVID – GUL – ORANGE)</p></div>`;
     expect(
       renderClasses(cheerio.load(html)("body"), now).map(
         ({ className, weekday }) => [className, weekday],
       ),
-    ).toEqual([["Begyndere", "WE"]]);
+    ).toEqual([
+      ["Begyndere", "WE"],
+      ["10 – 8 KYU (HVID – GUL – ORANGE)", "TH"],
+    ]);
   });
   it("should keep a class shown twice once, with its instructors' fullest names", () => {
     const html = `
@@ -1117,6 +1122,46 @@ describe("renderClasses", () => {
     ).toEqual([
       ["Børnehold", { min: 8, max: null }],
       ["Ungdom", { min: 13, max: 17 }],
+    ]);
+  });
+  it("should keep a note in brackets after a label's colon, without the colon", () => {
+    // …but a note in words after it is left out
+    const html = `
+      <p>Kata - voksen (Øvede) (fra 18 år): lørdag kl. 09:30–11:00 (lige uger).</p>
+      <p>Børn 5-7 år: Søndag kl 10-11 forældre er velkommen til at træne med (Familietræning voksen+barn)</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday }) => [className, weekday],
+      ),
+    ).toEqual([
+      ["Kata - voksen (Øvede) (fra 18 år) (lige uger)", "SA"],
+      ["Børn 5-7 år", "SU"],
+    ]);
+  });
+  it("should not take ages from a sentence to the reader", () => {
+    // Ringsted Shotokan's home page, above its times
+    const html = `
+      <h2>VELKOMMEN</h2>
+      <p>Vi har stadig plads til nye unge over 15 år og voksne, der har lyst til at gå til karate.</p>
+      <div><p>Vi træner mandag og torsdag</p>
+      <p>Børn fra 17.15 -18.15 og farvede bælter unge og begynder voksne kl. 18.15 -19.15</p></div>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday, ageRange }) => [className, weekday, ageRange],
+      ),
+    ).toEqual([
+      ["Børn", "MO", { min: null, max: null }],
+      ["Børn", "TH", { min: null, max: null }],
+      [
+        "Farvede bælter unge og begynder voksne",
+        "MO",
+        { min: null, max: null },
+      ],
+      [
+        "Farvede bælter unge og begynder voksne",
+        "TH",
+        { min: null, max: null },
+      ],
     ]);
   });
   it("should start a class in even or odd weeks in the next week of those, named or given by its weekday", () => {

@@ -22720,7 +22720,7 @@ exports[`parseClassesSchedulesTree page tokugawa-karate.dk.html 1`] = `
       "max": 70,
       "min": 14,
     },
-    "className": "Kata - stævnerelateret (14-70 år): (ulige uger)",
+    "className": "Kata - stævnerelateret (14-70 år) (ulige uger)",
     "nextEnd": 2026-12-05T10:00:00.000Z,
     "nextStart": 2026-12-05T08:30:00.000Z,
     "rankRange": {
@@ -22765,7 +22765,7 @@ exports[`parseClassesSchedulesTree page tokugawa-karate.dk.html 1`] = `
       "max": null,
       "min": 18,
     },
-    "className": "Kata - voksen (Øvede) (fra 18 år): (lige uger)",
+    "className": "Kata - voksen (Øvede) (fra 18 år) (lige uger)",
     "nextEnd": 2026-12-12T10:00:00.000Z,
     "nextStart": 2026-12-12T08:30:00.000Z,
     "rankRange": {
@@ -23845,7 +23845,7 @@ exports[`parseClassesSchedulesTree page sydkystenskarateklub.dk.html 1`] = `
       "max": null,
       "min": null,
     },
-    "className": "Elite & Talent: (åben for talenter og landsholdsudøvere)",
+    "className": "Elite & Talent (åben for talenter og landsholdsudøvere)",
     "nextEnd": 2026-12-06T13:00:00.000Z,
     "nextStart": 2026-12-06T11:00:00.000Z,
     "rankRange": {

@@ -2112,12 +2112,13 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
   // A price, a season or an instructor's role, in the columns beside a
   // team's time: "500 kr./halvårligt", "kr. 700,-", "10 august 2026 til
   // medio juni 2027", "Uge 34 til 1 juni", "fra den 12/8-26 til den
-  // 16/12-26", "Chefinstruktør"
+  // 16/12-26", "TRÆNINGSTIDERNE FRA DEN 6/1-2027 TIL DEN 24/6-2027:",
+  // "Chefinstruktør"
   // …and a team's fees, under its times: "Kontingent pr. sæson (Januar-Juni
   // 2027): 900,- kr.", "I alt: 1100,- kr."
   (rest) => feeRE.test(rest) || /,-$/.test(rest),
   (rest) =>
-    /^(?:fra\s+)?(?:\d{1,2}\.?\s*(?:jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec)\p{L}*|\d{1,2}\/\d{1,2})\s+\d{4}\b|^uge\s+\d+\s+til\b|\btil\s+medio\b|^(?:fra\s+)?(?:den\s+)?\d{1,2}\/\d{1,2}(?:-\d{2,4})?\s+til\s+(?:den\s+)?\d{1,2}\/\d{1,2}/iu.test(
+    /^(?:fra\s+)?(?:\d{1,2}\.?\s*(?:jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec)\p{L}*|\d{1,2}\/\d{1,2})\s+\d{4}\b|^uge\s+\d+\s+til\b|\btil\s+medio\b|(?:^|\bfra\s+)(?:den\s+)?\d{1,2}\/\d{1,2}(?:-\d{2,4})?\s+til\s+(?:den\s+)?\d{1,2}\/\d{1,2}/iu.test(
       rest,
     ),
   (rest) => /^(?:chef|hjælpe)?instruktør$/i.test(rest),
@@ -2310,6 +2311,10 @@ function readLine(entry: string, now: Date) {
       // individuelt for modenhed", but not a name after the schedule:
       // "Mandag kl. 17.30-18.30: nye og let øvede – 8-7 kyu"
       .replace(/(\p{L}|\))\s*:\s+[a-zæøå].*$/u, "$1")
+      // …but a note in brackets stays, without the colon: "Kata - voksen
+      // (Øvede) (fra 18 år): lørdag kl. 09:30–11:00 (lige uger).", "Elite &
+      // Talent: (åben for talenter og landsholdsudøvere)"
+      .replace(/\s*:\s*(?=\([^()]*\)\.?$)/, " ")
       // …or after a bar or an asterisk: "Kamphold | Træning med henblik på
       // deltagelse i kumite", "Avanceret Kata *Deltagelse efter aftale", but
       // not a bar between the time and the name: "16.30 - 17.30 | Børn, 10.
@@ -2381,8 +2386,13 @@ function readLine(entry: string, now: Date) {
   // til kl 18,00"
   rest = rest.replace(/\s+(?:er|foregår)$/i, "");
   const heading = isGenericHeading(rest);
-  // A line without a time can give its class's age: "Alder: Fra 13 år"
-  const age = time ? undefined : getAgeAndRankFromClassName(item).ageRange;
+  // A line without a time can give its class's age: "Alder: Fra 13 år". A
+  // sentence to the reader doesn't: "Vi har stadig plads til nye unge over
+  // 15 år og voksne, der har lyst til at gå til karate."
+  const age =
+    time || /^(?:vi|du|man|hvis|når)\s/i.test(item)
+      ? undefined
+      : getAgeAndRankFromClassName(item).ageRange;
 
   return {
     team,
