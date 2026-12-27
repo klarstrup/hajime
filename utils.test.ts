@@ -1009,6 +1009,103 @@ describe("renderClasses", () => {
       ),
     ).toEqual(["Fri træning"]);
   });
+  it("should not take a sentence running on to the next line for a name", () => {
+    const html = `
+      <h2>Kom forbi og træn med</h2><p>Vi er delt op på to hold.</p>
+      <div><div>Fredag</div><div>17:00 - 19:30 (Fri træning)</div></div>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className }) => className,
+      ),
+    ).toEqual(["Fri træning"]);
+  });
+  it("should not take an instructor's role between a team's times for a name", () => {
+    const html = `
+      <h3>Børn</h3><p>Mandag 17.00-18.00</p><p>Chefinstruktør</p>
+      <p>Onsdag 17.00-18.00</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday }) => [className, weekday],
+      ),
+    ).toEqual([
+      ["Børn", "MO"],
+      ["Børn", "WE"],
+    ]);
+  });
+  it("should leave out times that aren't a class's: cancelled, closed, a sentence or a break", () => {
+    const html = `
+      <h3>Børn</h3>
+      <p>Mandag kl. 17:00-18:00 aflyst</p>
+      <p>Tirsdag kl. 17:00 til 18:00 – midlertidigt lukket</p>
+      <p>Det er muligt at træne onsdag kl. 17-18</p>
+      <p>Der er fællestræning om lørdagen kl. 9.30-10.00</p>
+      <p>kl.: 12.00 - 13.00 Pause</p>
+      <p>Torsdag 17-18</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday }) => [className, weekday],
+      ),
+    ).toEqual([["Børn", "TH"]]);
+  });
+  it("should read several teams' times on one line, each name before or after its time", () => {
+    const html = `
+      <p>Mandag og torsdag</p>
+      <p>Børn fra 17.15 -18.15 og farvede bælter unge og begynder voksne kl. 18.15 -19.15, sortbælte træning 19.15 – 20.15</p>
+      <p>Tirsdag og onsdag: 17-18 Junior, 18-19.30 Voksne</p>
+      <p>Lørdag: Kata 10-11 og Kumite 11-12</p>
+      <p>Søndag fra 10 til 11.30 Kobudo og fra 11.30 til 13.00 Fri træning</p>
+      <h3>Seniorer</h3><p>Fredag 17-18 og 18.30-19.30</p>
+      <p>Træning fredag 20-21 (opvarmning fra 19.45-20.00)</p>
+      <h3>Lørdagstræning</h3>
+      <p>Lør kl. 10-11 (børn/juniorer) og 11-13 (konkurrenceholdet)</p>
+      <h3>Sommertræning</h3><p>man. 17.30-18.30 samt ons. 18.30-19.30</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday, nextStart }) => [
+          className,
+          weekday,
+          nextStart.toISOString().slice(11, 16),
+        ],
+      ),
+    ).toEqual([
+      ["Børn", "MO", "16:15"],
+      ["Børn", "TH", "16:15"],
+      ["Farvede bælter unge og begynder voksne", "MO", "17:15"],
+      ["Farvede bælter unge og begynder voksne", "TH", "17:15"],
+      ["Sortbælte træning", "MO", "18:15"],
+      ["Sortbælte træning", "TH", "18:15"],
+      ["Junior", "TU", "16:00"],
+      ["Junior", "WE", "16:00"],
+      ["Voksne", "TU", "17:00"],
+      ["Voksne", "WE", "17:00"],
+      ["Kata", "SA", "09:00"],
+      ["Kumite", "SA", "10:00"],
+      ["Kobudo", "SU", "09:00"],
+      ["Fri træning", "SU", "10:30"],
+      ["Seniorer", "FR", "16:00"],
+      ["Seniorer", "FR", "17:30"],
+      ["Træning (opvarmning fra 19.45-20.00)", "FR", "19:00"],
+      ["Lørdagstræning, Børn/juniorer", "SA", "09:00"],
+      ["Lørdagstræning, Konkurrenceholdet", "SA", "10:00"],
+      ["Sommertræning", "MO", "16:30"],
+      ["Sommertræning", "WE", "17:30"],
+    ]);
+  });
+  it("should leave a lowercase i before the weekdays out of a name", () => {
+    const html = `
+      <p>Karate i mandag 17-18</p>
+      <p>Karate Kids I tirsdag 17-18</p>
+      <p>Kamptræning (lørdag 10:00 - 11:30)</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday }) => [className, weekday],
+      ),
+    ).toEqual([
+      ["Karate", "MO"],
+      ["Karate Kids I", "TU"],
+      ["Kamptræning", "SA"],
+    ]);
+  });
   it("should give a team the ages on a line before its name", () => {
     const html = `
       <div><div><p>Fra 8 år</p><h3>Børnehold</h3></div><p>Onsdag 18.00-20.00</p></div>
