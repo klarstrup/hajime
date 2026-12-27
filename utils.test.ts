@@ -1417,6 +1417,19 @@ describe("getAgeAndRankFromClassName", () => {
       rankRange: { min: -2, max: null },
       ageRange: { min: null, max: null },
     },
+    // One grade with nothing bounding it is the team's grade
+    "Tigerne, 7 - 9 år, 10 kyu": {
+      rankRange: { min: -10, max: -10 },
+      ageRange: { min: 7, max: 9 },
+    },
+    "Delfiner, 6 - 9 år, 7. kyu": {
+      rankRange: { min: -7, max: -7 },
+      ageRange: { min: 6, max: 9 },
+    },
+    "9. kyu, 5 - 7 år": {
+      rankRange: { min: -9, max: -9 },
+      ageRange: { min: 5, max: 7 },
+    },
     "Kumite (alle grader)": {
       rankRange: { min: -10.5, max: null },
       ageRange: { min: null, max: null },

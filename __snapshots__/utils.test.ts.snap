@@ -21785,8 +21785,8 @@ exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
     "nextEnd": 2026-12-07T16:00:00.000Z,
     "nextStart": 2026-12-07T15:00:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": null,
+      "max": -7,
+      "min": -7,
     },
     "type": null,
     "weekday": "MO",
@@ -21966,8 +21966,8 @@ exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
     "nextEnd": 2026-12-03T16:00:00.000Z,
     "nextStart": 2026-12-03T15:00:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": null,
+      "max": -10,
+      "min": -10,
     },
     "type": null,
     "weekday": "TH",
@@ -22020,8 +22020,8 @@ exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
     "nextEnd": 2026-12-04T16:00:00.000Z,
     "nextStart": 2026-12-04T15:00:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": null,
+      "max": -9,
+      "min": -9,
     },
     "type": null,
     "weekday": "FR",
@@ -22056,8 +22056,8 @@ exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
     "nextEnd": 2026-12-05T09:00:00.000Z,
     "nextStart": 2026-12-05T08:00:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": null,
+      "max": -7,
+      "min": -7,
     },
     "type": null,
     "weekday": "SA",

@@ -5363,12 +5363,12 @@ function getAgeAndRankFromGrades(
 
   // A kyu grade and up: "4. kyu +", "1 kyu-Dan", "(+ 7 KYU)", "Min. 6. kyu",
   // "over 5 kyu", "2. kyu/sort", "(3.- kyu)"
-  const minKyu =
+  const kyuAndUp =
     /(\d+)\.-\s*kyu/.exec(lClassName)?.[1] ??
     /(\d+)\.? ?kyu ?[-+|og op]/.exec(lClassName)?.[1] ??
     /\+\s*(10|[1-9])\.? ?kyu/.exec(lClassName)?.[1] ??
-    /(?:minimum|min\.|fra|over).*(10|[1-9])\.? ?kyu/.exec(lClassName)?.[1] ??
-    /^(\d+)\. kyu/.exec(lClassName)?.[1];
+    /(?:minimum|min\.|fra|over).*(10|[1-9])\.? ?kyu/.exec(lClassName)?.[1];
+  const minKyu = kyuAndUp ?? /^(\d+)\. kyu/.exec(lClassName)?.[1];
   if (minKyu) rankRange.min = -Number(minKyu);
   // Up to one: "Begynder – 9. kyu", "Nye-5kyu" (but not "Øvede – 6. kyu og
   // op" or "Øvede – 2. kyu - sortbælter"), "til og med graduerede 4. kyu"
@@ -5422,6 +5422,20 @@ function getAgeAndRankFromGrades(
 
   if (ageRange.max !== null && ageRange.max < 13) {
     rankRange.min = null;
+  }
+  // One kyu grade with nothing bounding it is the team's grade: "Tigerne, 7 -
+  // 9 år, 10 kyu", "Delfiner, 6 - 9 år, 7. kyu"
+  if (
+    grades.length === 1 &&
+    grades[0] >= -10 &&
+    grades[0] < 0 &&
+    tier === "kyu" &&
+    !kyuAndUp &&
+    !maxKyu &&
+    !onlyKyu &&
+    !/begynd|\bnye\b|\bdan\b|sort/.test(lClassName)
+  ) {
+    rankRange.min = rankRange.max = grades[0];
   }
 
   // Beginners, which includes white belts: "begyndere", "Nybegynder", "Nye"
