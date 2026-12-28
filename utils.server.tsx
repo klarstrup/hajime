@@ -733,16 +733,44 @@ export const canBeSameCamp = (a: string, b: string) =>
 // names only its kind and what it trains: Bushi's "JKS Kata Seminar" is JKS
 // Danmark's "JKS Åben Kata weekend m. Sensei Arimoto 5.Dan JKS". Not when they
 // train different things or are for different ages: a "Kumite Seminar" and a
-// "Kata weekend", or a "Børneseminar" and a "Seminar"
-const courseRE = /(?<!\p{L})(?:seminar|weekend|kursus|samling)(?!\p{L})/iu;
-const disciplineRE = /kata|kumite|kobudo/giu;
+// "Kata weekend", or a "Børneseminar" and a "Seminar". Fighting is kumite,
+// in Danish or English, and may be one word with its kind: a club's
+// "Kampseminar" is DKU's "Fighting Seminar 2022"
+const courseRE = /(?:seminar|weekend|kursus|samling)(?!\p{L})/iu;
+const disciplineRE = /kata|kumite|kobudo|kamp(?!sport)|fighting/giu;
 const audienceRE = /børn|junior|voksen|voksne/giu;
-const canBeSameCourse = (a: string, b: string) => {
+const onlyCourseWordRE =
+  /^(?:kata|kumite|kobudo|kamp|fighting)?(?:seminar|weekend|kursus|samling)?$/u;
+const canBeSameCourse = (
+  a: string,
+  b: string,
+  federations: readonly string[],
+) => {
   const kinds = (title: string, re: RegExp) =>
-    [...new Set(title.toLowerCase().match(re))].sort().join();
+    [
+      ...new Set(
+        (title.toLowerCase().match(re) ?? []).map((kind) =>
+          kind === "kamp" || kind === "fighting" ? "kumite" : kind,
+        ),
+      ),
+    ]
+      .sort()
+      .join();
+  const namesOnlyCourse = (title: string) =>
+    title
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}]+/u)
+      .every(
+        (word) =>
+          /^\d*$/.test(word) ||
+          fillerWords.has(word) ||
+          federations.includes(word) ||
+          onlyCourseWordRE.test(word),
+      );
   return (
     courseRE.test(a) &&
     courseRE.test(b) &&
+    (namesOnlyCourse(a) || namesOnlyCourse(b)) &&
     kinds(a, disciplineRE) === kinds(b, disciplineRE) &&
     kinds(a, audienceRE) === kinds(b, audienceRE)
   );
@@ -1062,6 +1090,14 @@ const isSameEvent = (aListing: Listing, bListing: Listing) => {
   const areOnSameDays = startTogether && endTogether;
   const areSeveralDays =
     aFacts.from < aFacts.lastDay && bFacts.from < bFacts.lastDay;
+  // The same several days, or the first of them for an entry with only its
+  // start: Randers' "Sabaki Camp 2016" at 9.00 on the day Ashihara
+  // Sønderborg's "DAO sommerlejr - Bosei" starts
+  const areOnSameSeveralDays =
+    (areOnSameDays && areSeveralDays) ||
+    (startTogether &&
+      (!a.end || !b.end) &&
+      (aFacts.from < aFacts.lastDay || bFacts.from < bFacts.lastDay));
 
   // A title that only names a kind of event, like "Sommerlejr", matches
   // another only in one federation: in the same week, a DAO club's
@@ -1089,8 +1125,7 @@ const isSameEvent = (aListing: Listing, bListing: Listing) => {
     // "Sommerlejr" is Nivå's "WKB Danish summer camp"
     if (
       a.sourceId !== b.sourceId &&
-      areOnSameDays &&
-      areSeveralDays &&
+      areOnSameSeveralDays &&
       canBeSameCamp(a.title, b.title)
     ) {
       return true;
@@ -1100,10 +1135,11 @@ const isSameEvent = (aListing: Listing, bListing: Listing) => {
     // Yamaguchi, 7. dan JKS HQ"
     if (
       a.sourceId !== b.sourceId &&
-      areOnSameDays &&
-      areSeveralDays &&
-      (aFacts.isGeneric || bFacts.isGeneric) &&
-      canBeSameCourse(a.title, b.title)
+      areOnSameSeveralDays &&
+      canBeSameCourse(a.title, b.title, [
+        ...aFacts.federations,
+        ...bFacts.federations,
+      ])
     ) {
       return true;
     }

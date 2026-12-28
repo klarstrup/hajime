@@ -3229,6 +3229,16 @@ describe("groupEvents", () => {
         }),
       );
     });
+    it("should join an entry with only its start on the camp's first day", () => {
+      expectOne(
+        event("ashihara", "DAO sommerlejr - Bosei", "2016-07-07/2016-07-10"),
+        event("hadsund", "Sabaki Camp 2016", "2016-07-07", { times: "09:00" }),
+      );
+      expectApart(
+        event("ashihara", "DAO sommerlejr - Bosei", "2016-07-07/2016-07-10"),
+        event("hadsund", "Sabaki Camp 2016", "2016-07-08", { times: "09:00" }),
+      );
+    });
     it("should keep them apart on other days, or of two federations", () => {
       expectApart(
         summerCamp,
@@ -3274,6 +3284,16 @@ describe("groupEvents", () => {
           "JKS Åben Kata weekend m. Sensei Arimoto 5.Dan JKS",
           "2026-04-11/2026-04-12",
         ),
+      );
+    });
+    it("should read fighting as kumite, in a word with its kind", () => {
+      expectOne(
+        event("dku", "Fighting Seminar 2022", "2022-03-05", { times: "09:00" }),
+        event("roskilde", "Kampseminar", "2022-03-05/2022-03-06"),
+      );
+      expectApart(
+        event("dku", "Fighting Seminar 2022", "2022-03-05", { times: "09:00" }),
+        event("roskilde", "Kataseminar", "2022-03-05/2022-03-06"),
       );
     });
     it("should keep apart those of a day, and of other things", () => {
