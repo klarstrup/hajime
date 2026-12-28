@@ -2567,8 +2567,6 @@ interface Scope {
   // then names its times: "Shōrin-Ryū Kids 8+" > ["Mandag og Torsdag.", "Kl.
   // 15:45-16:45", "Børnehold"]
   headed?: boolean;
-  // …or a block further up, which only a name that's just an age adds to
-  grandparent?: string;
   // The unused name of the block before, for times naming nothing
   blockName?: string;
   // A time that named no class, for the names after it, also in the blocks
@@ -2709,9 +2707,6 @@ export function parseClassesSchedulesTree(
           : undefined;
         const ownName =
           !scope.used && unused !== undefined ? scope.name : undefined;
-        const above = scope.used
-          ? undefined
-          : (inherited.parent ?? inherited.grandparent);
         const given = walk(entry, {
           ...scope,
           blockName: named,
@@ -2724,12 +2719,11 @@ export function parseClassesSchedulesTree(
             ownName ??
             (wrapper && !inherited.used
               ? inherited.parent
-              : !namedHere && prose
-                ? above
+              : !scope.used && !namedHere && prose
+                ? inherited.parent
                 : undefined),
           parentWeekdays: ownName ? nameWeekdays : inherited.parentWeekdays,
           headed: ownName !== undefined && namedAt === index - 1,
-          grandparent: above,
         });
         if (classes.length > before) {
           justMade = classes.slice(before);
@@ -2886,10 +2880,9 @@ export function parseClassesSchedulesTree(
           scope.name = qualify(
             classes.length > start
               ? undefined
-              : ((scope.weekdays === inherited.parentWeekdays
-                  ? inherited.parent
-                  : undefined) ??
-                  (isOnlyAge(name) ? inherited.grandparent : undefined)),
+              : scope.weekdays === inherited.parentWeekdays
+                ? inherited.parent
+                : undefined,
             name,
           );
           scope.used = false;
