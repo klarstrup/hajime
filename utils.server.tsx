@@ -2413,37 +2413,17 @@ function normalize(node: TextTree[]): TextTree[] {
   return items;
 }
 
-interface Context {
-  weekdays?: Weekday[];
-  // The weeks those weekdays are in, if not all: "lige", "ulige"
-  weeks?: string;
-  timeRange?: TimeRange;
-  className?: string;
-  ageRange?: Range;
-  // The weekdays in effect when className was set, to tell whether a
-  // weekday came between a heading and a nested name
-  classNameWeekdays?: Weekday[];
-  // Whether classes have used className already
-  classNameUsed?: boolean;
-  instructors?: string[];
-  // Inside a card of labelled rows: ["Tid", "17:30 - 18:45"], ["Karate
-  // Tweens II", "Børn (11 – 15 år.)"], ["Instruktør", "Cliff Bak"]
-  card?: boolean;
-  // The name of the block before, for times with none of their own
-  blockName?: string;
-  // Whether the line right before this block named it: "Shōrin-Ryū Kids
-  // 8+" > ["Mandag og Torsdag.", "Kl. 15:45-16:45", "Børnehold"]
-  headed?: boolean;
-}
-
 // Details a node gives for the classes beside it, not just inside it,
 // like a team named in a block of its own: [["Børneholdet", […]],
 // ["Tirsdag 17:45 till 19:00"]]
-type Beside = Pick<Context, "ageRange" | "instructors" | "className"> & {
+interface Beside {
+  ageRange?: Range;
+  instructors?: string[];
+  className?: string;
   // A name the node left unused, for times right after it: [["brun-sort",
   // "(fra 8/10 år)"], "mandag+onsdag 19:30-21:00"]
   unusedName?: string;
-};
+}
 
 // A team's name, by its ages or the people it's for: "Børn (6–14 år)",
 // "Voksne"
@@ -2454,7 +2434,7 @@ const isTeamName = (name: string | undefined, options: ParseClassesOptions) =>
 
 // A line that's only an age, which a team's name may come after: "Fra 8
 // år" > "Børnehold"
-const isOnlyAge = (name: string | undefined) =>
+const isOnlyAge = (name: string | undefined): name is string =>
   !!name &&
   /^(?:fra|over|under)?\s*\+?\d{1,2}\s*(?:(?:[-–]|til)\s*\d{1,2}\s*)?\+?\s*(?:år|årige)(?:\s+og\s+op(?:efter|ad)?)?\.?$/i.test(
     name,
@@ -2467,12 +2447,19 @@ const isPlainName = (item: TextTree | undefined, now: Date) => {
   return !!next.name && !next.timeRange && !next.weekdays;
 };
 
-// A team's fees, sign-up link or a label left empty, given after its times:
-// "Kontingent pr. sæson (Januar-Juni 2027): 900,- kr.", "I alt: 1100,- kr.",
-// "Klik her for tilmelding prøvetime og indmeldelse", "Hjælpetrænere:"
+// A team's fees, sign-up link, room or a label left empty, given after its
+// times: "Kontingent pr. sæson (Januar-Juni 2027): 900,- kr.", "Klik her for
+// tilmelding prøvetime og indmeldelse", "Dojo 2", "Hjælpetrænere:"
 const isTeamDetail = (line: string) =>
   feeRE.test(line) ||
-  /^klik her\b|^(?:ansvarlige?\s+|chef|hjælpe)?trænere?:$/i.test(line);
+  /^klik her\b|^(?:ansvarlige?\s+|chef|hjælpe)?trænere?:$|^(?:dojo|sal|lokale)\b:?[\s\d+]*$/i.test(
+    line,
+  );
+
+// A heading that labels a team's times rather than starting a section: "Tid
+// og sted", "Praktisk information", "Træningstider:"
+const timesLabelRE =
+  /^(?:(?:tid(?:spunkt)?(?: og sted)?|tider og instruktører|praktisk(?:e)? (?:information|info|oplysninger)):?|træningstider:)$/i;
 
 const keyName = (name: string) => name.toLowerCase().replace(/\s+/g, "");
 
@@ -2563,6 +2550,53 @@ const opensWithTimes = (block: TextTree): boolean =>
             ? hasTimes(block)
             : opensWithTimes(block[0])));
 
+// A scope of a schedule's lines: what a block passes down to the blocks inside
+// it and on to its later lines
+interface Scope {
+  // The team the times are for
+  name?: string;
+  // Whether times have used the name yet
+  used?: boolean;
+  // The name the block above gave itself and no times used, which names in
+  // this block add to: "Kidzz" > ["3-5 år", "Torsdag 16:30-17:30"]
+  parent?: string;
+  // The weekdays in effect when it was given, as a weekday after it stops it
+  // naming: "Træningstider" > "Tirsdag" > "Børn"
+  parentWeekdays?: Weekday[];
+  // Whether the parent's name is on the line right before this block, which
+  // then names its times: "Shōrin-Ryū Kids 8+" > ["Mandag og Torsdag.", "Kl.
+  // 15:45-16:45", "Børnehold"]
+  headed?: boolean;
+  // …or a block further up, which only a name that's just an age adds to
+  grandparent?: string;
+  // The unused name of the block before, for times naming nothing
+  blockName?: string;
+  // A time that named no class, for the names after it, also in the blocks
+  // after it: "18:00 – 19:00:" > "Mon hold", "17.00 - 18.30" >
+  // ["Hvidbæltehold", "Mixhold"]
+  pending?: { weekdays: Weekday[]; range: TimeRange };
+  // Inside a card, whose time is labelled: "Tid: 17:30 - 18:45"
+  card?: boolean;
+  weekdays?: Weekday[];
+  // The weeks those weekdays are in, if not all: "lige", "ulige"
+  weeks?: string;
+  ageRange?: Range;
+  instructors?: string[];
+}
+
+// Classes from a page's text tree. Each line says what it is on its own
+// (readLine): a heading, a team's name, weekdays, ages, instructors, or a
+// time with maybe its weekdays and name. A block's lines are read in order
+// in a scope of their own, which takes the name, weekdays, ages and
+// instructors of the scope above:
+//
+//   block := (line | block)*
+//   line  := HEADING            no name applies after it
+//          | NAME               names the times after it, or the time before
+//          | WEEKDAYS           the days of the times after them
+//          | AGE                the ages of the classes after it
+//          | INSTRUCTORS        the classes just made, or those after it
+//          | [WEEKDAYS] TIME [NAME]   a class on each weekday
 export function parseClassesSchedulesTree(
   tree: TextTree[],
   now: Date,
@@ -2575,115 +2609,157 @@ export function parseClassesSchedulesTree(
   // Teams that train with another for now
   const sharing: { team: string; partner: string; weekdays?: Weekday[] }[] = [];
 
-  // Context flows from a node down into its nested arrays; within a node,
-  // lines are read in order, and a class is added as soon as a line
-  // completes weekdays + timeRange + className.
-  function visit(node: TextTree[], inherited: Context): Beside {
-    const data: Context = { ...inherited };
-    // Classes added by the previous line, for instructors listed right after
-    let justAdded: ParsedClass[] = [];
-    // Classes given instructors by a line after them, which more such lines
-    // add to: "Ansvarlig træner: Michelle Holmkjær", "Hjælpetrænere: Van
-    // Skov-Hansen"
-    const trailed = new Set<ParsedClass>();
-    // Whether the line before gave instructors for what follows, which this
-    // one's add to
-    let instructorsAhead = false;
-    // Whether this node has named a class itself, or only inherited one
-    let namedHere = false;
-    // Where this node last named a class, to tell a heading right before a
-    // block
-    let namedAt = -1;
-    // Whether this node's classes have used the heading right before it
-    let headingUsed = false;
-    // A team named on its own line, which times naming their level qualify:
-    // "Mini karate 5 – 7 år" > "Kl. 16.00 – 16.45. Begynder (Dojo 2)"
-    // Also a team introducing its times: "Børnehold (lille sal i
-    // stueetagen):" > "Mandag: 17:30 – 19:00 Fællestræning begge hold"
-    let team: { name: string; introduces?: boolean } | undefined;
-    // A name set in this node that no class has used yet
-    let nameUnused = false;
-    // Classes a card's name made with the card's time, which the lines after
-    // it describe: ["Karate Tweens II", "Børn (11 – 15 år.)"]
-    let described: ParsedClass[] = [];
-    // The unused name of the block just before, for blockNamed
-    let blockName: string | undefined;
-    // The last name this node gave, as it gave it, not as qualified
-    let ownName: string | undefined;
-    // The name of the line before, which gave its own time, for times after
-    // it that name nothing: "Kata: onsdag 18.00-19.00" > "Fredag
-    // 18.00-20.00"
-    let timedName: string | undefined;
-    // How many of this node's lines are bulleted names
-    let bulletNames = 0;
-    // "Alder: …" and instructor lines in this node also apply beside it
+  // Classes on each weekday at a time, named and with what the scope gives.
+  // The weeks a weekday gave go in the name, as a note: "Fredage i ulige
+  // uger" > "Alle kan deltage fra 17:00 - 18:30" -> "Alle kan deltage (ulige
+  // uger)"
+  const make = (
+    name: string,
+    { weekdays, range }: { weekdays: Weekday[]; range: TimeRange },
+    scope: Scope,
+    instructors = scope.instructors,
+  ) => {
+    const weeksNote =
+      scope.weeks && !/\buger\b/i.test(name) ? ` (${scope.weeks} uger)` : "";
+    const made = weekdays.map((weekday) =>
+      weeklyClass(
+        name + weeksNote,
+        weekday,
+        getNextStartAndEnd(range, weekday, now),
+        options,
+        { ageRange: scope.ageRange, instructors },
+      ),
+    );
+    classes.push(...made);
+    return made;
+  };
+
+  // A name added to the one above it, unless one says the other already:
+  // "Voksenhold" > "Voksen træner" is "Voksenhold", "Børnehold" > "BØRN 3" is
+  // "BØRN 3"
+  const qualify = (above: string | undefined, name: string) =>
+    !above
+      ? name
+      : keyName(above).startsWith(keyName(name))
+        ? above
+        : keyName(name).startsWith(
+              keyName(above).replace(/(?:e|s)?hold(?:et)?$/, ""),
+            )
+          ? name
+          : `${above}, ${name}`;
+
+  // A block's lines, in a scope of its own. It returns what it gives the
+  // lines beside it: a name it left unused, which names the block after it,
+  // and labelled ages and instructors: [["Alder: 6-15 år", "Underviser:
+  // Senpai Jesper"], ["MANDAG", "…"]]
+  function walk(node: TextTree[], inherited: Scope): Beside {
+    const scope: Scope = { ...inherited };
     const beside: Beside = {};
+    const start = classes.length;
+    // The classes the line before made, for instructors and details after
+    let justMade: ParsedClass[] = [];
+    // The last line of instructors, which the next adds to: "Ansvarlig
+    // træner: Michelle Holmkjær", "Hjælpetrænere: Van Skov-Hansen"
+    let instructorsAt = -1;
+    // A name this block gave that no times used
+    let unused: string | undefined;
+    // Whether this block has named a team itself, and on which line
+    let namedHere = false;
+    let namedAt = -1;
+    // The weekdays in effect when it did
+    let nameWeekdays: Weekday[] | undefined;
+    // A team introducing its times, which names the times after it that
+    // name themselves: "Børnehold (lille sal i stueetagen):" > "Mandag: 17:30
+    // – 19:00 Fællestræning begge hold"
+    let introducing: string | undefined;
+    // The unused name of the block just before
+    let blockName: string | undefined;
+    // The name of the line before, which gave its own time, for times after
+    // it that name nothing: "Kata: onsdag 18.00-19.00" > "Fredag 18.00-20.00"
+    let timedName: string | undefined;
+    // The classes a card's name made with the card's time, which the names
+    // after it describe: ["Karate Tweens II", "Børn (11 – 15 år.)"]
+    let described: ParsedClass[] = [];
+    // Whether the block has given prose or ages, naming nothing: "For børn 7
+    // – 9 år opdelt i 2 hold:", "Karatetræningen bliver på dette hold mere
+    // intens …"
+    let prose = false;
+    // How many of its lines are bulleted names
+    let bulletNames = 0;
+    // The team a line gave its level: "Juniorer træner Onsdag kl.
+    // 17.30-19.00 (begynder)"
+    let levelTeam: string | undefined;
 
     const items = normalize(node);
-    // A card's time is labelled: "Tid: 17:30 - 18:45"
     const card = items.some(
       (item) => typeof item === "string" && /^tid(?:spunkt)?:\s/i.test(item),
     );
+    const wrapper = items.every((item) => Array.isArray(item));
     for (const [index, entry] of items.entries()) {
-      const previous = justAdded;
-      justAdded = [];
-      const afterInstructors = instructorsAhead;
-      instructorsAhead = false;
-
+      const previous = justMade;
+      justMade = [];
       if (Array.isArray(entry)) {
-        const classCount = classes.length;
-        // A block's unused name is the next block's too, when that block
-        // starts with its times: [["Minikarate", ["Børn 6-8 år"]],
-        // [["Tirsdag", "Kl. 17:30 - 18:30"], …]], and on into that block's
-        // first, where its times are
-        const fromBlock = opensWithTimes(entry)
-          ? (blockName ?? (index === 0 ? data.blockName : undefined))
+        const before = classes.length;
+        // A block's unused name names the next block, if that starts with its
+        // times: [["Minikarate", ["Børn 6-8 år"]], [["Tirsdag", "Kl. 17:30 -
+        // 18:30"], …]]
+        // …and on into that block's first, where its times are
+        const named = opensWithTimes(entry)
+          ? (blockName ?? (index === 0 ? inherited.blockName : undefined))
           : undefined;
-        blockName = undefined;
-        const childBeside = visit(entry, {
-          ...data,
-          blockName: fromBlock,
-          // A name its own times have used doesn't qualify names after it:
-          // "Voksne øvede" > ["Mandag 17:30-18:30"], ["Fællestræning", …]
-          classNameUsed: namedHere ? !nameUnused : data.classNameUsed,
-          headed: namedHere && nameUnused && namedAt === index - 1,
+        const ownName =
+          !scope.used && unused !== undefined ? scope.name : undefined;
+        const above = scope.used
+          ? undefined
+          : (inherited.parent ?? inherited.grandparent);
+        const given = walk(entry, {
+          ...scope,
+          blockName: named,
           card,
+          // …and through a block of prose or ages that names nothing:
+          // "Karate Kids (7 - 9 år)" > "For børn 7 – 9 år opdelt i 2 hold:" >
+          // "Begyndere (hvid til rød/hvid)", or of blocks only, to each of
+          // them: "Begynderhold" > [["Miniput", …], ["Børn & unge", …]]
+          parent:
+            ownName ??
+            (wrapper && !inherited.used
+              ? inherited.parent
+              : !namedHere && prose
+                ? above
+                : undefined),
+          parentWeekdays: ownName ? nameWeekdays : inherited.parentWeekdays,
+          headed: ownName !== undefined && namedAt === index - 1,
+          grandparent: above,
         });
-        // Details given beside the times rather than above them:
-        // [["Alder: 6-15 år", "Underviser: Senpai Jesper"], ["MANDAG", "…"]]
-        if (classes.length === classCount) {
-          // Instructors right after a class are its own: ["18.30 - 19.45 |
-          // Voksen, 1.-2. dan", ["Dojo 2", "Instruktører: Sensei Casper"]],
-          // not a row of times of its own
-          const { instructors, ...rest } = childBeside;
-          if (
-            instructors &&
-            previous.length &&
-            !timeRangeRE.test(JSON.stringify(entry))
-          ) {
-            for (const parsed of previous) parsed.instructors = instructors;
-            Object.assign(data, rest);
-          } else {
-            Object.assign(data, childBeside);
-          }
-          if (childBeside.className) data.classNameUsed = true;
-          blockName = childBeside.unusedName;
+        if (classes.length > before) {
+          justMade = classes.slice(before);
+          scope.used = true;
+          unused = blockName = undefined;
+          continue;
         }
-        // Times nested under a name use it: "Mini (5-7 år)" > ["Onsdag …"]
-        else nameUnused = false;
-        // …and instructors right after are theirs: ["17.00 - 18.00",
-        // ["Karate kids (6-7 år)"], "Instruktør: Kassander/Mellisa"]
-        justAdded = classes.slice(classCount);
+        blockName = given.unusedName;
+        // Instructors right after a class are its own: ["18.30 - 19.45 |
+        // Voksen, 1.-2. dan", ["Dojo 2", "Instruktører: Sensei Casper"]]
+        if (given.instructors && previous.length && !hasTimes(entry)) {
+          for (const parsed of previous) parsed.instructors = given.instructors;
+        } else if (given.instructors) scope.instructors = given.instructors;
+        if (given.ageRange) scope.ageRange = given.ageRange;
+        // A team's name in a block of its own names the times after it:
+        // [["Børneholdet", […]], ["Tirsdag 17:45 till 19:00"]]
+        if (given.className) {
+          scope.name = given.className;
+          scope.used = false;
+        }
         continue;
       }
 
       const line = readLine(entry, now);
-      // A block's unused name names the times right after it, unnamed
-      const blockNamed =
+      if (line.team) teamKey.set(keyName(line.team.name), line.team);
+      // The unnamed times right after a block take its unused name
+      const fromBlock =
         line.timeRange && !line.name && !line.level ? blockName : undefined;
-      // …past a line giving only the team's ages, "Aldersgruppen på
-      // Kids/Børnehold er fra 5-7 år", or who it's for: "For Kids som har
-      // trænet før, og allerede indmeldt."
+      // …past a line giving only the team's ages, or who it's for: "For Kids
+      // som har trænet før, og allerede indmeldt."
       if (
         line.name ||
         line.timeRange ||
@@ -2692,301 +2768,231 @@ export function parseClassesSchedulesTree(
       ) {
         blockName = undefined;
       }
-      if (line.team) teamKey.set(keyName(line.team.name), line.team);
 
       // A card's labelled grades are its class's, and its instructors are
-      // still to come: ["Grad", "2. dan - 5. dan"], ["Instruktør", …]
-      if (line.grades && previous.length) {
-        const { rankRange } = getAgeAndRankFromClassName(line.grades, options);
-        if (isBounded(rankRange)) {
-          for (const parsed of previous) parsed.rankRange = rankRange;
+      // still to come: ["Grad", "2. dan - 5. dan"], ["Instruktør", …], also
+      // past its fees and room: "Dojo 2" > "Instruktører: Sensei Casper"
+      if (previous.length && (line.grades || isTeamDetail(entry))) {
+        const grades =
+          line.grades &&
+          getAgeAndRankFromClassName(line.grades, options).rankRange;
+        if (grades && isBounded(grades)) {
+          for (const parsed of previous) parsed.rankRange = grades;
         }
-        justAdded = previous;
+        justMade = previous;
         continue;
       }
-      // …as is a room on its own: "Dojo 2" > "Instruktører: Sensei Casper"
-      if (previous.length && /^(?:dojo|sal|lokale)\b:?[\s\d+]*$/i.test(entry)) {
-        justAdded = previous;
-        continue;
-      }
-
+      // Instructors after a class are its own, before one they're for what
+      // follows
       if (line.onlyInstructors) {
-        // After a class it's that class's; before one, it's for what follows
-        if (previous.length) {
-          for (const parsed of previous) {
-            parsed.instructors = trailed.has(parsed)
-              ? [...(parsed.instructors ?? []), ...line.onlyInstructors]
-              : line.onlyInstructors;
-            trailed.add(parsed);
-          }
-          justAdded = previous;
-        } else {
-          data.instructors = beside.instructors =
-            afterInstructors && data.instructors
-              ? [...data.instructors, ...line.onlyInstructors]
-              : line.onlyInstructors;
-          instructorsAhead = true;
-        }
+        const { onlyInstructors } = line;
+        const add = (had?: string[]) =>
+          instructorsAt === index - 1 && had
+            ? [...had, ...onlyInstructors]
+            : onlyInstructors;
+        for (const parsed of previous)
+          parsed.instructors = add(parsed.instructors);
+        if (previous.length) justMade = previous;
+        else scope.instructors = beside.instructors = add(scope.instructors);
+        instructorsAt = index;
         continue;
       }
       if (line.ignored) continue;
-      // A level in brackets with its team named above: "Voksen træner" >
-      // "Onsdag kl. 17.30-19.00 (begynder + øvet)", or with nothing else
-      // naming the class: "Træningstider" > "Mandag 18.30- 20.00 (Voksen
-      // farvet bælter)"
-      // …or a team named further up, which the level qualifies: "Voksne (fra
-      // 15 år)" > "Træningstider:" > "Mandag og Onsdag kl. 18.10 - 19.10
-      // (hvid til violet)" is "Voksne (fra 15 år), Hvid til violet"
-      const levelTeam =
-        !team &&
-        line.level &&
-        !line.name &&
-        line.timeRange &&
-        data.className &&
-        !options.className
-          ? { name: data.className }
-          : undefined;
-      const lineName =
+      // A heading starts a section that no name above applies to, unless it
+      // labels the times of the team above: "Børn 7 – 9 år" > "Tid og sted",
+      // "Børn (6–14 år)" > "Træningstider". Those then only name the times
+      // that don't name themselves
+      if (line.heading) {
+        // …or "Træningstider" plain, under a team's own name: "Børn (6–14
+        // år)" > "Træningstider", not a page's "Om holdet"
+        const teamTimes =
+          /^træningstider$/i.test(entry) &&
+          isTeamName(
+            namedHere ? unused : scope.name?.split(", ").at(-1),
+            options,
+          );
+        if (!teamTimes && (namedHere || !timesLabelRE.test(entry))) {
+          scope.name = undefined;
+        }
+        scope.used = true;
+        unused = timedName = undefined;
+        continue;
+      }
+      if (line.weekdays) {
+        scope.weekdays = line.weekdays;
+        // …and their weeks, if not a class's own: "Mandag 17.00-18.00 Kobudo
+        // (lige uger)" > "18.00-19.00 Karate" is every week
+        scope.weeks = line.name ? undefined : line.weeks;
+        // A line's name names the times after it, but not past another day:
+        // "Søndag træner vi i Præstøhallen" > "Kl 12:30-14:00,"
+        if (!line.timeRange) timedName = undefined;
+      }
+      // A level names its class when a team above has it, or when nothing
+      // else would name the class: "Tirsdag 18.00 - 19.15 (kyu-grader)" on
+      // the junior team's page is the junior team's
+      const name =
         line.name ??
-        (line.level &&
-        (team || levelTeam || (!data.className && !options.unnamed))
+        (line.level && (scope.name !== undefined || !options.unnamed)
           ? capitalise(line.level)
           : undefined);
-
+      if (name && /^[-–•*]\s/.test(entry)) bulletNames++;
       // A team training with another for now: "Børn (8-17 år) øvede Pt.
-      // fællestræning med voksne øvede", or under "Voksne begyndere":
-      // "Onsdag pt. fællestræning med voksne øvede"
-      if (lineName && /^[-–•*]\s/.test(entry)) bulletNames++;
-      const sharer = lineName ?? data.className;
-      if (line.trainsWith && sharer) {
+      // fællestræning med voksne øvede"
+      const team = name ?? scope.name;
+      if (line.trainsWith && team) {
         sharing.push({
-          team: sharer,
+          team,
           partner: line.trainsWith,
           weekdays: line.weekdays,
         });
       }
 
-      if (line.weekdays) {
-        data.weekdays = line.weekdays;
-        // …and their weeks, if not a class's own: "Mandag 17.00-18.00 Kobudo
-        // (lige uger)" > "18.00-19.00 Karate" is every week
-        data.weeks = line.name ? undefined : line.weeks;
-      }
-      // …but not past another day or a heading: "Søndag træner vi i
-      // Præstøhallen" > "Kl 12:30-14:00,"
-      if ((line.weekdays && !line.timeRange) || line.heading) {
-        timedName = undefined;
-      }
-      if (line.timeRange) data.timeRange = line.timeRange;
-      if (line.heading) {
-        // A new section starts: nothing named above it applies, unless it
-        // labels the times of the team above: "Børn 7 – 9 år" > "Tid og
-        // sted" > "Mandag kl. 17.30 – 18.30", "MiniKarate 5-7 år" > "Praktisk
-        // information" > ["Træningstider", "Mandag 16:00 – 16:45"]
-        // …or a team's own times: "Børn (6–14 år)" > "Træningstider" >
-        // "Mandag kl. 17:00 – 18:00", not a page's "Om holdet"
-        const teamTimes =
-          /^træningstider$/i.test(entry) &&
-          (namedHere
-            ? nameUnused && isTeamName(ownName, options)
-            : // …the last heading's own part of the name: not "MiniKarate 5-7
-              // år, Praktisk information"
-              isTeamName(data.className?.split(", ").at(-1), options));
-        if (
-          !teamTimes &&
-          (namedHere ||
-            !/^(?:(?:tid(?:spunkt)?(?: og sted)?|tider og instruktører|praktisk(?:e)? (?:information|info|oplysninger)):?|træningstider:)$/i.test(
-              entry,
-            ))
-        ) {
-          data.className = undefined;
-        } else {
-          // …which only names the times that don't name themselves:
-          // "Etabl. 1975" > "Træningstider:" > "Hold 2. Børn/unge" stays
-          // "Hold 2. Børn/unge"
-          data.classNameUsed = true;
+      if (!line.timeRange) {
+        if (!name && !line.weekdays) prose = true;
+        // A card's name after the one that took its time describes that
+        // class: ["Karate Tweens II", "Børn (11 – 15 år.)"]
+        const describes = !!name && described.length > 0 && !line.introduces;
+        // A name line right after an unused name is a subtitle, venue or the
+        // like: ["Nybegynder", "Idrætslokale 1", "Mandag kl. 18-19.30"],
+        // unless it introduces what follows, "Karate 6–9 år:", or names a
+        // team of its own: "Voksne begyndere". Its ages still count:
+        // "Børn- og juniorhold er fra 8 - 14 år." > "Voksenhold er fra 15 år
+        // og op."
+        const subtitle =
+          describes ||
+          (!!name &&
+            unused !== undefined &&
+            !line.introduces &&
+            !isOnlyAge(unused) &&
+            !/^(?:voksne?|børn|junior|senior|unge)\b/i.test(name));
+        // A description gives its class the ages its name doesn't
+        for (const parsed of describes && line.age ? described : []) {
+          if (!isBounded(parsed.ageRange)) parsed.ageRange = line.age!;
         }
-        nameUnused = false;
+        if (name && scope.pending && !describes) {
+          justMade = make(name, scope.pending, scope);
+          if (inherited.card) described = justMade;
+        } else if (name && !subtitle && !options.className) {
+          // The age before it is the team's: "Fra 8 år" > "Børnehold"
+          if (isOnlyAge(unused)) {
+            scope.ageRange = beside.ageRange = getAgeAndRankFromClassName(
+              unused,
+              options,
+            ).ageRange;
+          }
+          // …and the name above it, until this block's own times have come:
+          // "Kidshold" > ["…", "KIDS 1"], "Træning: Tirsdag 17:15-17:45" >
+          // "KIDS 2 - FOR HELT NYE KIDS"
+          scope.name = qualify(
+            classes.length > start
+              ? undefined
+              : ((scope.weekdays === inherited.parentWeekdays
+                  ? inherited.parent
+                  : undefined) ??
+                  (isOnlyAge(name) ? inherited.grandparent : undefined)),
+            name,
+          );
+          scope.used = false;
+          namedHere = true;
+          namedAt = index;
+          nameWeekdays = scope.weekdays;
+          introducing =
+            line.introduces && !line.weekdays ? scope.name : undefined;
+          unused = name;
+        } else if (line.age) {
+          // A line of ages applies to its class: "Alder: Fra 13 år"
+          scope.ageRange = line.age;
+          if (line.labeledAge) beside.ageRange = line.age;
+        }
         continue;
       }
 
-      // A name line right after an unused name is a subtitle, venue or the
-      // like: ["Nybegynder", "Idrætslokale 1", "Mandag kl. 18-19.30"], unless
-      // it introduces what follows: "Holdplan – Børn og Junior" >
-      // "Karate 6–9 år:" > "Mandag & onsdag kl. 16:30–17:30"
-      // …or names a team of its own: "Børn (8-17 år) øvede" > "Voksne
-      // begyndere"
-      const isSubtitle =
-        (nameUnused || described.length > 0) &&
-        !line.timeRange &&
-        !line.introduces &&
-        !(nameUnused && isOnlyAge(ownName)) &&
-        (described.length > 0 ||
-          !/^(?:voksne?|børn|junior|senior|unge)\b/i.test(lineName ?? ""));
-      // A description gives its class the ages its name doesn't
-      if (isSubtitle && lineName) {
-        const { ageRange } = getAgeAndRankFromClassName(lineName, options);
-        for (const parsed of described) {
-          if (!isBounded(parsed.ageRange) && isBounded(ageRange)) {
-            parsed.ageRange = ageRange;
-          }
-        }
+      if (!scope.weekdays) continue;
+      const at = { weekdays: scope.weekdays, range: line.timeRange };
+      // A time before its name takes the name on the next line, in a block
+      // not named otherwise: ["18:00 – 19:00:", "Mon hold"]
+      if (
+        !name &&
+        !options.className &&
+        !namedHere &&
+        !(inherited.headed && classes.length === start) &&
+        isPlainName(items[index + 1], now)
+      ) {
+        scope.pending = at;
+        continue;
       }
-      const named = !!lineName && !options.className && !isSubtitle;
-      // The team a level names: "Kl. 16.00 – 16.45. Begynder (Dojo 2)"
-      // …or in brackets: "Voksen træner" > "Mandag kl. 17.00-18.30 (øvet)"
-      const teamOf =
-        (line.timeRange &&
-        !line.levelOf &&
-        (team?.introduces || line.levelAfterTime || line.level)
-          ? team
-          : undefined) ?? levelTeam;
-      if (named) {
-        // The age before it is the team's: "Fra 8 år" > "Børnehold"
-        if (nameUnused && isOnlyAge(ownName)) {
-          const { ageRange } = getAgeAndRankFromClassName(ownName!, options);
-          data.ageRange = ageRange;
-          beside.ageRange = ageRange;
-        }
-        // Nested names qualify the heading above them: "Kidzz" > "3-5 år",
-        // unless a weekday came in between: "Træningstider" > "Tirsdag" > "Børn"
-        const qualified =
-          inherited.className &&
-          !inherited.classNameUsed &&
-          inherited.classNameWeekdays === data.weekdays
-            ? inherited.className
-            : undefined;
-        // …unless the heading already says it: "Voksenhold" > "Voksen træner",
-        // or the name says the heading: "Børnehold" > "BØRN 3"
-        const above = teamOf?.name ?? qualified;
-        data.className = !above
-          ? lineName
-          : keyName(above).startsWith(keyName(lineName!))
-            ? above
-            : keyName(lineName!).startsWith(
-                  keyName(above).replace(/(?:e|s)?hold(?:et)?$/, ""),
-                )
-              ? lineName
-              : `${above}, ${lineName}`;
-        if (!line.timeRange) {
-          team = {
-            name: data.className!,
-            introduces: line.introduces && !line.weekdays,
-          };
-        }
-        // The team named before a level has the levels after it: "Juniorer
-        // træner Onsdag kl. 17.30-19.00 (begynder)" > "Mandag kl.
-        // 17.00-19.00 (øvet)"
-        if (line.levelOf) team = { name: line.levelOf };
-        ownName = lineName;
-        data.classNameWeekdays = data.weekdays;
-        namedHere = true;
-        namedAt = index;
-        nameUnused = true;
-      } else if (line.age) {
-        // A standalone age line ("Alder: Fra 13 år") applies to its class
-        data.ageRange = line.age;
-        if (line.labeledAge) beside.ageRange = line.age;
-      }
-
-      // A time before its name: ["18:00 – 19:00:", "Mon hold"], unless the
-      // heading right before the block named it already and no times have
-      // used that name: "Shōrin-Ryū Kids 8+" > ["Mandag og Torsdag.", "Kl.
-      // 15:45-16:45", "Børnehold"]
-      const headed = !!inherited.headed && !namedHere && !headingUsed;
-      const nameFollows =
-        !!line.timeRange &&
-        !named &&
-        !headed &&
-        isPlainName(items[index + 1], now);
-      if (nameFollows && !namedHere && !options.className) continue;
-      const { weekdays: days, timeRange: range } = data;
-      // The block's own name, given it from before, comes before a team named
-      // further up whose times came already: "KIDS 2" > "Træning: Tirsdag
-      // 16.30-17:00" > ["Kids/Børn 1", …] > ["Træning:", "Mandag 17.00-17.45"]
-      const fromBlockName =
-        line.timeRange && !lineName ? data.blockName : undefined;
+      // A level is its team's: "Mini karate 5 – 7 år" > "Kl. 16.00 – 16.45.
+      // Begynder (Dojo 2)", in the same block, and in brackets also further
+      // up: "Voksen træner" > "Mandag kl. 17.00-18.30 (øvet)"
+      // …but not a level its own line gives a team: "Juniorer træner Onsdag
+      // kl. 17.30-19.00 (begynder)", whose team has the levels after it:
+      // "Mandag kl. 17.00-19.00 (øvet)" is "Juniorer, Øvet"
+      const leveled =
+        !line.levelOf && (line.level || (line.levelAfterTime && namedHere))
+          ? (levelTeam ?? scope.name)
+          : undefined;
       const className =
         options.className ??
-        blockNamed ??
-        (data.classNameUsed && !namedHere ? fromBlockName : undefined) ??
-        data.className ??
-        fromBlockName ??
-        (line.timeRange && !lineName && !nameFollows ? timedName : undefined) ??
-        (line.timeRange && !nameFollows ? options.unnamed : undefined);
-      if ((!line.timeRange && !named) || !days || !range || !className) {
-        // A team's fees and sign-up link after its times don't come between
-        // its classes and their instructors: "Kontingent … 1000,- kr." >
-        // "Ansvarlig træner: Michelle Holmkjær"
-        if (!named && !line.timeRange && isTeamDetail(entry)) {
-          justAdded = previous;
-        }
-        continue;
-      }
-
-      const instructors = line.instructors ?? data.instructors;
-      // The weeks a weekday gave go in the name, as a note: "Fredage i
-      // ulige uger" > "Alle kan deltage fra 17:00 - 18:30" -> "Alle kan
-      // deltage (ulige uger)"
-      const weeksNote =
-        data.weeks && !/\buger\b/i.test(className)
-          ? ` (${data.weeks} uger)`
-          : "";
-      const made = days.map((weekday) =>
-        weeklyClass(
-          className + weeksNote,
-          weekday,
-          getNextStartAndEnd(range, weekday, now),
-          options,
-          { ageRange: data.ageRange, instructors },
-        ),
-      );
-      classes.push(...made);
-      headingUsed = true;
+        (name &&
+          (leveled ? `${leveled}, ${name}` : qualify(introducing, name))) ??
+        fromBlock ??
+        // The block's own name, given it from before, comes before a team
+        // named further up whose times came already: "KIDS 2" > "Træning:
+        // Tirsdag 16.30-17:00" > ["Kids/Børn 1", …] > ["Træning:", "Mandag
+        // 17.00-17.45"]
+        (scope.used && !namedHere ? scope.blockName : undefined) ??
+        introducing ??
+        (scope.used ? timedName : undefined) ??
+        scope.name ??
+        scope.blockName ??
+        options.unnamed;
+      scope.pending = className ? undefined : at;
+      if (!className) continue;
+      const made = make(className, at, scope, line.instructors);
       // A line of several schedules makes one team's classes: "Træning:
       // Tirsdag 17:15-17:45 & Lørdag 09:30-10:00"
-      justAdded =
-        line.timeRange &&
-        previous.every((parsed) => parsed.className === className)
-          ? [...previous, ...made]
-          : made;
-      described = inherited.card && !line.timeRange && named ? justAdded : [];
-
-      if (line.timeRange) data.timeRange = undefined;
-      timedName = named && line.timeRange ? className : undefined;
-      // The team stays for its next times
-      if (named) data.className = teamOf?.name ?? inherited.className;
+      justMade = previous.every((parsed) => parsed.className === className)
+        ? [...previous, ...made]
+        : made;
+      described = [];
+      if (line.levelOf) levelTeam = line.levelOf;
       // …as does a block's name, for the rest of its line: ["…", "KIDS 1"] >
       // "Træning: Tirsdag 17:15-17:45 & Lørdag 09:30-10:00"
-      else if (blockNamed) data.className = blockNamed;
-      nameUnused = false;
+      timedName =
+        (name && !line.level) || (!name && className === fromBlock)
+          ? className
+          : undefined;
+      scope.used = true;
+      unused = undefined;
     }
-
-    if (nameUnused && /hold(?:et)?$/i.test(data.className ?? "")) {
-      beside.className = data.className;
+    if (unused !== undefined && /hold(?:et)?$/i.test(scope.name ?? "")) {
+      beside.className = scope.name;
     }
-    // …a team's name, not a sentence: "Barnet kan starte i det kalenderår,
-    // det bliver 6 år gammelt"
-    // …nor a list of names: "- Selvforsvar", "- Selvudvikling", "- Kom i form!"
-    if (
-      nameUnused &&
-      ownName &&
-      ownName.split(/\s+/).length <= 5 &&
-      bulletNames < 2
-    ) {
-      beside.unusedName = ownName;
-    }
-    // …or the unused name of its last block, which nothing after it used:
-    // [["Forside", "Hold", "Børn/Juniorer (6–14 år)"], ["Børn/Juniorer (6–14
-    // år)", "Holdet for de 6-14 årige. …"]]
-    else if (blockName && !nameUnused) {
-      beside.unusedName = blockName;
-    }
+    // A name left unused is a team's, not a sentence: "Barnet kan starte i
+    // det kalenderår, det bliver 6 år gammelt", nor a list of names: "-
+    // Selvforsvar", "- Selvudvikling", "- Kom i form!"
+    beside.unusedName =
+      unused === undefined
+        ? blockName
+        : unused.split(/\s+/).length <= 5 && bulletNames < 2
+          ? unused
+          : undefined;
     return beside;
   }
 
-  visit(hoistWeekdays(tree), {});
+  walk(hoistWeekdays(tree), {});
+  return tidyClasses(classes, teamKey, sharing, options);
+}
 
+// The classes a schedule's lines made, with the usual length for those given
+// only a start time, the ages and grades of the teams its key describes, the
+// times of teams training with another, and each schedule once
+function tidyClasses(
+  classes: ParsedClass[],
+  teamKey: Map<string, { name: string; description: string }>,
+  sharing: { team: string; partner: string; weekdays?: Weekday[] }[],
+  options: ParseClassesOptions,
+): ParsedClass[] {
   // Classes given only a start time last as long as most others on the page
   const durations = classes.map(length).filter(Boolean);
   const count = (duration: number) =>
@@ -2996,9 +3002,7 @@ export function parseClassesSchedulesTree(
     60 * 60 * 1000,
   );
   for (const parsed of classes) {
-    if (!length(parsed)) {
-      parsed.nextEnd = new Date(parsed.nextStart.getTime() + usual);
-    }
+    if (!length(parsed)) parsed.nextEnd = new Date(+parsed.nextStart + usual);
   }
 
   for (const parsed of classes) {
@@ -3020,25 +3024,20 @@ export function parseClassesSchedulesTree(
     );
     parsed.rankRange = union(described.map((d) => d.rankRange));
     const ages = described.map((d) => d.ageRange);
-    if (ages.every(isBounded)) {
-      parsed.ageRange = union(ages);
-    }
+    if (ages.every(isBounded)) parsed.ageRange = union(ages);
   }
 
   // Teams training with another for now get its times, on the days given
   for (const { team, partner, weekdays } of sharing) {
-    const days = weekdays?.map(String);
-    const onDay = (parsed: ParsedClass) =>
-      (!days || days.includes(parsed.weekday)) &&
-      keyName(parsed.className) !== keyName(team);
     // "voksne øvede" is "Voksne øvede"; "begyndere" is any begyndere team
     const partners = classes.filter(
-      (parsed) =>
-        onDay(parsed) && keyName(parsed.className).includes(keyName(partner)),
+      ({ weekday, className }) =>
+        (!weekdays || weekdays.map(String).includes(weekday)) &&
+        keyName(className) !== keyName(team) &&
+        keyName(className).includes(keyName(partner)),
     );
     // …though the partner's instructors may not be this team's
-    for (const parsed of partners) {
-      const { weekday, nextStart, nextEnd } = parsed;
+    for (const { weekday, nextStart, nextEnd } of partners) {
       classes.push(weeklyClass(team, weekday, { nextStart, nextEnd }, options));
     }
   }
