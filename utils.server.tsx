@@ -164,131 +164,174 @@ export const tidyTitle = (title: string) =>
 const classNameRE =
   /^(?:hold\s+)?(?:(?:børn|voksne|voksen|unge|junior|ungdom)[\s,]*(?:nybegyndere|begyndere|begynder|let\s*øvede|øvede)|(?:nybegyndere|begyndere|begynder|let\s*øvede|øvede)\s*(?:børn|voksne|voksen|unge|junior|ungdom))(?![\p{L}])/u;
 
+// The phrases in a comma-separated list, for lists of words written as text
+const phrases = ([text]: TemplateStringsArray) =>
+  text
+    .split(",")
+    .map((phrase) => phrase.trim())
+    .filter(Boolean);
+
+// A pattern for any of the given words, as whole words
+const wordsRE = (words: string[]) =>
+  new RegExp(`(?<![\\p{L}])(?:${words.join("|")})(?![\\p{L}])`, "u");
+
 // Places abroad, in an event's title or where it is: "Senior EM Armenien",
 // "Lejr i Frankrig", "Zaragoza, Spanien". As words, so a Danish word with
 // one inside isn't abroad
-const abroadRE = new RegExp(
-  `(?<![\\p{L}])(?:${[
-    // Countries, in Danish and in English, and what's from them: "Polish
-    // Open", "Swedish Open"
-    "spanien",
-    "spain",
-    "ungarn",
-    "hungary",
-    "finland",
-    "italien",
-    "italy",
-    "letland",
-    "latvia",
-    "estland",
-    "estonia",
-    "litauen",
-    // Also misspelt: "Europamesterskaberne Lithauen"
-    "lithauen",
-    "lithuania",
-    "sverige",
-    "sweden",
-    "swedish",
-    "norge",
-    "norway",
-    "tyskland",
-    "germany",
-    "frankrig",
-    "france",
-    "belgien",
-    "belgium",
-    "nederlandene",
-    "netherlands",
-    "holland",
-    "polen",
-    "poland",
-    "polish",
-    "tjekkiet",
-    "czech",
-    "slovakiet",
-    "slovakia",
-    "kroatien",
-    "croatia",
-    "østrig",
-    "austria",
-    "schweiz",
-    "switzerland",
-    "portugal",
-    "grækenland",
-    "greece",
-    "cypern",
-    "cyprus",
-    "armenien",
-    "armenia",
-    "georgien",
-    "georgia",
-    "rumænien",
-    "romania",
-    "tyrkiet",
-    "turkey",
-    "serbien",
-    "serbia",
-    "england",
-    "united kingdom",
-    "irland",
-    "ireland",
-    "irish",
-    "luxembourg",
-    "usbekistan",
-    "uzbekistan",
-    // Where it ends a title or a place: "VM i Japan", "Tokyo, Japan". Not
-    // "Japan aften" at a club, or "Japan Karate Shotorenmei"
-    "japan(?=\\s*(?:$|[,.)]))",
-    // Cities, and halls by their names: Malmö's "Baltiska hallen", Koblenz's
-    // "Sporthalle Oberwerth". "Arawaza Cup" is in Belgium. Lund only with its
-    // cup, as it's a Danish name too
-    "barcelona",
-    "montesilvano",
-    "tokyo",
-    "amsterdam",
-    "bergen",
-    "halmstad",
-    "helsingborg",
-    "malmø",
-    "malmö",
-    "lund cup",
-    "sävsjö",
-    "gothenburg",
-    "göteborg",
-    "hamborg",
-    "hamburg",
-    "berlin",
-    "erfurt",
-    "erfuhrt",
-    "frankfurt",
-    "paris",
-    "salzburg",
-    "coruna",
-    "coruña",
-    "liege",
-    "liège",
-    "dublin",
-    "tashkent",
-    // Warsaw, also misspelt: "Sabaki Cup" > "Warzawa, Polen"
-    "warszawa",
-    "warzawa",
-    "warsaw",
-    // A tournament in Japan: "All-Japan Sabaki tournament"
-    "all-japan",
-    "oberwerth",
-    "baltiska hallen",
-    "arawaza cup",
-    // Luxembourg's, also run together: "LionCup"
-    "lion ?cup",
-    "hradec",
-    // A competition named in German: "SprottenWettkampf"
-    "\\p{L}*wettkampf",
-    // A conference in English is the style's abroad: "I.S.A Martial Arts
-    // Conference", "Shurite Martial Arts International Conference"
-    "conference",
-  ].join("|")})(?![\\p{L}])`,
-  "u",
-);
+const abroadRE = wordsRE([
+  // Countries, in Danish and in English, and what's from them: "Polish Open",
+  // "Swedish Open". Lithuania also misspelt: "Europamesterskaberne Lithauen"
+  ...phrases`
+    spanien, spain, ungarn, hungary, finland, italien, italy, letland, latvia,
+    estland, estonia, litauen, lithauen, lithuania, sverige, sweden, swedish,
+    norge, norway, tyskland, germany, frankrig, france, belgien, belgium,
+    nederlandene, netherlands, holland, polen, poland, polish, tjekkiet, czech,
+    slovakiet, slovakia, kroatien, croatia, østrig, austria, schweiz,
+    switzerland, portugal, grækenland, greece, cypern, cyprus, armenien,
+    armenia, georgien, georgia, rumænien, romania, tyrkiet, turkey, serbien,
+    serbia, england, united kingdom, irland, ireland, irish, luxembourg,
+    usbekistan, uzbekistan
+  `,
+  // Where it ends a title or a place: "VM i Japan", "Tokyo, Japan". Not
+  // "Japan aften" at a club, or "Japan Karate Shotorenmei"
+  "japan(?=\\s*(?:$|[,.)]))",
+  // Cities, also misspelt ("Sabaki Cup" > "Warzawa, Polen"), and halls and
+  // tournaments by their names: Malmö's "Baltiska hallen", Koblenz's
+  // "Sporthalle Oberwerth", "All-Japan Sabaki tournament". "Arawaza Cup" is in
+  // Belgium. Lund only with its cup, as it's a Danish name too
+  ...phrases`
+    barcelona, montesilvano, tokyo, amsterdam, bergen, halmstad, helsingborg,
+    malmø, malmö, lund cup, sävsjö, gothenburg, göteborg, hamborg, hamburg,
+    berlin, erfurt, erfuhrt, frankfurt, paris, salzburg, coruna, coruña, liege,
+    liège, dublin, tashkent, warszawa, warzawa, warsaw, all-japan, oberwerth,
+    baltiska hallen, arawaza cup, hradec
+  `,
+  // Luxembourg's cup, also run together ("LionCup"), and a competition named
+  // in German: "SprottenWettkampf"
+  "lion ?cup",
+  "\\p{L}*wettkampf",
+  // A conference in English is the style's abroad: "I.S.A Martial Arts
+  // Conference", "Shurite Martial Arts International Conference"
+  "conference",
+]);
+
+// What the title of an event not to list contains
+const notForListingPhrases = [
+  // The club's sign-ups, trials, meetings and admin, and what's only for those
+  // picked: "Generald forsamling", "Senior Precamp EM"
+  ...phrases`
+    tilmelding, prøvetime, lukket, bestyrelsesmøde, bestyrelsemøde,
+    instruktørmøde, assistentmøde, fællesmøde, åben dojo, udviklingsgruppe,
+    trænerweekend, aspirantsamling, talent, precamp, assistenttræner,
+    bestyrelsen, administration, general forsamling, informationsaften,
+    info-aften, website seminar, klub-modul, prøve-dangraduering,
+    gradueringsudtagelse, indstilling, instilling, kategorier til,
+    gæsteinstruktør, førstehjælpskursus, indskrivning, betalingsfrist,
+    sidste frist, årsrapport, opsparingskonto
+  `,
+  // Cancelled, postponed or a placeholder
+  ...phrases`aflyst, aflysning, udskydes, placeholder`,
+  // The club's own parties, meals, outings, internal tournaments and other
+  // sports: "Video aften for børn og unge", "Fællesbillede"
+  ...phrases`
+    voksenfest, julebanko, juletræsfest, julefest, julefrokost, juleforkost,
+    høstfest, sommerfest, oktoberfest, pokalfest, klubfest, sakurafest,
+    diskofest, diskotek, nytårskur, juleklip, juleskrab, nissecup, hygge, grill,
+    gløgg, filmaften, popcorn, lalandia, kagami biraki, fastelavn, halloween,
+    prisuddeling, sportsgalla, dyrehavsbakken, sommerhustur, fællesbillede,
+    spisning, frokost, middag, pizza, smagning, pølser, biograftur, airtrix,
+    bowling, kanotur, socialt, socialdag, teambuilding, forældreaften,
+    forældredag, forældreugen, familiedag, gåtur, løbetur, natløb, nat løb,
+    gadeløb, skovløb, -løb, mtb, tour de france, bakkentur,
+    overnatning i skoven, svømning, håndbold, triatlon, trille-trolde,
+    katten af tønden, tekken, yoga, konditest, kettelbell, kettlebell, bjj,
+    brazilian jiu, ungeråd, vægtklub, teen aften, klubturnering, klub stævne,
+    klubstævne, klubmesterskab, klublejr, miniput, afslutning, aflsutning
+  `,
+  // Chores and helping out: "OPSTILLING Shoshincha Cuup", "Hjælp med stander
+  // til Aarhus Festuge", "Osōji 2026 - klargøring af klubbens lokaler"
+  ...phrases`
+    rengøring, maledag, opsætning, opstilling, kæmper/coach, frivillig,
+    hjælpe til, hjælp med, renovering, oprydning, klargøring af, køre fra,
+    vedligeholdelsesdag, erstatningslokaler, fraflytning
+  `,
+  // Recruiting for classes, and sales. Not events open to the public, though
+  // they're for everyone rather than karateka: "Kulturnat", "Gladsaxe dagen"
+  ...phrases`
+    opstart, sæsonstart, sæson start, nye hold, nyt hold, introhold,
+    nye medlemmer, optager nye, åbent for nye, modtager ny, start til karate,
+    gymnasie-besøg, aftensalg, lotteri, loppemarked, bestilling, mundbind,
+    keyhanger, brodering, tshirt, entrebillet, gi-salg, indkøb af gi, årsmærker
+  `,
+  // Notices about the club's halls, hours and members: "Træning flyttet til
+  // Kildeskovshallen", "Al voksentræning SLÅET SAMMEN kl.18-19", "Klubben
+  // udlånt til Klaus", "Danser har den store Sal", "INFO: cykelløb i Hillerød"
+  ...phrases`
+    lokaleændring, holdændring, flyttet til, slået sammen, træner samlet,
+    afholdte hold, flytteweekend, flyttedag, udlånt, danser har, bus til,
+    cykelløb, ferie, tandlæge, hudlæge
+  `,
+  // Holidays and days off: "Skærtorsdag (helligdag)", "2. Pinsedag"
+  ...phrases`
+    grundlovsdag, store bededag, pinsedag, helligdag, påskedag, langfredag,
+    skærtorsdag, palmesøndag, himmelfart, juleaften, juledag, nytårsaften,
+    nytårsdag, skt. hans, skole fridag, sommertid
+  `,
+  // Classes and school visits: "Elite - Hold 1 (lige uge)", "Mikro Karate"
+  ...phrases`
+    elite - hold, mikro karate, mikor karate, kamphold, fysisk test,
+    skoleklasse
+  `,
+];
+
+// What the whole title of an event not to list is: days off, placeholders a
+// calendar was left with ("Busy", "Dæk"), and a weekly class
+const notForListingTitles = new Set(phrases`
+  påske, pinse, 1. maj, fridag, busy, dæk, læge, test, jujitsu, kihon
+`);
+
+const notForListingREs = [
+  // Also misspelt: "Generald forsamling Præstø"
+  /general\p{L}*\s*forsamling/u,
+  /instruktør\s*samling/u,
+  // The union's talent centres and national team, for those picked: "TC Vest -
+  // Ålborg", "Landholdssamling (alle)", "Kumite landshold - samling"
+  /lands?holds?samling/u,
+  /(?<![\p{L}])(?:kata|kumite)\s+landshold(?![\p{L}])|(?<![\p{L}])landshold\s+(?:kata|kumite)(?![\p{L}])/u,
+  // The union's courses for coaches, and a style's licences for them: "Dansk
+  // Karate Forbund - Træner 2B", "Skif C-licens", "B-licenskursus"
+  /(?<![\p{L}])træner\s*(?:1|2a|2b|3)(?![\p{L}\p{N}])/u,
+  /(?<![\p{L}])[a-d]-?licens/u,
+  // A talent centre, a general assembly, a school's after-school club and a
+  // visit to teach: "LH og TC samling", "SKIF GF", "Rolfkrake skolen's SFO",
+  // "Undervise elever på Præstemoseskolen", and parties
+  wordsRE(["tc", "gf", "sfo", "undervise", "fest"]),
+  // A new team: "NYT STÆVNEHOLD! - GRATIS FOR MEDLEMMER"
+  /(?<![\p{L}])nyt\s+\p{L}*hold(?![\p{L}])/u,
+  // Chores at the club: "Arbejdsdag", "Arbejdsweekend med køkkenbyggeri"
+  /(?<![\p{L}])arbejds/u,
+  // A class named by its age group and level, which a calendar may list only
+  // once ahead: "Børn, begyndere", "Begynder børn". Not "Begynderstævne"
+  classNameRE,
+  // A team's weekly class: "Ungdomshold/voksenhold", "Børnehold (fra 7 år)"
+  /^(?:(?:børne|ungdoms|voksen|junior|senior|mini|familie)hold(?:et)?(?:\s*[/&+]\s*|\s+og\s+|$|\s*(?=\()))+(?:\([^)]*\))?$/u,
+  // A discipline's weekly class, perhaps with a note: "Kobudo (bemærk ændret
+  // tidspunkt)", "Kata". Not "Kata Seminar"
+  /^(?:kobudo|kata|kumite|kihon|sparring|randori)(?:\s*\((?![^)]*(?:seminar|stævne|cup|lejr))[^)]*\)|\s+[-–]\s+(?:bemærk|ændret|flyttet|ny tid)\b.*)?$/u,
+  // Classes: "Børn (Hvid/blå bælter)", "Mini_karate 2", "Lynhold", "Kidzz (5-6
+  // år)", and those who signed up for something else: "for tilmeldte:
+  // klargøring til opvisning"
+  /^(?:(?:børn|voksne?)\s*[(/]|mini[-_ ]?karate|lynhold|kidzz \(|begynderhold|for tilmeldte:|test )/u,
+  /video\s*aften|fælles\s*foto|tilbage i\s/u,
+  // Meetings: "Udviklingsmøde", "best.møde", but not "møder 17.30"
+  /møde(?![\p{L}])/u,
+  // The club's own: "Dan ceremoni", where it hands out the new black belts'
+  // diplomas, and "Forårssæsonen begynder"
+  /dan[ -]?ceremoni|sæsonen (?:begynder|starter)/u,
+  // Postponed: "Weekendlejr i Hadsund er udsat."
+  /(?<![\p{L}])udsat/u,
+  /\d\.?\s*klasse\s+fra\s/u,
+];
 
 // Whether an event is one to list: roughly, not the trainings and the club's
 // own events its calendar also has, nor what isn't an event. What's open to
@@ -309,6 +352,13 @@ export const isForListing = (event: { title: string; location?: string }) => {
   ) {
     return true;
   }
+  if (
+    notForListingTitles.has(title) ||
+    notForListingPhrases.some((phrase) => title.includes(phrase)) ||
+    notForListingREs.some((re) => re.test(title))
+  ) {
+    return false;
+  }
   return (
     // A training with a guest instructor is a seminar: "Træning med
     // Kagawa Shihan", "Shihan Murakami 8. dan - Træning". Not
@@ -317,343 +367,31 @@ export const isForListing = (event: { title: string; location?: string }) => {
     (!title.includes("træning") ||
       (/(?<![\p{L}])(?:sensei|shihan)(?![\p{L}])/u.test(title) &&
         !title.includes("graduering"))) &&
-    !title.includes("tilmelding") &&
-    !title.includes("prøvetime") &&
-    !title.includes("lukket") &&
-    !title.includes("bestyrelsesmøde") &&
-    !title.includes("bestyrelsemøde") &&
-    !title.includes("instruktørmøde") &&
-    !title.includes("assistentmøde") &&
-    !title.includes("åben dojo") &&
-    // Also misspelt: "Generald forsamling Præstø"
-    !/general\p{L}*\s*forsamling/u.test(title) &&
-    !title.includes("udviklingsgruppe") &&
-    !title.includes("trænerweekend") &&
-    !title.includes("aspirantsamling") &&
-    !/instruktør\s*samling/u.test(title) &&
-    !title.includes("talent") &&
-    // The union's talent centres and national team, for those picked: "TC
-    // Vest - Ålborg", "LH og TC samling Helsinge", "Landsholdssamling i
-    // Bushi", "Senior Precamp EM"
-    !/(?<![\p{L}])tc(?![\p{L}])/u.test(title) &&
-    // Also misspelt: "Landholdssamling (alle)"
-    !/lands?holds?samling/u.test(title) &&
-    // …or its training, by its discipline: "Kata Landshold", "Kumite
-    // landshold - samling"
-    !/(?<![\p{L}])(?:kata|kumite)\s+landshold(?![\p{L}])|(?<![\p{L}])landshold\s+(?:kata|kumite)(?![\p{L}])/u.test(
-      title,
-    ) &&
-    !title.includes("precamp") &&
-    // The union's courses for coaches: "Dansk Karate Forbund - Træner 2B",
-    // "Dansk karateforbund - Assistenttræner"
-    !/(?<![\p{L}])træner\s*(?:1|2a|2b|3)(?![\p{L}\p{N}])/u.test(title) &&
-    !title.includes("assistenttræner") &&
-    // …and a style's licences for coaches: "Skif C-licens", "B-licenskursus"
-    !/(?<![\p{L}])[a-d]-?licens/u.test(title) &&
-    // A general assembly, short: "SKIF GF", "Saiko GF"
-    !/(?<![\p{L}])gf(?![\p{L}])/u.test(title) &&
-    // A new team: "NYT STÆVNEHOLD! - GRATIS FOR MEDLEMMER"
-    !/(?<![\p{L}])nyt\s+\p{L}*hold(?![\p{L}])/u.test(title) &&
-    !title.includes("voksenfest") &&
-    !title.includes("julebanko") &&
-    !title.includes("juletræsfest") &&
-    !title.includes("ferie") &&
-    !title.includes("tandlæge") &&
-    !title.includes("hudlæge") &&
-    !title.includes("prøve-dangraduering") &&
-    !title.includes("aflyst") &&
-    !title.includes("klublejr") &&
-    !title.includes("løbetur") &&
-    !title.includes("nytårskur") &&
-    !title.includes("udskydes") &&
-    !title.includes("placeholder") &&
-    !title.includes("afslutning") &&
-    !title.includes("aflsutning") &&
-    !title.includes("tekken") &&
-    !title.includes("juleklip") &&
-    !title.includes("nissecup") &&
-    !title.includes("hygge") &&
-    !title.includes("grill") &&
-    !title.includes("gløgg") &&
-    !title.includes("filmaften") &&
-    !title.includes("fællesmøde") &&
-    !title.includes("lalandia") &&
-    !title.includes("kagami biraki") &&
-    !title.includes("opstart") &&
-    !title.includes("sæsonstart") &&
-    !title.includes("nye hold") &&
-    // Chores at the club: "Arbejdsdag", "Arbejdsfredag", "Arbejdsweekend
-    // med køkkenbyggeri i RKK"
-    !/(?<![\p{L}])arbejds/u.test(title) &&
-    !title.includes("bestyrelsen") &&
-    !title.includes("fastelavn") &&
-    !title.includes("halloween") &&
-    !title.includes("grundlovsdag") &&
-    // Days off: "1. Maj", "Fridag"
-    !/^1\. maj$|^fridag$/.test(title) &&
-    !title.includes("miniput") &&
-    !title.includes("klubmesterskab") &&
-    !title.includes("administration") &&
-    !title.includes("klubstævne") &&
-    !title.includes("bjj") &&
-    // Written out: "Brazilian Jiu-Jitsu CAMP"
-    !title.includes("brazilian jiu") &&
-    // A class named by its age group and level, which a calendar
-    // may list only once ahead: "Børn, begyndere", "Voksen øvede",
-    // "Begynder børn", "Hold junior øvede". Not "Begynderstævne"
-    !classNameRE.test(title) &&
-    // A team's weekly class: "Ungdomshold/voksenhold", "Børnehold (fra 7
-    // år)"
-    !/^(?:(?:børne|ungdoms|voksen|junior|senior|mini|familie)hold(?:et)?(?:\s*[/&+]\s*|\s+og\s+|$|\s*(?=\()))+(?:\([^)]*\))?$/u.test(
-      title,
-    ) &&
-    // A discipline's weekly class, perhaps with a note: "Kobudo (bemærk
-    // ændret tidspunkt)", "Kata". Not "Kata Seminar"
-    !/^(?:kobudo|kata|kumite|kihon|sparring|randori)(?:\s*\((?![^)]*(?:seminar|stævne|cup|lejr))[^)]*\)|\s+[-–]\s+(?:bemærk|ændret|flyttet|ny tid)\b.*)?$/u.test(
-      title,
-    ) &&
-    !title.includes("erstatningslokaler") &&
-    !title.includes("store bededag") &&
-    !title.includes("aflysning") &&
-    !title.includes("bus til") &&
-    !title.includes("gæsteinstruktør") &&
-    !title.includes("førstehjælpskursus") &&
-    !title.includes("informationsaften") &&
-    !title.includes("nye medlemmer") &&
-    !title.includes("yoga") &&
-    !title.includes("popcorn") &&
-    !title.includes("videoaften") &&
-    !title.includes("konditest") &&
-    !title.includes("vedligeholdelsesdag") &&
-    !title.includes("forældreugen") &&
-    !title.includes("indstilling") &&
-    // "Dangradueringinstilling"
-    !title.includes("instilling") &&
-    // Not "Udtagelsesstævne", a tournament
-    !title.includes("gradueringsudtagelse") &&
     // Not "Vinterlejr 2017 med t-shirt", the camp
     !(title.includes("t-shirt") && !title.includes("med t-shirt")) &&
-    !title.includes("tshirt") &&
-    !title.includes("entrebillet") &&
-    // "2. Pinsedag"
-    !title.includes("pinsedag") &&
-    !title.includes("julefest") &&
-    !title.includes("julefrokost") &&
-    !title.includes("høstfest") &&
-    !title.includes("sommerfest") &&
-    !title.includes("prisuddeling") &&
-    !title.includes("sportsgalla") &&
-    !title.includes("loppemarked") &&
-    !title.includes("dyrehavsbakken") &&
-    // "Sommerhustur for voksne 2015", "Video aften for børn og unge",
-    // "Fællesbillede", "Fælles foto i klubben", "Fraflytning af lokalerne"
-    !title.includes("sommerhustur") &&
-    !/video\s*aften/u.test(title) &&
-    !title.includes("fællesbillede") &&
-    !/fælles\s*foto/u.test(title) &&
-    !title.includes("fraflytning") &&
-    // SET Online's post of a competition's categories
-    !title.includes("kategorier til") &&
-    // Meetings: "Udviklingsmøde", "best.møde", "Møde i DGI byen", but
-    // not "møder 17.30"
-    !/møde(?![\p{L}])/u.test(title) &&
-    // Parties, meals and outings
-    !/(?<![\p{L}])fest(?![\p{L}])/u.test(title) &&
-    !title.includes("spisning") &&
-    !title.includes("frokost") &&
-    !title.includes("smagning") &&
-    !title.includes("pølser") &&
-    !title.includes("biograftur") &&
     // Not a jubilee's reception, which is open to all: "Roskilde Karate
     // Klub 50 års jubilæumsreception"
     !(title.includes("reception") && !title.includes("jubilæum")) &&
-    !title.includes("airtrix") &&
-    // Chores and helping out
-    !title.includes("rengøring") &&
-    !title.includes("maledag") &&
-    !title.includes("opsætning") &&
-    // "OPSTILLING Shoshincha Cuup"
-    !title.includes("opstilling") &&
-    !title.includes("kæmper/coach") &&
-    !title.includes("frivillig") &&
-    !title.includes("hjælpe til") &&
-    // "Hjælp med stander til Aarhus Festuge", "Renovering af klublokaler",
-    // "Oprydning i klubben"
-    !title.includes("hjælp med") &&
-    !title.includes("renovering") &&
-    !title.includes("oprydning") &&
-    // "Osōji 2026 - klargøring af klubbens lokaler til det nye år"
-    !title.includes("klargøring af") &&
-    !title.includes("køre fra") &&
-    // Recruiting for classes, and sales. Not events open to the public,
-    // though they're for everyone rather than karateka: "Kulturnat",
-    // "Åbent hus", "Gladsaxe dagen", "Prøv en idræt"
-    !title.includes("introhold") &&
-    !title.includes("nyt hold") &&
-    !title.startsWith("begynderhold") &&
-    !title.includes("gymnasie-besøg") &&
-    !title.includes("aftensalg") &&
-    !title.includes("lotteri") &&
-    // Hillerød's "INFO: cykelløb i Hillerød, vær opmærksom på logistik"
-    !title.includes("cykelløb") &&
-    // The club's own: its youth council, weight club, teen nights and
-    // internal tournaments
-    !title.includes("ungeråd") &&
-    !title.includes("vægtklub") &&
-    !title.includes("teen aften") &&
-    !title.includes("klubturnering") &&
-    !title.includes("klub stævne") &&
-    !title.includes("kettelbell") &&
-    !title.includes("kettlebell") &&
-    // Holidays and days off: "Skærtorsdag (helligdag)", "Kr.
-    // Himmelfartsferie", "Grundlovsdag/ Skole fridag"
-    !title.includes("helligdag") &&
-    !title.includes("påskedag") &&
-    !title.includes("langfredag") &&
-    !title.includes("skærtorsdag") &&
-    !title.includes("palmesøndag") &&
-    !title.includes("himmelfart") &&
-    !title.includes("juleaften") &&
-    !title.includes("juledag") &&
-    !title.includes("nytårsaften") &&
-    !title.includes("nytårsdag") &&
-    !title.includes("skt. hans") &&
-    !title.includes("skole fridag") &&
-    !title.includes("sommertid") &&
-    title !== "påske" &&
-    title !== "pinse" &&
-    // Notices about the club's halls, hours and members: "Træning
-    // flyttet til Kildeskovshallen", "Al voksentræning SLÅET SAMMEN
-    // kl.18-19", "Vi optager nye elever", "ALLE AFHOLDTE HOLD TRÆNER I
-    // JU-JUTSU"
-    !title.includes("lokaleændring") &&
-    !title.includes("holdændring") &&
-    !title.includes("flyttet til") &&
-    !title.includes("slået sammen") &&
-    !title.includes("træner samlet") &&
-    !title.includes("afholdte hold") &&
-    !title.includes("flytteweekend") &&
-    !title.includes("flyttedag") &&
-    // The halls lent to others: "Klubben udlånt til Klaus", "Lokaler udlånt
-    // til Thomas Rytter Kaptain", "Danser har den store Sal"
-    !title.includes("udlånt") &&
-    !title.includes("danser har") &&
-    !title.includes("tilbage i ") &&
-    !title.includes("betalingsfrist") &&
-    // Club admin: "Sidste frist for kontingentbetaling for perioden apr.-sep.
-    // 2026", "Årsrapport for 2025 sendes til revision", "Gi-salg ved Sal 4",
-    // "Info-aften for trane- og tiger-holdet"
-    !title.includes("sidste frist") &&
-    !title.includes("årsrapport") &&
-    !title.includes("gi-salg") &&
-    !title.includes("info-aften") &&
-    // The club's own: "Indskrivning i sortbælte kartotek", "Dan ceremoni",
-    // where it hands out the new black belts' diplomas
-    !title.includes("indskrivning") &&
-    !/dan[ -]?ceremoni/u.test(title) &&
-    !title.includes("optager nye") &&
-    !title.includes("åbent for nye") &&
-    !title.includes("modtager ny") &&
-    !title.includes("start til karate") &&
-    !title.includes("sæson start") &&
-    // "Forårssæsonen begynder"
-    !/sæsonen (?:begynder|starter)/.test(title) &&
-    !title.includes("opsparingskonto") &&
-    !title.includes("indkøb af gi") &&
-    !title.includes("årsmærker") &&
-    !title.includes("website seminar") &&
-    !title.includes("klub-modul") &&
-    !title.includes("general forsamling") &&
-    // Things a club sells: Sportskarate.dk's "Sportskarate Mundbind",
-    // "DM 2024 (bestilling af t-shirts)"
-    !title.includes("bestilling") &&
-    !title.includes("mundbind") &&
-    !title.includes("keyhanger") &&
-    !title.includes("juleskrab") &&
-    !title.includes("brodering") &&
-    // Placeholders a calendar was left with: "Busy", "Dæk", "Læge"
-    title !== "busy" &&
-    title !== "dæk" &&
-    title !== "læge" &&
-    // Parties, outings and other sports. Not "Fælles
-    // fødselsdagstræning"
+    // Not "Fælles fødselsdagstræning"
     !(
       (title.includes("fødselsdag") || title.includes("fødseldag")) &&
       !title.includes("træning")
     ) &&
-    !title.includes("middag") &&
-    !title.includes("pizza") &&
-    !title.includes("bowling") &&
-    !title.includes("kanotur") &&
-    !title.includes("oktoberfest") &&
-    !title.includes("pokalfest") &&
-    !title.includes("klubfest") &&
-    !title.includes("sakurafest") &&
-    !title.includes("diskofest") &&
-    !title.includes("diskotek") &&
-    !title.includes("juleforkost") &&
-    !title.includes("socialt") &&
-    !title.includes("socialdag") &&
-    !title.includes("teambuilding") &&
-    !title.includes("forældreaften") &&
-    !title.includes("forældredag") &&
-    !title.includes("familiedag") &&
-    !title.includes("gåtur") &&
-    !title.includes("natløb") &&
-    !title.includes("nat løb") &&
-    !title.includes("gadeløb") &&
-    !title.includes("skovløb") &&
-    !title.includes("-løb") &&
-    !title.includes("mtb") &&
-    !title.includes("tour de france") &&
-    !title.includes("bakkentur") &&
-    !title.includes("overnatning i skoven") &&
-    !title.includes("svømning") &&
-    !title.includes("håndbold") &&
-    !title.includes("triatlon") &&
-    !title.includes("trille-trolde") &&
-    !title.includes("katten af tønden") &&
-    title !== "jujitsu" &&
     // Visits to a school's classes, which aren't open to the public:
-    // "Karateintro Idrætstime Grønnevang Skoles 7.klasser", "Undervise
-    // elever på Præstemoseskolen", "8 klasse fra Sønderlandsskolen",
-    // "Rolfkrake skolen's SFO". Not "Kvindernes Kampidrætsdag -
-    // Karate-intro"
+    // "Karateintro Idrætstime Grønnevang Skoles 7.klasser". Not "Kvindernes
+    // Kampidrætsdag - Karate-intro"
     !(/karate-?intro/u.test(title) && /skole|klasse/u.test(title)) &&
-    !title.includes("skoleklasse") &&
-    !/\d\.?\s*klasse\s+fra\s/u.test(title) &&
-    !/(?<![\p{L}])sfo(?![\p{L}])/u.test(title) &&
-    !/(?<![\p{L}])undervise(?![\p{L}])/u.test(title) &&
-    // For those who signed up for something else: "for tilmeldte:
-    // klargøring til opvisning"
-    !title.startsWith("for tilmeldte:") &&
-    // Classes: "Elite - Hold 1 (lige uge)", "Børn (Hvid/blå bælter)",
-    // "Mini_karate 2", "Mikro Karate", "Kamphold", "Lynhold"
-    !title.includes("elite - hold") &&
-    !/^(?:børn|voksne?)\s*[(/]/u.test(title) &&
-    !/^mini[-_ ]?karate/u.test(title) &&
-    !title.includes("mikro karate") &&
-    !title.includes("mikor karate") &&
-    !title.includes("kamphold") &&
-    !title.startsWith("lynhold") &&
-    !title.includes("fysisk test") &&
-    !title.startsWith("kidzz (") &&
-    title !== "kihon" &&
-    // Postponed: "Weekendlejr i Hadsund er udsat."
-    !/(?<![\p{L}])udsat/u.test(title) &&
     // Not where a guest instructor is from: "Seminar med Keelan Gannon
     // Sensei, 4. dan HDKI Ireland"
     !abroadRE.test(
       title.replace(/\d+\.\s*dan(?:\s+[a-z]{2,5})?\s+\p{L}+/gu, ""),
     ) &&
     !abroadRE.test(location) &&
-    !title.match(/^test$/i) &&
-    !title.match(/^test /i) &&
+    // A grading, except for black belts: "Shodan graduering"
     !(
       (title.includes("graduering") || title.includes("gradering")) &&
       !title.includes("dangraduering") &&
       !title.includes("sortbæltegraduering") &&
-      // "Shodan graduering"
       !/dan[ -]graduering/u.test(title)
     ) &&
     !(title.includes("graduering") && title.includes("junior")) &&
@@ -783,26 +521,10 @@ const canBeSameCourse = (
 // Ebeltoft" or "Seminar med Bob Nash", names a particular event
 const eventKindRE =
   /^(?:(?:sommer|vinter|påske|efterårs|forårs|jule|nytårs|weekend|trænings|summer|winter)?(?:lejr|lejer|camp)|gasshuku|seminar|kursus|weekend|samling|stævne)$/u;
-const fillerWords = new Set([
-  "karate",
-  "kata",
-  "kumite",
-  "i",
-  "og",
-  "for",
-  "med",
-  "the",
-  "børn",
-  "børne",
-  "junior",
-  "juniorer",
-  "voksne",
-  "voksen",
-  "sommer",
-  "vinter",
-  "summer",
-  "winter",
-]);
+const fillerWords = new Set(phrases`
+  karate, kata, kumite, i, og, for, med, the, børn, børne, junior, juniorer,
+  voksne, voksen, sommer, vinter, summer, winter
+`);
 export const isGenericTitle = (
   title: string,
   federations: readonly string[],
@@ -829,15 +551,9 @@ export const isGenericTitle = (
 // og brunbæltelejr". But "Fitnessboksning" and "Kickboksning" only share part
 // of a word. Years, numbers, filler words, words for a kind of event and
 // words for a club don't count as a name
-const clubWords = new Set([
-  "klub",
-  "klubben",
-  "karateklub",
-  "karateklubben",
-  "karateskole",
-  "dojo",
-  "begyndere",
-]);
+const clubWords = new Set(phrases`
+  klub, klubben, karateklub, karateklubben, karateskole, dojo, begyndere
+`);
 const nameWords = (title: string) =>
   title
     .toLowerCase()
@@ -1346,20 +1062,11 @@ export function groupLocations<T extends { location?: string | null }>(
   );
 }
 
-export const fuzzyOverlap = (aRaw: string, bRaw: string, threshold = 0.25) =>
-  stringsOverlap(aRaw, bRaw) || fuseCompare(aRaw, bRaw) <= threshold;
-
 // The days of the week from Monday, in Danish and as RRule's, and their
 // names in English too
-const weekdayNames = [
-  "mandag",
-  "tirsdag",
-  "onsdag",
-  "torsdag",
-  "fredag",
-  "lørdag",
-  "søndag",
-];
+const weekdayNames = phrases`
+  mandag, tirsdag, onsdag, torsdag, fredag, lørdag, søndag
+`;
 const rruleWeekdays = [
   RRule.MO,
   RRule.TU,
@@ -4199,8 +3906,21 @@ const mentoclubInstructors = (tip: string) => {
 // zone: UTC on Vercel
 export const danishTime = (time: string) => {
   const [y, mo, d, h, mi] = time.split(/\D+/).map(Number);
-  return new Date(+new TZDate(y, mo - 1, d, h, mi, "Europe/Copenhagen"));
+  return danishDate(y, mo - 1, d, h, mi);
 };
+
+// A day and time in Danish time, whatever the server's time zone
+const danishDate = (
+  year: number,
+  month: number,
+  day: number,
+  hour = 0,
+  minute = 0,
+) => new Date(+new TZDate(year, month, day, hour, minute, "Europe/Copenhagen"));
+
+// The end of a day in Danish time, which an event of whole days lasts to
+const danishDayEnd = (year: number, month: number, day: number) =>
+  new Date(+new TZDate(year, month, day, 23, 59, 59, 999, "Europe/Copenhagen"));
 
 // A calendar's session of the team it's named for, in Danish time
 const teamSession = (session: {
@@ -4488,27 +4208,11 @@ export function parseEventsTable(html: string, now: Date) {
       );
 
       return events.map(({ from, to, ...event }) => {
-        const start = new TZDate(
-          from.year + years,
-          from.month,
-          from.day,
-          "Europe/Copenhagen",
-        );
-        const end = new TZDate(
-          to.year + years,
-          to.month,
-          to.day,
-          23,
-          59,
-          59,
-          999,
-          "Europe/Copenhagen",
-        );
         return {
           ...event,
           id: `${from.year + years}-${from.month + 1}-${from.day}-${event.title}`,
-          start: new Date(+start),
-          end: new Date(+end),
+          start: danishDate(from.year + years, from.month, from.day),
+          end: danishDayEnd(to.year + years, to.month, to.day),
         };
       });
     })
@@ -4551,6 +4255,19 @@ const dateOnlyRE = new RegExp(
 const numericDateRE =
   /^((?:(?:man|tirs|ons|tors|fre|lør|søn)dag\s+)?(?:den\s+|d\.\s*)?)(\d{1,2})\/(\d{1,2})(?:[-/](20\d\d))?\b/i;
 
+// A page's text in lines, a line for each of the given blocks and line breaks,
+// without its scripts and styles
+const pageLines = (html: string, blocks: string) => {
+  const $ = cheerio.load(html);
+  $("script, style").remove();
+  $("br").replaceWith("\n");
+  $(blocks).after("\n");
+  return $.root()
+    .text()
+    .split("\n")
+    .map((line) => line.replace(/\s+/g, " ").trim());
+};
+
 // Events from a page that lists them under the years they're in: a line of
 // only "2027", then lines of a date without a year and a title, as
 // Hørsholm's calendar has them. Other lines, like the months' headings, are
@@ -4558,14 +4275,7 @@ const numericDateRE =
 // above them, the lines are in the year their titles name, if they all name
 // the same: "2. Juli: Sommerlejr 2026", as DAO's calendar has it
 export function parseYearListEvents(html: string) {
-  const $ = cheerio.load(html);
-  $("script, style").remove();
-  $("br").replaceWith("\n");
-  $("p, h1, h2, h3, h4, h5, h6, li, div").after("\n");
-  const lines = $.root()
-    .text()
-    .split("\n")
-    .map((line) => line.replace(/\s+/g, " ").trim());
+  const lines = pageLines(html, "p, h1, h2, h3, h4, h5, h6, li, div");
   const named = new Set(
     lines
       .filter((line) => !dateOnlyRE.test(line))
@@ -4579,20 +4289,13 @@ export function parseYearListEvents(html: string) {
       ? Number([...named][0])
       : undefined;
   const endOf = (year: number, from: DayOfYear, to: DayOfYear) =>
-    new Date(
-      +new TZDate(
-        // Over new year: "28. december - 2. januar"
-        to.month < from.month || (to.month === from.month && to.day < from.day)
-          ? year + 1
-          : year,
-        to.month,
-        to.day,
-        23,
-        59,
-        59,
-        999,
-        "Europe/Copenhagen",
-      ),
+    danishDayEnd(
+      // Over new year: "28. december - 2. januar"
+      to.month < from.month || (to.month === from.month && to.day < from.day)
+        ? year + 1
+        : year,
+      to.month,
+      to.day,
     );
   const events: {
     id: string;
@@ -4629,16 +4332,7 @@ export function parseYearListEvents(html: string) {
           .find(([hour]) => hour !== undefined) ?? [];
       const at = (hour?: string, minute?: string) =>
         hour !== undefined && +hour <= 23 && +minute! <= 59
-          ? new Date(
-              +new TZDate(
-                year,
-                from.month,
-                from.day,
-                +hour,
-                +minute!,
-                "Europe/Copenhagen",
-              ),
-            )
+          ? danishDate(year, from.month, from.day, +hour, +minute!)
           : undefined;
       const start = at(startHour, startMinute);
       const end = start && at(endHour, endMinute);
@@ -4662,11 +4356,7 @@ export function parseYearListEvents(html: string) {
       return {
         id: `${year}-${from.month + 1}-${from.day}-${named}`,
         title: named,
-        start:
-          start ??
-          new Date(
-            +new TZDate(year, from.month, from.day, "Europe/Copenhagen"),
-          ),
+        start: start ?? danishDate(year, from.month, from.day),
         end: end && end > start! ? end : endOf(year, from, to),
         ...(where && { location: where }),
       };
@@ -4828,17 +4518,12 @@ export function parseYearListEvents(html: string) {
 // og" > "brunbæltegraduering kl" > "13,00". An event lasts until the end of
 // its day in Danish time, from its start time if it gives one
 export function parseDatedListEvents(html: string) {
-  const $ = cheerio.load(html);
-  $("script, style").remove();
-  $("br").replaceWith("\n");
-  $("p, h1, h2, h3, h4, h5, h6, li, div, td").after("\n");
   const entries: { date: [number, number, number]; lines: string[] }[] = [];
   let current: (typeof entries)[number] | undefined;
-  for (const line of $.root()
-    .text()
-    .split("\n")
-    .map((text) => text.replace(/\s+/g, " ").trim())
-    .filter(Boolean)) {
+  for (const line of pageLines(
+    html,
+    "p, h1, h2, h3, h4, h5, h6, li, div, td",
+  ).filter(Boolean)) {
     // …or with dots or slashes, after a weekday: "16.01.2027 Graduering",
     // "Lørdag 06/03/2027 - Klubmesterskab", "24/4-2027: Forårslejr"
     const dated =
@@ -4888,12 +4573,8 @@ export function parseDatedListEvents(html: string) {
     .map(({ year, month, day, title, startsAt: [hour, minute] = [0, 0] }) => ({
       id: `${year}-${month + 1}-${day}-${title}`,
       title,
-      start: new Date(
-        +new TZDate(year, month, day, hour, minute, "Europe/Copenhagen"),
-      ),
-      end: new Date(
-        +new TZDate(year, month, day, 23, 59, 59, 999, "Europe/Copenhagen"),
-      ),
+      start: danishDate(year, month, day, hour, minute),
+      end: danishDayEnd(year, month, day),
     }));
 }
 
@@ -4925,25 +4606,13 @@ export function parseNemtilmeldEvents(html: string) {
       const [, day, month, year, hour, minute, endDay, endMonth, endYear] =
         time;
       const [endHour, endMinute] = time.slice(9, 11);
-      const start = new Date(
-        +new TZDate(
-          +year,
-          monthOf(month),
-          +day,
-          +hour,
-          +minute,
-          "Europe/Copenhagen",
-        ),
-      );
-      const end = new Date(
-        +new TZDate(
-          +(endYear ?? year),
-          monthOf(endMonth ?? month),
-          +(endDay ?? day),
-          +endHour,
-          +endMinute,
-          "Europe/Copenhagen",
-        ),
+      const start = danishDate(+year, monthOf(month), +day, +hour, +minute);
+      const end = danishDate(
+        +(endYear ?? year),
+        monthOf(endMonth ?? month),
+        +(endDay ?? day),
+        +endHour,
+        +endMinute,
       );
       const location = $(article)
         .find('[aria-label="Sted"]')
@@ -4998,10 +4667,8 @@ export function parsePiranyaEvents(html: string, baseUrl: string) {
         id: url,
         title: link.text().replace(/\s+/g, " ").trim(),
         url,
-        start: new Date(+new TZDate(...first, "Europe/Copenhagen")),
-        end: new Date(
-          +new TZDate(...last, 23, 59, 59, 999, "Europe/Copenhagen"),
-        ),
+        start: danishDate(...first),
+        end: danishDayEnd(...last),
       };
     })
     .filter((event) => event !== undefined);
@@ -5035,10 +4702,8 @@ export function parseViborgKampsportEvents(html: string, baseUrl: string) {
         id: url,
         title: $(link).find("h5").text().replace(/\s+/g, " ").trim(),
         url,
-        start: new Date(+new TZDate(...date, "Europe/Copenhagen")),
-        end: new Date(
-          +new TZDate(...date, 23, 59, 59, 999, "Europe/Copenhagen"),
-        ),
+        start: danishDate(...date),
+        end: danishDayEnd(...date),
       };
     })
     .filter((event) => event !== undefined);
@@ -5153,17 +4818,10 @@ export function parseFacebookEvents(text: string) {
         const [, day, month] = lastDay;
         const startYear = new TZDate(start, "Europe/Copenhagen").getFullYear();
         const endOf = (year: number) =>
-          new Date(
-            +new TZDate(
-              year,
-              danishMonths.indexOf(month.toLowerCase()),
-              Number(day),
-              23,
-              59,
-              59,
-              999,
-              "Europe/Copenhagen",
-            ),
+          danishDayEnd(
+            year,
+            danishMonths.indexOf(month.toLowerCase()),
+            Number(day),
           );
         end = lastDay[3]
           ? endOf(Number(lastDay[3]))
