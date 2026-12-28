@@ -2563,10 +2563,6 @@ interface Scope {
   // The weekdays in effect when it was given, as a weekday after it stops it
   // naming: "Træningstider" > "Tirsdag" > "Børn"
   parentWeekdays?: Weekday[];
-  // Whether the parent's name is on the line right before this block, which
-  // then names its times: "Shōrin-Ryū Kids 8+" > ["Mandag og Torsdag.", "Kl.
-  // 15:45-16:45", "Børnehold"]
-  headed?: boolean;
   // The unused name of the block before, for times naming nothing
   blockName?: string;
   // A time that named no class, for the names after it, also in the blocks
@@ -2581,6 +2577,133 @@ interface Scope {
   ageRange?: Range;
   instructors?: string[];
 }
+
+// How a page's schedule puts its lines together, read from all of them at
+// once before any class is made: whether a time that names nothing takes the
+// name after it, ["18:00 – 19:00:", "Mon hold"], rather than the name above
+// it, ["Børnehold", "Mandag 17-18", "Onsdag 17-18"]
+interface Layout {
+  nameAfter: boolean;
+}
+interface LayoutLine {
+  kind: "time" | "named time" | "name" | "heading" | "other";
+  text: string;
+  // The record the line is in, if any: a block beside at least one other
+  // that gives times, like a card or a table's row
+  record: number;
+}
+function readLayout(tree: TextTree[], now: Date): Layout {
+  const lines: LayoutLine[] = [];
+  let records = 0;
+  const read = (node: TextTree[], record: number) => {
+    const items = normalize(node);
+    const timed = items.filter(
+      (item) => Array.isArray(item) && hasTimeRange(item),
+    );
+    for (const item of items) {
+      if (Array.isArray(item)) {
+        read(
+          item,
+          timed.length > 1 && timed.includes(item) ? ++records : record,
+        );
+        continue;
+      }
+      const line = readLine(item, now);
+      if (line.ignored) continue;
+      const kind = line.timeRange
+        ? line.name || line.level
+          ? "named time"
+          : "time"
+        : line.heading
+          ? "heading"
+          : line.name && !line.weekdays && !line.onlyInstructors
+            ? "name"
+            : "other";
+      lines.push({ kind, text: item, record });
+    }
+  };
+  read(hoistWeekdays(tree), 0);
+
+  const times = lines
+    .map((line, index) => (line.kind === "time" ? index : -1))
+    .filter((index) => index >= 0);
+  const nameBetween = (from: number, to: number) =>
+    lines.slice(from + 1, to).some((line) => line.kind === "name");
+
+  // A header row says the order outright: "Tid", "Hold", "Assistenter"
+  const column = (text: string) =>
+    /^(?:tid|tidspunkt|kl\.?|klokken)$/i.test(text)
+      ? "time"
+      : /^(?:hold|holdnavn|navn)$/i.test(text)
+        ? "name"
+        : undefined;
+  const header = lines.findIndex(
+    (line, index) =>
+      column(line.text) &&
+      column(lines[index + 1]?.text ?? "") &&
+      column(line.text) !== column(lines[index + 1].text),
+  );
+  // Otherwise each record says it by where its first name is, before or
+  // after its first time, or right above the record: "Shōrin-Ryū Kids 8+" >
+  // ["Mandag og Torsdag.", "Kl. 15:45-16:45", "Børnehold"]
+  let recordsBefore = 0;
+  let recordsAfter = 0;
+  const counted = new Set<number>();
+  for (const index of times) {
+    const { record } = lines[index];
+    if (!record || counted.has(record)) continue;
+    counted.add(record);
+    const first = lines.findIndex((line) => line.record === record);
+    const name = lines.findIndex(
+      (line) => line.record === record && line.kind === "name",
+    );
+    const above = lines[first - 1];
+    if (
+      (name >= 0 && name < index) ||
+      (above?.kind === "name" && !above.record)
+    )
+      recordsBefore++;
+    else if (name > index) recordsAfter++;
+  }
+  // …and without records, each stretch between headings by which way names
+  // more of its times
+  let before = 0;
+  let after = 0;
+  const headings = [
+    -1,
+    ...lines
+      .map((line, index) => (line.kind === "heading" ? index : -1))
+      .filter((index) => index >= 0),
+    lines.length,
+  ];
+  for (let h = 0; h + 1 < headings.length; h++) {
+    const stretch = times.filter(
+      (index) => index > headings[h] && index < headings[h + 1],
+    );
+    for (const [k, index] of stretch.entries()) {
+      const above = nameBetween(headings[h], index);
+      const below = nameBetween(index, stretch[k + 1] ?? headings[h + 1]);
+      if (above) before += below ? 1 : 2;
+      if (below) after += above ? 1 : 2;
+    }
+  }
+  const byRecords =
+    recordsBefore + recordsAfter >= 2 &&
+    Math.max(recordsBefore, recordsAfter) >=
+      2 * Math.min(recordsBefore, recordsAfter);
+  const nameAfter =
+    header >= 0
+      ? column(lines[header].text) === "time"
+      : byRecords
+        ? recordsAfter > recordsBefore
+        : after > before;
+
+  return { nameAfter };
+}
+const hasTimeRange = (block: TextTree): boolean =>
+  typeof block === "string"
+    ? timeRangeRE.test(block)
+    : block.some(hasTimeRange);
 
 // Classes from a page's text tree. Each line says what it is on its own
 // (readLine): a heading, a team's name, weekdays, ages, instructors, or a
@@ -2601,6 +2724,7 @@ export function parseClassesSchedulesTree(
   options: ParseClassesOptions = {},
 ): ParsedClass[] {
   const classes: ParsedClass[] = [];
+  const layout = readLayout(tree, now);
   // A key describing teams the schedule names: "Børn 4 - 11-15år",
   // "Voksen/unge 1 - Nye-5kyu"
   const teamKey = new Map<string, { name: string; description: string }>();
@@ -2661,9 +2785,8 @@ export function parseClassesSchedulesTree(
     let instructorsAt = -1;
     // A name this block gave that no times used
     let unused: string | undefined;
-    // Whether this block has named a team itself, and on which line
+    // Whether this block has named a team itself
     let namedHere = false;
-    let namedAt = -1;
     // The weekdays in effect when it did
     let nameWeekdays: Weekday[] | undefined;
     // A team introducing its times, which names the times after it that
@@ -2723,7 +2846,6 @@ export function parseClassesSchedulesTree(
                 ? inherited.parent
                 : undefined),
           parentWeekdays: ownName ? nameWeekdays : inherited.parentWeekdays,
-          headed: ownName !== undefined && namedAt === index - 1,
         });
         if (classes.length > before) {
           justMade = classes.slice(before);
@@ -2887,7 +3009,6 @@ export function parseClassesSchedulesTree(
           );
           scope.used = false;
           namedHere = true;
-          namedAt = index;
           nameWeekdays = scope.weekdays;
           introducing =
             line.introduces && !line.weekdays ? scope.name : undefined;
@@ -2907,8 +3028,7 @@ export function parseClassesSchedulesTree(
       if (
         !name &&
         !options.className &&
-        !namedHere &&
-        !(inherited.headed && classes.length === start) &&
+        layout.nameAfter &&
         isPlainName(items[index + 1], now)
       ) {
         scope.pending = at;
