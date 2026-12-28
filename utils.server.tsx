@@ -3331,11 +3331,22 @@ export function parseClassesSchedulesTree(
   // …even with its instructors written differently, which then add up, each
   // by their fullest name: "Sensei Henrik Larsen" on one page, "Sensei
   // Henrik" on the other
+  // …or its name worded differently, on a club's page for adults and its page
+  // for children: "Kumite for alle: Børn og voksne" and "Kumite, Børn og
+  // voksne", "Junior 2.kyu - Dan" and "Junior 2.kyu - sortbælter"
+  const sameName = (name: string) =>
+    name
+      .toLowerCase()
+      .replace(/sortbælte(?:r|rne)?/gu, "dan")
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((word) => word && word !== "for" && word !== "alle")
+      .join("")
+      .replace(/e?hold(?:et)?$/, "");
   const kept = new Map<string, ParsedClass>();
   for (const parsed of classes) {
     const key = JSON.stringify({
       ...parsed,
-      className: keyName(parsed.className).replace(/e?hold(?:et)?$/, ""),
+      className: sameName(parsed.className),
       instructors: undefined,
     });
     const first = kept.get(key);

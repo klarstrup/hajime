@@ -968,6 +968,23 @@ describe("renderClasses", () => {
       ),
     ).toEqual([["Kata 1", ["Sensei Henrik Larsen", "Sensei Liselotte"]]]);
   });
+  it("should keep a class shown twice once, with its name worded differently", () => {
+    const html = `
+      <div><p>Mandag 16.00 - 17.00 Junior 2.kyu - sortbælter</p>
+        <p>Lørdag 10.00 - 11.00 Kumite, Børn og voksne</p></div>
+      <div><p>Mandag 16.00 - 17.00 Junior 2.kyu - Dan</p>
+        <p>Mandag 16.00 - 17.00 Junior 4.kyu - Dan</p>
+        <p>Lørdag 10.00 - 11.00 Kumite for alle: Børn og voksne</p></div>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className }) => className,
+      ),
+    ).toEqual([
+      "Junior 2.kyu - sortbælter",
+      "Kumite, Børn og voksne",
+      "Junior 4.kyu - Dan",
+    ]);
+  });
   it("should give times that name nothing the name of the line before with its own time, but not past another day", () => {
     const html = `
       <p>Kata: onsdag 18.00-19.00</p>
