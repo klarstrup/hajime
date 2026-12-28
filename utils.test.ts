@@ -3731,7 +3731,22 @@ describe("withoutRepeatedPlaceParts", () => {
     ],
     [
       "Hørsholm Karate Klub, Gl. Byvej 10, Hørsholm, Hørsholm, 2970",
-      "Hørsholm Karate Klub, Gl. Byvej 10, Hørsholm, 2970",
+      "Hørsholm Karate Klub, Gl. Byvej 10, 2970 Hørsholm",
+    ],
+    // A town and its postcode as two parts, either way round
+    [
+      "Holbæk Sportsby, Sports Allé 1, Holbæk, 4300",
+      "Holbæk Sportsby, Sports Allé 1, 4300 Holbæk",
+    ],
+    [
+      "TK Ungdomsgård, Tuborgvej 185, 2400, København NV",
+      "TK Ungdomsgård, Tuborgvej 185, 2400 København NV",
+    ],
+    // …and set off from the street
+    ["Ambolten 2 6000 Kolding", "Ambolten 2, 6000 Kolding"],
+    [
+      "Møllehøjhallen Bruunshåbvej 25B 8800 Viborg",
+      "Møllehøjhallen Bruunshåbvej 25B, 8800 Viborg",
     ],
     ["Viborg, 8800 Viborg", "8800 Viborg"],
     ["Kolding, Fynsvej 47, Kolding", "Fynsvej 47, Kolding"],
@@ -3750,7 +3765,7 @@ describe("withoutRepeatedPlaceParts", () => {
     expect(withoutRepeatedPlaceParts(location)).toBe(tidied);
   });
   it.each([
-    "Holbæk Sportsby, Sports Allé 1, Holbæk, 4300",
+    "Holbæk Sportsby, Sports Allé 1, 4300 Holbæk",
     "Kasernevej 7, Randers, Randers C",
     "Svendborg Karateskole Kyokushinkai, Østre Havnevej 35, 2. sal, 5700 Svendborg",
   ])("keeps %s", (location) => {

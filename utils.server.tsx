@@ -1305,7 +1305,7 @@ export const withoutRepeatedPlaceParts = (location: string) => {
   const postcodesAndTowns = parts
     .map((part) => part.match(postcodeAndTownRE))
     .filter((match) => match !== null);
-  return parts
+  const tidied = parts
     .filter(
       (part, i) =>
         // The last of a part given twice, where an address has its town
@@ -1318,6 +1318,17 @@ export const withoutRepeatedPlaceParts = (location: string) => {
         ),
     )
     .join(", ");
+  // A town and its postcode as two parts at the end, as the address has them:
+  // "Taifu, Industrivej 19b, Frederiksværk, 3300", "TK Ungdomsgård, Tuborgvej
+  // 185, 2400, København NV". And set off from the street before them:
+  // "Ambolten 2 6000 Kolding", "Evensølundvej 5 4720 Præstø"
+  return tidied
+    .replace(
+      /(\p{L}\.? \d{1,3} ?[a-zA-Z]?) ([1-9]\d{3} \p{L}[^,]*)$/u,
+      "$1, $2",
+    )
+    .replace(/, (\p{L}[\p{L} .-]*), ([1-9]\d{3})$/u, ", $2 $1")
+    .replace(/, ([1-9]\d{3}), (\p{L}[\p{L} .-]*)$/u, ", $1 $2");
 };
 
 // Items at one place, in groups: by their locations matching, also through
