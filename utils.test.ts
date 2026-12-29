@@ -10,6 +10,7 @@ import type {
 } from "./utils.server";
 import {
   afterBreaks,
+  danishHolidays,
   ageFromAgeGroups,
   isBreak,
   canBeSameCamp,
@@ -1825,6 +1826,50 @@ describe("afterBreaks", () => {
         [{ sourceId: "club", start: new Date("2026-12-21T00:00:00+01:00") }],
       ).map((c) => c.nextStart),
     ).toEqual([new Date("2026-12-28T17:00:00+01:00")]);
+  });
+});
+
+describe("danishHolidays", () => {
+  const days = (year: number) =>
+    danishHolidays(year).map(({ start }) =>
+      start.toLocaleDateString("da-DK", { timeZone: "Europe/Copenhagen" }),
+    );
+  it("should give the holidays around Easter 2027, on 28 March", () => {
+    expect(days(2027)).toEqual([
+      "1.1.2027",
+      "25.3.2027",
+      "26.3.2027",
+      "28.3.2027",
+      "29.3.2027",
+      "6.5.2027",
+      "16.5.2027",
+      "17.5.2027",
+      "24.12.2027",
+      "25.12.2027",
+      "26.12.2027",
+      "31.12.2027",
+    ]);
+  });
+  it("should give Easter 2026 on 5 April", () => {
+    expect(days(2026)).toContain("5.4.2026");
+  });
+  it("should move a class on New Year's Eve to the week after, for every club", () => {
+    const [moved] = afterBreaks(
+      [
+        {
+          className: "Børn",
+          sourceId: "club",
+          weekday: "TH" as const,
+          nextStart: new Date("2026-12-31T17:00:00+01:00"),
+          nextEnd: new Date("2026-12-31T18:00:00+01:00"),
+          ageRange: { min: null, max: null },
+          rankRange: { min: null, max: null },
+          type: null,
+        },
+      ],
+      danishHolidays(2026),
+    );
+    expect(moved.nextStart).toEqual(new Date("2027-01-07T17:00:00+01:00"));
   });
 });
 

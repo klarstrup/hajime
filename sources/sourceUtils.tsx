@@ -22,6 +22,7 @@ import path from "node:path";
 import type { ParseClassesOptions, TribeEvent } from "../utils.server";
 import {
   afterBreaks,
+  danishHolidays,
   allDayEnd,
   isBreak,
   withoutPageTagline,
@@ -1283,7 +1284,13 @@ export const getClasses = async () => {
       (e): e is typeof e & { title: string; start: Date } =>
         !!e.title && !!e.start && isBreak(e.title),
     );
-  return { classes: afterBreaks(classes, breaks), failures };
+  // …and the public holidays, when every club is closed
+  const year = now.getFullYear();
+  const holidays = [year, year + 1].map(danishHolidays).flat();
+  return {
+    classes: afterBreaks(classes, [...breaks, ...holidays]),
+    failures,
+  };
 };
 
 // Past events hardly change, and fetching them all asks every source for

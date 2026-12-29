@@ -3320,17 +3320,52 @@ function pastBreaks<Class extends ParsedClass>(
   return next;
 }
 
-// Classes next after the breaks their clubs' calendars give
+// Classes next after the breaks their clubs' calendars give, and the breaks
+// of every club, which give no club
 export function afterBreaks<Class extends ParsedClass & { sourceId: string }>(
   classes: Class[],
-  breaks: (Break & { sourceId: string })[],
+  breaks: (Break & { sourceId?: string })[],
 ): Class[] {
   return classes.map((parsed) =>
     pastBreaks(
       parsed,
-      breaks.filter((pause) => pause.sourceId === parsed.sourceId),
+      breaks.filter(
+        (pause) => !pause.sourceId || pause.sourceId === parsed.sourceId,
+      ),
     ),
   );
+}
+
+// Denmark's public holidays in a year, and Christmas Eve and New Year's Eve,
+// when the clubs and the halls they train in are closed: each a break of its
+// day. Easter Sunday by the Gregorian computus; Maundy Thursday, Good Friday,
+// Easter Monday, Ascension Day and Whitsun from it
+export function danishHolidays(year: number): Break[] {
+  const a = year % 19;
+  const b = Math.floor(year / 100);
+  const c = year % 100;
+  const h =
+    (19 * a +
+      b -
+      Math.floor(b / 4) -
+      Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) +
+      15) %
+    30;
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const easterMonth = Math.floor((h + l - 7 * m + 114) / 31) - 1;
+  const easterDay = ((h + l - 7 * m + 114) % 31) + 1;
+  const day = (month: number, date: number) =>
+    new TZDate(year, month, date, "Europe/Copenhagen");
+  const easter = day(easterMonth, easterDay);
+  return [
+    day(0, 1),
+    ...[-3, -2, 0, 1, 39, 49, 50].map((days) => addDays(easter, days)),
+    day(11, 24),
+    day(11, 25),
+    day(11, 26),
+    day(11, 31),
+  ].map((start) => ({ start, end: addDays(start, 1) }));
 }
 
 export const renderClasses = (
