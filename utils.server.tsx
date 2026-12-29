@@ -1667,8 +1667,8 @@ export interface ParsedClass {
   className: string;
   instructors?: string[];
   type: "kata" | "kamp" | null;
-  // The class's page gives the club's breaks, so it says when the club is
-  // closed
+  // The class's page gives the club's breaks, or its calendar its sessions,
+  // so it says when the club is closed
   breaksGiven?: true;
 }
 
@@ -3821,9 +3821,11 @@ function parseRecurringSessions(
       // every grade, to what the session is: "Øvede" for "GKK Voksenhold 15+
       // år"
       const teamGrades = union(byTeam.map((team) => team.rankRange));
+      // Its next time is a session the club has on its calendar, so the
+      // calendar says when the club is closed
       return anyGrade(teamGrades)
-        ? parsed
-        : { ...parsed, rankRange: teamGrades };
+        ? { ...parsed, breaksGiven: true as const }
+        : { ...parsed, rankRange: teamGrades, breaksGiven: true as const };
     });
 }
 
