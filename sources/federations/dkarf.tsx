@@ -100,8 +100,15 @@ export const dkarfSources = [
     type: "club",
     federation: ["dkarf", "dif"],
     classesUrl: "https://kaigankarate.net/index.php?id=default",
+    // With its members' page, which gives its breaks: "Første træning efter
+    // ferie: MANDAG d. 11 JANUAR 2027"
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses("https://kaigankarate.net/index.php?id=default", now),
+      Promise.all(
+        [
+          "https://kaigankarate.net/index.php?id=default",
+          "https://kaigankarate.net/info.php",
+        ].map((url) => fetchText(url)),
+      ).then((pages) => renderClasses(pages.join(""), now)),
     calendars: [
       {
         calendarUrl: "https://kaigankarate.net/info.php",

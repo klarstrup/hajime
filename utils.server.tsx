@@ -3154,11 +3154,16 @@ export function parseClassesSchedulesTree(
   // too, up to a line without one: "DER ER INGEN TRÆNING" > "UGE 7 ONSDAG
   // D. 17/2"
   let listing = false;
-  const breaks = lines
-    .map(sentencesOf)
-    .flat()
-    .map((sentence) => {
-      const pause = breakOnLine(sentence, now, listing);
+  const sentences = lines.map(sentencesOf).flat();
+  const breaks = sentences
+    .map((sentence, i) => {
+      // A label with its day on the line after it: "Første træning efter
+      // ferie:" > "MANDAG d. 11 JANUAR 2027"
+      const labelled =
+        /:\s*$/.test(sentence) && !/\d/.test(sentence) && sentences[i + 1]
+          ? `${sentence} ${sentences[i + 1]}`
+          : sentence;
+      const pause = breakOnLine(labelled, now, listing);
       listing = pause
         ? listing
         : /^(?:der\s+er\s+)?(?:ingen\s+træning|lukkedage|træningsfri)\b[^\d]*$/iu.test(
@@ -4500,18 +4505,19 @@ const titleDayRE = new RegExp(
 );
 
 // A date on a schedule's line of a break, with its year if it says one:
-// "17/12-26", "6/1-2027", "11/8 2026", "15.", "4. januar 2027". Not a week,
-// "uge 42.", nor a holiday's day, "2. påskedag"
+// "17/12-26", "6/1-2027", "11/8 2026", "15.", "4. januar 2027", "11 JANUAR
+// 2027". Not a week, "uge 42.", nor a holiday's day, "2. påskedag"
 const breakDayRE = new RegExp(
-  `(?<![\\p{L}\\p{N}/.]|uge\\s)(\\d{1,2})(?:/(\\d{1,2})|\\.(?!\\d|\\s*(?:påske|pinse|jule)dag)(?:\\s*(${titleMonth}))?)(?:-(\\d{4}|\\d{2})(?![\\d/])|\\s+(\\d{4})(?!\\d))?`,
+  `(?<![\\p{L}\\p{N}/.]|uge\\s)(\\d{1,2})(?:/(\\d{1,2})|(?:\\.(?!\\d|\\s*(?:påske|pinse|jule)dag)|(?=\\s+${titleMonth}))(?:\\s*(${titleMonth}))?)(?:-(\\d{4}|\\d{2})(?![\\d/])|\\s+(\\d{4})(?!\\d))?`,
   "giu",
 );
 // A line saying when training starts again, after a break: "Træningen
 // starter igen mandag den 4. januar 2027", "Opstart i 2027 mandag d. 4.
-// Januar", "TRÆNINGSTIDERNE FRA DEN 6/1-2027 TIL DEN 24/6-2027". Not a
-// team's start: "Opstart/første træning for Mini karate, børn/unge"
+// Januar", "TRÆNINGSTIDERNE FRA DEN 6/1-2027 TIL DEN 24/6-2027", "Første
+// træning efter ferie: MANDAG d. 11 JANUAR 2027". Not a team's start:
+// "Opstart/første træning for Mini karate, børn/unge"
 const resumesOn = (line: string) =>
-  /træning(?:en)?\s+starter|starter\s+træningen|(?<!\p{L})(?:trænings|sæson)?opstart(?!\p{L})|sæsonstart|træningstider(?:ne)?\s+fra/iu.test(
+  /træning(?:en)?\s+starter|første\s+træning\s+efter|starter\s+træningen|(?<!\p{L})(?:trænings|sæson)?opstart(?!\p{L})|sæsonstart|træningstider(?:ne)?\s+fra/iu.test(
     line,
   ) &&
   !/børn|junior|mini|ungdom|voksne|begynder|hold(?:et|ene)?(?!\p{L})/iu.test(

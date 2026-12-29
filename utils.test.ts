@@ -2040,6 +2040,20 @@ describe("breaks on a schedule page", () => {
       "2027-07-01T10:00:00+02:00",
       "2027-08-16T17:00:00+02:00",
     ],
+    // A label with its day on the line after it
+    [
+      "Første træning efter ferie:</p><p>MANDAG d. 11 JANUAR 2027",
+      "Onsdag",
+      "2026-12-28T10:00:00+01:00",
+      "2027-01-13T17:00:00+01:00",
+    ],
+    // A team's first session, not training starting again
+    [
+      "Træningstider: Hver fredag i perioden 15/1-30/4 2026. Første træning er en gratis prøvetime.",
+      "Mandag",
+      "2026-12-25T10:00:00+01:00",
+      "2026-12-28T17:00:00+01:00",
+    ],
     // The days under a heading of days without training
     [
       "DER ER INGEN TRÆNING</p><p>UGE 7 ONSDAG D. 17/2</p><p>UGE 12 ONSDAG D. 24/3",
