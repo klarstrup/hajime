@@ -22,6 +22,7 @@ import path from "node:path";
 import type { ParseClassesOptions, TribeEvent } from "../utils.server";
 import {
   afterBreaks,
+  afterSchoolHolidays,
   danishHolidays,
   likelyBreak,
   allDayEnd,
@@ -1297,8 +1298,12 @@ export const getClasses = async () => {
     ...classes.filter((c) => c.breaksGiven).map((c) => c.sourceId),
   ]);
   return {
-    classes: afterBreaks(classes, [...breaks, ...holidays]).map((c) => {
-      const holiday = !breaksGiven.has(c.sourceId) && likelyBreak(c.nextStart);
+    classes: afterSchoolHolidays(
+      afterBreaks(classes, [...breaks, ...holidays]),
+      now,
+    ).map((c) => {
+      const holiday =
+        !breaksGiven.has(c.sourceId) && likelyBreak(c.nextStart, c.zip);
       return holiday ? { ...c, likelyBreak: holiday } : c;
     }),
     failures,

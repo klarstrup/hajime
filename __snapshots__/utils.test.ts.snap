@@ -7739,6 +7739,7 @@ exports[`parseClassesSchedulesTree page vordingborg-karate.dk.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Karate Fitness",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-07T19:00:00.000Z,
     "nextStart": 2026-12-07T18:00:00.000Z,
     "rankRange": {
@@ -7755,6 +7756,7 @@ exports[`parseClassesSchedulesTree page vordingborg-karate.dk.html 1`] = `
     },
     "breaksGiven": true,
     "className": "ABERNE - Børn/Ungdom (7-14år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-01T16:30:00.000Z,
     "nextStart": 2026-12-01T15:30:00.000Z,
     "rankRange": {
@@ -7774,6 +7776,7 @@ exports[`parseClassesSchedulesTree page vordingborg-karate.dk.html 1`] = `
     "instructors": [
       "Sensei Dennis Knudsen",
     ],
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-01T17:40:00.000Z,
     "nextStart": 2026-12-01T16:30:00.000Z,
     "rankRange": {
@@ -7790,6 +7793,7 @@ exports[`parseClassesSchedulesTree page vordingborg-karate.dk.html 1`] = `
     },
     "breaksGiven": true,
     "className": "VOKSNE (14+år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-01T19:00:00.000Z,
     "nextStart": 2026-12-01T17:50:00.000Z,
     "rankRange": {
@@ -7809,6 +7813,7 @@ exports[`parseClassesSchedulesTree page vordingborg-karate.dk.html 1`] = `
     "instructors": [
       "Sempai Catrine Illum Hansen",
     ],
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-02T16:30:00.000Z,
     "nextStart": 2026-12-02T15:30:00.000Z,
     "rankRange": {
@@ -7825,6 +7830,7 @@ exports[`parseClassesSchedulesTree page vordingborg-karate.dk.html 1`] = `
     },
     "breaksGiven": true,
     "className": "KONKURRENCE Holdet (7+ år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-02T17:30:00.000Z,
     "nextStart": 2026-12-02T16:30:00.000Z,
     "rankRange": {
@@ -7841,6 +7847,7 @@ exports[`parseClassesSchedulesTree page vordingborg-karate.dk.html 1`] = `
     },
     "breaksGiven": true,
     "className": "TRANERNE - Børn/Ungdom (7-14år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-03T16:30:00.000Z,
     "nextStart": 2026-12-03T15:30:00.000Z,
     "rankRange": {
@@ -7860,6 +7867,7 @@ exports[`parseClassesSchedulesTree page vordingborg-karate.dk.html 1`] = `
     "instructors": [
       "Sensei Dennis Knudsen",
     ],
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-03T17:40:00.000Z,
     "nextStart": 2026-12-03T16:30:00.000Z,
     "rankRange": {
@@ -7876,6 +7884,7 @@ exports[`parseClassesSchedulesTree page vordingborg-karate.dk.html 1`] = `
     },
     "breaksGiven": true,
     "className": "VOKSNE (14+år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-03T19:00:00.000Z,
     "nextStart": 2026-12-03T17:50:00.000Z,
     "rankRange": {
@@ -7896,6 +7905,7 @@ exports[`parseClassesSchedulesTree page vordingborg-karate.dk.html 1`] = `
       "Mallie",
       "Villads",
     ],
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-04T17:00:00.000Z,
     "nextStart": 2026-12-04T15:30:00.000Z,
     "rankRange": {
@@ -7912,6 +7922,7 @@ exports[`parseClassesSchedulesTree page vordingborg-karate.dk.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Lørdagsmorgentræning",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-05T07:30:00.000Z,
     "nextStart": 2026-12-05T06:00:00.000Z,
     "rankRange": {
@@ -22373,6 +22384,7 @@ exports[`parseClassesSchedulesTree page herningkarateklub.dk.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Ninja-spirer (6-8 år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-07T17:00:00.000Z,
     "nextStart": 2026-12-07T16:00:00.000Z,
     "rankRange": {
@@ -22389,6 +22401,7 @@ exports[`parseClassesSchedulesTree page herningkarateklub.dk.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Børn/unge Hold 1 (9-15 år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-01T18:00:00.000Z,
     "nextStart": 2026-12-01T17:00:00.000Z,
     "rankRange": {
@@ -22405,6 +22418,7 @@ exports[`parseClassesSchedulesTree page herningkarateklub.dk.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Børn/unge Hold 1 (9-15 år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-03T17:00:00.000Z,
     "nextStart": 2026-12-03T16:00:00.000Z,
     "rankRange": {
@@ -22421,6 +22435,7 @@ exports[`parseClassesSchedulesTree page herningkarateklub.dk.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Børn/unge Hold 2 (9-15 år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-01T19:00:00.000Z,
     "nextStart": 2026-12-01T18:00:00.000Z,
     "rankRange": {
@@ -22437,6 +22452,7 @@ exports[`parseClassesSchedulesTree page herningkarateklub.dk.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Børn/unge Hold 2 (9-15 år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-03T18:00:00.000Z,
     "nextStart": 2026-12-03T17:00:00.000Z,
     "rankRange": {
@@ -22453,6 +22469,7 @@ exports[`parseClassesSchedulesTree page herningkarateklub.dk.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Voksne (fra 15 år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-07T19:30:00.000Z,
     "nextStart": 2026-12-07T18:00:00.000Z,
     "rankRange": {
@@ -22469,6 +22486,7 @@ exports[`parseClassesSchedulesTree page herningkarateklub.dk.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Voksne (fra 15 år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-03T19:30:00.000Z,
     "nextStart": 2026-12-03T18:00:00.000Z,
     "rankRange": {
@@ -22490,6 +22508,7 @@ exports[`parseClassesSchedulesTree page roninkarate.dk.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Alle voksne og børn fra 8. klasse",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-07T18:00:00.000Z,
     "nextStart": 2026-12-07T16:30:00.000Z,
     "rankRange": {
@@ -22506,6 +22525,7 @@ exports[`parseClassesSchedulesTree page roninkarate.dk.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Børn 1. klasse til og med 3. klasse",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-02T17:00:00.000Z,
     "nextStart": 2026-12-02T16:00:00.000Z,
     "rankRange": {
@@ -22522,6 +22542,7 @@ exports[`parseClassesSchedulesTree page roninkarate.dk.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Alle voksne og børn fra 4. klasse og op",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-02T18:30:00.000Z,
     "nextStart": 2026-12-02T17:00:00.000Z,
     "rankRange": {
@@ -22538,6 +22559,7 @@ exports[`parseClassesSchedulesTree page roninkarate.dk.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Karate 1.-3. klasse",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-02T17:00:00.000Z,
     "nextStart": 2026-12-02T16:00:00.000Z,
     "rankRange": {
@@ -22554,6 +22576,7 @@ exports[`parseClassesSchedulesTree page roninkarate.dk.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Karate 4 kl.+",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-02T18:30:00.000Z,
     "nextStart": 2026-12-02T17:00:00.000Z,
     "rankRange": {
@@ -23062,6 +23085,7 @@ exports[`parseClassesSchedulesTree page shinto.dk-teams.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Nybegyndere",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-06T11:00:00.000Z,
     "nextStart": 2026-12-06T10:00:00.000Z,
     "rankRange": {
@@ -23078,6 +23102,7 @@ exports[`parseClassesSchedulesTree page shinto.dk-teams.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Øvede",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-01T18:00:00.000Z,
     "nextStart": 2026-12-01T17:00:00.000Z,
     "rankRange": {
@@ -23094,6 +23119,7 @@ exports[`parseClassesSchedulesTree page shinto.dk-teams.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Øvede",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-06T11:30:00.000Z,
     "nextStart": 2026-12-06T10:00:00.000Z,
     "rankRange": {
@@ -23685,6 +23711,7 @@ exports[`parseClassesSchedulesTree page asiasportcenter.dk-karate.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Karate Kids – Begynder (8 – 12 år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-07T17:15:00.000Z,
     "nextStart": 2026-12-07T16:15:00.000Z,
     "rankRange": {
@@ -23701,6 +23728,7 @@ exports[`parseClassesSchedulesTree page asiasportcenter.dk-karate.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Junior/Studerende/Voksen hold (fra 13 år.)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-07T18:40:00.000Z,
     "nextStart": 2026-12-07T17:30:00.000Z,
     "rankRange": {
@@ -23717,6 +23745,7 @@ exports[`parseClassesSchedulesTree page asiasportcenter.dk-karate.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Karate Kids – Øvede (8 – 12 år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-02T17:15:00.000Z,
     "nextStart": 2026-12-02T16:15:00.000Z,
     "rankRange": {
@@ -23733,6 +23762,7 @@ exports[`parseClassesSchedulesTree page asiasportcenter.dk-karate.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Junior/Studerende/Voksen hold (fra 13 år.)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-02T18:40:00.000Z,
     "nextStart": 2026-12-02T17:30:00.000Z,
     "rankRange": {
@@ -23749,6 +23779,7 @@ exports[`parseClassesSchedulesTree page asiasportcenter.dk-karate.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Mini Ninjas (5 – 7 år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-06T09:45:00.000Z,
     "nextStart": 2026-12-06T09:00:00.000Z,
     "rankRange": {
@@ -23770,6 +23801,7 @@ exports[`parseClassesSchedulesTree page brondbykarate.dk.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Fast træning",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-07T17:00:00.000Z,
     "nextStart": 2026-12-07T16:00:00.000Z,
     "rankRange": {
@@ -23786,6 +23818,7 @@ exports[`parseClassesSchedulesTree page brondbykarate.dk.html 1`] = `
     },
     "breaksGiven": true,
     "className": "Fast træning",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-02T17:00:00.000Z,
     "nextStart": 2026-12-02T16:00:00.000Z,
     "rankRange": {
@@ -25401,6 +25434,7 @@ exports[`parseClassesSchedulesTree page galten-skovby-karate.dk-hold.html 1`] = 
     },
     "breaksGiven": true,
     "className": "Karate mini (6-7år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-01T16:45:00.000Z,
     "nextStart": 2026-12-01T16:00:00.000Z,
     "rankRange": {
@@ -25417,6 +25451,7 @@ exports[`parseClassesSchedulesTree page galten-skovby-karate.dk-hold.html 1`] = 
     },
     "breaksGiven": true,
     "className": "Karate Kids (7-9 år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-01T16:45:00.000Z,
     "nextStart": 2026-12-01T16:00:00.000Z,
     "rankRange": {
@@ -25433,6 +25468,7 @@ exports[`parseClassesSchedulesTree page galten-skovby-karate.dk-hold.html 1`] = 
     },
     "breaksGiven": true,
     "className": "Karate Kids (7-9 år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-03T16:45:00.000Z,
     "nextStart": 2026-12-03T16:00:00.000Z,
     "rankRange": {
@@ -25449,6 +25485,7 @@ exports[`parseClassesSchedulesTree page galten-skovby-karate.dk-hold.html 1`] = 
     },
     "breaksGiven": true,
     "className": "Karate Junior (10-14 år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-01T17:45:00.000Z,
     "nextStart": 2026-12-01T16:45:00.000Z,
     "rankRange": {
@@ -25465,6 +25502,7 @@ exports[`parseClassesSchedulesTree page galten-skovby-karate.dk-hold.html 1`] = 
     },
     "breaksGiven": true,
     "className": "Karate Junior (10-14 år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-03T17:45:00.000Z,
     "nextStart": 2026-12-03T16:45:00.000Z,
     "rankRange": {
@@ -25481,6 +25519,7 @@ exports[`parseClassesSchedulesTree page galten-skovby-karate.dk-hold.html 1`] = 
     },
     "breaksGiven": true,
     "className": "Karate voksne - alle (+15 år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-01T18:45:00.000Z,
     "nextStart": 2026-12-01T17:45:00.000Z,
     "rankRange": {
@@ -25497,6 +25536,7 @@ exports[`parseClassesSchedulesTree page galten-skovby-karate.dk-hold.html 1`] = 
     },
     "breaksGiven": true,
     "className": "Karate voksne - alle (+15 år)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-03T18:45:00.000Z,
     "nextStart": 2026-12-03T17:45:00.000Z,
     "rankRange": {
@@ -25513,6 +25553,7 @@ exports[`parseClassesSchedulesTree page galten-skovby-karate.dk-hold.html 1`] = 
     },
     "breaksGiven": true,
     "className": "Karate voksne - øvede (lige uger)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-08T19:30:00.000Z,
     "nextStart": 2026-12-08T18:45:00.000Z,
     "rankRange": {
@@ -25529,6 +25570,7 @@ exports[`parseClassesSchedulesTree page galten-skovby-karate.dk-hold.html 1`] = 
     },
     "breaksGiven": true,
     "className": "Karate voksne - øvede (lige uger)",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-10T19:30:00.000Z,
     "nextStart": 2026-12-10T18:45:00.000Z,
     "rankRange": {

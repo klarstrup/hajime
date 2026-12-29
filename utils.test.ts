@@ -10,6 +10,7 @@ import type {
 } from "./utils.server";
 import {
   afterBreaks,
+  afterSchoolHolidays,
   danishHolidays,
   likelyBreak,
   ageFromAgeGroups,
@@ -1893,6 +1894,16 @@ describe("likelyBreak", () => {
   ])("should find %p in %p", (start, holiday) => {
     expect(likelyBreak(new Date(start))).toBe(holiday);
   });
+  it.each([
+    ["2027-02-15T17:00:00+01:00", "8000", "vinterferie"],
+    ["2027-02-22T17:00:00+01:00", "8000", undefined],
+    ["2027-02-15T17:00:00+01:00", "9000", undefined],
+    ["2027-02-22T17:00:00+01:00", "2610", "vinterferie"],
+    ["2027-02-22T17:00:00+01:00", "9500", undefined],
+    ["2027-02-08T17:00:00+01:00", "3700", "vinterferie"],
+  ])("should find %p in %s's municipality in %p", (start, zip, holiday) => {
+    expect(likelyBreak(new Date(start), zip)).toBe(holiday);
+  });
 });
 
 describe("breaks on a schedule page", () => {
@@ -1960,32 +1971,63 @@ describe("breaks on a schedule page", () => {
     },
   );
 
+  // A page's one Monday class, moved past the school holidays of the club's
+  // municipality if the page says the club keeps them
+  const afterHolidays = (notice: string, zip: string, now: string) =>
+    afterSchoolHolidays(
+      renderClasses(
+        `<div><h3>Træningstider</h3><div>Mandag 17.00-18.00 Karate</div><p>${notice}</p></div>`,
+        new Date(now),
+      ).map((c) => ({ ...c, zip })),
+      new Date(now),
+    ).map((c) => c.nextStart);
+
   it.each([
     [
       "Ferieperioden i træningen følger folkeskolens feriekalender.",
+      "4760",
       "2026-12-25T10:00:00+01:00",
       "2027-01-04T17:00:00+01:00",
     ],
-    // The winter holiday is week 7 or 8, as the municipality has it
+    // The winter holiday in Aalborg is week 8, in Aarhus week 7, on Bornholm
+    // week 6
     [
       "Vi har lukket på helligdage og i skolernes ferie.",
-      "2027-02-14T10:00:00+01:00",
+      "9000",
+      "2027-02-21T10:00:00+01:00",
       "2027-03-01T17:00:00+01:00",
     ],
     [
+      "Vi har lukket på helligdage og i skolernes ferie.",
+      "8000",
+      "2027-02-14T10:00:00+01:00",
+      "2027-02-22T17:00:00+01:00",
+    ],
+    [
+      "Vi har lukket på helligdage og i skolernes ferie.",
+      "3700",
+      "2027-02-07T10:00:00+01:00",
+      "2027-02-15T17:00:00+01:00",
+    ],
+    [
       "Vi følger ferieplanen for skolerne i Horsens kommune..",
+      "8700",
       "2027-07-01T10:00:00+02:00",
       "2027-08-16T17:00:00+02:00",
     ],
     // Only its children's teams keep them
     [
       "Der er ikke træning på børneholdene i skoleferierne og på helligdage.",
+      "2200",
       "2026-12-25T10:00:00+01:00",
       "2026-12-28T17:00:00+01:00",
     ],
-  ])("should read %p as the schools' holidays", (notice, now, next) => {
-    expect(nextStart(notice, "Mandag", now)).toEqual([new Date(next)]);
-  });
+  ])(
+    "should read %p as the schools' holidays in %s",
+    (notice, zip, now, next) => {
+      expect(afterHolidays(notice, zip, now)).toEqual([new Date(next)]);
+    },
+  );
 
   it("should mark the classes of a page that gives its breaks", () => {
     const [marked] = renderClasses(

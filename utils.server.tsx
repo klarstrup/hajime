@@ -1670,6 +1670,9 @@ export interface ParsedClass {
   // The class's page gives the club's breaks, or its calendar its sessions,
   // so it says when the club is closed
   breaksGiven?: true;
+  // The class's page says the club keeps the schools' holidays, which are
+  // its municipality's
+  keepsSchoolHolidays?: true;
 }
 
 export interface ParseClassesOptions {
@@ -3140,19 +3143,20 @@ export function parseClassesSchedulesTree(
   }
 
   walk(hoistWeekdays(tree), {});
-  // The breaks the page gives, which its classes are next after, and the
-  // schools' holidays if it keeps them
+  // The breaks the page gives, which its classes are next after, and whether
+  // it keeps the schools' holidays, which go by the club's municipality
   const lines = linesOf(tree);
-  const breaks: Break[] = lines
+  const breaks = lines
     .map((line) => breakOnLine(line, now))
     .filter((pause) => pause !== undefined);
-  if (lines.some(keepsSchoolHolidays)) {
-    const year = new TZDate(now, "Europe/Copenhagen").getFullYear();
-    breaks.push(...[year - 1, year, year + 1].map(commonHolidays).flat());
-  }
+  const schoolHolidays = lines.some(keepsSchoolHolidays);
   return tidyClasses(classes, teamKey, sharing, options).map((parsed) =>
     pastBreaks(
-      breaks.length ? { ...parsed, breaksGiven: true } : parsed,
+      {
+        ...parsed,
+        ...((breaks.length || schoolHolidays) && { breaksGiven: true }),
+        ...(schoolHolidays && { keepsSchoolHolidays: true }),
+      },
       breaks,
     ),
   );
@@ -3363,20 +3367,52 @@ export function afterBreaks<Class extends ParsedClass & { sourceId: string }>(
   );
 }
 
-// When the schools in most of Denmark are on holiday, and many clubs with
-// them, around a year: the autumn holiday in week 42, Christmas from the 20th
-// of December until the Monday after New Year, the winter holiday in week 7
-// or 8 as the municipality has it, Easter week and the summer holiday from
-// the Saturday before week 27 until week 33
-export function commonHolidays(year: number) {
+// The week of a municipality's winter holiday, by a postcode in it: week 8 in
+// North Jutland but Mariagerfjord and Møldrup, and west and south of
+// Copenhagen from Rødovre to Stevns; week 6 on Bornholm; week 7 elsewhere.
+// By the municipalities' plans for 2027, which hardly change from year to
+// year. Without a postcode, either of weeks 7 and 8
+const winterWeek8 = new Set([
+  // Rødovre, Glostrup, Albertslund, Vallensbæk, Ishøj, Høje-Taastrup, Greve
+  // and Solrød
+  ..."2610 2600 2620 2625 2665 2635 2630 2640 2670 2690 2680 4622".split(" "),
+  // Køge, Roskilde, Lejre and Stevns
+  ..."4600 4623 4632 4681 4000 4030 4040 4130 4621 4320 4330 4060 4070".split(
+    " ",
+  ),
+  ..."4660 4652 4671 4672 4673".split(" "),
+]);
+const winterWeeks = (zip?: string): [number, number] => {
+  if (!zip) return [7, 8];
+  if (/^37\d\d$/.test(zip)) return [6, 6];
+  if (
+    winterWeek8.has(zip) ||
+    (/^9\d{3}$/.test(zip) && !/^(?:9500|9510|9550|9560|9632)$/.test(zip))
+  ) {
+    return [8, 8];
+  }
+  return [7, 7];
+};
+
+// When the schools are on holiday, and many clubs with them, around a year
+// in the municipality of a postcode: the autumn holiday in week 42,
+// Christmas from the 20th of December until the Monday after New Year, the
+// winter holiday in its week, Easter week and the summer holiday from the
+// Saturday before week 27 until week 33
+export function commonHolidays(year: number, zip?: string) {
   const day = (y: number, month: number, date: number) =>
     new TZDate(y, month, date, "Europe/Copenhagen");
   const monday = (y: number, week: number) =>
     startOfISOWeek(setISOWeek(day(y, 0, 4), week));
   const newYear = day(year + 1, 0, 1);
   const easter = easterSunday(year);
+  const [firstWinterWeek, lastWinterWeek] = winterWeeks(zip);
   return [
-    { name: "vinterferie", start: monday(year, 7), end: monday(year, 9) },
+    {
+      name: "vinterferie",
+      start: monday(year, firstWinterWeek),
+      end: monday(year, lastWinterWeek + 1),
+    },
     { name: "påskeferie", start: addDays(easter, -6), end: addDays(easter, 2) },
     {
       name: "sommerferie",
@@ -3392,17 +3428,30 @@ export function commonHolidays(year: number) {
   ];
 }
 
+// The school holidays around a date in the municipality of a postcode
+const schoolHolidaysAround = (date: Date, zip?: string) => {
+  const year = new TZDate(date, "Europe/Copenhagen").getFullYear();
+  return [year - 1, year, year + 1].map((y) => commonHolidays(y, zip)).flat();
+};
+
 // The holiday a class is next in, for a club that doesn't say when it's
 // closed: "juleferie" for a class on the 29th of December
-export const likelyBreak = (nextStart: Date) =>
-  [-1, 0]
-    .map((offset) =>
-      commonHolidays(
-        new TZDate(nextStart, "Europe/Copenhagen").getFullYear() + offset,
-      ),
-    )
-    .flat()
-    .find(({ start, end }) => start <= nextStart && nextStart < end)?.name;
+export const likelyBreak = (nextStart: Date, zip?: string) =>
+  schoolHolidaysAround(nextStart, zip).find(
+    ({ start, end }) => start <= nextStart && nextStart < end,
+  )?.name;
+
+// Classes next after their municipality's school holidays, for the clubs
+// whose pages say they keep them
+export function afterSchoolHolidays<
+  Class extends ParsedClass & { zip?: string },
+>(classes: Class[], now: Date): Class[] {
+  return classes.map((parsed) =>
+    parsed.keepsSchoolHolidays
+      ? pastBreaks(parsed, schoolHolidaysAround(now, parsed.zip))
+      : parsed,
+  );
+}
 
 // Easter Sunday in a year, by the Gregorian computus
 function easterSunday(year: number) {
