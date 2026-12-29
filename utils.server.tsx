@@ -3325,21 +3325,22 @@ const inItsWeeks = (parsed: ParsedClass): ParsedClass => {
 // børne- og juniorhold", "INGEN TRÆNING NYBEGYNDERE", nor the holiday's
 // activities: "Aktiv ferie i uge 7". A break with training now and then is
 // one: "Juleferie kun træning ved opslag i kalender", as is a day's training
-// cancelled: "Træningen er aflyst", "Træning AFLYST pga. Opvisninger"
+// cancelled: "Træningen er aflyst", "Træning AFLYST pga. Opvisninger". A
+// pause is a holiday: "Den ordinære holdtræning holder julepause"
 export const isBreak = (title: string) => {
   const text = title.toLowerCase();
   const cancelled =
     /(?<!\p{L})træning(?:en)?\s+(?:er\s+)?aflyst|aflyst\s+træning(?!\p{L})/u;
   const rest = text.replace(
     new RegExp(
-      `ingen (?:\\p{L}+ )?træning|træningsfri|kun træning (?:ved|efter) \\p{L}+|${cancelled.source}`,
+      `ingen (?:\\p{L}+ )?træning|træningsfri|kun træning (?:ved|efter) \\p{L}+|(?:hold)?træning(?:en)? holder|${cancelled.source}`,
       "gu",
     ),
     "",
   );
   return (
     (cancelled.test(text) ||
-      /ferie(?:n|rne)?(?!\p{L})|ingen (?:\p{L}+ )?træning|træningsfri|(?:klubben|dojo(?:en)?|hallen|vi)\s+(?:er\s+|holder\s+)?lukket|^lukket(?!\p{L})/u.test(
+      /ferie(?:n|rne)?(?!\p{L})|(?:jule|sommer|vinter|påske|efterårs)pause(?!\p{L})|ingen (?:\p{L}+ )?træning|træningsfri|(?:klubben|dojo(?:en)?|hallen|vi)\s+(?:er\s+|holder\s+)?lukket|^lukket(?!\p{L})/u.test(
         text,
       )) &&
     !/træning|start|slut|hold(?:et)?(?!\p{L})|børn|junior|mini|voksen|ungdom|begynder|tilmeld|aktiv\s+ferie/u.test(

@@ -1836,6 +1836,8 @@ describe("isBreak", () => {
     ["Juleferien", true],
     ["Påskeferie - INGEN KARATE TRÆNING", true],
     ["Juleferie kun træning ved opslag i kalender", true],
+    ["Sommerpause", true],
+    ["Den ordinære holdtræning holder julepause", true],
     // A day's training cancelled, not one team's
     ["Træningen er aflyst", true],
     ["SE HER TRÆNINGEN ER AFLYST", true],
@@ -2080,6 +2082,13 @@ describe("breaks on a schedule page", () => {
       "Mandag",
       "2027-03-21T10:00:00+01:00",
       "2027-04-05T17:00:00+02:00",
+    ],
+    // A pause, to the day it gives "til og med"
+    [
+      "Den ordinære holdtræning holder julepause fra 13. december 2027 til og med 2. januar 2028.",
+      "Mandag",
+      "2027-12-10T10:00:00+01:00",
+      "2028-01-03T17:00:00+01:00",
     ],
     // Each sentence of a line
     [
