@@ -28,13 +28,6 @@ export const normalizeString = (str: string) =>
     .sort((a, b) => a.localeCompare(b))
     .join(" ");
 
-export const stringsOverlap = (aRaw: string, bRaw: string) => {
-  const a = normalizeString(aRaw);
-  const b = normalizeString(bRaw);
-
-  return a.includes(b) || b.includes(a);
-};
-
 // How well one string is found in the other, both ways, from 0 (the same)
 const fuseScore = (a: string, b: string) =>
   Math.min(

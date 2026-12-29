@@ -7,19 +7,6 @@ export interface LoadParams {
   now: Date | TZDate;
 }
 
-export enum CMS {
-  Klubmodul = "Klubmodul",
-  ForeningLet = "ForeningLet",
-  Mentoclub = "Mentoclub",
-  Holdsport = "Holdsport",
-  Zakobo = "Zakobo",
-}
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-type HajimeMeta = {
-  _h_source: string;
-  _h_url: string;
-};
 export namespace SquareSpace {
   export interface GetItemsByMonthEvent {
     recordType: number;

@@ -1693,11 +1693,8 @@ export const federations = eventsSources
   .filter((f) => f !== "*")
   .filter((f, i, arr) => arr.indexOf(f) === i)
   .filter((f) => !ignoredFederations.includes(f));
-export type FederationSlug = (typeof federations)[number];
 export const clubs = eventsSources
   .filter((e) => e.type === "club")
   .filter((c, i, arr) => arr.indexOf(c) === i)
   // @ts-expect-error TypeScript can't infer the type after omitting properties
   .map((c) => omit(c, ["loadClasses", "calendars"]) as typeof c);
-export const clubSlugs = clubs.map((c) => c.sourceId);
-export type ClubSlug = (typeof clubSlugs)[number];
