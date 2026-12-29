@@ -1306,8 +1306,18 @@ export const getClasses = async () => {
     ...breaks.filter((e) => (e.end ?? e.start) > now).map((e) => e.sourceId),
     ...classes.filter((c) => c.breaksGiven).map((c) => c.sourceId),
   ]);
+  // The classes, each at its next start after the breaks
+  const scheduled = afterSchoolHolidays(
+    afterBreaks(classes, [...breaks, ...holidays]),
+    now,
+  ).map((c) => {
+    const holiday =
+      !breaksGiven.has(c.sourceId) && likelyBreak(c.nextStart, c.zip);
+    return holiday ? { ...c, likelyBreak: holiday } : c;
+  });
   // The trainings clubs' calendars have in their breaks, as their clubs'
-  // one-off classes, unless a class is at that time already
+  // one-off classes, unless a class is at that time already. (A class's
+  // start before the breaks is no clash: the break cancels it)
   const oneOffs = trainingsInBreaks(
     events
       .map(toListedEvent)
@@ -1323,7 +1333,7 @@ export const getClasses = async () => {
       const club = classes.find((c) => c.sourceId === training.sourceId);
       return (
         club &&
-        !classes.some(
+        !scheduled.some(
           (c) =>
             c.sourceId === club.sourceId &&
             +c.nextStart === +training.nextStart,
@@ -1338,20 +1348,7 @@ export const getClasses = async () => {
       );
     })
     .filter((training) => !!training);
-  return {
-    classes: [
-      ...afterSchoolHolidays(
-        afterBreaks(classes, [...breaks, ...holidays]),
-        now,
-      ).map((c) => {
-        const holiday =
-          !breaksGiven.has(c.sourceId) && likelyBreak(c.nextStart, c.zip);
-        return holiday ? { ...c, likelyBreak: holiday } : c;
-      }),
-      ...oneOffs,
-    ],
-    failures,
-  };
+  return { classes: [...scheduled, ...oneOffs], failures };
 };
 
 // Past events hardly change, and fetching them all asks every source for
