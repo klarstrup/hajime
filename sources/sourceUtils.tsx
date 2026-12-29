@@ -21,7 +21,9 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { ParseClassesOptions, TribeEvent } from "../utils.server";
 import {
+  afterBreaks,
   allDayEnd,
+  isBreak,
   withoutPageTagline,
   withoutRepeatedPlaceParts,
   withoutOwnDate,
@@ -1273,7 +1275,15 @@ export const getClasses = async () => {
             }),
       ),
   ).then((classes) => classes.flat().filter(Boolean));
-  return { classes, failures };
+  // The clubs' breaks their calendars give, to keep classes out of them
+  const { events } = await fetchEvents({ cotemporality: "future" });
+  const breaks = events
+    .map(toListedEvent)
+    .filter(
+      (e): e is typeof e & { title: string; start: Date } =>
+        !!e.title && !!e.start && isBreak(e.title),
+    );
+  return { classes: afterBreaks(classes, breaks), failures };
 };
 
 // Past events hardly change, and fetching them all asks every source for
@@ -1361,6 +1371,106 @@ export const fetchEvents = async ({
   return { events, failures };
 };
 
+type LoadedEvent = Awaited<ReturnType<typeof fetchEvents>>["events"][number];
+// Any calendar's event in the same few fields: its title, start, end, place
+// and link
+const toListedEvent = (e: LoadedEvent) => {
+  const rawTitle =
+    "summary" in e
+      ? e.summary || null
+      : "title" in e
+        ? e.title
+        : "name" in e
+          ? e.name
+          : // ical events can actually omit the summary field, so we fall back to null if no title is found
+            (e satisfies never) && null;
+
+  const title = rawTitle && tidyTitle(rawTitle);
+
+  return {
+    ...e,
+    id: String(
+      e.sourceId +
+        "-" +
+        ("uid" in e
+          ? e.uid
+          : "id" in e
+            ? e.id
+            : "fullUrl" in e
+              ? e.fullUrl
+              : "url" in e
+                ? e.url
+                : (e satisfies never)),
+    ),
+    url:
+      "fullUrl" in e
+        ? e.fullUrl
+        : "url" in e
+          ? e.url
+          : "linkEvent" in e
+            ? e.linkEvent
+            : "entityId" in e && e.entityId
+              ? `https://kumitetechnology.com/en/tournament/${e.entityId}/`
+              : /*"origin_url" in e
+              ? e.origin_url
+              :*/ undefined,
+    title,
+    // Plain dates: a TZDate's JSON, "2026-02-22T23:59:59.999+01:00",
+    // comes out of the cache as a string rather than a date
+    start:
+      "structuredContent" in e
+        ? new Date(e.structuredContent.startDate)
+        : "start" in e
+          ? isDate(e.start)
+            ? new Date(e.start)
+            : isDate(e.start?.date)
+              ? new Date(e.start.date)
+              : undefined
+          : "date" in e
+            ? new Date(e.date)
+            : (e satisfies never),
+    end:
+      "structuredContent" in e
+        ? new Date(e.structuredContent.endDate)
+        : "end" in e
+          ? isDate(e.end)
+            ? new Date(e.end)
+            : e.end?.date
+              ? new Date(e.end.date)
+              : undefined
+          : undefined,
+    location:
+      ("address" in e && typeof e.address === "object"
+        ? e.address.fullAddress
+        : "location" in e && typeof e.location === "object" && e.location
+          ? [
+              e.location.addressTitle,
+              e.location.addressLine1,
+              e.location.addressLine2,
+              e.location.addressCountry,
+            ]
+              .filter((s) => s.trim())
+              .join(", ")
+          : "location" in e && typeof e.location === "string"
+            ? e.location
+            : "venue" in e
+              ? e.venue
+              : ""
+      )
+        .trim()
+        .replace(/\s+/g, " ")
+        .replace(/, ,/g, ",")
+        .replace(/ ,/g, ",")
+        .replace(/Denmark/gi, "Danmark")
+        .replace("Copenhagen", "København")
+        .replace("Roskilde Karateklub", "Roskilde Karate Klub")
+        .replace(/^Danmark$/, "")
+        .replace(/, Danmark/gi, "")
+        .replace(/, DK/gi, "")
+        .trim() || undefined,
+  };
+};
+
 export const getSortedEvents = async ({
   cotemporality,
 }: {
@@ -1378,102 +1488,7 @@ export const getSortedEvents = async ({
   const hours = ({ start, end }: { start: Date; end?: Date }) =>
     +(end ?? start) - +start;
   const listedEvents = allEvents
-    .map((e) => {
-      const rawTitle =
-        "summary" in e
-          ? e.summary || null
-          : "title" in e
-            ? e.title
-            : "name" in e
-              ? e.name
-              : // ical events can actually omit the summary field, so we fall back to null if no title is found
-                (e satisfies never) && null;
-
-      const title = rawTitle && tidyTitle(rawTitle);
-
-      return {
-        ...e,
-        id: String(
-          e.sourceId +
-            "-" +
-            ("uid" in e
-              ? e.uid
-              : "id" in e
-                ? e.id
-                : "fullUrl" in e
-                  ? e.fullUrl
-                  : "url" in e
-                    ? e.url
-                    : (e satisfies never)),
-        ),
-        url:
-          "fullUrl" in e
-            ? e.fullUrl
-            : "url" in e
-              ? e.url
-              : "linkEvent" in e
-                ? e.linkEvent
-                : "entityId" in e && e.entityId
-                  ? `https://kumitetechnology.com/en/tournament/${e.entityId}/`
-                  : /*"origin_url" in e
-                  ? e.origin_url
-                  :*/ undefined,
-        title,
-        // Plain dates: a TZDate's JSON, "2026-02-22T23:59:59.999+01:00",
-        // comes out of the cache as a string rather than a date
-        start:
-          "structuredContent" in e
-            ? new Date(e.structuredContent.startDate)
-            : "start" in e
-              ? isDate(e.start)
-                ? new Date(e.start)
-                : isDate(e.start?.date)
-                  ? new Date(e.start.date)
-                  : undefined
-              : "date" in e
-                ? new Date(e.date)
-                : (e satisfies never),
-        end:
-          "structuredContent" in e
-            ? new Date(e.structuredContent.endDate)
-            : "end" in e
-              ? isDate(e.end)
-                ? new Date(e.end)
-                : e.end?.date
-                  ? new Date(e.end.date)
-                  : undefined
-              : undefined,
-        location:
-          ("address" in e && typeof e.address === "object"
-            ? e.address.fullAddress
-            : "location" in e && typeof e.location === "object" && e.location
-              ? [
-                  e.location.addressTitle,
-                  e.location.addressLine1,
-                  e.location.addressLine2,
-                  e.location.addressCountry,
-                ]
-                  .filter((s) => s.trim())
-                  .join(", ")
-              : "location" in e && typeof e.location === "string"
-                ? e.location
-                : "venue" in e
-                  ? e.venue
-                  : ""
-          )
-            .trim()
-            .replace(/\s+/g, " ")
-            .replace(/, ,/g, ",")
-            .replace(/ ,/g, ",")
-            .replace(/Denmark/gi, "Danmark")
-            .replace("Copenhagen", "København")
-            .replace("Roskilde Karateklub", "Roskilde Karate Klub")
-            .replace(/^Danmark$/, "")
-            .replace(/, Danmark/gi, "")
-            .replace(/, DK/gi, "")
-            .trim() || undefined,
-      };
-    })
+    .map(toListedEvent)
     .filter((e): e is typeof e & { title: string } => Boolean(e.title))
     .map((e) => ({
       ...e,

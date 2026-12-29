@@ -9,7 +9,9 @@ import type {
   TribeEvent,
 } from "./utils.server";
 import {
+  afterBreaks,
   ageFromAgeGroups,
+  isBreak,
   canBeSameCamp,
   canBeSamePlace,
   danishTime as fromDanishTime,
@@ -1760,6 +1762,72 @@ const danishTime = (date: Date) =>
     hour: "2-digit",
     minute: "2-digit",
   }).format(date);
+describe("isBreak", () => {
+  it.each([
+    ["Juleferie", true],
+    ["Juleferie Lukket", true],
+    ["Efterårsferie - ingen træning", true],
+    ["Træningsfri", true],
+    ["Klubben er lukket", true],
+    // Training in the holidays, the day a break starts, and a break for some
+    // teams only
+    ["Sommerferie-træning", false],
+    ["Sommerferie starter", false],
+    ["Vinterferie på børne- og juniorhold", false],
+    // Not breaks at all
+    ["Lukket træning for landsholdet", false],
+    ["Feriehold for børn", false],
+    ["Øresunds Kyu Cup", false],
+  ])("%s", (title, expected) => {
+    expect(isBreak(title)).toBe(expected);
+  });
+});
+
+describe("afterBreaks", () => {
+  const christmas = {
+    sourceId: "club",
+    start: new Date("2026-12-19T00:00:00+01:00"),
+    end: new Date("2027-01-02T23:59:59.999+01:00"),
+  };
+  const monday = (className: string, sourceId = "club") => ({
+    className,
+    sourceId,
+    weekday: "MO" as const,
+    nextStart: new Date("2026-12-21T17:00:00+01:00"),
+    nextEnd: new Date("2026-12-21T18:00:00+01:00"),
+    ageRange: { min: null, max: null },
+    rankRange: { min: null, max: null },
+    type: null,
+  });
+  const starts = (classes: ReturnType<typeof monday>[]) =>
+    afterBreaks(classes, [christmas]).map((c) => c.nextStart);
+
+  it("should move a class in its club's break to the week the break ends", () => {
+    expect(starts([monday("Børn")])).toEqual([
+      new Date("2027-01-04T17:00:00+01:00"),
+    ]);
+  });
+  it("should keep a class in even weeks in its weeks after the break", () => {
+    // Week 1 is odd, so the first even week after the break is week 2
+    expect(starts([monday("Kobudo (lige uger)")])).toEqual([
+      new Date("2027-01-11T17:00:00+01:00"),
+    ]);
+  });
+  it("should leave another club's classes as they are", () => {
+    expect(starts([monday("Børn", "other")])).toEqual([
+      new Date("2026-12-21T17:00:00+01:00"),
+    ]);
+  });
+  it("should take a break without an end as its day", () => {
+    expect(
+      afterBreaks(
+        [monday("Børn")],
+        [{ sourceId: "club", start: new Date("2026-12-21T00:00:00+01:00") }],
+      ).map((c) => c.nextStart),
+    ).toEqual([new Date("2026-12-28T17:00:00+01:00")]);
+  });
+});
+
 describe("safeParseTimeRange", () => {
   it.each([
     ["10:00 - 12:00", "10:00", "12:00"],

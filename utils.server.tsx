@@ -3251,6 +3251,55 @@ const inItsWeeks = (parsed: ParsedClass): ParsedClass => {
     nextEnd: new Date(+addWeeks(parsed.nextEnd, shift, copenhagen)),
   };
 };
+// A club's break, as its calendar names it: "Juleferie", "Juleferie Lukket",
+// "Efterårsferie - ingen træning", "Træningsfri", "Klubben er lukket". Not
+// training in the holidays, "Sommerferie-træning", nor the day one starts,
+// "Sommerferie starter", nor a break for some of its teams: "Vinterferie på
+// børne- og juniorhold"
+export const isBreak = (title: string) => {
+  const text = title.toLowerCase();
+  const rest = text.replace(/ingen træning|træningsfri/gu, "");
+  return (
+    /ferie(?!\p{L})|ingen træning|træningsfri|(?:klubben|dojo(?:en)?|hallen)\s+(?:er\s+|holder\s+)?lukket|^lukket(?!\p{L})/u.test(
+      text,
+    ) &&
+    !/træning|start|slut|hold(?:et)?(?!\p{L})|børn|junior|mini|voksen|ungdom/u.test(
+      rest,
+    )
+  );
+};
+
+// Classes next after their clubs' breaks: one whose next time is in the
+// Christmas holidays its calendar gives is next in the first of its weeks
+// after them
+export function afterBreaks<Class extends ParsedClass & { sourceId: string }>(
+  classes: Class[],
+  breaks: { sourceId: string; start: Date; end?: Date }[],
+): Class[] {
+  const copenhagen = { in: tz("Europe/Copenhagen") };
+  // A break without an end is its day
+  const endOf = (pause: (typeof breaks)[number]) =>
+    pause.end ?? endOfDay(pause.start, copenhagen);
+  return classes.map((parsed) => {
+    const own = breaks.filter((pause) => pause.sourceId === parsed.sourceId);
+    let next = parsed;
+    // A year of weeks at most, for a club closed for good
+    for (let week = 0; week < 53; week++) {
+      const during = own.some(
+        (pause) =>
+          pause.start <= next.nextStart && next.nextStart < endOf(pause),
+      );
+      if (!during) break;
+      next = inItsWeeks({
+        ...next,
+        nextStart: new Date(+addWeeks(next.nextStart, 1, copenhagen)),
+        nextEnd: new Date(+addWeeks(next.nextEnd, 1, copenhagen)),
+      }) as Class;
+    }
+    return next;
+  });
+}
+
 export const renderClasses = (
   node: Parameters<typeof renderTextTree>[0],
   now: Date,
