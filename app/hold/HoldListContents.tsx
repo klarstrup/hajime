@@ -160,7 +160,10 @@ export function cleanClassName(name: string) {
 }
 
 function getAgeRangeText(ageRange: Class["ageRange"]) {
-  if (ageRange?.min != null && ageRange.max != null) {
+  // A class for one age is that age: "5 år", not "5-5 år"
+  if (ageRange?.min != null && ageRange.min === ageRange.max) {
+    return `${ageRange.min} år`;
+  } else if (ageRange?.min != null && ageRange.max != null) {
     return `${ageRange.min}-${ageRange.max} år`;
   } else if (ageRange?.min != null) {
     return `${ageRange.min}+ år`;
