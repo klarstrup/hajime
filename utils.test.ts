@@ -1836,6 +1836,13 @@ describe("isBreak", () => {
     ["Juleferien", true],
     ["Påskeferie - INGEN KARATE TRÆNING", true],
     ["Juleferie kun træning ved opslag i kalender", true],
+    // A day's training cancelled, not one team's
+    ["Træningen er aflyst", true],
+    ["SE HER TRÆNINGEN ER AFLYST", true],
+    ["Træning AFLYST pga. Opvisninger", true],
+    ["Børnetræning aflyst", false],
+    ["Kamptræning aflyst", false],
+    ["Træning for børn aflyst", false],
     // Training in the holidays, the day a break starts, and a break for some
     // teams only
     ["Sommerferie-træning", false],
