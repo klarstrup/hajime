@@ -1106,12 +1106,12 @@ export const dkarfSources = [
         {
           // "Kids-holdene er for børn der går i børnehave (Fra Ca. 4 år) og
           // ca. frem til og med 0. klasse", "Aldersgruppen på børneholdene er
-          // Ca. 7-11 år", "Åbent for nye unge fra Ca. 11 år", "Voksenholdet"
-          // from 14
+          // Ca. 7-11 år", "Åbent for nye unge fra Ca. 11 år", the youth
+          // "Ca. 4-8. Klasse", "Voksenholdet" from 14
           ages: {
             kids: { min: 4, max: 6 },
             børn: { min: 7, max: 11 },
-            ungdom: { min: 11, max: null },
+            ungdom: { min: 11, max: 14 },
             voksne: { min: 14, max: null },
           },
         },
@@ -1307,7 +1307,10 @@ export const dkarfSources = [
     websiteUrl: "https://esbjerg-karate.dk/",
     classesUrl: "https://esbjerg-karate.dk/traeningstider/",
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses("https://esbjerg-karate.dk/traeningstider/", now),
+      fetchClasses("https://esbjerg-karate.dk/traeningstider/", now, {
+        // "Børnehold – fra 6 år", until "typisk i 10-12 års alderen"
+        ages: { børn: { min: 6, max: 12 } },
+      }),
   },
   {
     sourceId: "goju-ryu-bujutsukan-danmark",
@@ -1368,7 +1371,11 @@ export const dkarfSources = [
     // The teams and times in the front page's facts about the club
     classesUrl: "https://www.hkks.dk/",
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses("https://www.hkks.dk/", now, { federation: "skif" }),
+      fetchClasses("https://www.hkks.dk/", now, {
+        federation: "skif",
+        // "Begynder børnehold (8-14 år)", "Voksenhold (fra 15 år)"
+        ages: { børn: { min: 8, max: 14 }, voksne: { min: 15, max: null } },
+      }),
   },
   {
     sourceId: "tokugawa-karate-aarhus",
