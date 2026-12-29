@@ -13,6 +13,7 @@ import {
   afterSchoolHolidays,
   danishHolidays,
   likelyBreak,
+  throughHoliday,
   ageFromAgeGroups,
   isBreak,
   canBeSameCamp,
@@ -1933,6 +1934,29 @@ describe("danishHolidays", () => {
     );
     expect(moved.nextStart).toEqual(new Date("2027-01-07T17:00:00+01:00"));
   });
+});
+
+describe("throughHoliday", () => {
+  const day = (date: string) => new Date(`${date}T00:00:00+01:00`);
+  it.each([
+    // The day the holiday starts, to its end in the club's municipality
+    ["Juleferie", "2026-12-18", undefined, "8000", "2027-01-04"],
+    ["Vinterferie", "2027-02-13", undefined, "8000", "2027-02-22"],
+    ["Vinterferie", "2027-02-20", undefined, "9000", "2027-03-01"],
+    // A break that gives its end keeps it
+    ["Juleferie", "2026-12-18", "2026-12-28", "8000", "2026-12-28"],
+    // Nor a break that names no holiday
+    ["Klubben lukket", "2026-12-18", undefined, "8000", undefined],
+  ])(
+    "should take %p from %s to its holiday's end",
+    (title, start, end, zip, until) => {
+      const pause = throughHoliday(
+        { title, start: day(start), ...(end && { end: day(end) }) },
+        zip,
+      );
+      expect(pause.end).toEqual(until ? day(until) : undefined);
+    },
+  );
 });
 
 describe("likelyBreak", () => {

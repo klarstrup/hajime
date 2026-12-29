@@ -27,6 +27,7 @@ import {
   likelyBreak,
   allDayEnd,
   isBreak,
+  throughHoliday,
   withoutPageTagline,
   withoutRepeatedPlaceParts,
   withoutOwnDate,
@@ -1278,14 +1279,20 @@ export const getClasses = async () => {
             }),
       ),
   ).then((classes) => classes.flat().filter(Boolean));
-  // The clubs' breaks their calendars give, to keep classes out of them
+  // The clubs' breaks their calendars give, to keep classes out of them. A
+  // break that gives only the day its holiday starts lasts the holiday in
+  // its club's municipality
   const { events } = await fetchEvents({ cotemporality: "future" });
+  const zips = new Map<string, string | undefined>(
+    classes.map((c) => [c.sourceId, c.zip]),
+  );
   const breaks = events
     .map(toListedEvent)
     .filter(
       (e): e is typeof e & { title: string; start: Date } =>
         !!e.title && !!e.start && isBreak(e.title),
-    );
+    )
+    .map((e) => throughHoliday(e, zips.get(e.sourceId)));
   // …and the public holidays, when every club is closed
   const year = now.getFullYear();
   const holidays = [year, year + 1].map(danishHolidays).flat();

@@ -8,6 +8,8 @@ import { RRule } from "rrule";
 import {
   addDays,
   addWeeks,
+  differenceInCalendarDays,
+  differenceInHours,
   endOfDay,
   getISOWeek,
   isEqual,
@@ -3472,6 +3474,28 @@ export const likelyBreak = (nextStart: Date, zip?: string) =>
   schoolHolidaysAround(nextStart, zip).find(
     ({ start, end }) => start <= nextStart && nextStart < end,
   )?.name;
+
+// A break that gives only the day its holiday starts lasts the holiday, as
+// the schools in its club's municipality have it: Ashihara Karate Aarhus's
+// calendar's "18. December: Juleferie"
+export function throughHoliday<Pause extends Break & { title: string }>(
+  pause: Pause,
+  zip?: string,
+): Pause {
+  const name = /(?:vinter|påske|sommer|efterårs|jule)ferie/iu
+    .exec(pause.title)?.[0]
+    .toLowerCase();
+  if (!name || (pause.end && differenceInHours(pause.end, pause.start) > 24)) {
+    return pause;
+  }
+  const holiday = schoolHolidaysAround(pause.start, zip).find(
+    (holiday) =>
+      holiday.name === name &&
+      holiday.end > pause.start &&
+      differenceInCalendarDays(holiday.start, pause.start) < 14,
+  );
+  return holiday ? { ...pause, end: holiday.end } : pause;
+}
 
 // Classes next after their municipality's school holidays, for the clubs
 // whose pages say they keep them
