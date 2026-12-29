@@ -5652,8 +5652,19 @@ function getAgeAndRankFromGrades(
     ageRange.max = open ? null : Math.max(...years);
   }
 
-  if (lClassName.includes("alle aldre")) {
-    Object.assign(ageRange, { min: null, max: null });
+  // Every age, though another age is some of the class's: "9. kyu (fra 15
+  // år) samt 8. og 7. kyu (alle aldre)". Unless the youngest welcome come
+  // after it: "Voksne Kyu grader alle aldre + 18 (juniorer fra 13 år er
+  // velkommen)"
+  const allAges = lClassName.indexOf("alle aldre");
+  if (allAges >= 0) {
+    const youngest = /(?:fra|fyldt) ?([1-9][0-9]?) ?år/.exec(
+      lClassName.slice(allAges),
+    )?.[1];
+    Object.assign(ageRange, {
+      min: youngest ? Number(youngest) : null,
+      max: null,
+    });
   }
   if (!isBounded(ageRange) && /\bkidzz?\b/.test(lClassName)) {
     Object.assign(ageRange, { min: 5, max: 9 });

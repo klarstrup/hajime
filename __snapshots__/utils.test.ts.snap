@@ -21256,7 +21256,7 @@ exports[`parseClassesSchedulesTree page karateskole.dk.html 1`] = `
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 13,
     },
     "className": "Voksne Kyu grader alle aldre + 18 (juniorer fra 13 år er velkommen)",
     "nextEnd": 2026-12-01T17:45:00.000Z,
@@ -21301,7 +21301,7 @@ exports[`parseClassesSchedulesTree page karateskole.dk.html 1`] = `
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 13,
     },
     "className": "Voksne Kyu grader (alle aldre og Juniorer der er fyldt 13 år er velkommen)",
     "nextEnd": 2026-12-03T17:45:00.000Z,

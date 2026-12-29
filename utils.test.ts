@@ -1699,6 +1699,16 @@ describe("getAgeAndRankFromClassName", () => {
       rankRange: { min: -9, max: -7 },
       ageRange: { min: null, max: null },
     },
+    // The youngest welcome after "alle aldre"
+    "Voksne Kyu grader alle aldre + 18 (juniorer fra 13 år er velkommen)": {
+      rankRange: { min: -10, max: null },
+      ageRange: { min: 13, max: null },
+    },
+    "Voksne Kyu grader (alle aldre og Juniorer der er fyldt 13 år er velkommen)":
+      {
+        rankRange: { min: -10, max: null },
+        ageRange: { min: 13, max: null },
+      },
     "Voksne, +14 år, Øvede, 4. kyu +": {
       rankRange: { min: -4, max: null },
       ageRange: { min: 14, max: null },
