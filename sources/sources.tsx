@@ -1480,7 +1480,8 @@ export const eventsSources = (
       zip: "8400",
       type: "club",
       federation: ["dao"],
-      // Its own domain is parked, so its page on DAO's site
+      // Its own domain is parked, so its page on DAO's site, with its hall
+      // but no times
       websiteUrl: "https://ashihara.dk/klubber-i-dao/ebeltoft/",
     },
     {
@@ -1508,7 +1509,7 @@ export const eventsSources = (
       zip: "9500",
       type: "club",
       federation: ["dao"],
-      // Only a page on DAO's site
+      // Only a page on DAO's site, naming its four teams but no times
       websiteUrl: "https://ashihara.dk/klubber-i-dao/hobro/",
     },
     {
@@ -1517,7 +1518,7 @@ export const eventsSources = (
       zip: "2100",
       type: "club",
       federation: ["dao"],
-      // Only a page on DAO's site
+      // Only a page on DAO's site, with its hall but no times
       websiteUrl: "https://ashihara.dk/klubber-i-dao/osterbro/",
     },
     {

@@ -1736,21 +1736,23 @@ export const dkarfSources = [
         new URL(scriptPath, "https://nipponkenpokarate.dk/"),
       );
       const texts = new Map(
-        [
-          ...(
+        Array.from(
+          (
             /schedule:\{([^{}]*monday:"Mandag"[^{}]*)\}/.exec(script)?.[1] ?? ""
           ).matchAll(/(\w+):"([^"]*)"/g),
-        ].map(([, key, text]) => [key, text]),
+          ([, key, text]) => [key, text],
+        ),
       );
-      const days = [
-        ...script.matchAll(/day:\w+\.(\w+),sessions:\[([^\]]*)\]/g),
-      ].map(([, day, sessions]) =>
-        [
-          `<h3>${texts.get(day)}</h3>`,
-          ...[...sessions.matchAll(/time:"([^"]+)",label:\w+\.(\w+)/g)].map(
-            ([, time, label]) => `<p>${time} ${texts.get(label)}</p>`,
-          ),
-        ].join(""),
+      const days = Array.from(
+        script.matchAll(/day:\w+\.(\w+),sessions:\[([^\]]*)\]/g),
+        ([, day, sessions]) =>
+          [
+            `<h3>${texts.get(day)}</h3>`,
+            ...Array.from(
+              sessions.matchAll(/time:"([^"]+)",label:\w+\.(\w+)/g),
+              ([, time, label]) => `<p>${time} ${texts.get(label)}</p>`,
+            ),
+          ].join(""),
       );
       return renderClasses(days.join(""), now);
     },
