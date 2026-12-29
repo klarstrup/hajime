@@ -1960,6 +1960,33 @@ describe("breaks on a schedule page", () => {
     },
   );
 
+  it.each([
+    [
+      "Ferieperioden i træningen følger folkeskolens feriekalender.",
+      "2026-12-25T10:00:00+01:00",
+      "2027-01-04T17:00:00+01:00",
+    ],
+    // The winter holiday is week 7 or 8, as the municipality has it
+    [
+      "Vi har lukket på helligdage og i skolernes ferie.",
+      "2027-02-14T10:00:00+01:00",
+      "2027-03-01T17:00:00+01:00",
+    ],
+    [
+      "Vi følger ferieplanen for skolerne i Horsens kommune..",
+      "2027-07-01T10:00:00+02:00",
+      "2027-08-16T17:00:00+02:00",
+    ],
+    // Only its children's teams keep them
+    [
+      "Der er ikke træning på børneholdene i skoleferierne og på helligdage.",
+      "2026-12-25T10:00:00+01:00",
+      "2026-12-28T17:00:00+01:00",
+    ],
+  ])("should read %p as the schools' holidays", (notice, now, next) => {
+    expect(nextStart(notice, "Mandag", now)).toEqual([new Date(next)]);
+  });
+
   it("should mark the classes of a page that gives its breaks", () => {
     const [marked] = renderClasses(
       "<div><div>Mandag 17.00-18.00 Karate</div><p>Uge 42: efterårsferie - ingen træning</p></div>",

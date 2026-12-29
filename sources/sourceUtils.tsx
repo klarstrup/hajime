@@ -1333,7 +1333,8 @@ export const fetchEvents = async ({
   // before classes are loaded. So classes are loaded now too, for the clubs
   // whose calendars no events load asks for (TOKON's): their windows go
   // ahead of past ones in mento.club's queue, and the classes page has
-  // what's fetched
+  // what's fetched. So getClasses mustn't wait for past events: the build
+  // would wait for itself, as /fortid did on the 29th of December 2026
   if (building() && cotemporality === "past") getClasses().catch(() => {});
 
   // For debugging

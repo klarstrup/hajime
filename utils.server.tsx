@@ -3140,10 +3140,16 @@ export function parseClassesSchedulesTree(
   }
 
   walk(hoistWeekdays(tree), {});
-  // The breaks the page gives, which its classes are next after
-  const breaks = linesOf(tree)
+  // The breaks the page gives, which its classes are next after, and the
+  // schools' holidays if it keeps them
+  const lines = linesOf(tree);
+  const breaks: Break[] = lines
     .map((line) => breakOnLine(line, now))
     .filter((pause) => pause !== undefined);
+  if (lines.some(keepsSchoolHolidays)) {
+    const year = new TZDate(now, "Europe/Copenhagen").getFullYear();
+    breaks.push(...[year - 1, year, year + 1].map(commonHolidays).flat());
+  }
   return tidyClasses(classes, teamKey, sharing, options).map((parsed) =>
     pastBreaks(
       breaks.length ? { ...parsed, breaksGiven: true } : parsed,
@@ -3327,6 +3333,19 @@ function pastBreaks<Class extends ParsedClass>(
   }
   return next;
 }
+
+// A page's line saying the club keeps the schools' holidays: "Ferieperioden i
+// træningen følger folkeskolens feriekalender", "Vi har lukket på helligdage
+// og i skolernes ferie", "bortset fra skoleferier og helligdage". Not for
+// some of its teams: "Der er ikke træning på børneholdene i skoleferierne"
+export const keepsSchoolHolidays = (line: string) =>
+  /skole(?:rnes|ns)?\s+ferie|skoleferie|skolens\s+feriedage|ferieplanen\s+for\s+skolerne|folkeskolens\s+feriekalender/i.test(
+    line,
+  ) &&
+  /følger|lukket|ingen\s+træning|ikke\s+træning|bortset\s+fra|uden\s*for/i.test(
+    line,
+  ) &&
+  !/børn|junior|voksne|mini|ungdom|hold(?:et|ene)?(?!\p{L})/iu.test(line);
 
 // Classes next after the breaks their clubs' calendars give, and the breaks
 // of every club, which give no club
