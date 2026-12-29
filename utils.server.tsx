@@ -3150,8 +3150,22 @@ export function parseClassesSchedulesTree(
   // The breaks the page gives, which its classes are next after, and whether
   // it keeps the schools' holidays, which go by the club's municipality
   const lines = linesOf(tree);
+  // The days listed under a heading of days without training are breaks
+  // too, up to a line without one: "DER ER INGEN TRÆNING" > "UGE 7 ONSDAG
+  // D. 17/2"
+  let listing = false;
   const breaks = lines
-    .map((line) => breakOnLine(line, now))
+    .map(sentencesOf)
+    .flat()
+    .map((sentence) => {
+      const pause = breakOnLine(sentence, now, listing);
+      listing = pause
+        ? listing
+        : /^(?:der\s+er\s+)?(?:ingen\s+træning|lukkedage|træningsfri)\b[^\d]*$/iu.test(
+            sentence,
+          );
+      return pause;
+    })
     .filter((pause) => pause !== undefined);
   const schoolHolidays = lines.some(keepsSchoolHolidays);
   return tidyClasses(classes, teamKey, sharing, options).map((parsed) =>
@@ -4486,11 +4500,28 @@ const titleDayRE = new RegExp(
 );
 
 // A date on a schedule's line of a break, with its year if it says one:
-// "17/12-26", "11/8 2026", "15.", "4. januar 2027". Not a week, "uge 42."
+// "17/12-26", "6/1-2027", "11/8 2026", "15.", "4. januar 2027". Not a week,
+// "uge 42.", nor a holiday's day, "2. påskedag"
 const breakDayRE = new RegExp(
-  `(?<![\\p{L}\\p{N}/.]|uge\\s)(\\d{1,2})(?:/(\\d{1,2})|\\.(?!\\d)(?:\\s*(${titleMonth}))?)(?:-(\\d{2})(?![\\d/])|\\s+(\\d{4})(?!\\d))?`,
+  `(?<![\\p{L}\\p{N}/.]|uge\\s)(\\d{1,2})(?:/(\\d{1,2})|\\.(?!\\d|\\s*(?:påske|pinse|jule)dag)(?:\\s*(${titleMonth}))?)(?:-(\\d{4}|\\d{2})(?![\\d/])|\\s+(\\d{4})(?!\\d))?`,
   "giu",
 );
+// A line saying when training starts again, after a break: "Træningen
+// starter igen mandag den 4. januar 2027", "Opstart i 2027 mandag d. 4.
+// Januar", "TRÆNINGSTIDERNE FRA DEN 6/1-2027 TIL DEN 24/6-2027". Not a
+// team's start: "Opstart/første træning for Mini karate, børn/unge"
+const resumesOn = (line: string) =>
+  /træning(?:en)?\s+starter|starter\s+træningen|(?<!\p{L})(?:trænings|sæson)?opstart(?!\p{L})|sæsonstart|træningstider(?:ne)?\s+fra/iu.test(
+    line,
+  ) &&
+  !/børn|junior|mini|ungdom|voksne|begynder|hold(?:et|ene)?(?!\p{L})/iu.test(
+    line,
+  );
+// A line's sentences, as a page can give a break and when training starts
+// again on one: "Sommerferie (uge 27–32): 5. juli–15. august. Træningen
+// starter igen mandag den 16. august." Not at a day's dot: "d. 4. Januar"
+const sentencesOf = (line: string) =>
+  line.split(/(?<=\p{L}{2}[.!?])\s+(?=\p{Lu})/u);
 // The weeks a line of a break gives: "Uge 7", "Uge 27–32", "uge 52-53"
 const breakWeeksRE = /\buger?\s+(\d{1,2})(?:\s*[-–]\s*(\d{1,2}))?\b/iu;
 
@@ -4499,8 +4530,15 @@ const breakWeeksRE = /\buger?\s+(\d{1,2})(?:\s*[-–]\s*(\d{1,2}))?\b/iu;
 // "Lukket frem til den 4. januar 2027", "Vi holder lukket onsdag d. 23.
 // december og resten af året". A day without its year is in the year
 // nearest now. A line with more than two days gives none
-function breakOnLine(line: string, now: Date): Break | undefined {
-  if (line.length > 160 || !isBreak(line)) return;
+function breakOnLine(
+  line: string,
+  now: Date,
+  listed = false,
+): Break | undefined {
+  const resumes = !isBreak(line) && resumesOn(line);
+  // A listed day, not a line about training: "Normal træning i uge 26"
+  const listedDay = listed && !/træning|hold/iu.test(line);
+  if (line.length > 160 || (!isBreak(line) && !resumes && !listedDay)) return;
   const day = (y: number, m: number, d: number) =>
     new TZDate(y, m, d, "Europe/Copenhagen");
   // From the last, as a day without a month has the next one's
@@ -4516,7 +4554,7 @@ function breakOnLine(line: string, now: Date): Break | undefined {
               new RegExp(`^(?:${name})\\.?$`, "iu").test(monthName),
             );
         year = shortYear
-          ? 2000 + Number(shortYear)
+          ? Number(shortYear) + (shortYear.length === 2 ? 2000 : 0)
           : longYear
             ? Number(longYear)
             : undefined;
@@ -4537,11 +4575,22 @@ function breakOnLine(line: string, now: Date): Break | undefined {
     days[0].month = (days[0].month + 11) % 12;
     if (days[0].month === 11 && days[0].year) days[0].year--;
   }
+  // A year the line names before its days is theirs: "Opstart i 2023 er d. 4.
+  // januar"
+  const named = /(?<!\d)(20\d{2})(?!\d)/.exec(
+    line.slice(0, line.search(breakDayRE)),
+  )?.[1];
   const [first, last] = days.map(({ day: d, month: m, year: y }) =>
-    day(y ?? nearestYear({ day: d, month: m }, now), m, d),
+    day(
+      y ?? (named ? Number(named) : nearestYear({ day: d, month: m }, now)),
+      m,
+      d,
+    ),
   );
   // A break that says only its end began three weeks before, as most
-  // holidays do: "Lukket frem til den 4. januar 2027"
+  // holidays do: "Lukket frem til den 4. januar 2027". As does one that
+  // training starts again after, on its first day
+  if (first && resumes) return { start: addWeeks(first, -3), end: first };
   if (first && !last && /\b(?:frem\s+)?til\b/iu.test(line)) {
     return { start: addWeeks(first, -3), end: first };
   }

@@ -1993,6 +1993,67 @@ describe("breaks on a schedule page", () => {
       "2026-12-01T10:00:00+01:00",
       "2026-12-07T17:00:00+01:00",
     ],
+    // Training starting again ends a break of three weeks
+    [
+      "Træningen starter igen mandag den 4. januar 2027.",
+      "Onsdag",
+      "2026-12-28T10:00:00+01:00",
+      "2027-01-06T17:00:00+01:00",
+    ],
+    [
+      "TRÆNINGSTIDERNE FRA DEN 6/1-2027 TIL DEN 24/6-2027:",
+      "Onsdag",
+      "2026-12-28T10:00:00+01:00",
+      "2027-01-06T17:00:00+01:00",
+    ],
+    [
+      "Opstart i 2027 mandag d. 4. Januar",
+      "Mandag",
+      "2026-12-25T10:00:00+01:00",
+      "2027-01-04T17:00:00+01:00",
+    ],
+    // Long past, in the year it names
+    [
+      "Opstart i 2023 er d. 4. januar",
+      "Mandag",
+      "2026-12-25T10:00:00+01:00",
+      "2026-12-28T17:00:00+01:00",
+    ],
+    // A team's start isn't the club's
+    [
+      "6 januar. Opstart/første træning for Mini karate, børn/unge, ungdomshold",
+      "Mandag",
+      "2026-12-25T10:00:00+01:00",
+      "2026-12-28T17:00:00+01:00",
+    ],
+    // Not the holiday's day as a third day
+    [
+      "Påskeferie: 20.–29. marts, til og med 2. påskedag.",
+      "Mandag",
+      "2027-03-21T10:00:00+01:00",
+      "2027-04-05T17:00:00+02:00",
+    ],
+    // Each sentence of a line
+    [
+      "Sommerferie (uge 27–32): 5. juli–15. august. Træningen starter igen mandag den 16. august.",
+      "Mandag",
+      "2027-07-01T10:00:00+02:00",
+      "2027-08-16T17:00:00+02:00",
+    ],
+    // The days under a heading of days without training
+    [
+      "DER ER INGEN TRÆNING</p><p>UGE 7 ONSDAG D. 17/2</p><p>UGE 12 ONSDAG D. 24/3",
+      "Onsdag",
+      "2027-03-20T10:00:00+01:00",
+      "2027-03-31T17:00:00+02:00",
+    ],
+    // Up to a line about training
+    [
+      "DER ER INGEN TRÆNING</p><p>UGE 7 ONSDAG D. 17/2</p><p>Normal træning i uge 26",
+      "Mandag",
+      "2027-06-20T10:00:00+02:00",
+      "2027-06-21T17:00:00+02:00",
+    ],
     [
       "Vi holder lukket onsdag d. 23. december og resten af året.",
       "Onsdag",
