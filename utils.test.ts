@@ -918,6 +918,21 @@ describe("renderClasses", () => {
       ["Kōryu Jissen Shōrin-Ryū 13+", "TH", 13],
     ]);
   });
+  it("should not name a class by its availability or the venue's opening hours", () => {
+    const html = `
+      <h4>Tirsdag</h4>
+      <div><div><div>Prøvetime mulig</div><div>Pandaerne | 1</div><p>Kl. 17:00 - 18:00</p><p>6 - 13 år</p></div><a>Tilmeld</a></div>
+      <div><div><div>Få pladser</div><div>Øvede Voksne | 4</div><p>Kl. 19:00 - 20:00</p></div><a>Tilmeld</a></div>
+      <p>For personlige og telefoniske henvendelser: Mandag – torsdag: kl. 17.00 – 20.00</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday }) => [className, weekday],
+      ),
+    ).toEqual([
+      ["Pandaerne", "TU"],
+      ["Øvede Voksne", "TU"],
+    ]);
+  });
   it("should not split a name with a plus in it", () => {
     const html = `<p>Mandag 17.00-18.00 Børn (7-14 år) + Ungdom (15-17 år)</p>`;
     expect(

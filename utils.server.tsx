@@ -1919,6 +1919,14 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
       rest,
     ),
   (rest) => /^(?:chef|hjælpe)?instruktør$/i.test(rest),
+  // A team's availability, as a booking page shows it before the team's
+  // name: "Prøvetime mulig", "Få pladser", "Venteliste", "Udsolgt"
+  (rest) =>
+    /^(?:prøvetime mulig|få pladser|ledige pladser|ledig|venteliste|udsolgt)$/i.test(
+      rest,
+    ),
+  // Announcements: "NYE HOLD STARTER NU:"
+  (rest) => /\bstarter nu\b/i.test(rest),
 ];
 
 // A line's time ranges, not ages or grades, "4 – 10 år", "2-3. kyu", "5-8/10
@@ -2053,9 +2061,15 @@ function readLine(entry: string, now: Date) {
   // dates to come: "Følgende torsdage 17.30 - 21.00 - Datoer kommer senere",
   // or a break: "kl.: 12.00 - 13.00 Pause", or a sentence opening on what
   // there is: "Der er fællestræning for alle Kidshold om lørdagen kl.
-  // 9.30-10.00", "Der trænes ofte med Eliteteamet"
+  // 9.30-10.00", "Der trænes ofte med Eliteteamet", or the venue's opening
+  // hours: "For personlige og telefoniske henvendelser: Mandag – torsdag: kl.
+  // 17.00 – 20.00", "Mulighed for omklædning og bad er følgende: …",
+  // "Receptionens vejledende* åbningstid er mandag, …", but not their heading,
+  // "Åbningstider", which ends the section above it
   if (
     !line ||
+    (/\bhenvendelser\b|åbningstid|\bomklædning\b/i.test(line) &&
+      !isGenericHeading(line)) ||
     datedDayRE.test(line) ||
     /\bikke aktivt?$|\bdatoer kommer senere\b|\d\s+pause$|^det\s+er\s|^der\s+(?=[a-zæøå])/i.test(
       line,
