@@ -1715,4 +1715,45 @@ export const dkarfSources = [
     websiteUrl: "https://www.aalborgkarateskole.com/",
     classesUrl: "https://www.aalborgkarateskole.com/traeningstider",
   },
+  {
+    sourceId: "herfolge-karate-klub",
+    name: "Herfølge Karate Klub",
+    zip: "4681", // Holmebækskolen
+    type: "club",
+    // Okinawa Goju-ryu, on DKarF's list of member clubs for 2026. Its own
+    // domain, herfoelge-karate.dk, is gone, so Køge Kommune's page of it
+    federation: ["dkarf"],
+    websiteUrl:
+      "https://fritidsliv.koege.dk/side.asp?debtorinfoid=106&mergeid=1&side=3&wkid=koege",
+  },
+  {
+    sourceId: "lillebaelt-kampsport",
+    name: "Lillebælt Kampsport",
+    zip: "7000", // Bøgeskovhallen, Bøgeskovvej 37 C
+    type: "club",
+    // Karate beside aikido, jiu-jitsu and judo. Its teams and calendar are on
+    // Conventus, which we keep off, so linked only
+    federation: ["dkarf"],
+    websiteUrl: "https://lksport.dk/om/karate.html",
+    classesUrl: "https://lksport.dk/hold.html",
+  },
+  {
+    sourceId: "nordsjaellands-karate-akademi",
+    name: "Nordsjællands Karate Akademi",
+    zip: "3480", // Endrupvej 32, Fredensborg
+    type: "club",
+    // Shotokan, as Karate Nord with Helsingborg's club. Its site is on
+    // Simply.com, whose firewall turns us away, so linked only
+    federation: ["dkarf"],
+    websiteUrl: "https://www.karatenord.dk/",
+  },
+  {
+    sourceId: "tenshinkan-karate-do-osted",
+    // Bushido Karate Shotokan Osted until April 2025, by CVR. Its site,
+    // ostedkarate.dk, no longer answers
+    name: "Tenshinkan Karate-Do Osted",
+    zip: "4320", // Osted Skole's hall
+    type: "club",
+    federation: ["dkarf"],
+  },
 ] as const;
