@@ -1301,7 +1301,8 @@ export const getClasses = async () => {
   // their past events too: a build's past events load these classes, and
   // waiting for them from here never ends)
   const breaksGiven = new Set([
-    ...breaks.map((e) => e.sourceId),
+    // Not the breaks long past many calendars still have
+    ...breaks.filter((e) => (e.end ?? e.start) > now).map((e) => e.sourceId),
     ...classes.filter((c) => c.breaksGiven).map((c) => c.sourceId),
   ]);
   return {

@@ -3322,15 +3322,20 @@ const inItsWeeks = (parsed: ParsedClass): ParsedClass => {
 // "Efterårsferie - ingen træning", "Træningsfri", "Klubben er lukket". Not
 // training in the holidays, "Sommerferie-træning", nor the day one starts,
 // "Sommerferie starter", nor a break for some of its teams: "Vinterferie på
-// børne- og juniorhold"
+// børne- og juniorhold", "INGEN TRÆNING NYBEGYNDERE", nor the holiday's
+// activities: "Aktiv ferie i uge 7". A break with training now and then is
+// one: "Juleferie kun træning ved opslag i kalender"
 export const isBreak = (title: string) => {
   const text = title.toLowerCase();
-  const rest = text.replace(/ingen træning|træningsfri/gu, "");
+  const rest = text.replace(
+    /ingen (?:\p{L}+ )?træning|træningsfri|kun træning (?:ved|efter) \p{L}+/gu,
+    "",
+  );
   return (
-    /ferie(?!\p{L})|ingen træning|træningsfri|(?:klubben|dojo(?:en)?|hallen|vi)\s+(?:er\s+|holder\s+)?lukket|^lukket(?!\p{L})/u.test(
+    /ferie(?:n|rne)?(?!\p{L})|ingen (?:\p{L}+ )?træning|træningsfri|(?:klubben|dojo(?:en)?|hallen|vi)\s+(?:er\s+|holder\s+)?lukket|^lukket(?!\p{L})/u.test(
       text,
     ) &&
-    !/træning|start|slut|hold(?:et)?(?!\p{L})|børn|junior|mini|voksen|ungdom|tilmeld/u.test(
+    !/træning|start|slut|hold(?:et)?(?!\p{L})|børn|junior|mini|voksen|ungdom|begynder|tilmeld|aktiv\s+ferie/u.test(
       rest,
     )
   );

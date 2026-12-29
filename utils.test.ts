@@ -1833,11 +1833,18 @@ describe("isBreak", () => {
     ["Efterårsferie - ingen træning", true],
     ["Træningsfri", true],
     ["Klubben er lukket", true],
+    ["Juleferien", true],
+    ["Påskeferie - INGEN KARATE TRÆNING", true],
+    ["Juleferie kun træning ved opslag i kalender", true],
     // Training in the holidays, the day a break starts, and a break for some
     // teams only
     ["Sommerferie-træning", false],
     ["Sommerferie starter", false],
     ["Vinterferie på børne- og juniorhold", false],
+    ["INGEN TRÆNING NYBEGYNDERE", false],
+    ["juleferietræning 16.00-17.30", false],
+    // The holiday's activities
+    ["– Aktiv ferie i uge 7. HKS har et arrangement om fredagen.", false],
     // Not breaks at all
     ["Lukket træning for landsholdet", false],
     ["Feriehold for børn", false],
