@@ -1597,6 +1597,22 @@ export const dkarfSources = [
     type: "club",
     federation: ["dkarf"],
     websiteUrl: "https://kamikarateacademy.dk/",
+    // Its table gives days and times, not teams
+    classesUrl: "https://www.kamikarateacademy.dk/traeningstider/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://www.kamikarateacademy.dk/traeningstider/", now, {
+        className: "Træning",
+      }),
+    calendars: [
+      {
+        // My Calendar's feed of the calendar
+        calendarUrl: "https://www.kamikarateacademy.dk/kalender/",
+        loadEvents: () =>
+          fetchIcsEvents(
+            "https://www.kamikarateacademy.dk/feed/my-calendar-ics/",
+          ),
+      },
+    ],
   },
   {
     sourceId: "kofukan-karate-ballerup",
@@ -1622,6 +1638,7 @@ export const dkarfSources = [
     type: "club",
     // On DKarF's list of member clubs for 2026
     federation: ["skif", "dkarf"],
+    // Its site answered with a server error in December 2026
     websiteUrl: "https://ringsted-karate.dk/",
   },
   {
@@ -1670,6 +1687,8 @@ export const dkarfSources = [
     zip: "8210",
     type: "club",
     federation: ["dkarf"],
+    // Its times are only in its site's script, by keys into its texts, not on
+    // its page, so linked only
     websiteUrl: "https://nipponkenpokarate.dk/",
   },
   {

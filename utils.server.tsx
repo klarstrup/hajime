@@ -1830,6 +1830,8 @@ const isNote = (text: string) => /^\(.*\)$/.test(text);
 // What's left of a line once its weekdays and times are removed names a
 // class, unless it's one of these
 const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
+  // A table's column labels: "Dag", "Tid"
+  (rest) => /^(?:dag|dage|ugedag|tid|tidspunkt)$/i.test(rest),
   // Labels: "Alder: 10-13 år", "Pris: …", "Alder fra 6 -10 år". Beside a
   // time only a known one is: "Nybegyndere: kl. 18.00-19.00 Onsdag" names
   // its class, and on its own, "Voksentræning:" introduces one
@@ -5690,9 +5692,10 @@ function getAgeAndRankFromGrades(
 }
 
 // Hyphens, en dashes and em dashes: "18-19", "18.00 – 20.00", "18.00—20.00".
-// A zero too many after the start's minutes is a slip: "18.100 - 19.40"
+// A zero too many after the start's minutes is a slip, and so is a dot:
+// "18.100 - 19.40", "17.00.- 19.30"
 export const timeRangeRE =
-  /(\d{1,2})(?:([:\.]\d{2})0?)? ?[–—-] ?(\d{1,2})([:\.]\d{2})?/;
+  /(\d{1,2})(?:([:\.]\d{2})0?\.?)? ?[–—-] ?(\d{1,2})([:\.]\d{2})?/;
 // Every time range in a line, not running into another digit: "15 - 109 år"
 // isn't 15-10
 const timeRangesRE = new RegExp(`${timeRangeRE.source}(?!\\d)`, "g");

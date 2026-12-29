@@ -460,6 +460,9 @@ describe("parseClassesSchedulesTree", async () => {
     // – Langelinieskole, Holsteingade 41, Østerbro"
     ["shinchukai.dk-klubber.html"],
     ["roedding-karate.dk-kontakt.html", { federation: "skif" }],
+    // A table of days and times, "Dag" and "Tid", one start with a stray dot:
+    // "17.00.- 19.30"
+    ["kamikarateacademy.dk-traeningstider.html", { className: "Træning" }],
     // A Wix page's times under their weekdays: "Tirsdag:" > "18.00-19.00
     // Børn øvet"
     ["hvt380.wixsite.com-traeningstider.html"],

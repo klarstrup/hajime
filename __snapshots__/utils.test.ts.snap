@@ -28054,3 +28054,68 @@ exports[`parseIcsEvents should read roninkarate.dk-calendar.ics 1`] = `
   ],
 ]
 `;
+
+exports[`parseClassesSchedulesTree page kamikarateacademy.dk-traeningstider.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Træning",
+    "nextEnd": 2026-12-01T18:30:00.000Z,
+    "nextStart": 2026-12-01T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Træning",
+    "nextEnd": 2026-12-03T18:30:00.000Z,
+    "nextStart": 2026-12-03T16:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Træning",
+    "nextEnd": 2026-12-05T15:00:00.000Z,
+    "nextStart": 2026-12-05T07:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "SA",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Træning",
+    "nextEnd": 2026-12-06T15:00:00.000Z,
+    "nextStart": 2026-12-06T07:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "SU",
+  },
+]
+`;
