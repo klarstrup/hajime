@@ -5360,7 +5360,7 @@ exports[`parseClassesSchedulesTree page tokon.mento.club.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "SA",
   },
   {
@@ -5377,7 +5377,7 @@ exports[`parseClassesSchedulesTree page tokon.mento.club.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "SA",
   },
   {
@@ -5460,7 +5460,7 @@ exports[`parseClassesSchedulesTree page tokon.mento.club.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "FR",
   },
   {
@@ -5501,7 +5501,7 @@ exports[`parseClassesSchedulesTree page tokon.mento.club.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "WE",
   },
   {
@@ -7715,7 +7715,7 @@ exports[`parseClassesSchedulesTree page shotokan.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "MO",
   },
   {
@@ -7730,7 +7730,7 @@ exports[`parseClassesSchedulesTree page shotokan.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "WE",
   },
   {
@@ -7745,7 +7745,7 @@ exports[`parseClassesSchedulesTree page shotokan.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "FR",
   },
   {
@@ -7760,7 +7760,7 @@ exports[`parseClassesSchedulesTree page shotokan.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "SU",
   },
 ]
@@ -7873,7 +7873,7 @@ exports[`parseClassesSchedulesTree page vordingborg-karate.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "WE",
   },
   {
@@ -7948,7 +7948,7 @@ exports[`parseClassesSchedulesTree page vordingborg-karate.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "FR",
   },
   {
@@ -8245,7 +8245,7 @@ exports[`parseClassesSchedulesTree page glostrupkarateklub.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "FR",
   },
   {
@@ -8600,7 +8600,7 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-ekstra-traening.html 1`] 
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "TH",
   },
   {
@@ -10974,7 +10974,7 @@ exports[`parseClassesSchedulesTree page taastrup-karate.tik.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "FR",
   },
   {
@@ -12886,7 +12886,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan hillerodkarate.dk-teamove
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "SA",
   },
   {
@@ -13111,7 +13111,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan itosukaidragoer.dk-teamov
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "MO",
   },
   {
@@ -13130,7 +13130,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan itosukaidragoer.dk-teamov
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "MO",
   },
   {
@@ -13205,7 +13205,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan itosukaidragoer.dk-teamov
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "WE",
   },
   {
@@ -13466,7 +13466,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan nbudo.klub-modul.dk-teamo
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "TH",
   },
   {
@@ -13785,7 +13785,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan sportskarate.dk-teamoverv
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "MO",
   },
   {
@@ -13875,7 +13875,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan sportskarate.dk-teamoverv
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "TU",
   },
   {
@@ -14025,7 +14025,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan sportskarate.dk-teamoverv
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "WE",
   },
   {
@@ -14115,7 +14115,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan sportskarate.dk-teamoverv
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "TH",
   },
   {
@@ -14250,7 +14250,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan sportskarate.dk-teamoverv
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "FR",
   },
   {
@@ -15679,7 +15679,7 @@ exports[`parseClassesSchedulesTree Holdsport activities tstkarateskole.dk-activi
       "max": null,
       "min": -7,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "FR",
   },
 ]
@@ -16288,7 +16288,7 @@ exports[`parseClassesSchedulesTree mento.club trainings tokon.mento.club-trainin
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "WE",
   },
   {
@@ -16378,7 +16378,7 @@ exports[`parseClassesSchedulesTree mento.club trainings tokon.mento.club-trainin
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "FR",
   },
   {
@@ -17603,7 +17603,7 @@ exports[`parseClassesSchedulesTree mento.club trainings bosatsu.dk-trainings.jso
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "TU",
   },
   {
@@ -17651,7 +17651,7 @@ exports[`parseClassesSchedulesTree mento.club trainings bosatsu.dk-trainings.jso
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "WE",
   },
   {
@@ -17715,7 +17715,7 @@ exports[`parseClassesSchedulesTree mento.club trainings bosatsu.dk-trainings.jso
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "TH",
   },
   {
@@ -17763,7 +17763,7 @@ exports[`parseClassesSchedulesTree mento.club trainings bosatsu.dk-trainings.jso
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "SA",
   },
   {
@@ -17811,7 +17811,7 @@ exports[`parseClassesSchedulesTree mento.club trainings bosatsu.dk-trainings.jso
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "SU",
   },
   {
@@ -17843,7 +17843,7 @@ exports[`parseClassesSchedulesTree mento.club trainings bosatsu.dk-trainings.jso
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "MO",
   },
   {
@@ -18214,7 +18214,7 @@ exports[`parseClassesSchedulesTree mento.club trainings vordingborg-karate.dk-tr
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "WE",
   },
   {
@@ -18288,7 +18288,7 @@ exports[`parseClassesSchedulesTree mento.club trainings vordingborg-karate.dk-tr
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "FR",
   },
   {
@@ -19705,7 +19705,7 @@ exports[`parseClassesSchedulesTree should handle odensesportscentrum.dk-karate H
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "TH",
   },
 ]
@@ -23189,7 +23189,7 @@ exports[`parseClassesSchedulesTree page ekikinkarate.mento.club.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "TU",
   },
   {
@@ -23204,7 +23204,7 @@ exports[`parseClassesSchedulesTree page ekikinkarate.mento.club.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "TH",
   },
   {
@@ -23219,7 +23219,7 @@ exports[`parseClassesSchedulesTree page ekikinkarate.mento.club.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "SA",
   },
 ]
@@ -23314,7 +23314,7 @@ exports[`parseClassesSchedulesTree page kaizenkarate.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "TU",
   },
   {
@@ -23329,7 +23329,7 @@ exports[`parseClassesSchedulesTree page kaizenkarate.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "TH",
   },
   {
@@ -23344,7 +23344,7 @@ exports[`parseClassesSchedulesTree page kaizenkarate.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "MO",
   },
   {
@@ -23359,7 +23359,7 @@ exports[`parseClassesSchedulesTree page kaizenkarate.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "WE",
   },
   {
@@ -23374,7 +23374,7 @@ exports[`parseClassesSchedulesTree page kaizenkarate.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "FR",
   },
   {
@@ -23389,7 +23389,7 @@ exports[`parseClassesSchedulesTree page kaizenkarate.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "SA",
   },
   {
@@ -23509,7 +23509,7 @@ exports[`parseClassesSchedulesTree page kaizenkarate.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "TU",
   },
   {
@@ -23524,7 +23524,7 @@ exports[`parseClassesSchedulesTree page kaizenkarate.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "TH",
   },
   {
@@ -23539,7 +23539,7 @@ exports[`parseClassesSchedulesTree page kaizenkarate.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "SA",
   },
   {
@@ -23554,7 +23554,7 @@ exports[`parseClassesSchedulesTree page kaizenkarate.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "MO",
   },
   {
@@ -23569,7 +23569,7 @@ exports[`parseClassesSchedulesTree page kaizenkarate.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "WE",
   },
   {
@@ -23584,7 +23584,7 @@ exports[`parseClassesSchedulesTree page kaizenkarate.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "FR",
   },
 ]
@@ -23823,7 +23823,7 @@ exports[`parseClassesSchedulesTree page taarnbykarateklub.dk-traeningstider.html
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "TH",
   },
 ]
@@ -24028,7 +24028,7 @@ exports[`parseClassesSchedulesTree page sydkystenskarateklub.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "TU",
   },
   {
@@ -24043,7 +24043,7 @@ exports[`parseClassesSchedulesTree page sydkystenskarateklub.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "SA",
   },
   {
@@ -24058,7 +24058,7 @@ exports[`parseClassesSchedulesTree page sydkystenskarateklub.dk.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "SU",
   },
 ]
@@ -24862,7 +24862,7 @@ exports[`parseClassesSchedulesTree page sgrkarate.dk-traeningstider.html 1`] = `
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "TH",
   },
 ]
@@ -25535,7 +25535,7 @@ exports[`parseClassesSchedulesTree page sabaki.dk-hold-konkurrenceholdet.html 1`
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "MO",
   },
   {
@@ -25550,7 +25550,7 @@ exports[`parseClassesSchedulesTree page sabaki.dk-hold-konkurrenceholdet.html 1`
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "WE",
   },
   {
@@ -25565,7 +25565,7 @@ exports[`parseClassesSchedulesTree page sabaki.dk-hold-konkurrenceholdet.html 1`
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "TU",
   },
   {
@@ -25580,7 +25580,7 @@ exports[`parseClassesSchedulesTree page sabaki.dk-hold-konkurrenceholdet.html 1`
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "TH",
   },
   {
@@ -25595,7 +25595,7 @@ exports[`parseClassesSchedulesTree page sabaki.dk-hold-konkurrenceholdet.html 1`
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "FR",
   },
   {
@@ -25610,7 +25610,7 @@ exports[`parseClassesSchedulesTree page sabaki.dk-hold-konkurrenceholdet.html 1`
       "max": null,
       "min": -10.5,
     },
-    "type": null,
+    "type": "stævne",
     "weekday": "SA",
   },
 ]

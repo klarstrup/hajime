@@ -1666,7 +1666,7 @@ export interface ParsedClass {
   weekday: WeekdayStr;
   className: string;
   instructors?: string[];
-  type: "kata" | "kamp" | null;
+  type: "kata" | "kamp" | "stævne" | null;
   // The class's page gives the club's breaks, or its calendar its sessions,
   // so it says when the club is closed
   breaksGiven?: true;
@@ -2509,12 +2509,16 @@ const union = (ranges: Range[]) => ({
     : Math.max(...ranges.map((r) => r.max!)),
 });
 
+// What a class trains for, by its name: kata, fighting, or competitions, of
+// either: "Konkurrencehold", "Stævnetræning", "Elite & Talent"
 const classType = (className: string) =>
   /kata/i.test(className)
     ? "kata"
     : /kamp|kumite|fight class/i.test(className)
       ? "kamp"
-      : null;
+      : /konkurrence|stævne|elite|talent|landshold/i.test(className)
+        ? "stævne"
+        : null;
 
 // Grades that say nothing: every one, from white belt up
 const anyGrade = (range: Range) => range.min === -10.5 && range.max === null;

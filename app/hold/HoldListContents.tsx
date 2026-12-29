@@ -248,7 +248,7 @@ function useUrlFilters({
 }: Pick<HoldListProps, "federations" | "clubs">) {
   const [myFokus, setMyFokus] = useQueryState(
     "fokus",
-    parseAsArrayOf(parseAsStringLiteral(["kata", "kamp"])),
+    parseAsArrayOf(parseAsStringLiteral(["kata", "kamp", "stævne"])),
   );
   const [myAge, setMyAge] = useQueryState(
     "alder",
@@ -632,40 +632,35 @@ function HoldListFilters({
             >
               Fokus:
             </label>
-            <label htmlFor="fokus-kata" className="flex-1 pl-0.5">
-              <input
-                id="fokus-kata"
-                name="fokus"
-                type="checkbox"
-                value="kata"
-                checked={myFokus?.includes("kata")}
-                onChange={() =>
-                  setMyFokus(
-                    myFokus?.includes("kata")
-                      ? myFokus.filter((f) => f !== "kata")
-                      : [...(myFokus ?? []), "kata"],
-                  )
-                }
-              />{" "}
-              Kata
-            </label>
-            <label htmlFor="fokus-kamp" className="flex-1 pl-0.5">
-              <input
-                id="fokus-kamp"
-                name="fokus"
-                type="checkbox"
-                value="kamp"
-                checked={myFokus?.includes("kamp")}
-                onChange={() =>
-                  setMyFokus(
-                    myFokus?.includes("kamp")
-                      ? myFokus.filter((f) => f !== "kamp")
-                      : [...(myFokus ?? []), "kamp"],
-                  )
-                }
-              />{" "}
-              Kamp
-            </label>
+            {(
+              [
+                ["kata", "Kata"],
+                ["kamp", "Kamp"],
+                ["stævne", "Stævne"],
+              ] as const
+            ).map(([fokus, label]) => (
+              <label
+                key={fokus}
+                htmlFor={`fokus-${fokus}`}
+                className="flex-1 pl-0.5"
+              >
+                <input
+                  id={`fokus-${fokus}`}
+                  name="fokus"
+                  type="checkbox"
+                  value={fokus}
+                  checked={myFokus?.includes(fokus)}
+                  onChange={() =>
+                    setMyFokus(
+                      myFokus?.includes(fokus)
+                        ? myFokus.filter((f) => f !== fokus)
+                        : [...(myFokus ?? []), fokus],
+                    )
+                  }
+                />{" "}
+                {label}
+              </label>
+            ))}
           </div>
           <div className="flex flex-col border-t-0!">
             <label
