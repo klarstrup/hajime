@@ -1,7 +1,12 @@
 import { eventsSources, sourceCalendars } from "@/sources/sources";
-import { fetchEvents, getClasses } from "@/sources/sourceUtils";
+import {
+  fetchEvents,
+  getClasses,
+  getSortedEvents,
+} from "@/sources/sourceUtils";
 import type { LoadFailure } from "@/sources/sourceUtils";
 import Link from "next/link";
+import { pastYears } from "../fortid/PastYear";
 
 // A mark for what couldn't be loaded, saying why when pointed at
 function Failed({ failures }: { failures: LoadFailure[] }) {
@@ -20,10 +25,22 @@ function Failed({ failures }: { failures: LoadFailure[] }) {
 
 export default async function KilderPage() {
   // What the coming events and classes were last loaded with. Not the past
-  // events: loading them is slow where they aren't cached yet, and they're
-  // loaded the same way
-  const [{ failures: eventFailures }, { failures: classFailures }] =
-    await Promise.all([fetchEvents({ cotemporality: "future" }), getClasses()]);
+  // events' failures: they're loaded the same way
+  const [
+    { failures: eventFailures },
+    { classes, failures: classFailures },
+    futureEvents,
+    pastEvents,
+  ] = await Promise.all([
+    fetchEvents({ cotemporality: "future" }),
+    getClasses(),
+    // The events as the lists show them, one for each event however many
+    // sources list it. The past ones are cached for the past events' pages
+    getSortedEvents({ cotemporality: "future" }),
+    getSortedEvents({ cotemporality: "past" }),
+  ]);
+  const firstYear = pastYears(pastEvents).at(-1);
+  const count = (n: number) => n.toLocaleString("da-DK");
   const failedSources = new Set(
     [...eventFailures, ...classFailures].map((failure) => failure.sourceId),
   );
@@ -46,6 +63,11 @@ export default async function KilderPage() {
         }{" "}
         af dem, samt hold fra{" "}
         {eventsSources.filter((e) => "loadClasses" in e).length} af dem.
+      </p>
+      <p>
+        Lige nu er det {count(classes.length)} ugentlige hold,{" "}
+        {count(futureEvents.length)} kommende træf og {count(pastEvents.length)}{" "}
+        tidligere træf tilbage til {firstYear}.
       </p>
       {failedSources.size > 0 && (
         <p>
