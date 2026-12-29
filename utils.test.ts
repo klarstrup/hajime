@@ -11,6 +11,7 @@ import type {
 import {
   afterBreaks,
   danishHolidays,
+  likelyBreak,
   ageFromAgeGroups,
   isBreak,
   canBeSameCamp,
@@ -1873,6 +1874,24 @@ describe("danishHolidays", () => {
   });
 });
 
+describe("likelyBreak", () => {
+  it.each([
+    ["2026-12-29T17:00:00+01:00", "juleferie"],
+    ["2027-01-02T10:00:00+01:00", "juleferie"],
+    ["2027-01-04T17:00:00+01:00", undefined],
+    ["2027-02-15T17:00:00+01:00", "vinterferie"],
+    ["2027-02-22T17:00:00+01:00", "vinterferie"],
+    ["2027-03-01T17:00:00+01:00", undefined],
+    ["2027-03-22T17:00:00+01:00", "påskeferie"],
+    ["2027-07-12T17:00:00+02:00", "sommerferie"],
+    ["2027-08-16T17:00:00+02:00", undefined],
+    ["2027-10-18T17:00:00+02:00", "efterårsferie"],
+    ["2027-11-01T17:00:00+01:00", undefined],
+  ])("should find %p in %p", (start, holiday) => {
+    expect(likelyBreak(new Date(start))).toBe(holiday);
+  });
+});
+
 describe("breaks on a schedule page", () => {
   // The next start of a page's one class, a Monday or a Wednesday at 17
   const nextStart = (notice: string, weekday: string, now: string) =>
@@ -1937,6 +1956,14 @@ describe("breaks on a schedule page", () => {
       expect(nextStart(notice, weekday, now)).toEqual([new Date(next)]);
     },
   );
+
+  it("should mark the classes of a page that gives its breaks", () => {
+    const [marked] = renderClasses(
+      "<div><div>Mandag 17.00-18.00 Karate</div><p>Uge 42: efterårsferie - ingen træning</p></div>",
+      new Date("2026-12-01T10:00:00+01:00"),
+    );
+    expect(marked.breaksGiven).toBe(true);
+  });
 
   it.each([
     // A team for the holidays, not a break

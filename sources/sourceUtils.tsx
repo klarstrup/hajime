@@ -23,6 +23,7 @@ import type { ParseClassesOptions, TribeEvent } from "../utils.server";
 import {
   afterBreaks,
   danishHolidays,
+  likelyBreak,
   allDayEnd,
   isBreak,
   withoutPageTagline,
@@ -1287,8 +1288,22 @@ export const getClasses = async () => {
   // …and the public holidays, when every club is closed
   const year = now.getFullYear();
   const holidays = [year, year + 1].map(danishHolidays).flat();
+  // Clubs that say when they're closed, on their calendar now or before, or
+  // on their class pages. Other clubs' classes in the school holidays may well
+  // be cancelled
+  const { events: pastEvents } = await fetchEvents({ cotemporality: "past" });
+  const calendarBreaks = pastEvents
+    .map(toListedEvent)
+    .filter((e) => !!e.title && isBreak(e.title));
+  const breaksGiven = new Set([
+    ...[...breaks, ...calendarBreaks].map((e) => e.sourceId),
+    ...classes.filter((c) => c.breaksGiven).map((c) => c.sourceId),
+  ]);
   return {
-    classes: afterBreaks(classes, [...breaks, ...holidays]),
+    classes: afterBreaks(classes, [...breaks, ...holidays]).map((c) => {
+      const holiday = !breaksGiven.has(c.sourceId) && likelyBreak(c.nextStart);
+      return holiday ? { ...c, likelyBreak: holiday } : c;
+    }),
     failures,
   };
 };

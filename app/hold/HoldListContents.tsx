@@ -517,6 +517,7 @@ function HoldListView({
                 </h2>
               </div>
               <div className="flex flex-col gap-2 flex-1">
+                <HolidayNote classesByWeekDay={classesByWeekDay} />
                 {[...classesByWeekDay].map(([weekDay, weekDayClasses]) => (
                   <div key={weekNo + "-" + weekDay} className="flex">
                     <div>
@@ -893,6 +894,32 @@ function HoldListFilters({
   );
 }
 
+// One note for a week's classes that may be cancelled for a school holiday,
+// which show faded: "Juleferie: de nedtonede hold er måske aflyst, spørg
+// klubben"
+function HolidayNote({
+  classesByWeekDay,
+}: {
+  classesByWeekDay: Map<number, PreparedClass[]>;
+}) {
+  const holidays = [
+    ...new Set(
+      [...classesByWeekDay.values()]
+        .flat()
+        .map((c) => ("likelyBreak" in c ? c.likelyBreak : undefined))
+        .filter(Boolean),
+    ),
+  ];
+  if (!holidays.length) return null;
+  const names = listFormat.format(holidays as string[]);
+  return (
+    <div className="text-sm italic text-amber-600 dark:text-amber-400">
+      {names[0].toUpperCase() + names.slice(1)}: de nedtonede hold er måske
+      aflyst, spørg klubben
+    </div>
+  );
+}
+
 function ClassCard({
   c,
   ignoredFederations,
@@ -909,7 +936,17 @@ function ClassCard({
   onRankClick: (rank: Rank) => void;
 }) {
   return (
-    <div className="dark:bg-gray-800 bg-white p-2 flex flex-col leading-0">
+    <div
+      className={
+        "dark:bg-gray-800 bg-white p-2 flex flex-col leading-0" +
+        ("likelyBreak" in c && c.likelyBreak ? " opacity-50" : "")
+      }
+      title={
+        "likelyBreak" in c && c.likelyBreak
+          ? `Måske ${c.likelyBreak}: klubben skriver ikke, om den holder fri`
+          : undefined
+      }
+    >
       <div>
         <div className="flex flex-row justify-between items-baseline">
           <div>

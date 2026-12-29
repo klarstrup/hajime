@@ -1667,6 +1667,9 @@ export interface ParsedClass {
   className: string;
   instructors?: string[];
   type: "kata" | "kamp" | null;
+  // The class's page gives the club's breaks, so it says when the club is
+  // closed
+  breaksGiven?: true;
 }
 
 export interface ParseClassesOptions {
@@ -3140,7 +3143,10 @@ export function parseClassesSchedulesTree(
     .map((line) => breakOnLine(line, now))
     .filter((pause) => pause !== undefined);
   return tidyClasses(classes, teamKey, sharing, options).map((parsed) =>
-    pastBreaks(parsed, breaks),
+    pastBreaks(
+      breaks.length ? { ...parsed, breaksGiven: true } : parsed,
+      breaks,
+    ),
   );
 }
 
@@ -3336,11 +3342,49 @@ export function afterBreaks<Class extends ParsedClass & { sourceId: string }>(
   );
 }
 
-// Denmark's public holidays in a year, and Christmas Eve and New Year's Eve,
-// when the clubs and the halls they train in are closed: each a break of its
-// day. Easter Sunday by the Gregorian computus; Maundy Thursday, Good Friday,
-// Easter Monday, Ascension Day and Whitsun from it
-export function danishHolidays(year: number): Break[] {
+// When the schools in most of Denmark are on holiday, and many clubs with
+// them, around a year: the autumn holiday in week 42, Christmas from the 20th
+// of December until the Monday after New Year, the winter holiday in week 7
+// or 8 as the municipality has it, Easter week and the summer holiday from
+// the Saturday before week 27 until week 33
+export function commonHolidays(year: number) {
+  const day = (y: number, month: number, date: number) =>
+    new TZDate(y, month, date, "Europe/Copenhagen");
+  const monday = (y: number, week: number) =>
+    startOfISOWeek(setISOWeek(day(y, 0, 4), week));
+  const newYear = day(year + 1, 0, 1);
+  const easter = easterSunday(year);
+  return [
+    { name: "vinterferie", start: monday(year, 7), end: monday(year, 9) },
+    { name: "påskeferie", start: addDays(easter, -6), end: addDays(easter, 2) },
+    {
+      name: "sommerferie",
+      start: addDays(monday(year, 27), -2),
+      end: monday(year, 33),
+    },
+    { name: "efterårsferie", start: monday(year, 42), end: monday(year, 43) },
+    {
+      name: "juleferie",
+      start: day(year, 11, 20),
+      end: addDays(newYear, (8 - newYear.getDay()) % 7 || 7),
+    },
+  ];
+}
+
+// The holiday a class is next in, for a club that doesn't say when it's
+// closed: "juleferie" for a class on the 29th of December
+export const likelyBreak = (nextStart: Date) =>
+  [-1, 0]
+    .map((offset) =>
+      commonHolidays(
+        new TZDate(nextStart, "Europe/Copenhagen").getFullYear() + offset,
+      ),
+    )
+    .flat()
+    .find(({ start, end }) => start <= nextStart && nextStart < end)?.name;
+
+// Easter Sunday in a year, by the Gregorian computus
+function easterSunday(year: number) {
   const a = year % 19;
   const b = Math.floor(year / 100);
   const c = year % 100;
@@ -3353,11 +3397,22 @@ export function danishHolidays(year: number): Break[] {
     30;
   const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7;
   const m = Math.floor((a + 11 * h + 22 * l) / 451);
-  const easterMonth = Math.floor((h + l - 7 * m + 114) / 31) - 1;
-  const easterDay = ((h + l - 7 * m + 114) % 31) + 1;
+  return new TZDate(
+    year,
+    Math.floor((h + l - 7 * m + 114) / 31) - 1,
+    ((h + l - 7 * m + 114) % 31) + 1,
+    "Europe/Copenhagen",
+  );
+}
+
+// Denmark's public holidays in a year, and Christmas Eve and New Year's Eve,
+// when the clubs and the halls they train in are closed: each a break of its
+// day. Maundy Thursday, Good Friday, Easter Monday, Ascension Day and Whitsun
+// go by Easter
+export function danishHolidays(year: number): Break[] {
   const day = (month: number, date: number) =>
     new TZDate(year, month, date, "Europe/Copenhagen");
-  const easter = day(easterMonth, easterDay);
+  const easter = easterSunday(year);
   return [
     day(0, 1),
     ...[-3, -2, 0, 1, 39, 49, 50].map((days) => addDays(easter, days)),
