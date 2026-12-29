@@ -1930,11 +1930,12 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
 ];
 
 // A line's time ranges, not ages or grades, "4 – 10 år", "2-3. kyu", "5-8/10
-// år", nor dates: "JULEFERIE FRA 17/12-26 – 6/1-27"
+// år", nor how often: "Minibudo (1-2 gang om ugen)", nor dates: "JULEFERIE FRA
+// 17/12-26 – 6/1-27"
 const timeRangesIn = (line: string) =>
   [...line.matchAll(timeRangesRE)].filter(
     (m) =>
-      !/^(?:\/\d+)?[.-]?\s*(?:år|(?:years?|yrs?|kyu|mon|dan)\b)/i.test(
+      !/^(?:\/\d+)?[.-]?\s*(?:år|(?:years?|yrs?|kyu|mon|dan|gange?)\b)/i.test(
         line.slice(m.index + m[0].length),
       ) &&
       !line.slice(0, m.index).endsWith("/") &&
@@ -1972,8 +1973,9 @@ const datedWeekdayRE = new RegExp(
   "iu",
 );
 
-// …or with its date written out: "Onsdag den 2. december: graduering"
-const datedDayRE = /^\p{L}+dag\s+(?:den|d\.)\s*\d{1,2}\./iu;
+// …or with its date written out: "Onsdag den 2. december: graduering", also
+// further into the line: "Åbent hus i klubben onsdag d. 13. August 2025"
+const datedDayRE = /(?<!\p{L})\p{L}+dag\s+(?:den|d\.)\s*\d{1,2}\./iu;
 
 const capitalise = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1);
@@ -2055,7 +2057,9 @@ function readLine(entry: string, now: Date) {
   // lukket", a note: "(mandage og onsdage fra 16.30 - 18.30)", opening
   // hours: "hverdage 17.00-18.00", or a sentence, by its word order:
   // "Henvendelse i klubben er det på tirsdage kl. 18:15", "Voksne kan også
-  // træne mandag 17.30 - 19.00", or a day's date:
+  // træne mandag 17.30 - 19.00", "Du skal møde i Dojoen kl. 11, hvor du selv
+  // varmer op", a remark: "BEMÆRK: 3 & 4 årige kan kun deltage på
+  // familieholdet søndag 11.45-12.30.", or a day's date:
   // "Onsdag den 2. december: graduering for de små ninjaer fra kl. 17-18",
   // nor one not running: "Karabata - Kredsløbstræning - Ikke aktivt", one on
   // dates to come: "Følgende torsdage 17.30 - 21.00 - Datoer kommer senere",
@@ -2074,7 +2078,7 @@ function readLine(entry: string, now: Date) {
     /\bikke aktivt?$|\bdatoer kommer senere\b|\d\s+pause$|^det\s+er\s|^der\s+(?=[a-zæøå])/i.test(
       line,
     ) ||
-    /\bmidlertidigt lukket\b|\baflyst\b|\bhverdage\b|\b(?:er|kan|skal|må|vil)\s+(?:(?:det|der|du|man|vi|de)\b|også\s)/i.test(
+    /\bmidlertidigt lukket\b|\baflyst\b|\bhverdage\b|\b(?:er|kan|skal|må|vil)\s+(?:(?:det|der|du|man|vi|de)\b|også\s)|^(?:du|man|vi)\s+(?:skal|kan|må|bør)\b|^(?:bemærk|obs|nb)\b/i.test(
       line,
     ) ||
     isNote(line)

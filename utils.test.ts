@@ -933,6 +933,19 @@ describe("renderClasses", () => {
       ["Øvede Voksne", "TU"],
     ]);
   });
+  it("should not read remarks, how often or a dated day as classes", () => {
+    const html = `
+      <p>Familiehold</p><p>Søndag fra 11.45 - 12.30</p>
+      <p>BEMÆRK: 3 &amp; 4 årige kan kun deltage på familieholdet søndag 11.45-12.30.</p>
+      <p>Minibudo (1-2 gang om ugen)</p>
+      <p>Åbent hus i klubben onsdag d. 13. August 2025. Kom og træn med fra kl. 17-19</p>
+      <p>Du skal møde i Dojoen lørdag kl. 11.30-12.30, hvor du selv varmer op</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday }) => [className, weekday],
+      ),
+    ).toEqual([["Familiehold", "SU"]]);
+  });
   it("should not split a name with a plus in it", () => {
     const html = `<p>Mandag 17.00-18.00 Børn (7-14 år) + Ungdom (15-17 år)</p>`;
     expect(
