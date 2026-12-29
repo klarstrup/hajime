@@ -1555,6 +1555,10 @@ describe("getAgeAndRankFromClassName", () => {
       rankRange: { min: -10.5, max: null },
       ageRange: { min: 14, max: null },
     },
+    "Senior Hold / 15-99+ år.": {
+      rankRange: { min: -10.5, max: null },
+      ageRange: { min: 15, max: null },
+    },
     "Voksenhold (15-xx år)": {
       rankRange: { min: -10.5, max: null },
       ageRange: { min: 15, max: null },

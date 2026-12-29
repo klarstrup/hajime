@@ -5148,10 +5148,11 @@ function getAgeAndRankFromGrades(
   }
 
   // Ages: the numbers right before "år", "7-13år", "3 & 4 årige", "7- ca. 10
-  // år", but not the stripes in "Hvid m. snip 1-4 + Nybegyndere 7-13år"
+  // år", "15-99+ år", but not the stripes in "Hvid m. snip 1-4 + Nybegyndere
+  // 7-13år"
   const ages = [
     ...lClassName.matchAll(
-      /\d+(?:(?:\s*(?:[-–,&+]|til|og|ca\.))+\s*\d+)*[\s-]*(?=år)/g,
+      /\d+(?:(?:\s*(?:[-–,&+]|til|og|ca\.))+\s*\d+)*[\s+-]*(?=år)/g,
     ),
   ].flatMap(([run]) => run.match(/\d+/g)!.map(Number));
   // Grades: the numbers before each "kyu", "mon" or "dan", back to the
