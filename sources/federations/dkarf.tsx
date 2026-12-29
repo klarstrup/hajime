@@ -38,6 +38,8 @@ export const dkarfSources = [
     // From the teams' trainings in its calendar
     loadClasses: ({ now }: { now: Date }) =>
       fetchMentoclubClasses("https://tokon.mento.club", now, {
+        // "Der er ingen træning på helligdage og når skolerne holder ferie"
+        keepsSchoolHolidays: true,
         // "TOKON Kids 4-6år", "Børn 7-9år", "Unge 10-13år", "Voksne (14-99år)"
         ages: {
           kids: { min: 4, max: 6 },
@@ -588,6 +590,8 @@ export const dkarfSources = [
     // From the teams' trainings in its calendar
     loadClasses: ({ now }: { now: Date }) =>
       fetchMentoclubClasses("https://www.vordingborg-karate.dk", now, {
+        // "Ferieperioden i træningen følger folkeskolens feriekalender"
+        keepsSchoolHolidays: true,
         // "Børn/Ungdom (7-14år)", "VOKSNE (14+år)"
         ages: {
           børn: { min: 7, max: 14 },

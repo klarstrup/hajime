@@ -3218,7 +3218,9 @@ exports[`parseClassesSchedulesTree page hongkarate.dk.html 1`] = `
       "max": null,
       "min": 5,
     },
+    "breaksGiven": true,
     "className": "Børn (fra ca. 5 år) og evt. forældre, åben for alle grader",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-07T17:00:00.000Z,
     "nextStart": 2026-12-07T16:00:00.000Z,
     "rankRange": {
@@ -3233,7 +3235,9 @@ exports[`parseClassesSchedulesTree page hongkarate.dk.html 1`] = `
       "max": null,
       "min": 5,
     },
+    "breaksGiven": true,
     "className": "Børn (fra ca. 5 år) og evt. forældre, åben for alle grader",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-02T17:00:00.000Z,
     "nextStart": 2026-12-02T16:00:00.000Z,
     "rankRange": {
@@ -3248,7 +3252,9 @@ exports[`parseClassesSchedulesTree page hongkarate.dk.html 1`] = `
       "max": null,
       "min": 5,
     },
+    "breaksGiven": true,
     "className": "Børn (fra ca. 5 år) og evt. forældre, fra 8.kyu og opefter",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-07T18:00:00.000Z,
     "nextStart": 2026-12-07T17:00:00.000Z,
     "rankRange": {
@@ -3263,7 +3269,9 @@ exports[`parseClassesSchedulesTree page hongkarate.dk.html 1`] = `
       "max": null,
       "min": 5,
     },
+    "breaksGiven": true,
     "className": "Børn (fra ca. 5 år) og evt. forældre, fra 8.kyu og opefter",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-02T18:00:00.000Z,
     "nextStart": 2026-12-02T17:00:00.000Z,
     "rankRange": {
@@ -3278,7 +3286,9 @@ exports[`parseClassesSchedulesTree page hongkarate.dk.html 1`] = `
       "max": null,
       "min": null,
     },
+    "breaksGiven": true,
     "className": "Unge/voksne, åben for alle grader",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-07T19:30:00.000Z,
     "nextStart": 2026-12-07T18:00:00.000Z,
     "rankRange": {
@@ -3293,7 +3303,9 @@ exports[`parseClassesSchedulesTree page hongkarate.dk.html 1`] = `
       "max": null,
       "min": null,
     },
+    "breaksGiven": true,
     "className": "Unge/voksne, åben for alle grader",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-02T19:30:00.000Z,
     "nextStart": 2026-12-02T18:00:00.000Z,
     "rankRange": {
@@ -5339,7 +5351,9 @@ exports[`parseClassesSchedulesTree page tokon.mento.club.html 1`] = `
       "max": null,
       "min": null,
     },
+    "breaksGiven": true,
     "className": "Elite",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-05T10:00:00.000Z,
     "nextStart": 2026-12-05T09:00:00.000Z,
     "rankRange": {
@@ -5354,7 +5368,9 @@ exports[`parseClassesSchedulesTree page tokon.mento.club.html 1`] = `
       "max": null,
       "min": null,
     },
+    "breaksGiven": true,
     "className": "Elite",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-05T11:30:00.000Z,
     "nextStart": 2026-12-05T10:00:00.000Z,
     "rankRange": {
@@ -5369,11 +5385,13 @@ exports[`parseClassesSchedulesTree page tokon.mento.club.html 1`] = `
       "max": 9,
       "min": 7,
     },
+    "breaksGiven": true,
     "className": "Børn 7-9år, 9.monkyu-1.kyu",
     "instructors": [
       "Laura",
       "Emma",
     ],
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-07T16:30:00.000Z,
     "nextStart": 2026-12-07T15:30:00.000Z,
     "rankRange": {
@@ -5388,10 +5406,12 @@ exports[`parseClassesSchedulesTree page tokon.mento.club.html 1`] = `
       "max": 13,
       "min": 10,
     },
+    "breaksGiven": true,
     "className": "Unge 10-13år, 9.monkyu-1.kyu",
     "instructors": [
       "Emil",
     ],
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-01T16:30:00.000Z,
     "nextStart": 2026-12-01T15:30:00.000Z,
     "rankRange": {
@@ -5406,11 +5426,13 @@ exports[`parseClassesSchedulesTree page tokon.mento.club.html 1`] = `
       "max": 13,
       "min": 7,
     },
+    "breaksGiven": true,
     "className": "Børn og Unge 7-13år, Hvid m. snip 1-4 + Nybegyndere, 7-13år",
     "instructors": [
       "Nikolaj",
       "Bastian",
     ],
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-03T16:30:00.000Z,
     "nextStart": 2026-12-03T15:30:00.000Z,
     "rankRange": {
@@ -5425,11 +5447,13 @@ exports[`parseClassesSchedulesTree page tokon.mento.club.html 1`] = `
       "max": null,
       "min": null,
     },
+    "breaksGiven": true,
     "className": "Talent og elite",
     "instructors": [
       "Huy",
       "Jesper",
     ],
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-04T17:00:00.000Z,
     "nextStart": 2026-12-04T15:30:00.000Z,
     "rankRange": {
@@ -5444,10 +5468,12 @@ exports[`parseClassesSchedulesTree page tokon.mento.club.html 1`] = `
       "max": 6,
       "min": 4,
     },
+    "breaksGiven": true,
     "className": "TOKON Kids, 4-6år + Nybegyndere, 4-6år",
     "instructors": [
       "Karin",
     ],
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-07T17:15:00.000Z,
     "nextStart": 2026-12-07T16:30:00.000Z,
     "rankRange": {
@@ -5462,11 +5488,13 @@ exports[`parseClassesSchedulesTree page tokon.mento.club.html 1`] = `
       "max": null,
       "min": null,
     },
+    "breaksGiven": true,
     "className": "Talent og elite",
     "instructors": [
       "Jesper",
       "Huy",
     ],
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-02T17:30:00.000Z,
     "nextStart": 2026-12-02T16:00:00.000Z,
     "rankRange": {
@@ -5481,11 +5509,13 @@ exports[`parseClassesSchedulesTree page tokon.mento.club.html 1`] = `
       "max": 13,
       "min": 7,
     },
+    "breaksGiven": true,
     "className": "Børn og unge 7-13år, 9.monkyu-1.kyu",
     "instructors": [
       "Bastian",
       "Nikolaj",
     ],
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-03T17:30:00.000Z,
     "nextStart": 2026-12-03T16:30:00.000Z,
     "rankRange": {
@@ -5500,10 +5530,12 @@ exports[`parseClassesSchedulesTree page tokon.mento.club.html 1`] = `
       "max": null,
       "min": null,
     },
+    "breaksGiven": true,
     "className": "Kamp træning",
     "instructors": [
       "Michelle",
     ],
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-07T18:30:00.000Z,
     "nextStart": 2026-12-07T17:15:00.000Z,
     "rankRange": {
@@ -5518,10 +5550,12 @@ exports[`parseClassesSchedulesTree page tokon.mento.club.html 1`] = `
       "max": null,
       "min": null,
     },
+    "breaksGiven": true,
     "className": "Voksen + Nybegyndere",
     "instructors": [
       "Kjeld",
     ],
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-07T20:00:00.000Z,
     "nextStart": 2026-12-07T18:30:00.000Z,
     "rankRange": {
@@ -5536,11 +5570,13 @@ exports[`parseClassesSchedulesTree page tokon.mento.club.html 1`] = `
       "max": null,
       "min": null,
     },
+    "breaksGiven": true,
     "className": "Voksen + Nybegyndere",
     "instructors": [
       "Jesper",
       "Huy",
     ],
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-02T20:00:00.000Z,
     "nextStart": 2026-12-02T18:30:00.000Z,
     "rankRange": {
@@ -15890,7 +15926,6 @@ exports[`parseClassesSchedulesTree mento.club trainings musashi.dk-trainings.jso
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Begyndere",
     "nextEnd": 2026-12-02T17:00:00.000Z,
     "nextStart": 2026-12-02T16:00:00.000Z,
@@ -15906,7 +15941,6 @@ exports[`parseClassesSchedulesTree mento.club trainings musashi.dk-trainings.jso
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Familie",
     "nextEnd": 2026-12-02T18:30:00.000Z,
     "nextStart": 2026-12-02T16:00:00.000Z,
@@ -15922,7 +15956,6 @@ exports[`parseClassesSchedulesTree mento.club trainings musashi.dk-trainings.jso
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Barn fortsætter",
     "nextEnd": 2026-12-02T18:30:00.000Z,
     "nextStart": 2026-12-02T17:00:00.000Z,
@@ -15938,7 +15971,6 @@ exports[`parseClassesSchedulesTree mento.club trainings musashi.dk-trainings.jso
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Brun/Sort bælte",
     "nextEnd": 2026-12-02T18:30:00.000Z,
     "nextStart": 2026-12-02T17:00:00.000Z,
@@ -15954,7 +15986,6 @@ exports[`parseClassesSchedulesTree mento.club trainings musashi.dk-trainings.jso
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Mini Karate",
     "nextEnd": 2026-12-05T09:30:00.000Z,
     "nextStart": 2026-12-05T08:30:00.000Z,
@@ -15970,7 +16001,6 @@ exports[`parseClassesSchedulesTree mento.club trainings musashi.dk-trainings.jso
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Begyndere",
     "nextEnd": 2026-12-07T17:00:00.000Z,
     "nextStart": 2026-12-07T16:00:00.000Z,
@@ -15986,7 +16016,6 @@ exports[`parseClassesSchedulesTree mento.club trainings musashi.dk-trainings.jso
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Familie",
     "nextEnd": 2026-12-07T18:30:00.000Z,
     "nextStart": 2026-12-07T16:00:00.000Z,
@@ -16002,7 +16031,6 @@ exports[`parseClassesSchedulesTree mento.club trainings musashi.dk-trainings.jso
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Barn fortsætter",
     "nextEnd": 2026-12-07T18:30:00.000Z,
     "nextStart": 2026-12-07T17:00:00.000Z,
@@ -16018,7 +16046,6 @@ exports[`parseClassesSchedulesTree mento.club trainings musashi.dk-trainings.jso
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Brun/Sort bælte",
     "nextEnd": 2026-12-07T18:30:00.000Z,
     "nextStart": 2026-12-07T17:00:00.000Z,
@@ -16236,7 +16263,6 @@ exports[`parseClassesSchedulesTree mento.club trainings tokon.mento.club-trainin
       "max": 13,
       "min": 10,
     },
-    "breaksGiven": true,
     "className": "Unge 9. mon-1kyu (10-13år)",
     "instructors": [
       "Emil",
@@ -16255,7 +16281,6 @@ exports[`parseClassesSchedulesTree mento.club trainings tokon.mento.club-trainin
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Talent/Elite - onsdag",
     "nextEnd": 2026-12-02T17:30:00.000Z,
     "nextStart": 2026-12-02T16:00:00.000Z,
@@ -16271,7 +16296,6 @@ exports[`parseClassesSchedulesTree mento.club trainings tokon.mento.club-trainin
       "max": null,
       "min": 14,
     },
-    "breaksGiven": true,
     "className": "Voksne (14-99år) 9.monkyu-dan",
     "nextEnd": 2026-12-02T20:00:00.000Z,
     "nextStart": 2026-12-02T18:30:00.000Z,
@@ -16287,7 +16311,6 @@ exports[`parseClassesSchedulesTree mento.club trainings tokon.mento.club-trainin
       "max": null,
       "min": 14,
     },
-    "breaksGiven": true,
     "className": "Nybegyndere 2025 (14-99år)",
     "nextEnd": 2026-12-02T20:00:00.000Z,
     "nextStart": 2026-12-02T18:30:00.000Z,
@@ -16303,7 +16326,6 @@ exports[`parseClassesSchedulesTree mento.club trainings tokon.mento.club-trainin
       "max": 13,
       "min": 7,
     },
-    "breaksGiven": true,
     "className": "Børn og Unge - Snip 1-4 (7-13år)",
     "nextEnd": 2026-12-03T16:30:00.000Z,
     "nextStart": 2026-12-03T15:30:00.000Z,
@@ -16319,7 +16341,6 @@ exports[`parseClassesSchedulesTree mento.club trainings tokon.mento.club-trainin
       "max": 13,
       "min": 7,
     },
-    "breaksGiven": true,
     "className": "Nybegyndere 2025 (7-13år)",
     "nextEnd": 2026-12-03T16:30:00.000Z,
     "nextStart": 2026-12-03T15:30:00.000Z,
@@ -16335,7 +16356,6 @@ exports[`parseClassesSchedulesTree mento.club trainings tokon.mento.club-trainin
       "max": 13,
       "min": 7,
     },
-    "breaksGiven": true,
     "className": "Børn og Unge 9. monkyu - 1.kyu (7-13år)",
     "nextEnd": 2026-12-03T17:30:00.000Z,
     "nextStart": 2026-12-03T16:30:00.000Z,
@@ -16351,7 +16371,6 @@ exports[`parseClassesSchedulesTree mento.club trainings tokon.mento.club-trainin
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Talent/Elite - fredag",
     "nextEnd": 2026-12-04T17:00:00.000Z,
     "nextStart": 2026-12-04T15:30:00.000Z,
@@ -16367,7 +16386,6 @@ exports[`parseClassesSchedulesTree mento.club trainings tokon.mento.club-trainin
       "max": 9,
       "min": 7,
     },
-    "breaksGiven": true,
     "className": "Børn 9. monkyu - 1.kyu (7-9år)",
     "nextEnd": 2026-12-07T16:30:00.000Z,
     "nextStart": 2026-12-07T15:30:00.000Z,
@@ -16383,7 +16401,6 @@ exports[`parseClassesSchedulesTree mento.club trainings tokon.mento.club-trainin
       "max": 6,
       "min": 4,
     },
-    "breaksGiven": true,
     "className": "TOKON Kids (TK)",
     "nextEnd": 2026-12-07T17:15:00.000Z,
     "nextStart": 2026-12-07T16:30:00.000Z,
@@ -16399,7 +16416,6 @@ exports[`parseClassesSchedulesTree mento.club trainings tokon.mento.club-trainin
       "max": 6,
       "min": 4,
     },
-    "breaksGiven": true,
     "className": "Nybegyndere 2025 (4-6år)",
     "nextEnd": 2026-12-07T17:15:00.000Z,
     "nextStart": 2026-12-07T16:30:00.000Z,
@@ -16415,7 +16431,6 @@ exports[`parseClassesSchedulesTree mento.club trainings tokon.mento.club-trainin
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Kamphold",
     "nextEnd": 2026-12-07T18:30:00.000Z,
     "nextStart": 2026-12-07T17:15:00.000Z,
@@ -16431,7 +16446,6 @@ exports[`parseClassesSchedulesTree mento.club trainings tokon.mento.club-trainin
       "max": null,
       "min": 14,
     },
-    "breaksGiven": true,
     "className": "Voksne (14-99år) 9.monkyu-dan",
     "nextEnd": 2026-12-07T20:00:00.000Z,
     "nextStart": 2026-12-07T18:30:00.000Z,
@@ -16447,7 +16461,6 @@ exports[`parseClassesSchedulesTree mento.club trainings tokon.mento.club-trainin
       "max": null,
       "min": 14,
     },
-    "breaksGiven": true,
     "className": "Nybegyndere 2025 (14-99år)",
     "nextEnd": 2026-12-07T20:00:00.000Z,
     "nextStart": 2026-12-07T18:30:00.000Z,
@@ -16468,7 +16481,6 @@ exports[`parseClassesSchedulesTree mento.club trainings budokankaratesolroed.men
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Minikarate",
     "instructors": [
       "Peter",
@@ -16490,7 +16502,6 @@ exports[`parseClassesSchedulesTree mento.club trainings budokankaratesolroed.men
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Konkurrence Kata",
     "instructors": [
       "Kenneth",
@@ -16511,7 +16522,6 @@ exports[`parseClassesSchedulesTree mento.club trainings budokankaratesolroed.men
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "10. - 7. Kyu",
     "instructors": [
       "Susanne",
@@ -16532,7 +16542,6 @@ exports[`parseClassesSchedulesTree mento.club trainings budokankaratesolroed.men
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "6. - 3. Kyu",
     "instructors": [
       "Gitte",
@@ -16553,7 +16562,6 @@ exports[`parseClassesSchedulesTree mento.club trainings budokankaratesolroed.men
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "2. kyu - dan",
     "instructors": [
       "Kenneth",
@@ -16573,7 +16581,6 @@ exports[`parseClassesSchedulesTree mento.club trainings budokankaratesolroed.men
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Shiai Kumite",
     "instructors": [
       "Michael",
@@ -16592,7 +16599,6 @@ exports[`parseClassesSchedulesTree mento.club trainings budokankaratesolroed.men
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Pensumtræning",
     "instructors": [
       "Kenneth",
@@ -16613,7 +16619,6 @@ exports[`parseClassesSchedulesTree mento.club trainings budokankaratesolroed.men
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Konkurrence Kata",
     "instructors": [
       "Kenneth",
@@ -16639,7 +16644,6 @@ exports[`parseClassesSchedulesTree mento.club trainings 2100-shotokan.dk-trainin
       "max": 9,
       "min": 8,
     },
-    "breaksGiven": true,
     "className": "Børnehold - 8-9 årige",
     "nextEnd": 2026-12-01T16:30:00.000Z,
     "nextStart": 2026-12-01T15:45:00.000Z,
@@ -16655,7 +16659,6 @@ exports[`parseClassesSchedulesTree mento.club trainings 2100-shotokan.dk-trainin
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Mini-karate - tirsdag",
     "instructors": [
       "Mathilde",
@@ -16674,7 +16677,6 @@ exports[`parseClassesSchedulesTree mento.club trainings 2100-shotokan.dk-trainin
       "max": 15,
       "min": 10,
     },
-    "breaksGiven": true,
     "className": "Junior - 10-15 årige",
     "nextEnd": 2026-12-01T18:05:00.000Z,
     "nextStart": 2026-12-01T16:50:00.000Z,
@@ -16690,7 +16692,6 @@ exports[`parseClassesSchedulesTree mento.club trainings 2100-shotokan.dk-trainin
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Voksne",
     "nextEnd": 2026-12-01T20:00:00.000Z,
     "nextStart": 2026-12-01T18:30:00.000Z,
@@ -16706,7 +16707,6 @@ exports[`parseClassesSchedulesTree mento.club trainings 2100-shotokan.dk-trainin
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "KATA - Onsdagstræning m. Jonas",
     "nextEnd": 2026-12-02T18:30:00.000Z,
     "nextStart": 2026-12-02T17:00:00.000Z,
@@ -16722,7 +16722,6 @@ exports[`parseClassesSchedulesTree mento.club trainings 2100-shotokan.dk-trainin
       "max": 9,
       "min": 8,
     },
-    "breaksGiven": true,
     "className": "Børnehold - 8-9 årige",
     "nextEnd": 2026-12-03T16:30:00.000Z,
     "nextStart": 2026-12-03T15:45:00.000Z,
@@ -16738,7 +16737,6 @@ exports[`parseClassesSchedulesTree mento.club trainings 2100-shotokan.dk-trainin
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Mini-karate - torsdag",
     "instructors": [
       "Mathilde",
@@ -16757,7 +16755,6 @@ exports[`parseClassesSchedulesTree mento.club trainings 2100-shotokan.dk-trainin
       "max": 15,
       "min": 10,
     },
-    "breaksGiven": true,
     "className": "Junior - 10-15 årige",
     "nextEnd": 2026-12-03T18:05:00.000Z,
     "nextStart": 2026-12-03T16:50:00.000Z,
@@ -16773,7 +16770,6 @@ exports[`parseClassesSchedulesTree mento.club trainings 2100-shotokan.dk-trainin
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Voksne",
     "nextEnd": 2026-12-03T20:00:00.000Z,
     "nextStart": 2026-12-03T18:30:00.000Z,
@@ -16789,7 +16785,6 @@ exports[`parseClassesSchedulesTree mento.club trainings 2100-shotokan.dk-trainin
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Selvtræning",
     "nextEnd": 2026-12-04T20:00:00.000Z,
     "nextStart": 2026-12-04T17:00:00.000Z,
@@ -16805,7 +16800,6 @@ exports[`parseClassesSchedulesTree mento.club trainings 2100-shotokan.dk-trainin
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Selvtræning",
     "nextEnd": 2026-12-05T11:00:00.000Z,
     "nextStart": 2026-12-05T09:00:00.000Z,
@@ -16821,7 +16815,6 @@ exports[`parseClassesSchedulesTree mento.club trainings 2100-shotokan.dk-trainin
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Kumite",
     "nextEnd": 2026-12-07T19:00:00.000Z,
     "nextStart": 2026-12-07T17:30:00.000Z,
@@ -16842,7 +16835,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Voksen morgentræning",
     "instructors": [
       "Mikkel",
@@ -16861,7 +16853,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "FOF (ikke AKD)",
     "nextEnd": 2026-12-01T11:00:00.000Z,
     "nextStart": 2026-12-01T08:00:00.000Z,
@@ -16877,7 +16868,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Hvid børn - begynder",
     "instructors": [
       "Mariam",
@@ -16900,7 +16890,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Kata elite",
     "instructors": [
       "Kim",
@@ -16919,7 +16908,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Brun alle 3.-1. kyu",
     "instructors": [
       "Tonny",
@@ -16939,7 +16927,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": 16,
     },
-    "breaksGiven": true,
     "className": "Sort 16 år +",
     "instructors": [
       "Mads",
@@ -16958,7 +16945,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "AOF (ikke AKD)",
     "nextEnd": 2026-12-02T09:30:00.000Z,
     "nextStart": 2026-12-02T08:00:00.000Z,
@@ -16974,7 +16960,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Violet børn",
     "instructors": [
       "Jacob",
@@ -16996,7 +16981,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Hvid familie/voksen - begynder",
     "instructors": [
       "Jeanette",
@@ -17018,7 +17002,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Grøn familie/voksen",
     "instructors": [
       "Bo",
@@ -17040,7 +17023,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Violet familie/voksen",
     "instructors": [
       "Bo",
@@ -17062,7 +17044,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Kumite åben",
     "instructors": [
       "Mads",
@@ -17082,7 +17063,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Kumite åben",
     "instructors": [
       "Mads",
@@ -17102,7 +17082,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Voksen morgentræning torsdag",
     "instructors": [
       "Mikkel",
@@ -17121,7 +17100,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "FOF (ikke AKD) - dojo A",
     "nextEnd": 2026-12-03T10:30:00.000Z,
     "nextStart": 2026-12-03T07:00:00.000Z,
@@ -17137,7 +17115,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "1. kyu + sort unge",
     "instructors": [
       "Mads",
@@ -17157,7 +17134,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Brun voksen",
     "instructors": [
       "Søren",
@@ -17176,7 +17152,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "3.-2. kyu unge",
     "instructors": [
       "Søren",
@@ -17197,7 +17172,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Karate-fit",
     "nextEnd": 2026-12-03T18:30:00.000Z,
     "nextStart": 2026-12-03T17:15:00.000Z,
@@ -17213,7 +17187,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Sort + 1. kyu voksen",
     "instructors": [
       "Jesper",
@@ -17232,7 +17205,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Kata elite",
     "instructors": [
       "Kim",
@@ -17251,7 +17223,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Minikarate - hvid",
     "instructors": [
       "Mariam",
@@ -17271,7 +17242,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Minikarate - gul/orange",
     "instructors": [
       "Mariam",
@@ -17291,7 +17261,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Hvid børn - begynder",
     "instructors": [
       "Mariam",
@@ -17314,7 +17283,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Grøn børn",
     "instructors": [
       "Lea",
@@ -17337,7 +17305,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Violet børn",
     "instructors": [
       "Jacob",
@@ -17359,7 +17326,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Kata / Kihon for kyu-grader",
     "instructors": [
       "Mark",
@@ -17378,7 +17344,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Kumite talent",
     "instructors": [
       "Harald",
@@ -17398,7 +17363,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Kumite øvede",
     "instructors": [
       "Harald",
@@ -17418,7 +17382,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Hvid familie/voksen - begynder",
     "instructors": [
       "Jeanette",
@@ -17440,7 +17403,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Grøn familie/voksen",
     "instructors": [
       "Bo",
@@ -17462,7 +17424,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Violet familie/voksen",
     "instructors": [
       "Bo",
@@ -17484,7 +17445,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Åben træning voksen",
     "instructors": [
       "Alexander",
@@ -17503,7 +17463,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "LOF (ikke AKD) - Dojo A",
     "nextEnd": 2026-12-07T11:15:00.000Z,
     "nextStart": 2026-12-07T09:15:00.000Z,
@@ -17519,7 +17478,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Kumite øvede",
     "instructors": [
       "Harald",
@@ -17539,7 +17497,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Grøn børn",
     "instructors": [
       "Lea",
@@ -17562,7 +17519,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": 15,
       "min": 9,
     },
-    "breaksGiven": true,
     "className": "Kata 9-15 årige (min. 5. kyu) - dojo B",
     "instructors": [
       "Aske",
@@ -17581,7 +17537,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Kata A - dojo A",
     "instructors": [
       "Peter",
@@ -17600,7 +17555,6 @@ exports[`parseClassesSchedulesTree mento.club trainings akd.dk-trainings.json 1`
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Dangradueringstræning for 1. kyu og dangrader – kun lige uger",
     "instructors": [
       "Mads",
@@ -17998,7 +17952,6 @@ exports[`parseClassesSchedulesTree mento.club trainings shotokan.dk-trainings.js
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Junior øvede",
     "instructors": [
       "Jacob",
@@ -18017,7 +17970,6 @@ exports[`parseClassesSchedulesTree mento.club trainings shotokan.dk-trainings.js
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Mini holdet",
     "instructors": [
       "Jeanette",
@@ -18038,7 +17990,6 @@ exports[`parseClassesSchedulesTree mento.club trainings shotokan.dk-trainings.js
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Senior øvede",
     "instructors": [
       "Jeanette",
@@ -18060,7 +18011,6 @@ exports[`parseClassesSchedulesTree mento.club trainings shotokan.dk-trainings.js
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Kata & Kumite stævne træning/dan graduerings træning",
     "instructors": [
       "Jeanette",
@@ -18080,7 +18030,6 @@ exports[`parseClassesSchedulesTree mento.club trainings shotokan.dk-trainings.js
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Kata & Kumite stævne træning/dan graduerings træning",
     "instructors": [
       "Jeanette",
@@ -18100,7 +18049,6 @@ exports[`parseClassesSchedulesTree mento.club trainings shotokan.dk-trainings.js
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Kata & Kumite stævne træning/dan graduerings træning",
     "instructors": [
       "Jeanette",
@@ -18120,7 +18068,6 @@ exports[`parseClassesSchedulesTree mento.club trainings shotokan.dk-trainings.js
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Kata & Kumite stævne træning/dan graduerings træning",
     "instructors": [
       "Jeanette",
@@ -18140,7 +18087,6 @@ exports[`parseClassesSchedulesTree mento.club trainings shotokan.dk-trainings.js
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Junior øvede",
     "instructors": [
       "Jacob",
@@ -18159,7 +18105,6 @@ exports[`parseClassesSchedulesTree mento.club trainings shotokan.dk-trainings.js
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Senior øvede",
     "instructors": [
       "Jeanette",
@@ -18186,7 +18131,6 @@ exports[`parseClassesSchedulesTree mento.club trainings vordingborg-karate.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Aberne (7. ho. Kyu - 4. Kyu)",
     "nextEnd": 2026-12-01T16:30:00.000Z,
     "nextStart": 2026-12-01T15:30:00.000Z,
@@ -18202,7 +18146,6 @@ exports[`parseClassesSchedulesTree mento.club trainings vordingborg-karate.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "+35 hold (Alle grader)",
     "instructors": [
       "Dennis",
@@ -18223,7 +18166,6 @@ exports[`parseClassesSchedulesTree mento.club trainings vordingborg-karate.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Voksne - Kyu grader (alt andet end sort)",
     "instructors": [
       "Dennis",
@@ -18244,7 +18186,6 @@ exports[`parseClassesSchedulesTree mento.club trainings vordingborg-karate.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Pandaer - Nye børn og unge (Start til sept.)",
     "instructors": [
       "Catrine",
@@ -18263,7 +18204,6 @@ exports[`parseClassesSchedulesTree mento.club trainings vordingborg-karate.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Konkurrence hold",
     "instructors": [
       "Catrine",
@@ -18282,7 +18222,6 @@ exports[`parseClassesSchedulesTree mento.club trainings vordingborg-karate.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Tranerne (9. Kyu - 8. Kyu)",
     "instructors": [
       "Lars",
@@ -18302,7 +18241,6 @@ exports[`parseClassesSchedulesTree mento.club trainings vordingborg-karate.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "+35 hold (Alle grader)",
     "instructors": [
       "Dennis",
@@ -18323,7 +18261,6 @@ exports[`parseClassesSchedulesTree mento.club trainings vordingborg-karate.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Voksne - Kyu grader (alt andet end sort)",
     "instructors": [
       "Dennis",
@@ -18344,7 +18281,6 @@ exports[`parseClassesSchedulesTree mento.club trainings vordingborg-karate.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Åbent stævnehold",
     "nextEnd": 2026-12-04T17:00:00.000Z,
     "nextStart": 2026-12-04T15:30:00.000Z,
@@ -18360,7 +18296,6 @@ exports[`parseClassesSchedulesTree mento.club trainings vordingborg-karate.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Lørdagsmorgentræning",
     "nextEnd": 2026-12-05T07:30:00.000Z,
     "nextStart": 2026-12-05T06:30:00.000Z,
@@ -18376,7 +18311,6 @@ exports[`parseClassesSchedulesTree mento.club trainings vordingborg-karate.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Karate Fitness",
     "nextEnd": 2026-12-07T19:30:00.000Z,
     "nextStart": 2026-12-07T17:45:00.000Z,
@@ -18397,7 +18331,6 @@ exports[`parseClassesSchedulesTree mento.club trainings braedstrup-shotokan.dk-t
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "9. Kuy",
     "nextEnd": 2026-12-01T17:00:00.000Z,
     "nextStart": 2026-12-01T16:00:00.000Z,
@@ -18413,7 +18346,6 @@ exports[`parseClassesSchedulesTree mento.club trainings braedstrup-shotokan.dk-t
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "8. - 5. Kyu",
     "nextEnd": 2026-12-01T18:00:00.000Z,
     "nextStart": 2026-12-01T17:00:00.000Z,
@@ -18429,7 +18361,6 @@ exports[`parseClassesSchedulesTree mento.club trainings braedstrup-shotokan.dk-t
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "1. Kyu + Dan",
     "nextEnd": 2026-12-01T19:00:00.000Z,
     "nextStart": 2026-12-01T18:00:00.000Z,
@@ -18445,7 +18376,6 @@ exports[`parseClassesSchedulesTree mento.club trainings braedstrup-shotokan.dk-t
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "MiniKarate",
     "nextEnd": 2026-12-02T16:00:00.000Z,
     "nextStart": 2026-12-02T15:30:00.000Z,
@@ -18461,7 +18391,6 @@ exports[`parseClassesSchedulesTree mento.club trainings braedstrup-shotokan.dk-t
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "8. - 5. Kyu",
     "nextEnd": 2026-12-03T17:00:00.000Z,
     "nextStart": 2026-12-03T16:00:00.000Z,
@@ -18477,7 +18406,6 @@ exports[`parseClassesSchedulesTree mento.club trainings braedstrup-shotokan.dk-t
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "4. - 1. Kyu + Dan",
     "nextEnd": 2026-12-03T18:00:00.000Z,
     "nextStart": 2026-12-03T17:00:00.000Z,
@@ -18493,7 +18421,6 @@ exports[`parseClassesSchedulesTree mento.club trainings braedstrup-shotokan.dk-t
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "10. - 9. Kyu børn",
     "nextEnd": 2026-12-07T17:00:00.000Z,
     "nextStart": 2026-12-07T16:00:00.000Z,
@@ -18509,7 +18436,6 @@ exports[`parseClassesSchedulesTree mento.club trainings braedstrup-shotokan.dk-t
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "10. - 9. Kyu voksne",
     "nextEnd": 2026-12-07T18:00:00.000Z,
     "nextStart": 2026-12-07T17:00:00.000Z,
@@ -18525,7 +18451,6 @@ exports[`parseClassesSchedulesTree mento.club trainings braedstrup-shotokan.dk-t
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "4. - 1. Kyu + Dan",
     "nextEnd": 2026-12-07T19:00:00.000Z,
     "nextStart": 2026-12-07T18:00:00.000Z,
@@ -18546,7 +18471,6 @@ exports[`parseClassesSchedulesTree mento.club trainings kalundborgkarate.mento.c
       "max": null,
       "min": 10,
     },
-    "breaksGiven": true,
     "className": "Voksne og børn over 10 år, i Spiralen",
     "instructors": [
       "Jimmy",
@@ -18567,7 +18491,6 @@ exports[`parseClassesSchedulesTree mento.club trainings kalundborgkarate.mento.c
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Brun/Sort bælter gradueringsforberedelse",
     "instructors": [
       "Jon",
@@ -18586,7 +18509,6 @@ exports[`parseClassesSchedulesTree mento.club trainings kalundborgkarate.mento.c
       "max": null,
       "min": 12,
     },
-    "breaksGiven": true,
     "className": "Begynder voksne og børn over 12 år",
     "instructors": [
       "Kenneth",
@@ -18606,7 +18528,6 @@ exports[`parseClassesSchedulesTree mento.club trainings kalundborgkarate.mento.c
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Sportskarate, i Spiralen",
     "instructors": [
       "Jimmy",
@@ -18626,7 +18547,6 @@ exports[`parseClassesSchedulesTree mento.club trainings kalundborgkarate.mento.c
       "max": 9,
       "min": 7,
     },
-    "breaksGiven": true,
     "className": "Karatekidz 7-9år, i Spiralen",
     "instructors": [
       "Jimmy",
@@ -18646,7 +18566,6 @@ exports[`parseClassesSchedulesTree mento.club trainings kalundborgkarate.mento.c
       "max": 6,
       "min": 4,
     },
-    "breaksGiven": true,
     "className": "Minikarate 4-6år, i Spiralen",
     "instructors": [
       "Jonas",
@@ -18665,7 +18584,6 @@ exports[`parseClassesSchedulesTree mento.club trainings kalundborgkarate.mento.c
       "max": null,
       "min": 10,
     },
-    "breaksGiven": true,
     "className": "Voksne og børn over 10 år, i Spiralen",
     "instructors": [
       "Jimmy",
@@ -18691,7 +18609,6 @@ exports[`parseClassesSchedulesTree mento.club trainings halsnaeskaratedo.mento.c
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Karate Junior Hold",
     "nextEnd": 2026-12-01T17:30:00.000Z,
     "nextStart": 2026-12-01T16:00:00.000Z,
@@ -18707,7 +18624,6 @@ exports[`parseClassesSchedulesTree mento.club trainings halsnaeskaratedo.mento.c
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Karate Voksne",
     "nextEnd": 2026-12-01T17:30:00.000Z,
     "nextStart": 2026-12-01T16:00:00.000Z,
@@ -18723,7 +18639,6 @@ exports[`parseClassesSchedulesTree mento.club trainings halsnaeskaratedo.mento.c
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Funktionel & Styrke",
     "instructors": [
       "Allan",
@@ -18742,7 +18657,6 @@ exports[`parseClassesSchedulesTree mento.club trainings halsnaeskaratedo.mento.c
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "CrossGym & Cardio",
     "instructors": [
       "Klaus",
@@ -18764,7 +18678,6 @@ exports[`parseClassesSchedulesTree mento.club trainings halsnaeskaratedo.mento.c
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Karate Junior Hold",
     "nextEnd": 2026-12-03T17:30:00.000Z,
     "nextStart": 2026-12-03T16:00:00.000Z,
@@ -18780,7 +18693,6 @@ exports[`parseClassesSchedulesTree mento.club trainings halsnaeskaratedo.mento.c
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Karate Voksne",
     "nextEnd": 2026-12-03T17:30:00.000Z,
     "nextStart": 2026-12-03T16:00:00.000Z,
@@ -18796,7 +18708,6 @@ exports[`parseClassesSchedulesTree mento.club trainings halsnaeskaratedo.mento.c
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "CrossGym & Cardio",
     "instructors": [
       "Klaus",
@@ -18818,7 +18729,6 @@ exports[`parseClassesSchedulesTree mento.club trainings halsnaeskaratedo.mento.c
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Funktionel & Styrke",
     "instructors": [
       "Allan",
@@ -18837,7 +18747,6 @@ exports[`parseClassesSchedulesTree mento.club trainings halsnaeskaratedo.mento.c
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "CrossGym & Cardio",
     "instructors": [
       "Klaus",
@@ -18859,7 +18768,6 @@ exports[`parseClassesSchedulesTree mento.club trainings halsnaeskaratedo.mento.c
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "CrossGym & Cardio",
     "instructors": [
       "Klaus",
@@ -18881,7 +18789,6 @@ exports[`parseClassesSchedulesTree mento.club trainings halsnaeskaratedo.mento.c
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Sort og Brunbælte hold",
     "nextEnd": 2026-12-07T19:00:00.000Z,
     "nextStart": 2026-12-07T17:35:00.000Z,
@@ -18902,7 +18809,6 @@ exports[`parseClassesSchedulesTree mento.club trainings holbaek-karate.dk-traini
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Traditionel karate Let øvede Børn/Unge",
     "instructors": [
       "Henrik",
@@ -18921,7 +18827,6 @@ exports[`parseClassesSchedulesTree mento.club trainings holbaek-karate.dk-traini
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Damehold",
     "instructors": [
       "Susanne",
@@ -18940,7 +18845,6 @@ exports[`parseClassesSchedulesTree mento.club trainings holbaek-karate.dk-traini
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Traditionel karate Øvede (alle aldre)",
     "instructors": [
       "Susanne",
@@ -18960,7 +18864,6 @@ exports[`parseClassesSchedulesTree mento.club trainings holbaek-karate.dk-traini
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Kata for begyndere/let øvede (alle aldre)",
     "instructors": [
       "Mads",
@@ -18979,7 +18882,6 @@ exports[`parseClassesSchedulesTree mento.club trainings holbaek-karate.dk-traini
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Avanceret Kata",
     "instructors": [
       "Mads",
@@ -18998,7 +18900,6 @@ exports[`parseClassesSchedulesTree mento.club trainings holbaek-karate.dk-traini
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Traditionel karate Let øvede Voksne",
     "instructors": [
       "Susan",
@@ -19017,7 +18918,6 @@ exports[`parseClassesSchedulesTree mento.club trainings holbaek-karate.dk-traini
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Tradionel karate Begyndere",
     "instructors": [
       "Robert",
@@ -19041,7 +18941,6 @@ exports[`parseClassesSchedulesTree mento.club trainings holbaek-karate.dk-traini
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Selvforsvar/Nærkampsteknik",
     "instructors": [
       "Torben",
@@ -19060,7 +18959,6 @@ exports[`parseClassesSchedulesTree mento.club trainings holbaek-karate.dk-traini
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Kumite hold",
     "instructors": [
       "Ricky",
@@ -19081,7 +18979,6 @@ exports[`parseClassesSchedulesTree mento.club trainings holbaek-karate.dk-traini
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Åben selvtræning",
     "nextEnd": 2026-12-04T17:00:00.000Z,
     "nextStart": 2026-12-04T15:00:00.000Z,
@@ -19097,7 +18994,6 @@ exports[`parseClassesSchedulesTree mento.club trainings holbaek-karate.dk-traini
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Åben selvtræning",
     "nextEnd": 2026-12-05T11:00:00.000Z,
     "nextStart": 2026-12-05T09:00:00.000Z,
@@ -19113,7 +19009,6 @@ exports[`parseClassesSchedulesTree mento.club trainings holbaek-karate.dk-traini
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Åben selvtræning",
     "nextEnd": 2026-12-06T11:00:00.000Z,
     "nextStart": 2026-12-06T09:00:00.000Z,
@@ -19129,7 +19024,6 @@ exports[`parseClassesSchedulesTree mento.club trainings holbaek-karate.dk-traini
       "max": 7,
       "min": 5,
     },
-    "breaksGiven": true,
     "className": "Karate kids (alder 5-7 år)",
     "instructors": [
       "Ricky",
@@ -19150,7 +19044,6 @@ exports[`parseClassesSchedulesTree mento.club trainings holbaek-karate.dk-traini
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Kumite hold",
     "instructors": [
       "Ricky",
@@ -19171,7 +19064,6 @@ exports[`parseClassesSchedulesTree mento.club trainings holbaek-karate.dk-traini
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Dangradueringstræning",
     "instructors": [
       "Susan",
@@ -19195,7 +19087,6 @@ exports[`parseClassesSchedulesTree mento.club trainings glostrupkarateklub.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "NinjaKammerater (elever med særlige behov)",
     "nextEnd": 2026-12-02T16:15:00.000Z,
     "nextStart": 2026-12-02T15:15:00.000Z,
@@ -19211,7 +19102,6 @@ exports[`parseClassesSchedulesTree mento.club trainings glostrupkarateklub.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Hvid og Orange",
     "instructors": [
       "Søren",
@@ -19230,7 +19120,6 @@ exports[`parseClassesSchedulesTree mento.club trainings glostrupkarateklub.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Ninjaspirer",
     "instructors": [
       "Frederikke",
@@ -19250,7 +19139,6 @@ exports[`parseClassesSchedulesTree mento.club trainings glostrupkarateklub.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Grøn",
     "instructors": [
       "Kevin",
@@ -19269,7 +19157,6 @@ exports[`parseClassesSchedulesTree mento.club trainings glostrupkarateklub.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Lilla",
     "instructors": [
       "Winnie",
@@ -19288,7 +19175,6 @@ exports[`parseClassesSchedulesTree mento.club trainings glostrupkarateklub.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Brun og sortbælter",
     "instructors": [
       "Winnie",
@@ -19307,7 +19193,6 @@ exports[`parseClassesSchedulesTree mento.club trainings glostrupkarateklub.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Selvtræning",
     "nextEnd": 2026-12-04T18:30:00.000Z,
     "nextStart": 2026-12-04T15:00:00.000Z,
@@ -19323,7 +19208,6 @@ exports[`parseClassesSchedulesTree mento.club trainings glostrupkarateklub.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Kumitehold",
     "instructors": [
       "Kevin",
@@ -19342,7 +19226,6 @@ exports[`parseClassesSchedulesTree mento.club trainings glostrupkarateklub.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Brun og sortbælter",
     "instructors": [
       "Winnie",
@@ -19361,7 +19244,6 @@ exports[`parseClassesSchedulesTree mento.club trainings glostrupkarateklub.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Hvid og Orange",
     "instructors": [
       "Søren",
@@ -19380,7 +19262,6 @@ exports[`parseClassesSchedulesTree mento.club trainings glostrupkarateklub.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Lilla",
     "instructors": [
       "Winnie",
@@ -19399,7 +19280,6 @@ exports[`parseClassesSchedulesTree mento.club trainings glostrupkarateklub.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Grøn",
     "instructors": [
       "Kevin",
@@ -19418,7 +19298,6 @@ exports[`parseClassesSchedulesTree mento.club trainings glostrupkarateklub.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "NinjaKammerater (elever med særlige behov)",
     "nextEnd": 2026-12-06T10:00:00.000Z,
     "nextStart": 2026-12-06T09:00:00.000Z,
@@ -19434,7 +19313,6 @@ exports[`parseClassesSchedulesTree mento.club trainings glostrupkarateklub.dk-tr
       "max": null,
       "min": null,
     },
-    "breaksGiven": true,
     "className": "Selvtræning",
     "nextEnd": 2026-12-06T12:00:00.000Z,
     "nextStart": 2026-12-06T09:00:00.000Z,
@@ -22596,7 +22474,9 @@ exports[`parseClassesSchedulesTree page shurite.dk-traeningstider.html 1`] = `
       "max": 10,
       "min": 6,
     },
+    "breaksGiven": true,
     "className": "Børn 6-10 år",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-03T17:30:00.000Z,
     "nextStart": 2026-12-03T16:30:00.000Z,
     "rankRange": {
@@ -22611,7 +22491,9 @@ exports[`parseClassesSchedulesTree page shurite.dk-traeningstider.html 1`] = `
       "max": 16,
       "min": 10,
     },
+    "breaksGiven": true,
     "className": "Unge 10-16 år",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-01T17:30:00.000Z,
     "nextStart": 2026-12-01T16:30:00.000Z,
     "rankRange": {
@@ -22626,7 +22508,9 @@ exports[`parseClassesSchedulesTree page shurite.dk-traeningstider.html 1`] = `
       "max": 16,
       "min": 10,
     },
+    "breaksGiven": true,
     "className": "Unge 10-16 år",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-03T17:30:00.000Z,
     "nextStart": 2026-12-03T16:30:00.000Z,
     "rankRange": {
@@ -22641,7 +22525,9 @@ exports[`parseClassesSchedulesTree page shurite.dk-traeningstider.html 1`] = `
       "max": null,
       "min": 17,
     },
+    "breaksGiven": true,
     "className": "Voksne 17 år og op",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-01T19:00:00.000Z,
     "nextStart": 2026-12-01T17:30:00.000Z,
     "rankRange": {
@@ -22656,7 +22542,9 @@ exports[`parseClassesSchedulesTree page shurite.dk-traeningstider.html 1`] = `
       "max": null,
       "min": 17,
     },
+    "breaksGiven": true,
     "className": "Voksne 17 år og op",
+    "keepsSchoolHolidays": true,
     "nextEnd": 2026-12-03T19:00:00.000Z,
     "nextStart": 2026-12-03T17:30:00.000Z,
     "rankRange": {

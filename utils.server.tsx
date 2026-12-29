@@ -1691,6 +1691,10 @@ export interface ParseClassesOptions {
   // The club's age groups, for classes named by them without the ages their
   // page gives elsewhere: "Børnehold" for the club's "Børn 7-14 år"
   ages?: AgeGroups;
+  // The club keeps the schools' holidays, as its page says when its classes
+  // come from a calendar that doesn't: Vordingborg Karateklub's "Ferieperioden
+  // i træningen følger folkeskolens feriekalender"
+  keepsSchoolHolidays?: true;
 }
 type BeltScale = readonly { index: number; colors: readonly string[] }[];
 
@@ -3340,16 +3344,21 @@ function pastBreaks<Class extends ParsedClass>(
 
 // A page's line saying the club keeps the schools' holidays: "Ferieperioden i
 // træningen følger folkeskolens feriekalender", "Vi har lukket på helligdage
-// og i skolernes ferie", "bortset fra skoleferier og helligdage". Not for
-// some of its teams: "Der er ikke træning på børneholdene i skoleferierne"
+// og i skolernes ferie", "bortset fra skoleferier og helligdage", "lukket i
+// skolernes efterårsferie, vinterferie, påskeferie", "ingen træning når
+// skolerne holder ferie", "Alle dage hvor skolebørn har fri, er der heller
+// ikke træning". Not for some of its teams: "Der er ikke træning på
+// børneholdene i skoleferierne"
 export const keepsSchoolHolidays = (line: string) =>
-  /skole(?:rnes|ns)?\s+ferie|skoleferie|skolens\s+feriedage|ferieplanen\s+for\s+skolerne|folkeskolens\s+feriekalender/i.test(
+  /skole(?:rnes|ns)?\s+\p{L}*ferie|skoleferie|skolens\s+feriedage|ferieplanen\s+for\s+skolerne|folkeskolens\s+feriekalender|skolerne\s+holder\s+(?:ferie|fri)|skolebørn\s+har\s+fri/iu.test(
     line,
   ) &&
   /følger|lukket|ingen\s+træning|ikke\s+træning|bortset\s+fra|uden\s*for/i.test(
     line,
   ) &&
-  !/børn|junior|voksne|mini|ungdom|hold(?:et|ene)?(?!\p{L})/iu.test(line);
+  !/(?<!skole)børn|junior|voksne|mini|ungdom|hold(?:et|ene)?(?!\p{L})/iu.test(
+    line,
+  );
 
 // Classes next after the breaks their clubs' calendars give, and the breaks
 // of every club, which give no club
@@ -3808,12 +3817,20 @@ interface Session {
 
 // Weekly classes from a club's calendar: a class's sessions recurring on a
 // weekday at the same times make a class. A session that doesn't recur is a
-// one-off, not a class
+// one-off, not a class. A calendar that marks the club's breaks says when
+// it's closed, unless it's said not to
 function parseRecurringSessions(
   sessions: Session[],
   now: Date,
   options: ParseClassesOptions,
+  breaksGiven = true,
 ): ParsedClass[] {
+  const given = {
+    ...((breaksGiven || options.keepsSchoolHolidays) && {
+      breaksGiven: true as const,
+    }),
+    ...(options.keepsSchoolHolidays && { keepsSchoolHolidays: true as const }),
+  };
   const local = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Copenhagen",
     weekday: "long",
@@ -3889,11 +3906,9 @@ function parseRecurringSessions(
       // every grade, to what the session is: "Øvede" for "GKK Voksenhold 15+
       // år"
       const teamGrades = union(byTeam.map((team) => team.rankRange));
-      // Its next time is a session the club has on its calendar, so the
-      // calendar says when the club is closed
       return anyGrade(teamGrades)
-        ? { ...parsed, breaksGiven: true as const }
-        : { ...parsed, rankRange: teamGrades, breaksGiven: true as const };
+        ? { ...parsed, ...given }
+        : { ...parsed, rankRange: teamGrades, ...given };
     });
 }
 
@@ -4360,17 +4375,23 @@ export function parseMentoclubTrainings(
   now: Date,
   options: ParseClassesOptions = {},
 ): ParsedClass[] {
+  const vacation = (training: (typeof trainings)[number]) =>
+    !!training.classNames?.split(" ").includes("fc-vacation");
   const sessions = trainings
-    .filter(
-      (training) =>
-        training.teamid !== -1 &&
-        !training.classNames?.split(" ").includes("fc-vacation"),
-    )
+    .filter((training) => training.teamid !== -1 && !vacation(training))
     .map((training) => ({
       ...teamSession(training),
       instructors: mentoclubInstructors(training.tip ?? ""),
     }));
-  return parseRecurringSessions(sessions, now, options);
+  // Most clubs' mento.club calendars go on through the holidays, missing
+  // only the public ones. A club's says when it's closed if it marks its
+  // holidays: "Mellemholdet (ferie)"
+  return parseRecurringSessions(
+    sessions,
+    now,
+    options,
+    trainings.some(vacation),
+  );
 }
 
 const danishMonths = "jan feb mar apr maj jun jul aug sep okt nov dec".split(

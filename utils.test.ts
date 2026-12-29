@@ -657,6 +657,53 @@ describe("parseClassesSchedulesTree", async () => {
     ).toMatchSnapshot();
   });
 
+  // A training in Copenhagen time each Tuesday from the 1st of December 2026
+  const tuesdays = (title: string, classNames?: string) =>
+    [1, 8, 15, 22, 29].map((day) => ({
+      title,
+      start: `2026-12-${String(day).padStart(2, "0")} 17:00:00`,
+      end: `2026-12-${String(day).padStart(2, "0")} 18:00:00`,
+      teamid: 1,
+      ...(classNames && { classNames }),
+    }));
+  it.each([
+    // A calendar going on through the holidays doesn't say when the club is
+    // closed
+    [tuesdays("Karate"), {}, {}],
+    // One that marks the club's holidays does
+    [
+      [
+        ...tuesdays("Karate"),
+        ...tuesdays("Karate (ferie)", "fc-vacation").slice(3),
+      ],
+      {},
+      { breaksGiven: true } as const,
+    ],
+    // As does a page that says the club keeps the schools' holidays
+    [
+      tuesdays("Karate"),
+      { keepsSchoolHolidays: true as const },
+      { breaksGiven: true, keepsSchoolHolidays: true } as const,
+    ],
+  ])(
+    "should say when a mento.club calendar gives the club's breaks",
+    (trainings, options, flags) => {
+      const [parsed] = parseMentoclubTrainings(
+        trainings,
+        new Date("2026-11-30T12:00:00+01:00"),
+        options,
+      );
+      expect({
+        breaksGiven: parsed.breaksGiven,
+        keepsSchoolHolidays: parsed.keepsSchoolHolidays,
+      }).toEqual({
+        breaksGiven: undefined,
+        keepsSchoolHolidays: undefined,
+        ...flags,
+      });
+    },
+  );
+
   it("should handle jutsu.dk HTML structure", async () => {
     // The full schedule; the newcomers' summary above it repeats parts of it
     const $ = cheerio.load(fixture("jutsu.dk.html"));
@@ -2014,6 +2061,24 @@ describe("breaks on a schedule page", () => {
       "8700",
       "2027-07-01T10:00:00+02:00",
       "2027-08-16T17:00:00+02:00",
+    ],
+    [
+      "Klubben er normalt lukket mellem jul og nytår, i skolernes efterårsferie, vinterferie, påskeferie, sommerferie og andre helligdage.",
+      "4000",
+      "2027-02-21T10:00:00+01:00",
+      "2027-03-01T17:00:00+01:00",
+    ],
+    [
+      "(Der er ingen træning på helligdage og når skolerne holder ferie og fridage)",
+      "9760",
+      "2026-12-25T10:00:00+01:00",
+      "2027-01-04T17:00:00+01:00",
+    ],
+    [
+      "Alle dage hvor skolebørn har fri, er der desværre heller ikke træning da skolen er lukket.",
+      "8600",
+      "2026-12-25T10:00:00+01:00",
+      "2027-01-04T17:00:00+01:00",
     ],
     // Only its children's teams keep them
     [
