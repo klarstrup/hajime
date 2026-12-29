@@ -4,7 +4,7 @@ import type {
   federations as federationsD,
 } from "@/sources/sources";
 import { useDebounce } from "@uidotdev/usehooks";
-import { getWeek } from "date-fns";
+import { getISOWeek } from "date-fns";
 import {
   parseAsArrayOf,
   parseAsInteger,
@@ -105,7 +105,10 @@ export function cleanClassName(name: string) {
     .replace(/^Karate, /, "")
     .replace(/^Kyokushin Karate /, "")
     // A start long past: "Fra september: PANDAERNE - Børn/Ungdom (7-14år)"
-    .replace(/^Fra (?:januar|februar|marts|april|maj|juni|juli|august|september|oktober|november|december):\s*/i, "")
+    .replace(
+      /^Fra (?:januar|februar|marts|april|maj|juni|juli|august|september|oktober|november|december):\s*/i,
+      "",
+    )
     // Sign-ups, which the club's page has: "Unge & voksne begyndere (+13 år) - ÅBEN FOR TILMELDING"
     .replace(/\s*[-–]\s*åben for tilmelding$/i, "")
     // A colon ahead of a note: "Elite & Talent: (åben for talenter og landsholdsudøvere)"
@@ -121,7 +124,10 @@ export function cleanClassName(name: string) {
     .replace(/(?<=[\p{L}\d])\((?![\p{L}]{1,3}\))/gu, " (")
     // A team's year, which goes stale: "Nybegyndere 2025 (7-13år)". Not a
     // start date: "Familiehold (Forældre & Barn) - Start januar 2027"
-    .replace(/(?<!(?:januar|februar|marts|april|maj|juni|juli|august|september|oktober|november|december))\s+20\d\d(?=\s*(?:\(|$))/gi, "")
+    .replace(
+      /(?<!(?:januar|februar|marts|april|maj|juni|juli|august|september|oktober|november|december))\s+20\d\d(?=\s*(?:\(|$))/gi,
+      "",
+    )
     // Ages, which the list shows on their own: "Børnehold: Alder 7 – 12 år"
     .replace(/:\s*alder\b.*$/i, "")
     // The spaces the removals leave: "Kumite  (obligatorisk for alle hold)",
@@ -200,7 +206,9 @@ function prepareClasses(classes: Class[]) {
       return {
         ...c,
         key: c.source + c.nextStart.toISOString() + c.className,
-        weekNo: getWeek(day),
+        // Danish week numbers are ISO weeks, Monday to Sunday: 29 December 2026
+        // is in week 53
+        weekNo: getISOWeek(day),
         weekDay: day.getDay(),
         displayName: cleanClassName(c.className),
         timeText: timeRangeFormat.formatRange(c.nextStart, c.nextEnd),
@@ -478,9 +486,7 @@ function HoldListView({
           {myAge || myRank
             ? ` ${myAge ? ` for ${myAge}-årige` : ""}${myAge && myRank ? "  " : ""}${myRank ? ` af ${myRank.name}` : ""}`
             : ""}{" "}
-          fra{" "}
-          {clubCount}{" "}
-          {myFederation ? myFederation + " " : ""}
+          fra {clubCount} {myFederation ? myFederation + " " : ""}
           klubber {myZip ? `inden for ${zipRange} postnumre af ${myZip}` : ""}
         </div>
         {nextWeekOfClasses.length === 0 && (
@@ -742,9 +748,7 @@ function HoldListFilters({
             <select
               id="rang"
               name="rang"
-              disabled={
-                !(myFederation && myFederation in ranksByFederation)
-              }
+              disabled={!(myFederation && myFederation in ranksByFederation)}
               className=" text-black  bg-white h-auto max-h-none flex-2 disabled:opacity-50 disabled:cursor-not-allowed"
               value={myRank ? myRank.slug : ""}
               onChange={(e) => {
@@ -794,8 +798,7 @@ function HoldListFilters({
                 myClub
                   ? {
                       label:
-                        clubs.find((c) => c.sourceId === myClub)?.name ||
-                        "",
+                        clubs.find((c) => c.sourceId === myClub)?.name || "",
                       value: myClub,
                     }
                   : null
@@ -860,9 +863,7 @@ function HoldListFilters({
                   disabled={!myZip}
                   className=" text-black disabled:opacity-50 disabled:cursor-not-allowed "
                   min={1}
-                  max={
-                    myZip ? (myZip > 5000 ? myZip : 10000 - myZip) : 10000
-                  }
+                  max={myZip ? (myZip > 5000 ? myZip : 10000 - myZip) : 10000}
                   value={zipRange ?? ""}
                   onChange={(e) =>
                     setZipRange(
