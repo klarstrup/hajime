@@ -22,7 +22,6 @@ import type {
 import {
   facebookCalendar,
   fetch$,
-  fetch1,
   fetchClasses,
   fetchHoldsportClasses,
   fetchHoldsportEvents,
@@ -487,45 +486,10 @@ export const eventsSources = (
       // Its own self-defence system built on karate, since 1982
       websiteUrl: "http://completekarate.dk/",
       classesUrl: "http://completekarate.dk/side/23",
-      // The site asks which of its clubs first, by an ASP.NET form, and keeps
-      // the answer in the session: Aars, its only one
-      loadClasses: async ({ now }: { now: Date }) => {
-        const home = await fetch1("http://completekarate.dk/");
-        const $ = cheerio.load(await home.text());
-        const target = $("a")
-          .toArray()
-          .find((a) => $(a).text().trim() === "Aars")
-          ?.attribs.href?.match(/__doPostBack\('([^']+)'/)?.[1];
-        if (!target) return [];
-        const form = new URLSearchParams({
-          __EVENTTARGET: target,
-          __EVENTARGUMENT: "",
-        });
-        for (const input of $("input[type=hidden]").toArray()) {
-          if (input.attribs.name && input.attribs.name !== "__EVENTTARGET") {
-            form.set(input.attribs.name, input.attribs.value ?? "");
-          }
-        }
-        // The session the first visit gives keeps the club chosen
-        const Cookie = home.headers
-          .getSetCookie()
-          .map((cookie) => cookie.split(";")[0])
-          .join("; ");
-        await fetch1("http://completekarate.dk/", undefined, {
-          method: "POST",
-          body: form,
-          headers: { Cookie },
-        });
-        return renderClasses(
-          await fetchText(
-            "http://completekarate.dk/side/23",
-            undefined,
-            { headers: { Cookie } },
-            (text) => /Hvornår/.test(text),
-          ),
-          now,
-        );
-      },
+      // The site used to ask which of its clubs first; now it shows Aars, its
+      // only one, straight away
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("http://completekarate.dk/side/23", now),
       calendars: [facebookCalendar("https://www.facebook.com/CompleteKarate")],
     },
     {
