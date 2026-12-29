@@ -95,8 +95,13 @@ const getRanksFromRankRange = (
       rank.index <= (rankRange.max ?? Infinity),
   );
 
-export function cleanClassName(name: string) {
+export function cleanClassName(name: string, club?: string) {
   let className = name
+    // The club's own name, which its cards repeat under each team's:
+    // "Powertraining, Sydkystens Karate Klub"
+    .split(", ")
+    .filter((part) => !club || part.toLowerCase() !== club.toLowerCase())
+    .join(", ")
     .replace("(alle aldre)", "")
     .replace("(alle grader)", "")
     .replace("(alle niveauer)", "")
@@ -213,7 +218,7 @@ function prepareClasses(classes: Class[]) {
         // is in week 53
         weekNo: getISOWeek(day),
         weekDay: day.getDay(),
-        displayName: cleanClassName(c.className),
+        displayName: cleanClassName(c.className, c.source),
         timeText: timeRangeFormat.formatRange(c.nextStart, c.nextEnd),
         ageRangeText: getAgeRangeText(c.ageRange),
         instructorsText:

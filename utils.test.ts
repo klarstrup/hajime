@@ -933,6 +933,48 @@ describe("renderClasses", () => {
       ["Sortbæltetræning", "TH"],
     ]);
   });
+  it("should keep a team's name over its times' label in the same block", () => {
+    const card = (name: string, who: string, times: string) => `
+      <div><div><p><strong>${name}</strong></p></div>
+      <div><div><p>Træningen er inkluderet i kontingentet, hvis man går til
+      karate hos <br>Sydkystens Karate Klub<br><br>${who}<br><br>
+      <strong>Tid og sted<br></strong>${times}</p></div>
+      <div><p><strong>Pris</strong><br>400 kr. pr. halvår</p></div></div></div>`;
+    const html =
+      card(
+        "Konditionstræning",
+        "For alle medlemmer.",
+        "Lørdag kl. 08.30 – 09.30 i klubbens dojo",
+      ) +
+      card(
+        "Powertraining",
+        "For alle der fyldt 18 år",
+        "Tirsdage kl. 17.00 – 18.00, torsdage kl. 18.30 – 19.30",
+      );
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday }) => [className, weekday],
+      ),
+    ).toEqual([
+      ["Konditionstræning, Sydkystens Karate Klub", "SA"],
+      ["Powertraining, Sydkystens Karate Klub", "TU"],
+      ["Powertraining, Sydkystens Karate Klub", "TH"],
+    ]);
+  });
+  it("should take a range ending in minutes before a grade as a time", () => {
+    const html = `
+      <p>Tirsdag:</p><p>17.30-18.30 Pandaer 8-10 år</p>
+      <p>18.30-20.00 Dan-grader</p><p>Torsdag:</p><p>18.30-20.00 Kyu-grader</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday }) => [className, weekday],
+      ),
+    ).toEqual([
+      ["Pandaer 8-10 år", "TU"],
+      ["Dan-grader", "TU"],
+      ["Kyu-grader", "TH"],
+    ]);
+  });
   it("should keep a team's name over its times' label, without prefixing names below it", () => {
     const html = `
       <h3>Miniput</h3><div><h4>Tider og instruktører</h4>
@@ -5453,5 +5495,13 @@ describe("cleanClassName", () => {
     ["Traditionel karate Øvede (alle aldre)", "Traditionel karate Øvede"],
   ])("%s", (name, expected) => {
     expect(cleanClassName(name).replaceAll("\u00a0", " ")).toBe(expected);
+  });
+  it("should leave out the club's own name", () => {
+    expect(
+      cleanClassName(
+        "Fitness, CombatFitness, Sydkystens Karate Klub",
+        "Sydkystens Karate Klub",
+      ),
+    ).toBe("Fitness, CombatFitness");
   });
 });

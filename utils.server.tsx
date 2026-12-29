@@ -1939,7 +1939,8 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
 ];
 
 // A line's time ranges, not ages or grades, "4 – 10 år", "2-3. kyu", "5-8/10
-// år", nor how often: "Minibudo (1-2 gang om ugen)", nor a team's code:
+// år", though a range ending in minutes is a time before a grade: "18.30-20.00
+// Dan-grader". Nor how often: "Minibudo (1-2 gang om ugen)", nor a team's code:
 // "Prøvetræning | 4-5", nor dates: "JULEFERIE FRA 17/12-26 – 6/1-27", nor
 // weeks: "Uge 52-53 | Juleferie"
 const timeRangesIn = (line: string) =>
@@ -1952,8 +1953,12 @@ const timeRangesIn = (line: string) =>
         !m[4] &&
         /(?<!lige\s+)\buger?\s*$/i.test(line.slice(0, m.index))
       ) &&
-      !/^(?:\/\d+)?[.-]?\s*(?:år|(?:years?|yrs?|kyu|mon|dan|gange?)\b)/i.test(
+      !/^(?:\/\d+)?[.-]?\s*(?:år|(?:years?|yrs?|gange?)\b)/i.test(
         line.slice(m.index + m[0].length),
+      ) &&
+      !(
+        !m[4] &&
+        /^[.-]?\s*(?:kyu|mon|dan)\b/i.test(line.slice(m.index + m[0].length))
       ) &&
       !line.slice(0, m.index).endsWith("/") &&
       !/\|\s*$/.test(line.slice(0, m.index)) &&
@@ -2977,7 +2982,13 @@ export function parseClassesSchedulesTree(
             namedHere ? unused : scope.name?.split(", ").at(-1),
             options,
           );
-        if (!teamTimes && (namedHere || !timesLabelRE.test(entry))) {
+        // A label right under a name of this block whose times are still to
+        // come keeps it too: "Konditionstræning" > "For alle medlemmer." >
+        // "Tid og sted" > "Lørdag kl. 08.30 – 09.30"
+        if (
+          !teamTimes &&
+          !(timesLabelRE.test(entry) && (!namedHere || unused !== undefined))
+        ) {
           scope.name = undefined;
         }
         scope.used = true;
