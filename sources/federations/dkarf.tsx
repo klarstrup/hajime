@@ -1722,9 +1722,38 @@ export const dkarfSources = [
     zip: "8210",
     type: "club",
     federation: ["dkarf"],
-    // Its times are only in its site's script, by keys into its texts, not on
-    // its page, so linked only
     websiteUrl: "https://nipponkenpokarate.dk/",
+    classesUrl: "https://nipponkenpokarate.dk/#schedule",
+    // Its times are only in its site's script: each day's sessions, with a
+    // time and a key into the texts of each language. The Danish texts are
+    // the ones whose "monday" is "Mandag". Written out as a page, a heading
+    // for each day and a line for each session, for the parser to read
+    loadClasses: async ({ now }: { now: Date }) => {
+      const page = await fetchText("https://nipponkenpokarate.dk/");
+      const scriptPath = /src="(\/assets\/index-[\w-]+\.js)"/.exec(page)?.[1];
+      if (!scriptPath) throw new Error("Nippon Kenpo Karate: no script");
+      const script = await fetchText(
+        new URL(scriptPath, "https://nipponkenpokarate.dk/"),
+      );
+      const texts = new Map(
+        [
+          ...(
+            /schedule:\{([^{}]*monday:"Mandag"[^{}]*)\}/.exec(script)?.[1] ?? ""
+          ).matchAll(/(\w+):"([^"]*)"/g),
+        ].map(([, key, text]) => [key, text]),
+      );
+      const days = [
+        ...script.matchAll(/day:\w+\.(\w+),sessions:\[([^\]]*)\]/g),
+      ].map(([, day, sessions]) =>
+        [
+          `<h3>${texts.get(day)}</h3>`,
+          ...[...sessions.matchAll(/time:"([^"]+)",label:\w+\.(\w+)/g)].map(
+            ([, time, label]) => `<p>${time} ${texts.get(label)}</p>`,
+          ),
+        ].join(""),
+      );
+      return renderClasses(days.join(""), now);
+    },
   },
   {
     sourceId: "hinnerup-karate",
