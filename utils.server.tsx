@@ -1930,8 +1930,8 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
 ];
 
 // A line's time ranges, not ages or grades, "4 – 10 år", "2-3. kyu", "5-8/10
-// år", nor how often: "Minibudo (1-2 gang om ugen)", nor dates: "JULEFERIE FRA
-// 17/12-26 – 6/1-27"
+// år", nor how often: "Minibudo (1-2 gang om ugen)", nor a team's code:
+// "Prøvetræning | 4-5", nor dates: "JULEFERIE FRA 17/12-26 – 6/1-27"
 const timeRangesIn = (line: string) =>
   [...line.matchAll(timeRangesRE)].filter(
     (m) =>
@@ -1939,6 +1939,7 @@ const timeRangesIn = (line: string) =>
         line.slice(m.index + m[0].length),
       ) &&
       !line.slice(0, m.index).endsWith("/") &&
+      !/\|\s*$/.test(line.slice(0, m.index)) &&
       !line.slice(m.index + m[0].length).startsWith("/"),
   );
 
@@ -2589,6 +2590,9 @@ interface Scope {
   pending?: { weekdays: Weekday[]; range: TimeRange };
   // Inside a card, whose time is labelled: "Tid: 17:30 - 18:45"
   card?: boolean;
+  // Inside a record: a block beside at least one other that gives times, like
+  // a booking page's team or a table's row
+  record?: boolean;
   weekdays?: Weekday[];
   // The weeks those weekdays are in, if not all: "lige", "ulige"
   weeks?: string;
@@ -2834,6 +2838,9 @@ export function parseClassesSchedulesTree(
       (item) => typeof item === "string" && /^tid(?:spunkt)?:\s/i.test(item),
     );
     const wrapper = items.every((item) => Array.isArray(item));
+    const timed = items.filter(
+      (item) => Array.isArray(item) && hasTimeRange(item),
+    );
     for (const [index, entry] of items.entries()) {
       const previous = justMade;
       justMade = [];
@@ -2852,6 +2859,10 @@ export function parseClassesSchedulesTree(
           ...scope,
           blockName: named,
           card,
+          // …and the one timed block inside a record is the record too:
+          // [["Pandaerne | 1", "Kl. 17:00 - 18:00", "6 - 13 år"], "Tilmeld"]
+          record:
+            timed.includes(entry) && (timed.length > 1 || !!inherited.record),
           // …and through a block of prose or ages that names nothing:
           // "Karate Kids (7 - 9 år)" > "For børn 7 – 9 år opdelt i 2 hold:" >
           // "Begyndere (hvid til rød/hvid)", or of blocks only, to each of
@@ -3002,6 +3013,15 @@ export function parseClassesSchedulesTree(
         // A description gives its class the ages its name doesn't
         for (const parsed of describes && line.age ? described : []) {
           if (!isBounded(parsed.ageRange)) parsed.ageRange = line.age!;
+        }
+        // …as do ages after a record's times, past what else the record
+        // gives: ["Pandaerne | 1", "Kl. 17:00 - 18:00", "Flere tider",
+        // "Karate", "6 - 13 år"]
+        if (inherited.record && isOnlyAge(entry) && classes.length > start) {
+          for (const parsed of classes.slice(start)) {
+            if (!isBounded(parsed.ageRange)) parsed.ageRange = line.age!;
+          }
+          continue;
         }
         if (name && scope.pending && !describes) {
           justMade = make(name, scope.pending, scope);

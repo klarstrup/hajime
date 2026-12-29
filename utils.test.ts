@@ -933,6 +933,21 @@ describe("renderClasses", () => {
       ["Øvede Voksne", "TU"],
     ]);
   });
+  it("should give a booking page's team the ages after its time, not its code as a time", () => {
+    const row = (team: string, time: string, ages: string) =>
+      `<div><div><div>${team}</div><div>${time}</div><div>Flere tider</div><div>Dojo</div><div>${ages}</div></div><a>Tilmeld</a></div>`;
+    const html = `<h4>Tirsdag</h4>
+      ${row("Prøvetræning | 4-5", "Kl. 16:30 - 17:15", "3 - 6 år")}
+      ${row("Elite | E1", "Kl. 18:00 - 19:30", "13 - 99 år")}`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, ageRange }) => [className, ageRange.min, ageRange.max],
+      ),
+    ).toEqual([
+      ["Prøvetræning", 3, 6],
+      ["Elite", 13, null],
+    ]);
+  });
   it("should not read remarks, how often or a dated day as classes", () => {
     const html = `
       <p>Familiehold</p><p>Søndag fra 11.45 - 12.30</p>
