@@ -1288,15 +1288,12 @@ export const getClasses = async () => {
   // …and the public holidays, when every club is closed
   const year = now.getFullYear();
   const holidays = [year, year + 1].map(danishHolidays).flat();
-  // Clubs that say when they're closed, on their calendar now or before, or
-  // on their class pages. Other clubs' classes in the school holidays may well
-  // be cancelled
-  const { events: pastEvents } = await fetchEvents({ cotemporality: "past" });
-  const calendarBreaks = pastEvents
-    .map(toListedEvent)
-    .filter((e) => !!e.title && isBreak(e.title));
+  // Clubs that say when they're closed, on their calendars or class pages.
+  // Other clubs' classes in the school holidays may well be cancelled. (Not
+  // their past events too: a build's past events load these classes, and
+  // waiting for them from here never ends)
   const breaksGiven = new Set([
-    ...[...breaks, ...calendarBreaks].map((e) => e.sourceId),
+    ...breaks.map((e) => e.sourceId),
     ...classes.filter((c) => c.breaksGiven).map((c) => c.sourceId),
   ]);
   return {
