@@ -990,6 +990,12 @@ function ClassCard({
             v.&nbsp;{c.instructorsText}
           </div>
         )}
+        {/* A training in the club's break, from its calendar */}
+        {"oneOff" in c && c.oneOff && (
+          <div className="font-lighter text-xs leading-tight italic">
+            Kun denne gang, i klubbens ferie
+          </div>
+        )}
       </div>
       {c.belts ? (
         <div

@@ -14,6 +14,7 @@ import {
   danishHolidays,
   likelyBreak,
   throughHoliday,
+  trainingsInBreaks,
   ageFromAgeGroups,
   isBreak,
   canBeSameCamp,
@@ -1973,6 +1974,49 @@ describe("throughHoliday", () => {
       expect(pause.end).toEqual(until ? day(until) : undefined);
     },
   );
+});
+
+describe("trainingsInBreaks", () => {
+  const now = new Date("2026-12-29T12:00:00+01:00");
+  const breaks = [
+    {
+      title: "Juleferie kun træning ved opslag i kalender",
+      start: new Date("2026-12-17T00:00:00+01:00"),
+      end: new Date("2027-01-12T00:00:00+01:00"),
+      sourceId: "hillerod",
+    },
+  ];
+  const event = (title: string, start: string, sourceId = "hillerod") => ({
+    title,
+    start: new Date(`${start}T16:00:00+01:00`),
+    end: new Date(`${start}T17:30:00+01:00`),
+    sourceId,
+  });
+  it("should give a training in a club's break as a one-off class", () => {
+    const [training, ...rest] = trainingsInBreaks(
+      [event("juleferietræning 16.00-17.30", "2026-12-30")],
+      breaks,
+      now,
+    );
+    expect(rest).toEqual([]);
+    expect(training).toMatchObject({
+      className: "Juleferietræning",
+      weekday: "WE",
+      nextStart: new Date("2026-12-30T16:00:00+01:00"),
+      oneOff: true,
+    });
+  });
+  it.each([
+    // Past the break, before today, or another club's break
+    [event("juleferietræning", "2027-01-14")],
+    [event("juleferietræning", "2026-12-28")],
+    [event("juleferietræning", "2026-12-30", "haslev")],
+    // Not a training, or a cancelled one
+    [event("Juleafslutning", "2026-12-30")],
+    [event("Træning aflyst", "2026-12-30")],
+  ])("should leave %p out", (training) => {
+    expect(trainingsInBreaks([training], breaks, now)).toEqual([]);
+  });
 });
 
 describe("likelyBreak", () => {

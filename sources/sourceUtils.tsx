@@ -28,6 +28,7 @@ import {
   allDayEnd,
   isBreak,
   throughHoliday,
+  trainingsInBreaks,
   withoutPageTagline,
   withoutRepeatedPlaceParts,
   withoutOwnDate,
@@ -1305,15 +1306,50 @@ export const getClasses = async () => {
     ...breaks.filter((e) => (e.end ?? e.start) > now).map((e) => e.sourceId),
     ...classes.filter((c) => c.breaksGiven).map((c) => c.sourceId),
   ]);
+  // The trainings clubs' calendars have in their breaks, as their clubs'
+  // one-off classes, unless a class is at that time already
+  const oneOffs = trainingsInBreaks(
+    events
+      .map(toListedEvent)
+      .filter(
+        (e): e is typeof e & { title: string; start: Date } =>
+          !!e.title && !!e.start,
+      )
+      .map((e) => ({ ...e, url: e.url ?? undefined, end: e.end ?? undefined })),
+    breaks,
+    now,
+  )
+    .map((training) => {
+      const club = classes.find((c) => c.sourceId === training.sourceId);
+      return (
+        club &&
+        !classes.some(
+          (c) =>
+            c.sourceId === club.sourceId &&
+            +c.nextStart === +training.nextStart,
+        ) && {
+          ...training,
+          sourceId: club.sourceId,
+          source: club.source,
+          zip: club.zip,
+          classesUrl: training.url ?? club.classesUrl,
+          federation: club.federation,
+        }
+      );
+    })
+    .filter((training) => !!training);
   return {
-    classes: afterSchoolHolidays(
-      afterBreaks(classes, [...breaks, ...holidays]),
-      now,
-    ).map((c) => {
-      const holiday =
-        !breaksGiven.has(c.sourceId) && likelyBreak(c.nextStart, c.zip);
-      return holiday ? { ...c, likelyBreak: holiday } : c;
-    }),
+    classes: [
+      ...afterSchoolHolidays(
+        afterBreaks(classes, [...breaks, ...holidays]),
+        now,
+      ).map((c) => {
+        const holiday =
+          !breaksGiven.has(c.sourceId) && likelyBreak(c.nextStart, c.zip);
+        return holiday ? { ...c, likelyBreak: holiday } : c;
+      }),
+      ...oneOffs,
+    ],
     failures,
   };
 };

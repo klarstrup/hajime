@@ -2513,7 +2513,7 @@ const union = (ranges: Range[]) => ({
 
 // What a class trains for, by its name: kata, fighting, or competitions, of
 // either: "Konkurrencehold", "Stævnetræning", "Elite & Talent"
-const classType = (className: string) =>
+const classType = (className: string): ParsedClass["type"] =>
   /kata/i.test(className)
     ? "kata"
     : /kamp|kumite|fight class/i.test(className)
@@ -3508,6 +3508,69 @@ export function throughHoliday<Pause extends Break & { title: string }>(
       differenceInCalendarDays(holiday.start, pause.start) < 14,
   );
   return holiday ? { ...pause, end: holiday.end } : pause;
+}
+
+// The trainings a club's calendar has in its own break, as one-off classes in
+// their weeks: Hillerød Karate Do-Kai's "juleferietræning 16.00-17.30" in its
+// "Juleferie kun træning ved opslag i kalender". Not those listed with the
+// events, as seminars are, nor the cancelled
+export function trainingsInBreaks(
+  events: {
+    title: string;
+    start: Date;
+    end?: Date;
+    sourceId: string;
+    url?: string;
+  }[],
+  breaks: (Break & { sourceId?: string })[],
+  now: Date,
+) {
+  const weekday = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Copenhagen",
+    weekday: "short",
+  });
+  return events
+    .filter(
+      (event): event is typeof event & { end: Date } =>
+        !!event.end &&
+        event.start >= now &&
+        differenceInCalendarDays(event.start, now) < 21 &&
+        /træning/iu.test(event.title) &&
+        !/aflyst/iu.test(event.title) &&
+        !isBreak(event.title) &&
+        !isForListing(event) &&
+        breaks.some(
+          (pause) =>
+            pause.sourceId === event.sourceId &&
+            pause.start <= event.start &&
+            event.start < (pause.end ?? endOfDay(pause.start)),
+        ),
+    )
+    .map((event) => {
+      // Without the times the title repeats: "juleferietræning 18-19.30"
+      const className = event.title
+        .replace(
+          /\s*(?:kl\.?\s*)?\d{1,2}(?:[.:]\d{2})?\s*[-–]\s*\d{1,2}(?:[.:]\d{2})?\s*$/u,
+          "",
+        )
+        .trim();
+      const { ageRange, rankRange } = getAgeAndRankFromClassName(className, {});
+      return {
+        className: className[0].toUpperCase() + className.slice(1),
+        weekday: weekday
+          .format(event.start)
+          .slice(0, 2)
+          .toUpperCase() as WeekdayStr,
+        nextStart: event.start,
+        nextEnd: event.end,
+        ageRange,
+        rankRange,
+        type: classType(className),
+        sourceId: event.sourceId,
+        url: event.url,
+        oneOff: true as const,
+      };
+    });
 }
 
 // Classes next after their municipality's school holidays, for the clubs
