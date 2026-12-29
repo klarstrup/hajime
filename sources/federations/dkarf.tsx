@@ -545,9 +545,11 @@ export const dkarfSources = [
     // From the teams' trainings in its calendar
     loadClasses: ({ now }: { now: Date }) =>
       fetchMentoclubClasses("https://www.bosatsu.dk", now, {
-        // "Børneholdet 9-10-11 år", "Juniorholdet er for børn og unge i alderen
-        // 12-17 år"; the adults are older
+        // "Alle børn er velkomne, men skal være 6 år", "Når man fylder 9 år
+        // rykker man op på Børneholdet 9-10-11 år", "Juniorholdet er for børn
+        // og unge i alderen 12-17 år"; the adults are older
         ages: {
+          mini: { min: 6, max: 8 },
           børn: { min: 9, max: 11 },
           junior: { min: 12, max: 17 },
           voksne: { min: 18, max: null },
@@ -1101,6 +1103,18 @@ export const dkarfSources = [
           (text) => /Træning:/.test(text),
         ),
         now,
+        {
+          // "Kids-holdene er for børn der går i børnehave (Fra Ca. 4 år) og
+          // ca. frem til og med 0. klasse", "Aldersgruppen på børneholdene er
+          // Ca. 7-11 år", "Åbent for nye unge fra Ca. 11 år", "Voksenholdet"
+          // from 14
+          ages: {
+            kids: { min: 4, max: 6 },
+            børn: { min: 7, max: 11 },
+            ungdom: { min: 11, max: null },
+            voksne: { min: 14, max: null },
+          },
+        },
       );
     },
     calendars: [facebookCalendar("https://www.facebook.com/grevekarate")],
@@ -1311,7 +1325,10 @@ export const dkarfSources = [
     websiteUrl: "https://bujutsukan.dk/holstebro/",
     classesUrl: "https://bujutsukan.dk/holstebro/",
     loadClasses: ({ now }: { now: Date }) =>
-      fetchClasses("https://bujutsukan.dk/holstebro/", now),
+      fetchClasses("https://bujutsukan.dk/holstebro/", now, {
+        // "På voksenholdet skal man være fyldt 16 år"
+        ages: { voksne: { min: 16, max: null } },
+      }),
   },
   {
     sourceId: "vg-karate-vinderup",

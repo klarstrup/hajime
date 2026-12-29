@@ -408,7 +408,13 @@ export const eventsSources = (
       websiteUrl: "https://kenpo.dk/",
       classesUrl: "https://kenpo.dk/traeningstider/",
       loadClasses: ({ now }: { now: Date }) =>
-        fetchClasses("https://kenpo.dk/traeningstider/", now),
+        fetchClasses("https://kenpo.dk/traeningstider/", now, {
+          // "Junior Hold / 8-15 år.", "Senior Hold / 15-99+ år."
+          ages: {
+            junior: { min: 8, max: 15 },
+            voksne: { min: 15, max: null },
+          },
+        }),
       calendars: [facebookCalendar("https://www.facebook.com/kenpodk")],
     },
     {
@@ -1272,7 +1278,10 @@ export const eventsSources = (
       websiteUrl: "https://www.karate-klubben.dk/",
       classesUrl: "https://www.karate-klubben.dk/",
       loadClasses: ({ now }: { now: Date }) =>
-        fetchClasses("https://www.karate-klubben.dk/", now),
+        fetchClasses("https://www.karate-klubben.dk/", now, {
+          // "Voksen 14 år +"
+          ages: { voksne: { min: 14, max: null } },
+        }),
     },
     {
       sourceId: "lyngby-karate-klub",
@@ -1333,6 +1342,8 @@ export const eventsSources = (
         fetchClasses(
           "https://www.galten-skovby-karate.dk/Hold-og-tr%C3%A6ningstider-s567.html",
           now,
+          // "Karate voksne - alle (+15 år)"
+          { ages: { voksne: { min: 15, max: null } } },
         ),
     },
     {
