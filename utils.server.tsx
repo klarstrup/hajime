@@ -12,7 +12,9 @@ import {
   getISOWeek,
   isEqual,
   max,
+  setISOWeek,
   startOfDay,
+  startOfISOWeek,
   startOfWeek,
 } from "date-fns";
 import { convertIcsCalendar } from "ts-ics";
@@ -1924,10 +1926,18 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
 
 // A line's time ranges, not ages or grades, "4 – 10 år", "2-3. kyu", "5-8/10
 // år", nor how often: "Minibudo (1-2 gang om ugen)", nor a team's code:
-// "Prøvetræning | 4-5", nor dates: "JULEFERIE FRA 17/12-26 – 6/1-27"
+// "Prøvetræning | 4-5", nor dates: "JULEFERIE FRA 17/12-26 – 6/1-27", nor
+// weeks: "Uge 52-53 | Juleferie"
 const timeRangesIn = (line: string) =>
   [...line.matchAll(timeRangesRE)].filter(
     (m) =>
+      Number(m[1]) <= 24 &&
+      Number(m[3]) <= 24 &&
+      !(
+        !m[2] &&
+        !m[4] &&
+        /(?<!lige\s+)\buger?\s*$/i.test(line.slice(0, m.index))
+      ) &&
       !/^(?:\/\d+)?[.-]?\s*(?:år|(?:years?|yrs?|kyu|mon|dan|gange?)\b)/i.test(
         line.slice(m.index + m[0].length),
       ) &&
@@ -3125,8 +3135,18 @@ export function parseClassesSchedulesTree(
   }
 
   walk(hoistWeekdays(tree), {});
-  return tidyClasses(classes, teamKey, sharing, options);
+  // The breaks the page gives, which its classes are next after
+  const breaks = linesOf(tree)
+    .map((line) => breakOnLine(line, now))
+    .filter((pause) => pause !== undefined);
+  return tidyClasses(classes, teamKey, sharing, options).map((parsed) =>
+    pastBreaks(parsed, breaks),
+  );
 }
+
+// A tree's lines, in order
+const linesOf = (node: TextTree | TextTree[]): string[] =>
+  typeof node === "string" ? [node] : node.flatMap(linesOf);
 
 // The classes a schedule's lines made, with the usual length for those given
 // only a start time, the ages and grades of the teams its key describes, the
@@ -3260,44 +3280,57 @@ export const isBreak = (title: string) => {
   const text = title.toLowerCase();
   const rest = text.replace(/ingen træning|træningsfri/gu, "");
   return (
-    /ferie(?!\p{L})|ingen træning|træningsfri|(?:klubben|dojo(?:en)?|hallen)\s+(?:er\s+|holder\s+)?lukket|^lukket(?!\p{L})/u.test(
+    /ferie(?!\p{L})|ingen træning|træningsfri|(?:klubben|dojo(?:en)?|hallen|vi)\s+(?:er\s+|holder\s+)?lukket|^lukket(?!\p{L})/u.test(
       text,
     ) &&
-    !/træning|start|slut|hold(?:et)?(?!\p{L})|børn|junior|mini|voksen|ungdom/u.test(
+    !/træning|start|slut|hold(?:et)?(?!\p{L})|børn|junior|mini|voksen|ungdom|tilmeld/u.test(
       rest,
     )
   );
 };
 
-// Classes next after their clubs' breaks: one whose next time is in the
-// Christmas holidays its calendar gives is next in the first of its weeks
-// after them
-export function afterBreaks<Class extends ParsedClass & { sourceId: string }>(
-  classes: Class[],
-  breaks: { sourceId: string; start: Date; end?: Date }[],
-): Class[] {
+interface Break {
+  start: Date;
+  end?: Date;
+}
+
+// A class next after the breaks it falls in: one whose next time is in the
+// Christmas holidays is next in the first of its weeks after them
+function pastBreaks<Class extends ParsedClass>(
+  parsed: Class,
+  breaks: Break[],
+): Class {
   const copenhagen = { in: tz("Europe/Copenhagen") };
   // A break without an end is its day
-  const endOf = (pause: (typeof breaks)[number]) =>
+  const endOf = (pause: Break) =>
     pause.end ?? endOfDay(pause.start, copenhagen);
-  return classes.map((parsed) => {
-    const own = breaks.filter((pause) => pause.sourceId === parsed.sourceId);
-    let next = parsed;
-    // A year of weeks at most, for a club closed for good
-    for (let week = 0; week < 53; week++) {
-      const during = own.some(
-        (pause) =>
-          pause.start <= next.nextStart && next.nextStart < endOf(pause),
-      );
-      if (!during) break;
-      next = inItsWeeks({
-        ...next,
-        nextStart: new Date(+addWeeks(next.nextStart, 1, copenhagen)),
-        nextEnd: new Date(+addWeeks(next.nextEnd, 1, copenhagen)),
-      }) as Class;
-    }
-    return next;
-  });
+  let next = parsed;
+  // A year of weeks at most, for a club closed for good
+  for (let week = 0; week < 53; week++) {
+    const during = breaks.some(
+      (pause) => pause.start <= next.nextStart && next.nextStart < endOf(pause),
+    );
+    if (!during) break;
+    next = inItsWeeks({
+      ...next,
+      nextStart: new Date(+addWeeks(next.nextStart, 1, copenhagen)),
+      nextEnd: new Date(+addWeeks(next.nextEnd, 1, copenhagen)),
+    }) as Class;
+  }
+  return next;
+}
+
+// Classes next after the breaks their clubs' calendars give
+export function afterBreaks<Class extends ParsedClass & { sourceId: string }>(
+  classes: Class[],
+  breaks: (Break & { sourceId: string })[],
+): Class[] {
+  return classes.map((parsed) =>
+    pastBreaks(
+      parsed,
+      breaks.filter((pause) => pause.sourceId === parsed.sourceId),
+    ),
+  );
 }
 
 export const renderClasses = (
@@ -4268,6 +4301,93 @@ const titleDayRE = new RegExp(
   `(\\d{1,2})(?:/(\\d{1,2}))?\\.?\\s*(${titleMonth})?`,
   "giu",
 );
+
+// A date on a schedule's line of a break, with its year if it says one:
+// "17/12-26", "11/8 2026", "15.", "4. januar 2027". Not a week, "uge 42."
+const breakDayRE = new RegExp(
+  `(?<![\\p{L}\\p{N}/.]|uge\\s)(\\d{1,2})(?:/(\\d{1,2})|\\.(?!\\d)(?:\\s*(${titleMonth}))?)(?:-(\\d{2})(?![\\d/])|\\s+(\\d{4})(?!\\d))?`,
+  "giu",
+);
+// The weeks a line of a break gives: "Uge 7", "Uge 27–32", "uge 52-53"
+const breakWeeksRE = /\buger?\s+(\d{1,2})(?:\s*[-–]\s*(\d{1,2}))?\b/iu;
+
+// The break a schedule's line gives, as the days it says or Denmark's week
+// numbers: "JULEFERIE FRA 17/12-26 – 6/1-27", "Uge 27–32 (sommerferie)",
+// "Lukket frem til den 4. januar 2027", "Vi holder lukket onsdag d. 23.
+// december og resten af året". A day without its year is in the year
+// nearest now. A line with more than two days gives none
+function breakOnLine(line: string, now: Date): Break | undefined {
+  if (line.length > 160 || !isBreak(line)) return;
+  const day = (y: number, m: number, d: number) =>
+    new TZDate(y, m, d, "Europe/Copenhagen");
+  // From the last, as a day without a month has the next one's
+  let month = -1;
+  let year: number | undefined;
+  const days = [...line.matchAll(breakDayRE)]
+    .reverse()
+    .map(([, dayOfMonth, monthNumber, monthName, shortYear, longYear]) => {
+      if (monthNumber || monthName) {
+        month = monthNumber
+          ? Number(monthNumber) - 1
+          : titleMonths.findIndex((name) =>
+              new RegExp(`^(?:${name})\\.?$`, "iu").test(monthName),
+            );
+        year = shortYear
+          ? 2000 + Number(shortYear)
+          : longYear
+            ? Number(longYear)
+            : undefined;
+      }
+      return {
+        day: Number(dayOfMonth),
+        month,
+        year,
+        borrowed: !monthNumber && !monthName,
+      };
+    })
+    .reverse()
+    .filter(({ day: d, month: m }) => m >= 0 && m <= 11 && d >= 1 && d <= 31);
+  if (days.length > 2) return;
+  // A first day after the last is in the month before: "Påskeferie 28. - 6.
+  // April"
+  if (days[1] && days[0].borrowed && days[0].day > days[1].day) {
+    days[0].month = (days[0].month + 11) % 12;
+    if (days[0].month === 11 && days[0].year) days[0].year--;
+  }
+  const [first, last] = days.map(({ day: d, month: m, year: y }) =>
+    day(y ?? nearestYear({ day: d, month: m }, now), m, d),
+  );
+  // A break that says only its end began three weeks before, as most
+  // holidays do: "Lukket frem til den 4. januar 2027"
+  if (first && !last && /\b(?:frem\s+)?til\b/iu.test(line)) {
+    return { start: addWeeks(first, -3), end: first };
+  }
+  if (first && !last && /resten af året/iu.test(line)) {
+    return { start: first, end: day(first.getFullYear() + 1, 0, 1) };
+  }
+  if (first && last) {
+    // A break over New Year ends in the year after: "17/12 - 6/1"
+    const end =
+      last < first && !days[1].year
+        ? day(last.getFullYear() + 1, last.getMonth(), last.getDate())
+        : last;
+    return { start: first, end: addDays(end, 1) };
+  }
+  if (first) return { start: first, end: addDays(first, 1) };
+  const weeks = breakWeeksRE.exec(line);
+  if (!weeks) return;
+  const from = Number(weeks[1]);
+  const to = Number(weeks[2] ?? weeks[1]);
+  // The next of those weeks that is not over yet
+  const monday = (isoYear: number, week: number) =>
+    startOfISOWeek(setISOWeek(day(isoYear, 0, 4), week));
+  const thisYear = new TZDate(now, "Europe/Copenhagen").getFullYear();
+  for (const isoYear of [thisYear - 1, thisYear, thisYear + 1]) {
+    const start = monday(isoYear, from);
+    const end = addWeeks(monday(isoYear + (to < from ? 1 : 0), to), 1);
+    if (end > now) return { start, end };
+  }
+}
 
 // A day's date in Copenhagen, as a UTC midnight to count days with
 const copenhagenDay = (date: Date) => {

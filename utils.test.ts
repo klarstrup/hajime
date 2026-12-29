@@ -1828,6 +1828,95 @@ describe("afterBreaks", () => {
   });
 });
 
+describe("breaks on a schedule page", () => {
+  // The next start of a page's one class, a Monday or a Wednesday at 17
+  const nextStart = (notice: string, weekday: string, now: string) =>
+    renderClasses(
+      `<div><h3>Træningstider</h3><div>${weekday} 17.00-18.00 Karate</div><p>${notice}</p></div>`,
+      new Date(now),
+    ).map((c) => c.nextStart);
+
+  it.each([
+    [
+      "JULEFERIE FRA 17/12-26 – 6/1-27",
+      "Onsdag",
+      "2026-12-25T10:00:00+01:00",
+      "2027-01-13T17:00:00+01:00",
+    ],
+    [
+      "Uge 7 (vinterferie)",
+      "Mandag",
+      "2027-02-10T10:00:00+01:00",
+      "2027-02-22T17:00:00+01:00",
+    ],
+    [
+      "Uge 52-53 | Juleferie",
+      "Mandag",
+      "2026-12-20T10:00:00+01:00",
+      "2027-01-04T17:00:00+01:00",
+    ],
+    [
+      "Lukket frem til den 4. januar 2027",
+      "Mandag",
+      "2026-12-20T10:00:00+01:00",
+      "2027-01-04T17:00:00+01:00",
+    ],
+    // A break that gives only its end is not yet three weeks before it
+    [
+      "Lukket frem til den 4. januar 2027",
+      "Mandag",
+      "2026-12-01T10:00:00+01:00",
+      "2026-12-07T17:00:00+01:00",
+    ],
+    [
+      "Vi holder lukket onsdag d. 23. december og resten af året.",
+      "Onsdag",
+      "2026-12-20T10:00:00+01:00",
+      "2027-01-06T17:00:00+01:00",
+    ],
+    [
+      "Påskeferie 28. - 6. April",
+      "Mandag",
+      "2027-03-25T10:00:00+01:00",
+      "2027-04-12T17:00:00+02:00",
+    ],
+    [
+      "Mandag d. 15. - søndag d. 21. februar 2027 - Vinterferie",
+      "Mandag",
+      "2027-02-10T10:00:00+01:00",
+      "2027-02-22T17:00:00+01:00",
+    ],
+  ])(
+    "should read %p and move a %s class past it",
+    (notice, weekday, now, next) => {
+      expect(nextStart(notice, weekday, now)).toEqual([new Date(next)]);
+    },
+  );
+
+  it.each([
+    // A team for the holidays, not a break
+    [
+      "Sommerferiehold – uge 26:",
+      "2027-06-20T10:00:00+02:00",
+      "2027-06-21T17:00:00+02:00",
+    ],
+    // A break for some teams only
+    [
+      "Vinterferie på børne- og juniorhold 7.- 15. februar",
+      "2027-02-07T10:00:00+01:00",
+      "2027-02-08T17:00:00+01:00",
+    ],
+    // A break without its days
+    [
+      "Derefter holder vi juleferie.",
+      "2026-12-20T10:00:00+01:00",
+      "2026-12-21T17:00:00+01:00",
+    ],
+  ])("should not move classes for %p", (notice, now, next) => {
+    expect(nextStart(notice, "Mandag", now)).toEqual([new Date(next)]);
+  });
+});
+
 describe("safeParseTimeRange", () => {
   it.each([
     ["10:00 - 12:00", "10:00", "12:00"],
