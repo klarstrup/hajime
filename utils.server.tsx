@@ -4101,27 +4101,27 @@ export function parseKlubmodulTeamPlan(
             return null;
           }
 
+          // The description up to a "...", which cuts off what it says about
+          // the team: "Børn 6-13 år, begyndere... op til 35 deltagere"
+          const named = description.split(/\.{3}|…/)[0].trim();
           // A description short enough to be a name, not a sentence about
           // the team: "SIHRU holdet er for 40+...."
           const isShortName =
-            description.length <= 60 &&
-            !/\ber\b|\.{3}|…/i.test(description) &&
-            !isProse(description);
+            named.length > 0 &&
+            named.length <= 60 &&
+            !/\ber\b/i.test(named) &&
+            !isProse(named);
           // A description that spells out the team's name is its name:
           // "Børn" > "Børn, 9. ho - 8.kyu". So is one that tells a team
-          // from others of its name by their ages or grades
-          const describedAges = getAgeAndRankFromClassName(
-            description,
-            options,
-          );
+          // from others of its name: København Karateklub's three
+          // "Begyndere" are "Børn 6-13 år, begyndere", "Ungdom, begynder"
+          // and "Voksne, begyndere - 8. ho"
           const className =
             isShortName &&
-            ((description.length > team.length &&
-              description.toLowerCase().startsWith(team.toLowerCase())) ||
-              (descriptionsByTeam.get(team)!.size > 1 &&
-                (isBounded(describedAges.ageRange) ||
-                  !anyGrade(describedAges.rankRange))))
-              ? description
+            ((named.length > team.length &&
+              named.toLowerCase().startsWith(team.toLowerCase())) ||
+              descriptionsByTeam.get(team)!.size > 1)
+              ? named
               : team;
           // Listed even when the club hides them, once each: "Per Hansen / Lars
           // Nielsen"

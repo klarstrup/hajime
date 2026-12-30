@@ -13160,7 +13160,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan itosukaidragoer.dk-teamov
       "max": null,
       "min": 7,
     },
-    "className": "Elite Hold",
+    "className": "Elite mandag",
     "instructors": [
       "Tejs Damkjær",
     ],
@@ -14412,7 +14412,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan kbhkarateklub.dk-teamover
       "max": 13,
       "min": 6,
     },
-    "className": "Begyndere",
+    "className": "Børn 6-13 år, begyndere",
     "instructors": [
       "Dennis Jacolbe",
       "Mira Altschul",
@@ -14421,8 +14421,8 @@ exports[`parseClassesSchedulesTree Klubmodul team plan kbhkarateklub.dk-teamover
     "nextEnd": 2026-12-07T17:30:00.000Z,
     "nextStart": 2026-12-07T16:30:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": -10.5,
+      "max": -11,
+      "min": -20.5,
     },
     "type": null,
     "weekday": "MO",
@@ -14432,7 +14432,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan kbhkarateklub.dk-teamover
       "max": 18,
       "min": 13,
     },
-    "className": "Begyndere",
+    "className": "Ungdom, begynder",
     "instructors": [
       "Jasmine Zulfovski Hansen",
       "Martin Vest Hansen",
@@ -14527,7 +14527,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan kbhkarateklub.dk-teamover
       "max": null,
       "min": 18,
     },
-    "className": "Begyndere",
+    "className": "Voksne, begyndere - 8. ho",
     "instructors": [
       "Stephan Altschul Lundberg",
       "Vibeke Vedenlov",
@@ -14626,7 +14626,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan kbhkarateklub.dk-teamover
       "max": 13,
       "min": 6,
     },
-    "className": "Begyndere",
+    "className": "Børn 6-13 år, begyndere",
     "instructors": [
       "Dennis Jacolbe",
       "Mira Altschul",
@@ -14635,8 +14635,8 @@ exports[`parseClassesSchedulesTree Klubmodul team plan kbhkarateklub.dk-teamover
     "nextEnd": 2026-12-03T17:30:00.000Z,
     "nextStart": 2026-12-03T16:30:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": -10.5,
+      "max": -11,
+      "min": -20.5,
     },
     "type": null,
     "weekday": "TH",
@@ -14646,7 +14646,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan kbhkarateklub.dk-teamover
       "max": 18,
       "min": 13,
     },
-    "className": "Begyndere",
+    "className": "Ungdom, begynder",
     "instructors": [
       "Jasmine Zulfovski Hansen",
       "Martin Vest Hansen",
@@ -14722,7 +14722,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan kbhkarateklub.dk-teamover
       "max": null,
       "min": 18,
     },
-    "className": "Begyndere",
+    "className": "Voksne, begyndere - 8. ho",
     "instructors": [
       "Stephan Altschul Lundberg",
       "Vibeke Vedenlov",
