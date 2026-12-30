@@ -95,6 +95,10 @@ describe("renderTextTree", () => {
       "<p><strong>Begyndere og ø</strong><span><strong>vede</strong></span></p>";
     expect(renderTextTree(html)).toEqual(["Begyndere og øvede"]);
   });
+  it("should space a time from the name after it", () => {
+    const html = "<li><b>07.00-08.00</b>7 AM club</li>";
+    expect(renderTextTree(html)).toEqual(["07.00-08.00 7 AM club"]);
+  });
   it("should split lines on <br>", () => {
     const html =
       "<p><strong>Kamptræning</strong><br />\n<span>18:00-20:00</span></p>";
@@ -819,6 +823,15 @@ describe("parseClassesSchedulesTree", async () => {
     expect(
       renderClasses(
         cheerio.load(fixture("budo-city.dk.html"))(".qodef-qi-business-hours"),
+        now,
+      ),
+    ).toMatchSnapshot();
+  });
+  it("should handle budo-city.dk-hold-og-tider HTML structure", async () => {
+    // The week's plan, without the team cards below it
+    expect(
+      renderClasses(
+        cheerio.load(fixture("budo-city.dk-hold-og-tider.html"))(".uge"),
         now,
       ),
     ).toMatchSnapshot();

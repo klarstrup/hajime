@@ -1633,11 +1633,12 @@ export function renderTextTree(node: string | ArrayLike<AnyNode>): TextTree[] {
       if (node.type === "tag" && node.tagName === "select") return;
       if (node.type === "text") {
         // Elements laid out side by side without whitespace between them:
-        // <span>Onsdag</span><span>18.00—20.00</span>
+        // <span>Onsdag</span><span>18.00—20.00</span>, <b>07.00-08.00</b>7 AM club
         if (
           atElementBoundary &&
           ((/\p{L}$/u.test(line) && /^\d/.test(node.data)) ||
-            (/\d$/.test(line) && /^\p{L}/u.test(node.data)))
+            (/\d$/.test(line) && /^\p{L}/u.test(node.data)) ||
+            (/\d[.:]\d\d$/.test(line) && /^\d/.test(node.data)))
         ) {
           line += " ";
         }
