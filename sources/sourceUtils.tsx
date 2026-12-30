@@ -56,6 +56,7 @@ import {
   renderLiveReplies,
 } from "../utils.server";
 import { eventsSources } from "./sources";
+import { zipTowns } from "../zipTowns";
 import type { KlubModul, LoadParams, Mentoclub } from "./sourceTypes";
 
 class FetchError extends Error {
@@ -341,6 +342,19 @@ export const fetchTribeEvents = async (siteUrl: string) => {
 };
 export const fetch$ = async (url: string, hotelName?: string) =>
   cheerio.load(await fetchText(url, hotelName));
+
+// Whether a place is in a zip code's town: "Vesterhavshallen, Ringkøbing"
+// in 6950 Ringkøbing. "København Ø" is in København
+const inTown = (place: string, zip?: string) => {
+  const town = zip && zipTowns[zip]?.replace(/\s+\p{Lu}{1,2}$/u, "");
+  return (
+    !!town &&
+    new RegExp(
+      `(?<!\\p{L})${town.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\p{L})`,
+      "iu",
+    ).test(place)
+  );
+};
 
 export const fetchClasses = async (
   url: URL | string,
@@ -1261,6 +1275,12 @@ export const getClasses = async () => {
             .then((classes) =>
               classes.map((c) => ({
                 ...c,
+                // Not a place in the club's own town, which needn't be said
+                location:
+                  c.location &&
+                  !inTown(c.location, "zip" in source ? source.zip : undefined)
+                    ? c.location
+                    : undefined,
                 source: source.name,
                 sourceId: source.sourceId,
                 zip: "zip" in source ? source.zip : undefined,

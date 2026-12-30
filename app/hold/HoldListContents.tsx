@@ -20,7 +20,6 @@ import Select, {
 } from "react-select";
 import type { getClasses } from "../../sources/sourceUtils";
 import { danishWeekDayRE, ranksByFederation } from "../../utils";
-import { zipTowns } from "../../zipTowns";
 import DenmarkOutlineSVG from "../../postnumre-outline.svg";
 
 // The postcode map is a ~900 KB SVG compiled to JSX: load it after the list
@@ -206,33 +205,20 @@ function getBelts(c: Class): Rank[] | null {
     .reverse();
 }
 
-// Whether a place is in the club's own town, which needn't be said:
-// "Vesterhavshallen, Ringkøbing" for a club in 6950 Ringkøbing. "København
-// Ø" is in København
-function inClubsTown(place: string, zip?: string | null) {
-  const town = zip && zipTowns[zip]?.replace(/\s+\p{Lu}{1,2}$/u, "");
-  return (
-    !!town &&
-    new RegExp(
-      `(?<!\\p{L})${town.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\p{L})`,
-      "iu",
-    ).test(place)
-  );
-}
-
 // Everything about a class that doesn't depend on the filters, worked out once
 // instead of on every render, in display order
 function prepareClasses(classes: Class[]) {
-  // A club training in several places says where each class is,
-  // "Kraftværket, Videbæk"; one training in one place needn't
+  // A club training in several places says where each class is away from
+  // home, "Kraftværket, Videbæk"; one training in one place needn't. A class
+  // with no place is at home, which the server leaves unsaid
   const placesByClub = new Map<string, Set<string>>();
   for (const c of classes) {
-    if ("location" in c && typeof c.location === "string") {
-      placesByClub.set(
-        c.source,
-        (placesByClub.get(c.source) ?? new Set()).add(c.location),
-      );
-    }
+    const place =
+      "location" in c && typeof c.location === "string" ? c.location : "";
+    placesByClub.set(
+      c.source,
+      (placesByClub.get(c.source) ?? new Set()).add(place),
+    );
   }
   return classes
     .map((c) => {
@@ -256,8 +242,7 @@ function prepareClasses(classes: Class[]) {
         locationText:
           "location" in c &&
           typeof c.location === "string" &&
-          (placesByClub.get(c.source)?.size ?? 0) > 1 &&
-          !inClubsTown(c.location, c.zip)
+          (placesByClub.get(c.source)?.size ?? 0) > 1
             ? c.location
             : "",
         belts: getBelts(c),
