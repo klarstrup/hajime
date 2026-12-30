@@ -3361,7 +3361,12 @@ export function parseClassesSchedulesTree(
       scope.used = true;
       unused = undefined;
     }
-    if (unused !== undefined && /hold(?:et)?$/i.test(scope.name ?? "")) {
+    // …also with a note after it: "BØRNEHOLDET (Børn 8 – 14 år. Nybegyndere
+    // og øvede)"
+    if (
+      unused !== undefined &&
+      /hold(?:et)?(?:\s*\([^()]*\))?$/i.test(scope.name ?? "")
+    ) {
       beside.className = scope.name;
     }
     // A name left unused is a team's, not a sentence: "Barnet kan starte i

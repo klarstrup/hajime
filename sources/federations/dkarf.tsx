@@ -1340,8 +1340,15 @@ export const dkarfSources = [
     type: "club",
     federation: ["bujutsukan", "dkarf", "dgi"],
     websiteUrl: "https://bujutsukan.dk/vinderup/",
-    // Each team's times sit under "Træningstider", away from its name
     classesUrl: "https://bujutsukan.dk/vinderup/",
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://bujutsukan.dk/vinderup/", now, {
+        // "Dette hold henvender sig til unge fra 15 år samt voksne"
+        ages: {
+          junior: { min: 15, max: null },
+          voksne: { min: 15, max: null },
+        },
+      }),
   },
   {
     sourceId: "kerteminde-karate-klub",

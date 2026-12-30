@@ -324,6 +324,17 @@ describe("parseClassesSchedulesTree", async () => {
     // kr./halvårligt", "10 august 2026 til medio juni 2027", "Chefinstruktør"
     ["bujutsukan.dk-holstebro.html"],
     ["bujutsukan.dk-kerteminde.html"],
+    // A team named with a note, its times in a table beside its prices:
+    // "BØRNEHOLDET (Børn 8 – 14 år. Nybegyndere og øvede)"
+    [
+      "bujutsukan.dk-vinderup.html",
+      {
+        ages: {
+          junior: { min: 15, max: null },
+          voksne: { min: 15, max: null },
+        },
+      },
+    ],
     ["hkks.dk.html", { federation: "skif" }],
     // A note after the time: "(9-14 år): lørdag kl. 09:30–11:00 (ulige uger)"
     ["tokugawa-karate.dk.html", { federation: "skif" }],

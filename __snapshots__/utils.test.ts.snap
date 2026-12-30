@@ -29630,3 +29630,38 @@ exports[`parseClassesSchedulesTree should handle budo-city.dk-hold-og-tider HTML
   },
 ]
 `;
+
+exports[`parseClassesSchedulesTree page bujutsukan.dk-vinderup.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": 14,
+      "min": 8,
+    },
+    "className": "BØRNEHOLDET (Børn 8 – 14 år. Nybegyndere og øvede)",
+    "nextEnd": 2026-12-03T18:00:00.000Z,
+    "nextStart": 2026-12-03T17:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": -20.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 15,
+    },
+    "className": "Junior-/voksenholdet (Nybegyndere og øvede)",
+    "nextEnd": 2026-12-03T19:45:00.000Z,
+    "nextStart": 2026-12-03T18:15:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+]
+`;
