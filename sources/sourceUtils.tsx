@@ -1272,6 +1272,12 @@ export const getClasses = async () => {
           source.loadClasses &&
           source
             .loadClasses({ now })
+            .then((classes) => {
+              // A page that no longer gives what the loader looks for, or
+              // that gives a server something else: Tistrup's "#karate"
+              if (!classes.length) throw new Error("Ingen hold fundet");
+              return classes;
+            })
             .then((classes) =>
               classes.map((c) => ({
                 ...c,
