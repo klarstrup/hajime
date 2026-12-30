@@ -1710,6 +1710,10 @@ export interface ParseClassesOptions {
   // A name for times the page leaves unnamed: "Søndag træner vi i
   // Præstøhallen" > "Kl 12:30-14:00,"
   unnamed?: string;
+  // The team whose own page this is, whose name the classes it names are
+  // under: Viborg Kampsport's "Børnehold" page has "Øvede", which is
+  // "Børnehold, Øvede", and its unnamed times are the team's
+  team?: string;
   // Whether kids grade in mon. Genseiryu clubs don't: their kids' "kyu" is
   // kyu
   monGrades?: boolean;
@@ -2954,7 +2958,7 @@ export function parseClassesSchedulesTree(
       scope.weeks && !/\buger\b/i.test(name) ? ` (${scope.weeks} uger)` : "";
     const made = weekdays.map((weekday) =>
       weeklyClass(
-        name + weeksNote,
+        qualify(options.team, name) + weeksNote,
         weekday,
         getNextStartAndEnd(range, weekday, now),
         options,
@@ -3341,7 +3345,8 @@ export function parseClassesSchedulesTree(
         (scope.used ? timedName : undefined) ??
         scope.name ??
         scope.blockName ??
-        options.unnamed;
+        options.unnamed ??
+        options.team;
       scope.pending = className ? undefined : at;
       if (!className) continue;
       const made = make(className, at, scope, line.instructors);

@@ -1597,18 +1597,8 @@ export const eventsSources = (
             ] as const
           ).map(([page, team]) =>
             fetchClasses(`https://www.viborgkampsport.dk/hold/${page}/`, now, {
-              unnamed: team,
-            }).then((classes) =>
-              classes.map((c) => {
-                const className =
-                  c.className === team ? team : `${team}, ${c.className}`;
-                return {
-                  ...c,
-                  className,
-                  rankRange: getAgeAndRankFromClassName(className).rankRange,
-                };
-              }),
-            ),
+              team,
+            }),
           ),
         ).then((classes) => classes.flat()),
     },

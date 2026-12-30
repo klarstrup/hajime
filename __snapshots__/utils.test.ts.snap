@@ -5062,12 +5062,12 @@ exports[`parseClassesSchedulesTree page viborgkampsport.dk-boern.html 1`] = `
       "max": 10,
       "min": 7,
     },
-    "className": "Begyndere",
+    "className": "Børnehold, Begyndere",
     "nextEnd": 2026-12-07T17:00:00.000Z,
     "nextStart": 2026-12-07T16:00:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": -10.5,
+      "max": -11,
+      "min": -20.5,
     },
     "type": null,
     "weekday": "MO",
@@ -5077,12 +5077,12 @@ exports[`parseClassesSchedulesTree page viborgkampsport.dk-boern.html 1`] = `
       "max": 10,
       "min": 7,
     },
-    "className": "Begyndere",
+    "className": "Børnehold, Begyndere",
     "nextEnd": 2026-12-02T17:00:00.000Z,
     "nextStart": 2026-12-02T16:00:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": -10.5,
+      "max": -11,
+      "min": -20.5,
     },
     "type": null,
     "weekday": "WE",
@@ -5092,12 +5092,12 @@ exports[`parseClassesSchedulesTree page viborgkampsport.dk-boern.html 1`] = `
       "max": 10,
       "min": 7,
     },
-    "className": "Øvede / udvalgte",
+    "className": "Børnehold, Øvede / udvalgte",
     "nextEnd": 2026-12-07T17:30:00.000Z,
     "nextStart": 2026-12-07T16:00:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": -10,
+      "max": -11,
+      "min": -20,
     },
     "type": null,
     "weekday": "MO",
@@ -5107,12 +5107,12 @@ exports[`parseClassesSchedulesTree page viborgkampsport.dk-boern.html 1`] = `
       "max": 10,
       "min": 7,
     },
-    "className": "Øvede / udvalgte",
+    "className": "Børnehold, Øvede / udvalgte",
     "nextEnd": 2026-12-02T17:30:00.000Z,
     "nextStart": 2026-12-02T16:00:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": -10,
+      "max": -11,
+      "min": -20,
     },
     "type": null,
     "weekday": "WE",
@@ -8424,40 +8424,40 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-boernehold-8-14-aar.html 
 [
   {
     "ageRange": {
-      "max": 9,
-      "min": null,
+      "max": 14,
+      "min": 8,
     },
-    "className": "Begyndere under 10 år (B1)",
+    "className": "Børnehold 8-14 år, Begyndere under 10 år (B1)",
     "nextEnd": 2026-12-07T16:25:00.000Z,
     "nextStart": 2026-12-07T15:30:00.000Z,
     "rankRange": {
       "max": null,
-      "min": null,
+      "min": -10.5,
     },
     "type": null,
     "weekday": "MO",
   },
   {
     "ageRange": {
-      "max": 9,
-      "min": null,
+      "max": 14,
+      "min": 8,
     },
-    "className": "Begyndere under 10 år (B1)",
+    "className": "Børnehold 8-14 år, Begyndere under 10 år (B1)",
     "nextEnd": 2026-12-02T16:25:00.000Z,
     "nextStart": 2026-12-02T15:30:00.000Z,
     "rankRange": {
       "max": null,
-      "min": null,
+      "min": -10.5,
     },
     "type": null,
     "weekday": "WE",
   },
   {
     "ageRange": {
-      "max": null,
-      "min": 10,
+      "max": 14,
+      "min": 8,
     },
-    "className": "Begyndere over 10 år & gulbælter (B2)",
+    "className": "Børnehold 8-14 år, Begyndere over 10 år & gulbælter (B2)",
     "nextEnd": 2026-12-07T16:25:00.000Z,
     "nextStart": 2026-12-07T15:30:00.000Z,
     "rankRange": {
@@ -8469,10 +8469,10 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-boernehold-8-14-aar.html 
   },
   {
     "ageRange": {
-      "max": null,
-      "min": 10,
+      "max": 14,
+      "min": 8,
     },
-    "className": "Begyndere over 10 år & gulbælter (B2)",
+    "className": "Børnehold 8-14 år, Begyndere over 10 år & gulbælter (B2)",
     "nextEnd": 2026-12-02T16:25:00.000Z,
     "nextStart": 2026-12-02T15:30:00.000Z,
     "rankRange": {
@@ -8484,10 +8484,10 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-boernehold-8-14-aar.html 
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 14,
+      "min": 8,
     },
-    "className": "Orangebælter (B3)",
+    "className": "Børnehold 8-14 år, Orangebælter (B3)",
     "nextEnd": 2026-12-07T17:30:00.000Z,
     "nextStart": 2026-12-07T16:30:00.000Z,
     "rankRange": {
@@ -8499,10 +8499,10 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-boernehold-8-14-aar.html 
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 14,
+      "min": 8,
     },
-    "className": "Orangebælter (B3)",
+    "className": "Børnehold 8-14 år, Orangebælter (B3)",
     "nextEnd": 2026-12-02T17:30:00.000Z,
     "nextStart": 2026-12-02T16:30:00.000Z,
     "rankRange": {
@@ -8514,10 +8514,10 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-boernehold-8-14-aar.html 
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 14,
+      "min": 8,
     },
-    "className": "Grønbælter (B4)",
+    "className": "Børnehold 8-14 år, Grønbælter (B4)",
     "nextEnd": 2026-12-07T17:30:00.000Z,
     "nextStart": 2026-12-07T16:30:00.000Z,
     "rankRange": {
@@ -8529,10 +8529,10 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-boernehold-8-14-aar.html 
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 14,
+      "min": 8,
     },
-    "className": "Grønbælter (B4)",
+    "className": "Børnehold 8-14 år, Grønbælter (B4)",
     "nextEnd": 2026-12-02T17:30:00.000Z,
     "nextStart": 2026-12-02T16:30:00.000Z,
     "rankRange": {
@@ -8544,10 +8544,10 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-boernehold-8-14-aar.html 
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 14,
+      "min": 8,
     },
-    "className": "Violet- og brunbælter (B5)",
+    "className": "Børnehold 8-14 år, Violet- og brunbælter (B5)",
     "nextEnd": 2026-12-07T17:30:00.000Z,
     "nextStart": 2026-12-07T16:30:00.000Z,
     "rankRange": {
@@ -8559,10 +8559,10 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-boernehold-8-14-aar.html 
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 14,
+      "min": 8,
     },
-    "className": "Violet- og brunbælter (B5)",
+    "className": "Børnehold 8-14 år, Violet- og brunbælter (B5)",
     "nextEnd": 2026-12-02T17:30:00.000Z,
     "nextStart": 2026-12-02T16:30:00.000Z,
     "rankRange": {
@@ -8580,9 +8580,9 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-voksenhold-fra-15-aar.htm
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 15,
     },
-    "className": "Voksne",
+    "className": "Voksenhold fra 15 år, Voksne",
     "nextEnd": 2026-12-07T19:15:00.000Z,
     "nextStart": 2026-12-07T17:45:00.000Z,
     "rankRange": {
@@ -8595,9 +8595,9 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-voksenhold-fra-15-aar.htm
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 15,
     },
-    "className": "Voksne",
+    "className": "Voksenhold fra 15 år, Voksne",
     "nextEnd": 2026-12-02T19:15:00.000Z,
     "nextStart": 2026-12-02T17:45:00.000Z,
     "rankRange": {
@@ -8615,9 +8615,9 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-karate-og-kaffe-fra-65-aa
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 65,
     },
-    "className": "Træning + kaffehygge bagefter",
+    "className": "Karate og Kaffe fra 65 år, Træning + kaffehygge bagefter",
     "nextEnd": 2026-12-07T14:30:00.000Z,
     "nextStart": 2026-12-07T13:30:00.000Z,
     "rankRange": {
@@ -8630,9 +8630,9 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-karate-og-kaffe-fra-65-aa
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 65,
     },
-    "className": "Træning + kaffehygge bagefter",
+    "className": "Karate og Kaffe fra 65 år, Træning + kaffehygge bagefter",
     "nextEnd": 2026-12-04T14:30:00.000Z,
     "nextStart": 2026-12-04T13:30:00.000Z,
     "rankRange": {
@@ -8652,7 +8652,7 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-ekstra-traening.html 1`] 
       "max": null,
       "min": null,
     },
-    "className": "Stævnehold",
+    "className": "Ekstra træning, Stævnehold",
     "nextEnd": 2026-12-03T17:00:00.000Z,
     "nextStart": 2026-12-03T15:30:00.000Z,
     "rankRange": {
@@ -8667,7 +8667,7 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-ekstra-traening.html 1`] 
       "max": null,
       "min": null,
     },
-    "className": "Selvtræning",
+    "className": "Ekstra træning, Selvtræning",
     "nextEnd": 2026-12-01T18:00:00.000Z,
     "nextStart": 2026-12-01T16:30:00.000Z,
     "rankRange": {
@@ -8682,7 +8682,7 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-ekstra-traening.html 1`] 
       "max": null,
       "min": null,
     },
-    "className": "Selvtræning",
+    "className": "Ekstra træning, Selvtræning",
     "nextEnd": 2026-12-04T16:00:00.000Z,
     "nextStart": 2026-12-04T14:30:00.000Z,
     "rankRange": {
@@ -8702,7 +8702,7 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-elitehold.html 1`] = `
       "max": null,
       "min": null,
     },
-    "className": "Talent stævnehold – kumite",
+    "className": "Elitehold, Talent stævnehold – kumite",
     "nextEnd": 2026-12-03T17:00:00.000Z,
     "nextStart": 2026-12-03T15:30:00.000Z,
     "rankRange": {
@@ -8717,7 +8717,7 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-elitehold.html 1`] = `
       "max": null,
       "min": null,
     },
-    "className": "Talent stævnehold – kata",
+    "className": "Elitehold, Talent stævnehold – kata",
     "nextEnd": 2026-12-03T18:30:00.000Z,
     "nextStart": 2026-12-03T16:30:00.000Z,
     "rankRange": {

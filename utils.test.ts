@@ -297,9 +297,9 @@ describe("parseClassesSchedulesTree", async () => {
     ["karateklub.dk-boern.html", { federation: "iogkf" }],
     ["ashiharahadsund.dk.html"],
     ["ashihara-sonderborg.dk.html"],
-    ["viborgkampsport.dk-boern.html", { unnamed: "Børnehold" }],
-    ["viborgkampsport.dk-juniorer.html", { unnamed: "Juniorhold" }],
-    ["viborgkampsport.dk-voksne.html", { unnamed: "Voksenhold" }],
+    ["viborgkampsport.dk-boern.html", { team: "Børnehold" }],
+    ["viborgkampsport.dk-juniorer.html", { team: "Juniorhold" }],
+    ["viborgkampsport.dk-voksne.html", { team: "Voksenhold" }],
     ["nippon-karate.dk.html"],
     ["tokon.mento.club.html"],
     ["halsnaeskaratedo.mento.club.html"],
@@ -405,31 +405,31 @@ describe("parseClassesSchedulesTree", async () => {
     ["glostrupkarateklub.dk.html", { federation: "skif" }],
     [
       "saikoodense.dk-minikarate-5-7-aar.html",
-      { unnamed: "MiniKarate 5-7 år", monGrades: false, federation: "skif" },
+      { team: "MiniKarate 5-7 år", monGrades: false, federation: "skif" },
     ],
     [
       "saikoodense.dk-boernehold-8-14-aar.html",
-      { unnamed: "Børnehold 8-14 år", monGrades: false, federation: "skif" },
+      { team: "Børnehold 8-14 år", monGrades: false, federation: "skif" },
     ],
     [
       "saikoodense.dk-voksenhold-fra-15-aar.html",
-      { unnamed: "Voksenhold fra 15 år", monGrades: false, federation: "skif" },
+      { team: "Voksenhold fra 15 år", monGrades: false, federation: "skif" },
     ],
     [
       "saikoodense.dk-karate-og-kaffe-fra-65-aar.html",
       {
-        unnamed: "Karate og Kaffe fra 65 år",
+        team: "Karate og Kaffe fra 65 år",
         monGrades: false,
         federation: "skif",
       },
     ],
     [
       "saikoodense.dk-ekstra-traening.html",
-      { unnamed: "Ekstra træning", monGrades: false, federation: "skif" },
+      { team: "Ekstra træning", monGrades: false, federation: "skif" },
     ],
     [
       "saikoodense.dk-elitehold.html",
-      { unnamed: "Elitehold", monGrades: false, federation: "skif" },
+      { team: "Elitehold", monGrades: false, federation: "skif" },
     ],
     ["gribskovkarate.dk.html", { federation: "skif" }],
     ["broederupkarate.dk-kidshold.html", { federation: "ogkk" }],
@@ -855,7 +855,7 @@ describe("parseClassesSchedulesTree", async () => {
     $("body").prepend($("<p>").text("Lørdag"));
     expect(
       renderClasses($("body"), now, {
-        unnamed: "Kampteknik og Sparringshold fra 15 år",
+        team: "Kampteknik og Sparringshold fra 15 år",
         monGrades: false,
         federation: "skif",
       }),

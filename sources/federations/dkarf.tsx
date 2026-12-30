@@ -21,11 +21,7 @@ import {
   fetchYearListEvents,
   ownUserAgent,
 } from "../../sources/sourceUtils";
-import {
-  danishTime,
-  getAgeAndRankFromClassName,
-  renderClasses,
-} from "../../utils.server";
+import { danishTime, renderClasses } from "../../utils.server";
 
 export const dkarfSources = [
   {
@@ -890,19 +886,11 @@ export const dkarfSources = [
           .text()
           .replace(/ - Saiko Odense$/, "");
         page$("body").prepend(page$("<p>").text(day));
-        const options = { monGrades: false, federation: "skif" } as const;
         classes.push(
           ...renderClasses(page$("body"), now, {
-            ...options,
-            unnamed: team,
-          }).map((c) => {
-            const className =
-              c.className === team ? team : `${team}, ${c.className}`;
-            return {
-              ...c,
-              className,
-              ...getAgeAndRankFromClassName(className, options),
-            };
+            monGrades: false,
+            federation: "skif",
+            team,
           }),
         );
       }
