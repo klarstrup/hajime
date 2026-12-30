@@ -1113,7 +1113,22 @@ const inlineElements = new Set(
     .split(",")
     .map((s) => s.trim()),
 );
-const isBlockTag = (tagName: string) => !inlineElements.has(tagName);
+// Elements laid out as blocks. Browsers lay out other tags they don't know
+// inline, as with an editor's "<xspan>Mandag kl. 17 - 18</xspan><xspan>i den
+// gamle gymnastiksal</xspan>"; but a custom element, named with a hyphen, is
+// usually styled as a block
+const blockElements = new Set(
+  `address,article,aside,blockquote,body,caption,center,col,colgroup,dd,
+  details,dialog,dir,div,dl,dt,fieldset,figcaption,figure,footer,form,frame,
+  frameset,h1,h2,h3,h4,h5,h6,head,header,hgroup,hr,html,legend,li,listing,
+  main,marquee,menu,nav,noframes,ol,optgroup,option,p,plaintext,pre,search,
+  section,summary,table,tbody,td,tfoot,th,thead,title,tr,ul,xmp`
+    .split(",")
+    .map((s) => s.trim()),
+);
+const isBlockTag = (tagName: string) =>
+  !inlineElements.has(tagName) &&
+  (blockElements.has(tagName) || tagName.includes("-"));
 
 type TextTree = string | [string, ...string[]] | [TextTree, ...TextTree[]];
 
@@ -1829,9 +1844,10 @@ const instructorsHeadingRE = new RegExp(`^(?:${instructorWords})$`, "i");
 // …listed under it, also after the room: "Dojo 2 Instruktører: Amanda
 // Hesselberg / Vera Hansen", "Dojo: 2 Instruktører: …", "Dojo 1 + 3
 // Instruktører: …", and by their role: "Ansvarlig træner: Michelle
-// Holmkjær", "Hjælpetræner: Isabell og Emil", "Cheftræner: Allan Kjærsgaard"
+// Holmkjær", "Hjælpetræner: Isabell og Emil", "Cheftræner: Allan Kjærsgaard",
+// "Involverede trænere: Brian Jensen og Carsten Alberg"
 const listedInstructorsRE = new RegExp(
-  `^(?:(?:dojo|sal|lokale)\\b:?\\s*\\d+(?:\\s*\\+\\s*\\d+)*\\s+)?(?:ansvarlige?\\s+|chef|hjælpe)?(?:${instructorWords})\\s*:\\s*(.+)$`,
+  `^(?:(?:dojo|sal|lokale)\\b:?\\s*\\d+(?:\\s*\\+\\s*\\d+)*\\s+)?(?:(?:ansvarlige?|involverede)\\s+|chef|hjælpe)?(?:${instructorWords})\\s*:\\s*(.+)$`,
   "i",
 );
 // The names in a list of instructors under their heading, past each one's
@@ -2541,6 +2557,16 @@ function normalize(node: TextTree[]): TextTree[] {
         items.push(`${item} ${next.join(", ")}`);
         i++;
       } else if (
+        // …or on the line under it: "Involverede trænere:" > "Brian Jensen og
+        // Carsten Alberg"
+        /:$/.test(item) &&
+        listedInstructorsRE.test(`${item} x`) &&
+        typeof next === "string" &&
+        !/\d/.test(next) &&
+        parseInstructors(`${item} ${next}`)
+      ) {
+        items.push(`${item} ${node[++i]}`);
+      } else if (
         // …and with their grades, maybe over the rest of the block:
         // "Instruktører" > ["Ole Nielsen, 7.Dan Karate", "Jens Christensen.
         // Karate"], "Niels Heitmann, 1.Dan Jiu-Jitsu"
@@ -2625,7 +2651,7 @@ const isPlainName = (item: TextTree | undefined, now: Date) => {
 // tilmelding prøvetime og indmeldelse", "Dojo 2", "Hjælpetrænere:"
 const isTeamDetail = (line: string) =>
   feeRE.test(line) ||
-  /^klik her\b|^(?:ansvarlige?\s+|chef|hjælpe)?trænere?:$|^(?:dojo|sal|lokale)\b:?[\s\d+]*$/i.test(
+  /^klik her\b|^(?:(?:ansvarlige?|involverede)\s+|chef|hjælpe)?trænere?:$|^(?:dojo|sal|lokale)\b:?[\s\d+]*$/i.test(
     line,
   );
 

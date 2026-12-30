@@ -1122,6 +1122,16 @@ describe("renderClasses", () => {
       ["Øvede", ["Fedtmule Hansen", "Rip Andersen", "Rap Andersen"]],
     ]);
   });
+  it("should read instructors on the line under their label", () => {
+    const html = `
+      <p>Mandag kl. 16 - 17 i den gamle gymnastiksal.</p>
+      <p>Involverede trænere:<br>Anders And og Mickey Mouse<br>Holdleder:<br>Fedtmule</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now, { className: "Børn" }).map(
+        ({ className, instructors }) => [className, instructors],
+      ),
+    ).toEqual([["Børn", ["Anders And", "Mickey Mouse"]]]);
+  });
   it("should give the instructors ending a block all of its classes", () => {
     const html = `
       <p>Træning åben for børn og voksne:</p>

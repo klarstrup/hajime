@@ -6193,6 +6193,10 @@ exports[`parseClassesSchedulesTree page ishojkarateklub.dk-29825.html 1`] = `
       "min": null,
     },
     "className": "Børn Grp. 1",
+    "instructors": [
+      "Brian Jensen",
+      "Carsten Alberg",
+    ],
     "nextEnd": 2026-12-07T17:00:00.000Z,
     "nextStart": 2026-12-07T16:00:00.000Z,
     "rankRange": {
@@ -6208,6 +6212,10 @@ exports[`parseClassesSchedulesTree page ishojkarateklub.dk-29825.html 1`] = `
       "min": null,
     },
     "className": "Børn Grp. 1",
+    "instructors": [
+      "Brian Jensen",
+      "Carsten Alberg",
+    ],
     "nextEnd": 2026-12-03T17:00:00.000Z,
     "nextStart": 2026-12-03T16:00:00.000Z,
     "rankRange": {
