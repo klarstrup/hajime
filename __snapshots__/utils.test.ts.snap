@@ -3802,6 +3802,9 @@ exports[`parseClassesSchedulesTree page silkeborgkarateklub.dk.html 1`] = `
       "min": null,
     },
     "className": "Nye og let øvede – 8-7 kyu",
+    "instructors": [
+      "Morten Beck",
+    ],
     "nextEnd": 2026-12-07T17:30:00.000Z,
     "nextStart": 2026-12-07T16:30:00.000Z,
     "rankRange": {
@@ -3817,6 +3820,9 @@ exports[`parseClassesSchedulesTree page silkeborgkarateklub.dk.html 1`] = `
       "min": null,
     },
     "className": "Øvede – 6. kyu og op",
+    "instructors": [
+      "Morten Beck",
+    ],
     "nextEnd": 2026-12-07T19:00:00.000Z,
     "nextStart": 2026-12-07T17:30:00.000Z,
     "rankRange": {
@@ -3832,6 +3838,9 @@ exports[`parseClassesSchedulesTree page silkeborgkarateklub.dk.html 1`] = `
       "min": null,
     },
     "className": "Senior træning",
+    "instructors": [
+      "Morten Beck",
+    ],
     "nextEnd": 2026-12-07T20:00:00.000Z,
     "nextStart": 2026-12-07T19:00:00.000Z,
     "rankRange": {
@@ -3847,6 +3856,10 @@ exports[`parseClassesSchedulesTree page silkeborgkarateklub.dk.html 1`] = `
       "min": null,
     },
     "className": "Nye og let øvede – 8-7 kyu",
+    "instructors": [
+      "Morten Beck",
+      "Dan Kaa",
+    ],
     "nextEnd": 2026-12-03T17:30:00.000Z,
     "nextStart": 2026-12-03T16:30:00.000Z,
     "rankRange": {
@@ -3862,6 +3875,10 @@ exports[`parseClassesSchedulesTree page silkeborgkarateklub.dk.html 1`] = `
       "min": null,
     },
     "className": "Øvede – 6. kyu og op",
+    "instructors": [
+      "Morten Beck",
+      "Dan Kaa",
+    ],
     "nextEnd": 2026-12-03T19:00:00.000Z,
     "nextStart": 2026-12-03T17:30:00.000Z,
     "rankRange": {
@@ -3877,6 +3894,10 @@ exports[`parseClassesSchedulesTree page silkeborgkarateklub.dk.html 1`] = `
       "min": null,
     },
     "className": "Senior træning",
+    "instructors": [
+      "Morten Beck",
+      "Dan Kaa",
+    ],
     "nextEnd": 2026-12-03T20:00:00.000Z,
     "nextStart": 2026-12-03T19:00:00.000Z,
     "rankRange": {
@@ -24333,6 +24354,11 @@ exports[`parseClassesSchedulesTree page kofukan.dk-hold_tider.html 1`] = `
       "min": 6,
     },
     "className": "Begynderhold, Miniput",
+    "instructors": [
+      "Sempai Lone",
+      "Sempai Steen",
+      "Sempai Esben",
+    ],
     "nextEnd": 2026-12-05T10:00:00.000Z,
     "nextStart": 2026-12-05T09:00:00.000Z,
     "rankRange": {
@@ -24348,6 +24374,10 @@ exports[`parseClassesSchedulesTree page kofukan.dk-hold_tider.html 1`] = `
       "min": 8,
     },
     "className": "Begynderhold, Børn & unge",
+    "instructors": [
+      "Sempai Marcus",
+      "Sempai Askur",
+    ],
     "nextEnd": 2026-12-01T17:00:00.000Z,
     "nextStart": 2026-12-01T16:00:00.000Z,
     "rankRange": {
@@ -24363,6 +24393,11 @@ exports[`parseClassesSchedulesTree page kofukan.dk-hold_tider.html 1`] = `
       "min": 8,
     },
     "className": "Begynderhold, Børn & unge",
+    "instructors": [
+      "Sempai Nikolaj",
+      "Sempai Laura",
+      "Sempai Anna",
+    ],
     "nextEnd": 2026-12-03T17:00:00.000Z,
     "nextStart": 2026-12-03T16:00:00.000Z,
     "rankRange": {
@@ -24378,6 +24413,9 @@ exports[`parseClassesSchedulesTree page kofukan.dk-hold_tider.html 1`] = `
       "min": 8,
     },
     "className": "Begynderhold, Familie/voksen",
+    "instructors": [
+      "Sensei",
+    ],
     "nextEnd": 2026-12-07T18:00:00.000Z,
     "nextStart": 2026-12-07T17:00:00.000Z,
     "rankRange": {
@@ -24393,6 +24431,9 @@ exports[`parseClassesSchedulesTree page kofukan.dk-hold_tider.html 1`] = `
       "min": 8,
     },
     "className": "Begynderhold, Familie/voksen",
+    "instructors": [
+      "Sempai Kasper",
+    ],
     "nextEnd": 2026-12-02T18:00:00.000Z,
     "nextStart": 2026-12-02T17:00:00.000Z,
     "rankRange": {
@@ -24408,6 +24449,10 @@ exports[`parseClassesSchedulesTree page kofukan.dk-hold_tider.html 1`] = `
       "min": 9,
     },
     "className": "Videregående hold, Børn & unge",
+    "instructors": [
+      "Sensei",
+      "Sempai Viggo",
+    ],
     "nextEnd": 2026-12-07T17:00:00.000Z,
     "nextStart": 2026-12-07T16:00:00.000Z,
     "rankRange": {
@@ -24423,6 +24468,11 @@ exports[`parseClassesSchedulesTree page kofukan.dk-hold_tider.html 1`] = `
       "min": 9,
     },
     "className": "Videregående hold, Børn & unge",
+    "instructors": [
+      "Sempai Adam",
+      "Sempai Mert",
+      "Sempai Esben",
+    ],
     "nextEnd": 2026-12-02T17:00:00.000Z,
     "nextStart": 2026-12-02T16:00:00.000Z,
     "rankRange": {
@@ -24438,6 +24488,11 @@ exports[`parseClassesSchedulesTree page kofukan.dk-hold_tider.html 1`] = `
       "min": null,
     },
     "className": "Videregående hold, Ung & voksen",
+    "instructors": [
+      "Sensei",
+      "Sempai Sjamil",
+      "Sempai Rene",
+    ],
     "nextEnd": 2026-12-01T18:00:00.000Z,
     "nextStart": 2026-12-01T17:00:00.000Z,
     "rankRange": {
@@ -24453,6 +24508,11 @@ exports[`parseClassesSchedulesTree page kofukan.dk-hold_tider.html 1`] = `
       "min": null,
     },
     "className": "Videregående hold, Ung & voksen",
+    "instructors": [
+      "Sensei",
+      "Sempai Sjamil",
+      "Sempai Rene",
+    ],
     "nextEnd": 2026-12-03T18:30:00.000Z,
     "nextStart": 2026-12-03T17:00:00.000Z,
     "rankRange": {
@@ -24468,6 +24528,11 @@ exports[`parseClassesSchedulesTree page kofukan.dk-hold_tider.html 1`] = `
       "min": null,
     },
     "className": "Videregående hold, Sortbælter",
+    "instructors": [
+      "Sensei",
+      "Sempai Sjamil",
+      "Sempai Rene",
+    ],
     "nextEnd": 2026-12-01T18:00:00.000Z,
     "nextStart": 2026-12-01T17:00:00.000Z,
     "rankRange": {
@@ -24483,6 +24548,11 @@ exports[`parseClassesSchedulesTree page kofukan.dk-hold_tider.html 1`] = `
       "min": null,
     },
     "className": "Videregående hold, Sortbælter",
+    "instructors": [
+      "Sensei",
+      "Sempai Sjamil",
+      "Sempai Rene",
+    ],
     "nextEnd": 2026-12-03T18:30:00.000Z,
     "nextStart": 2026-12-03T17:00:00.000Z,
     "rankRange": {
@@ -24513,6 +24583,10 @@ exports[`parseClassesSchedulesTree page kofukan.dk-hold_tider.html 1`] = `
       "min": null,
     },
     "className": "Konkurrence hold, Kumite",
+    "instructors": [
+      "Sensei",
+      "Sempai Rene",
+    ],
     "nextEnd": 2026-12-01T19:00:00.000Z,
     "nextStart": 2026-12-01T18:00:00.000Z,
     "rankRange": {

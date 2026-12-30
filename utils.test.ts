@@ -1037,6 +1037,39 @@ describe("renderClasses", () => {
       ),
     ).toEqual([["ASPIRANTER (Børn 6-9år)", ["Anders And", "Mickey Mouse"]]]);
   });
+  it("should read instructors listed under their label, each on their days", () => {
+    const html = `
+      <h3>Børn & unge</h3>
+      <p>Træningstider:</p>
+      <p>Tirsdag og torsdag – 17:00 – 18:00</p>
+      <p>Instruktører:</p>
+      <ul><li>Sempai Anders (tirs)</li><li>Sempai Mickey (tors)</li><li>Sempai Fedtmule</li></ul>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ weekday, instructors }) => [weekday, instructors],
+      ),
+    ).toEqual([
+      ["TU", ["Sempai Anders", "Sempai Fedtmule"]],
+      ["TH", ["Sempai Mickey", "Sempai Fedtmule"]],
+    ]);
+  });
+  it("should give the instructors ending a block all of its classes", () => {
+    const html = `
+      <p>Træning åben for børn og voksne:</p>
+      <ul>
+        <li>Mandag kl. 17.30 til kl. 18.30: nye og let øvede</li>
+        <li>Mandag kl. 18.30 til 20.00: øvede</li>
+        <li>Anders And og Mickey Mouse er trænere</li>
+      </ul>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, instructors }) => [className, instructors],
+      ),
+    ).toEqual([
+      ["Nye og let øvede", ["Anders And", "Mickey Mouse"]],
+      ["Øvede", ["Anders And", "Mickey Mouse"]],
+    ]);
+  });
   it("should not take the word for instructors as one", () => {
     const html = `
       <p>Børn</p><p>Mandag 17:00-18:00</p>

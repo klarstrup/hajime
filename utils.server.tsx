@@ -1760,6 +1760,13 @@ const parseInstructors = (line: string): string[] | null => {
       .split(/\s*(?:&|,|\bog\b)\s*/)
       .map((name) => `${name} ${titledAfter[2]}`);
   }
+  // …or names said to teach: "Morten Beck er træner", "Morten Beck og Dan
+  // Kaa er trænere"
+  const said = new RegExp(
+    `^(\\p{Lu}[\\p{L}.-]*(?:\\s*(?:,|&|og|\\s)\\s*\\p{Lu}[\\p{L}.-]*)*)\\s+er\\s+(?:${instructorWords})\\.?$`,
+    "u",
+  ).exec(line)?.[1];
+  if (said) return splitInstructors(said);
   // …or listed under a label, also after the room or by their role
   const listed = listedInstructorsRE.exec(line)?.[1];
   // Names, not the links under a menu's "Instruktører": "Starte til karate",
@@ -2470,6 +2477,21 @@ function normalize(node: TextTree[]): TextTree[] {
         /\d\s*år/i.test(next)
       ) {
         items.push(`${item} ${node[++i]}`);
+      } else if (
+        // …and instructors listed under theirs: "Instruktører:" > ["Sempai
+        // Lone", "Sempai Steen", "Sempai Esben"]
+        /:$/.test(item) &&
+        listedInstructorsRE.test(`${item} x`) &&
+        Array.isArray(next) &&
+        next.every(
+          (name) =>
+            typeof name === "string" &&
+            !/[:\d]/.test(name) &&
+            !danishWeekDayRE.test(name),
+        )
+      ) {
+        items.push(`${item} ${next.join(", ")}`);
+        i++;
       } else {
         items.push(...splitSchedules(withDashedRanges(item)));
       }
@@ -2603,7 +2625,7 @@ function weeklyClass(
 
 // The club's age groups and the weeks a class is in, for a parse's classes
 const finish = (classes: ParsedClass[], options: ParseClassesOptions) =>
-  classes.map(withAgeGroups(options)).map(inItsWeeks);
+  classes.map(withAgeGroups(options)).map(inItsWeeks).map(onItsDay);
 
 // Whether a block gives weekdays or times
 const hasTimes = (block: TextTree): boolean =>
@@ -3010,7 +3032,20 @@ export function parseClassesSchedulesTree(
           instructorsAt === index - 1 && had
             ? [...had, ...onlyInstructors]
             : onlyInstructors;
-        for (const parsed of previous)
+        // …or, ending a block of only classes, none of which have their own,
+        // all of the block's: "Mandag kl. 17.30 til kl. 18.30: nye og let
+        // øvede", …, "Morten Beck er træner"
+        const block = classes.slice(start);
+        const all =
+          previous.length &&
+          index === items.length - 1 &&
+          items
+            .slice(0, index)
+            .every(
+              (item) => typeof item === "string" && timeRangeRE.test(item),
+            ) &&
+          block.every((parsed) => !parsed.instructors);
+        for (const parsed of all ? block : previous)
           parsed.instructors = add(parsed.instructors);
         if (previous.length) justMade = previous;
         else scope.instructors = beside.instructors = add(scope.instructors);
@@ -3369,6 +3404,32 @@ function tidyClasses(
   }
   return finished.filter((parsed) => !noted(parsed));
 }
+
+// A team's instructors on the days they teach it: "Sempai Nikolaj (tors)",
+// "Sempai Marcus (tirs)" for Tuesday's and Thursday's class. The others
+// teach every day
+const instructorDays: Record<string, WeekdayStr> = {
+  man: "MO",
+  tir: "TU",
+  ons: "WE",
+  tor: "TH",
+  fre: "FR",
+  lør: "SA",
+  søn: "SU",
+};
+const instructorDayRE = /\s*\((man|tir|ons|tor|fre|lør|søn)\p{L}*\.?\)$/iu;
+const onItsDay = (parsed: ParsedClass): ParsedClass => {
+  if (!parsed.instructors?.some((name) => instructorDayRE.test(name))) {
+    return parsed;
+  }
+  const instructors = parsed.instructors
+    .filter((name) => {
+      const day = instructorDayRE.exec(name)?.[1].toLowerCase();
+      return !day || instructorDays[day] === parsed.weekday;
+    })
+    .map((name) => name.replace(instructorDayRE, ""));
+  return { ...parsed, instructors };
+};
 
 // A class in even or odd weeks only, as its name says: "Kobudo (lige
 // uger)", "Dangradueringstræning hver 2. mandag i lige uger". Its next time
