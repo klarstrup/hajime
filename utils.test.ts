@@ -1073,6 +1073,24 @@ describe("renderClasses", () => {
       ["Voksenhold 12+ år", ["Sensei Anders And", "Sempai Fedtmule"]],
     ]);
   });
+  it("should give classes the place they train", () => {
+    const html = `
+      <p>Ringkøbing</p>
+      <p>Dojo.:</p><p>- Vesterhavshallen, Ringkøbing</p>
+      <p>Hold.:</p><p>- Børnehold 6-11 år. Tirsdag 18:00 - 19:00</p>
+      <p>Videbæk</p>
+      <p>Dojo.:</p><p>- Kraftværket, Videbæk</p>
+      <p>Hold.:</p><p>- Fælleshold. Mandag 17.00 - 18.30</p>
+      <p>Dojo: 2 Instruktører: Anders And</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, location }) => [className, location],
+      ),
+    ).toEqual([
+      ["Børnehold 6-11 år", "Vesterhavshallen, Ringkøbing"],
+      ["Fælleshold", "Kraftværket, Videbæk"],
+    ]);
+  });
   it("should give the instructors ending a block all of its classes", () => {
     const html = `
       <p>Træning åben for børn og voksne:</p>

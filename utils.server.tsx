@@ -1676,6 +1676,8 @@ export interface ParsedClass {
   weekday: WeekdayStr;
   className: string;
   instructors?: string[];
+  // Where it trains, when the page says: "Vesterhavshallen, Ringkøbing"
+  location?: string;
   type: "kata" | "kamp" | "stævne" | null;
   // The class's page gives the club's breaks, or its calendar its sessions,
   // so it says when the club is closed
@@ -1839,6 +1841,10 @@ const rowLabelRE = new RegExp(
   "i",
 );
 // Labels never naming a class: "Tid:", "Tid: Mandag kl. 17-18", "Dojo.:"
+// Where a team trains, as a label: "Dojo.:", "Træningssted:", "Sted:"
+const placeLabelRE = /^(?:dojo|træningssted|sted)\.?\s*:$/i;
+// …and with the place: "Dojo.: - Kraftværket, Videbæk", "Sted: Hallen"
+const placeRE = /^(?:dojo|træningssted|sted)\.?\s*:\s*(?:[-–•*]\s+)?(\S.*)$/i;
 const knownLabelRE = new RegExp(
   `^(?:${rowLabels}|pris|hvornår|hvor|(?:hjælpe|chef)trænere?|træning|adresse|kontakt|dojo)\\.?$`,
   "i",
@@ -2051,6 +2057,10 @@ function readLine(entry: string, now: Date) {
   const team = keyMatch
     ? { name: keyMatch[1], description: keyMatch[2] }
     : undefined;
+
+  // …not a room's instructors: "Dojo: 2 Instruktører: Mira Altschul"
+  const place = !listedInstructorsRE.test(item) && placeRE.exec(item)?.[1];
+  if (place) return { team: undefined, place };
 
   const onlyInstructors = parseInstructors(item);
   // …none, only the word for them: "Instruktører: Børneholdinstruktører"
@@ -2490,6 +2500,9 @@ function normalize(node: TextTree[]): TextTree[] {
         /\d\s*år/i.test(next)
       ) {
         items.push(`${item} ${node[++i]}`);
+      } else if (placeLabelRE.test(item) && typeof next === "string") {
+        // …and a place under its: "Dojo.:" > "- Vesterhavshallen, Ringkøbing"
+        items.push(`${item} ${node[++i]}`);
       } else if (
         // …and instructors listed under theirs: "Instruktører:" > ["Sempai
         // Lone", "Sempai Steen", "Sempai Esben"]
@@ -2704,6 +2717,8 @@ interface Scope {
   weeks?: string;
   ageRange?: Range;
   instructors?: string[];
+  // Where the classes train: "Dojo.:" > "- Kraftværket, Videbæk"
+  location?: string;
 }
 
 // How a page's schedule puts its lines together, read from all of them at
@@ -2880,6 +2895,9 @@ export function parseClassesSchedulesTree(
         { ageRange: scope.ageRange, instructors },
       ),
     );
+    if (scope.location) {
+      for (const parsed of made) parsed.location = scope.location;
+    }
     classes.push(...made);
     return made;
   };
@@ -3042,6 +3060,14 @@ export function parseClassesSchedulesTree(
       }
       // Instructors after a class are its own, before one they're for what
       // follows
+      // A place is the classes' after it, or the ones just before it
+      if (line.place) {
+        if (previous.length && previous.every((parsed) => !parsed.location)) {
+          for (const parsed of previous) parsed.location = line.place;
+          justMade = previous;
+        } else scope.location = line.place;
+        continue;
+      }
       if (line.onlyInstructors && listing) {
         const { onlyInstructors, instructorsTeam } = line;
         for (const parsed of listing) {

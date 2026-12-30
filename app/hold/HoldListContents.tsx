@@ -20,6 +20,7 @@ import Select, {
 } from "react-select";
 import type { getClasses } from "../../sources/sourceUtils";
 import { danishWeekDayRE, ranksByFederation } from "../../utils";
+import { zipTowns } from "../../zipTowns";
 import DenmarkOutlineSVG from "../../postnumre-outline.svg";
 
 // The postcode map is a ~900 KB SVG compiled to JSX: load it after the list
@@ -205,9 +206,34 @@ function getBelts(c: Class): Rank[] | null {
     .reverse();
 }
 
+// Whether a place is in the club's own town, which needn't be said:
+// "Vesterhavshallen, Ringkøbing" for a club in 6950 Ringkøbing. "København
+// Ø" is in København
+function inClubsTown(place: string, zip?: string | null) {
+  const town = zip && zipTowns[zip]?.replace(/\s+\p{Lu}{1,2}$/u, "");
+  return (
+    !!town &&
+    new RegExp(
+      `(?<!\\p{L})${town.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\p{L})`,
+      "iu",
+    ).test(place)
+  );
+}
+
 // Everything about a class that doesn't depend on the filters, worked out once
 // instead of on every render, in display order
 function prepareClasses(classes: Class[]) {
+  // A club training in several places says where each class is,
+  // "Kraftværket, Videbæk"; one training in one place needn't
+  const placesByClub = new Map<string, Set<string>>();
+  for (const c of classes) {
+    if ("location" in c && typeof c.location === "string") {
+      placesByClub.set(
+        c.source,
+        (placesByClub.get(c.source) ?? new Set()).add(c.location),
+      );
+    }
+  }
   return classes
     .map((c) => {
       const day = inDenmark(c.nextStart);
@@ -226,6 +252,13 @@ function prepareClasses(classes: Class[]) {
           Array.isArray(c.instructors) &&
           c.instructors.length > 0
             ? listFormat.format(c.instructors as string[])
+            : "",
+        locationText:
+          "location" in c &&
+          typeof c.location === "string" &&
+          (placesByClub.get(c.source)?.size ?? 0) > 1 &&
+          !inClubsTown(c.location, c.zip)
+            ? c.location
             : "",
         belts: getBelts(c),
       };
@@ -993,6 +1026,11 @@ function ClassCard({
         {c.instructorsText && (
           <div className="font-lighter text-xs leading-tight italic">
             v.&nbsp;{c.instructorsText}
+          </div>
+        )}
+        {c.locationText && (
+          <div className="font-lighter text-xs leading-tight italic">
+            @&nbsp;{c.locationText}
           </div>
         )}
         {/* A training in the club's break, from its calendar */}
