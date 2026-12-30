@@ -1834,6 +1834,28 @@ const listedInstructorsRE = new RegExp(
   `^(?:(?:dojo|sal|lokale)\\b:?\\s*\\d+(?:\\s*\\+\\s*\\d+)*\\s+)?(?:ansvarlige?\\s+|chef|hjælpe)?(?:${instructorWords})\\s*:\\s*(.+)$`,
   "i",
 );
+// The names in a list of instructors under their heading, past each one's
+// grade and role: "Ole Nielsen, 7.Dan Karate", "Jens Christensen. Karate",
+// ["Wolfgang Sensei, 7. dan jka", "Klubbens chefinstruktør"]
+const listedNames = (entry: TextTree): string[] | undefined => {
+  if (typeof entry === "string") {
+    const [, name, grade] = /^(.+?)(?:[,.]\s*(.+))?$/.exec(entry) ?? [];
+    if (grade && !/^(?:\d+\.\s*(?:dan|kyu)|karate|jiu-jitsu)\b/i.test(grade)) {
+      return;
+    }
+    return name && /^\p{Lu}[\p{L}'-]+(?:\s+\p{Lu}[\p{L}'-]+){1,3}$/u.test(name)
+      ? [name]
+      : undefined;
+  }
+  const names = entry.map(listedNames);
+  if (names.every((found) => found)) return names.flat() as string[];
+  const [name, role, ...rest] = entry;
+  return !rest.length &&
+    typeof role === "string" &&
+    new RegExp(instructorWords, "i").test(role)
+    ? listedNames(name)
+    : undefined;
+};
 // Labels a card's rows start with, but not names: "Træning", "Hold"
 const rowLabels = `tid|tider|tidspunkt|grad|grader|niveau|alder|sted|dage?|${instructorWords}`;
 const rowLabelRE = new RegExp(
@@ -2518,6 +2540,23 @@ function normalize(node: TextTree[]): TextTree[] {
       ) {
         items.push(`${item} ${next.join(", ")}`);
         i++;
+      } else if (
+        // …and with their grades, maybe over the rest of the block:
+        // "Instruktører" > ["Ole Nielsen, 7.Dan Karate", "Jens Christensen.
+        // Karate"], "Niels Heitmann, 1.Dan Jiu-Jitsu"
+        instructorsHeadingRE.test(item.replace(/[.:]+$/, "")) &&
+        next !== undefined &&
+        listedNames(next)
+      ) {
+        const names: string[] = [];
+        for (
+          let found;
+          (found = node[i + 1] && listedNames(node[i + 1]));
+          i++
+        ) {
+          names.push(...found);
+        }
+        items.push(`${item.replace(/[.:]*$/, ":")} ${names.join(", ")}`);
       } else {
         items.push(...splitSchedules(withDashedRanges(item)));
       }

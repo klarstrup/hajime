@@ -3607,6 +3607,10 @@ exports[`parseClassesSchedulesTree page helsingorkarate.dk.html 1`] = `
       "min": 9,
     },
     "className": "Hold 2. Børn/unge 9 år og op, alle niveauer",
+    "instructors": [
+      "Wolfgang Sensei",
+      "Tanja Senpai",
+    ],
     "nextEnd": 2026-12-02T17:00:00.000Z,
     "nextStart": 2026-12-02T16:00:00.000Z,
     "rankRange": {
@@ -3622,6 +3626,10 @@ exports[`parseClassesSchedulesTree page helsingorkarate.dk.html 1`] = `
       "min": 9,
     },
     "className": "Hold 2. Børn/unge 9 år og op, alle niveauer",
+    "instructors": [
+      "Wolfgang Sensei",
+      "Tanja Senpai",
+    ],
     "nextEnd": 2026-12-04T17:00:00.000Z,
     "nextStart": 2026-12-04T16:00:00.000Z,
     "rankRange": {
@@ -3637,6 +3645,10 @@ exports[`parseClassesSchedulesTree page helsingorkarate.dk.html 1`] = `
       "min": null,
     },
     "className": "Hold 3. Voksne, alle niveauer",
+    "instructors": [
+      "Wolfgang Sensei",
+      "Tanja Senpai",
+    ],
     "nextEnd": 2026-12-07T18:00:00.000Z,
     "nextStart": 2026-12-07T17:00:00.000Z,
     "rankRange": {
@@ -3652,6 +3664,10 @@ exports[`parseClassesSchedulesTree page helsingorkarate.dk.html 1`] = `
       "min": null,
     },
     "className": "Hold 3. Voksne, alle niveauer",
+    "instructors": [
+      "Wolfgang Sensei",
+      "Tanja Senpai",
+    ],
     "nextEnd": 2026-12-02T18:30:00.000Z,
     "nextStart": 2026-12-02T17:00:00.000Z,
     "rankRange": {
@@ -3667,6 +3683,10 @@ exports[`parseClassesSchedulesTree page helsingorkarate.dk.html 1`] = `
       "min": null,
     },
     "className": "Hold 3. Voksne, alle niveauer",
+    "instructors": [
+      "Wolfgang Sensei",
+      "Tanja Senpai",
+    ],
     "nextEnd": 2026-12-04T18:30:00.000Z,
     "nextStart": 2026-12-04T17:00:00.000Z,
     "rankRange": {
@@ -27597,6 +27617,11 @@ exports[`parseClassesSchedulesTree page frederikshavnbudoklub.dk-boernehold.html
       "min": null,
     },
     "className": "Nye",
+    "instructors": [
+      "Ole Nielsen",
+      "Jens Christensen",
+      "Niels Heitmann",
+    ],
     "nextEnd": 2026-12-01T17:00:00.000Z,
     "nextStart": 2026-12-01T16:00:00.000Z,
     "rankRange": {
@@ -27612,6 +27637,11 @@ exports[`parseClassesSchedulesTree page frederikshavnbudoklub.dk-boernehold.html
       "min": null,
     },
     "className": "Øvede",
+    "instructors": [
+      "Ole Nielsen",
+      "Jens Christensen",
+      "Niels Heitmann",
+    ],
     "nextEnd": 2026-12-03T17:00:00.000Z,
     "nextStart": 2026-12-03T16:00:00.000Z,
     "rankRange": {

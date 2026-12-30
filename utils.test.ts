@@ -1091,6 +1091,37 @@ describe("renderClasses", () => {
       ["Fælleshold", "Kraftværket, Videbæk"],
     ]);
   });
+  it("should read instructors listed with their grades and roles", () => {
+    const html = `
+      <h3>Instruktører:</h3>
+      <ul>
+        <li><p>Anders Sensei, 7. dan jka</p><p>Klubbens chefinstruktør</p></li>
+        <li><p>Mickey Senpai, 1. dan jka</p><p>Instruktør</p></li>
+      </ul>
+      <h3>Træningstider:</h3>
+      <p>Voksne:</p><p>Mandag kl. 18:00 til 19:00</p>`;
+    const after = `
+      <div>
+        <h3>Træningstider</h3>
+        <p>Nye: Tirsdag 17-18.</p><p>Øvede: Torsdag 17-18.</p>
+      </div>
+      <div>
+        <h3>Instruktører</h3>
+        <div><p>Fedtmule Hansen, 7.Dan Karate</p><p>Rip Andersen. Karate</p></div>
+        <p>Rap Andersen, 1.Dan Jiu-Jitsu</p>
+      </div>`;
+    expect(
+      [html, after].flatMap((page) =>
+        renderClasses(cheerio.load(page)("body"), now).map(
+          ({ className, instructors }) => [className, instructors],
+        ),
+      ),
+    ).toEqual([
+      ["Voksne", ["Anders Sensei", "Mickey Senpai"]],
+      ["Nye", ["Fedtmule Hansen", "Rip Andersen", "Rap Andersen"]],
+      ["Øvede", ["Fedtmule Hansen", "Rip Andersen", "Rap Andersen"]],
+    ]);
+  });
   it("should give the instructors ending a block all of its classes", () => {
     const html = `
       <p>Træning åben for børn og voksne:</p>
