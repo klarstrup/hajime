@@ -1018,6 +1018,40 @@ describe("renderClasses", () => {
       ),
     ).toEqual([["Børnehold", undefined]]);
   });
+  it("should read the instructors in a row under their heading, past its price and season", () => {
+    const html = `
+      <h4>ASPIRANTER (Børn 6-9år)</h4>
+      <div>
+        <div><p>Træningstider</p><p>Kontingent</p><p>Sæson</p><p>Instruktører</p></div>
+        <div>
+          <p>Tirsdage kl.17.00-17.40</p><p>kr. 450,-</p><p>Uge 34 til 1 juni</p>
+          <div>
+            <div><p>Anders And</p><p>Chefinstruktør (3.dan)</p></div>
+            <div><p>Mickey Mouse</p><p>Hjælpeinstruktør (5.kyu)</p></div>
+          </div>
+        </div>
+      </div>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, instructors }) => [className, instructors],
+      ),
+    ).toEqual([["ASPIRANTER (Børn 6-9år)", ["Anders And", "Mickey Mouse"]]]);
+  });
+  it("should not take the word for instructors as one", () => {
+    const html = `
+      <p>Børn</p><p>Mandag 17:00-18:00</p>
+      <p>Instruktører: Børneholdinstruktører</p>
+      <p>Konkurrence</p><p>Tirsdag 18:00-19:00</p>
+      <p>Instruktører: Instruktørteam / Anders And</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, instructors }) => [className, instructors],
+      ),
+    ).toEqual([
+      ["Børn", undefined],
+      ["Konkurrence", ["Anders And"]],
+    ]);
+  });
   it("should not name a class after a contact", () => {
     const html = `
       <div><p>Adresse</p><p>Idrætshuset</p></div>

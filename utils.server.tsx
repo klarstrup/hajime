@@ -1803,7 +1803,10 @@ const splitInstructors = (names: string) =>
     .replace(/(?<!\b\p{L})\.$/u, "")
     .split(instructorSplitRE)
     .map((name) => name.trim())
-    .filter(Boolean);
+    // …and not the word for them: "Børneholdinstruktører", "Instruktørteam"
+    .filter(
+      (name) => name && !/^\p{L}*(?:instruktør|træner)\p{L}*$/iu.test(name),
+    );
 
 // A price or fees: "500 kr./halvårligt", "Kontingent pr. sæson (Januar-Juni
 // 2027): 900,- kr.", "I alt: 1100,- kr."
@@ -2041,6 +2044,10 @@ function readLine(entry: string, now: Date) {
     : undefined;
 
   const onlyInstructors = parseInstructors(item);
+  // …none, only the word for them: "Instruktører: Børneholdinstruktører"
+  if (onlyInstructors && !onlyInstructors.length) {
+    return { team, ignored: true };
+  }
   if (onlyInstructors) return { team, onlyInstructors };
 
   // A page's title run into its author and the time it was posted says
@@ -2435,9 +2442,22 @@ function normalize(node: TextTree[]): TextTree[] {
           : instructorsAt === header.length - 1
             ? item.length - 1
             : -1;
+        // A cell of several lines gives each name beside its role, which
+        // isn't a name: "Kresten Hillgaard", "Chefinstruktør (3.dan)"
+        const names = (cell: TextTree) =>
+          [cell]
+            .flat(Infinity as 1)
+            .map(String)
+            .filter(
+              (line) =>
+                !/^(?:chef|hjælpe|assistent)?(?:instruktør|træner)\b/i.test(
+                  line,
+                ),
+            )
+            .join(", ");
         item = item
           .map((cell, j) =>
-            j === at && typeof cell === "string" ? `Instruktør: ${cell}` : cell,
+            j === at && names(cell) ? `Instruktør: ${names(cell)}` : cell,
           )
           .filter((_, j) => !aligned || j !== roomAt) as TextTree;
       }
@@ -2950,6 +2970,10 @@ export function parseClassesSchedulesTree(
       }
 
       const line = readLine(entry, now);
+      // A line saying nothing about classes, a price or a season, doesn't
+      // part a class from its instructors: "Tirsdage kl.17.00-17.40" > "kr.
+      // 450,-" > "Uge 34 til 1 juni" > "Instruktør: Kresten Hillgaard"
+      if (Object.values(line).every((value) => !value)) justMade = previous;
       if (line.team) teamKey.set(keyName(line.team.name), line.team);
       // The unnamed times right after a block take its unused name
       const fromBlock =
