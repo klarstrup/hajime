@@ -21664,6 +21664,7 @@ exports[`parseClassesSchedulesTree page karateklub.dk-voksne.html 1`] = `
     "className": "Nye voksne, 10 - 7. kyu",
     "instructors": [
       "Sensei Henrik Larsen",
+      "Sensei Mark",
     ],
     "nextEnd": 2026-12-01T18:15:00.000Z,
     "nextStart": 2026-12-01T17:00:00.000Z,
@@ -21682,6 +21683,7 @@ exports[`parseClassesSchedulesTree page karateklub.dk-voksne.html 1`] = `
     "className": "6. kyu - 1. kyu",
     "instructors": [
       "Sensei Henrik Larsen",
+      "Sensei Marlene",
     ],
     "nextEnd": 2026-12-01T19:30:00.000Z,
     "nextStart": 2026-12-01T18:15:00.000Z,
@@ -21813,6 +21815,7 @@ exports[`parseClassesSchedulesTree page karateklub.dk-voksne.html 1`] = `
     "className": "Junior, 3. kyu - dan",
     "instructors": [
       "Sensei Jesper Sørensen",
+      "Sempai Mikkel",
     ],
     "nextEnd": 2026-12-03T17:00:00.000Z,
     "nextStart": 2026-12-03T16:00:00.000Z,
@@ -21831,6 +21834,7 @@ exports[`parseClassesSchedulesTree page karateklub.dk-voksne.html 1`] = `
     "className": "Nye voksne, 10 - 7. kyu",
     "instructors": [
       "Sensei Henrik Larsen",
+      "Sensei Rolf Christensen",
     ],
     "nextEnd": 2026-12-03T18:15:00.000Z,
     "nextStart": 2026-12-03T17:00:00.000Z,
@@ -21849,6 +21853,8 @@ exports[`parseClassesSchedulesTree page karateklub.dk-voksne.html 1`] = `
     "className": "6. kyu - 1. kyu",
     "instructors": [
       "Sensei Henrik Larsen",
+      "Sensei Steen",
+      "Kennet",
     ],
     "nextEnd": 2026-12-03T19:30:00.000Z,
     "nextStart": 2026-12-03T18:15:00.000Z,
@@ -21940,6 +21946,8 @@ exports[`parseClassesSchedulesTree page karateklub.dk-voksne.html 1`] = `
     "className": "Kumite, Børn og voksne",
     "instructors": [
       "Sensei Martin Rasmussen",
+      "Sensei Kennet",
+      "Sempai Mark",
     ],
     "nextEnd": 2026-12-05T11:00:00.000Z,
     "nextStart": 2026-12-05T10:00:00.000Z,
@@ -21963,6 +21971,9 @@ exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
     "className": "Delfiner, 6 - 9 år, 7. kyu",
     "instructors": [
       "Sensei Marlene Johansen",
+      "Pia",
+      "Melissa",
+      "Elea",
     ],
     "nextEnd": 2026-12-07T16:00:00.000Z,
     "nextStart": 2026-12-07T15:00:00.000Z,
@@ -22000,6 +22011,7 @@ exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
     "className": "Leoparder, 10 - 14 år, 10-6. kyu",
     "instructors": [
       "Sempai Mette",
+      "Sempai JC",
     ],
     "nextEnd": 2026-12-07T17:00:00.000Z,
     "nextStart": 2026-12-07T16:00:00.000Z,
@@ -22018,6 +22030,10 @@ exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
     "className": "7 - 9 år, 10 - 9. kyu",
     "instructors": [
       "Sensei Pia Rasmussen",
+      "Sempai Megan",
+      "Amanda",
+      "Aliya",
+      "Ciara",
     ],
     "nextEnd": 2026-12-01T16:00:00.000Z,
     "nextStart": 2026-12-01T15:00:00.000Z,
@@ -22072,6 +22088,9 @@ exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
     "className": "Nye, 6 - 7 år",
     "instructors": [
       "Sensei Mikael Madsen",
+      "Wilma",
+      "Alina",
+      "Mana-Maya",
     ],
     "nextEnd": 2026-12-02T16:00:00.000Z,
     "nextStart": 2026-12-02T15:00:00.000Z,
@@ -22090,6 +22109,7 @@ exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
     "className": "Junior 2.kyu - dan",
     "instructors": [
       "Sensei Henrik Larsen",
+      "Sensei Liselotte",
     ],
     "nextEnd": 2026-12-02T17:00:00.000Z,
     "nextStart": 2026-12-02T16:00:00.000Z,
@@ -22108,6 +22128,9 @@ exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
     "className": "Kata 3, Ikke så øvede",
     "instructors": [
       "Sempai Anders",
+      "Sempai Frida",
+      "Mikkel",
+      "Laura",
     ],
     "nextEnd": 2026-12-02T16:00:00.000Z,
     "nextStart": 2026-12-02T15:00:00.000Z,
@@ -22126,6 +22149,7 @@ exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
     "className": "Junior, 10 - 11 år, 7. - 4. Kyu",
     "instructors": [
       "Sensei Morten",
+      "Sempais Mette & JC",
     ],
     "nextEnd": 2026-12-02T17:00:00.000Z,
     "nextStart": 2026-12-02T16:00:00.000Z,
@@ -22144,6 +22168,7 @@ exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
     "className": "Tigerne, 7 - 9 år, 10 kyu",
     "instructors": [
       "Sensei Jens",
+      "Sempai Johanne",
     ],
     "nextEnd": 2026-12-03T16:00:00.000Z,
     "nextStart": 2026-12-03T15:00:00.000Z,
@@ -22162,6 +22187,7 @@ exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
     "className": "Junior, 3. kyu - Dan",
     "instructors": [
       "Sensei Jesper",
+      "Sempai Mikkel",
     ],
     "nextEnd": 2026-12-03T17:00:00.000Z,
     "nextStart": 2026-12-03T16:00:00.000Z,
@@ -22198,6 +22224,12 @@ exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
     "className": "9. kyu, 5 - 7 år",
     "instructors": [
       "Sensei Liselotte Petersen",
+      "Sempai Laura",
+      "Sempai Sofia",
+      "Sempai Megan",
+      "Sempai Diana",
+      "Sempai Mikkel",
+      "Sempai Mana Maya",
     ],
     "nextEnd": 2026-12-04T16:00:00.000Z,
     "nextStart": 2026-12-04T15:00:00.000Z,
@@ -22216,6 +22248,9 @@ exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
     "className": "Skorpioner, 10 - 16 år, 4. - 1. kyu",
     "instructors": [
       "Sensei Liselotte Petersen",
+      "Sensei Heidi",
+      "Sempai Diana",
+      "Sempai Morten",
     ],
     "nextEnd": 2026-12-04T17:00:00.000Z,
     "nextStart": 2026-12-04T16:00:00.000Z,
@@ -22234,6 +22269,9 @@ exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
     "className": "Løver, 7. kyu, 7 - 9 år",
     "instructors": [
       "Sensei Karina",
+      "Sempais Line",
+      "Hjalte",
+      "Sofia",
     ],
     "nextEnd": 2026-12-05T09:00:00.000Z,
     "nextStart": 2026-12-05T08:00:00.000Z,
@@ -22252,6 +22290,7 @@ exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
     "className": "Isbjørnene, 8 .- 5. kyu, 10 - 14 år",
     "instructors": [
       "Sensei Martin Rasmussen",
+      "Sensei Kennet",
     ],
     "nextEnd": 2026-12-05T10:00:00.000Z,
     "nextStart": 2026-12-05T09:00:00.000Z,
@@ -22270,6 +22309,8 @@ exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
     "className": "Kumite for alle: Børn og voksne",
     "instructors": [
       "Sensei Martin Rasmussen",
+      "Sensei Kennet",
+      "Sempai Mark",
     ],
     "nextEnd": 2026-12-05T11:00:00.000Z,
     "nextStart": 2026-12-05T10:00:00.000Z,
@@ -28439,6 +28480,138 @@ exports[`parseClassesSchedulesTree page kamikarateacademy.dk-traeningstider.html
     },
     "type": null,
     "weekday": "SU",
+  },
+]
+`;
+
+exports[`parseClassesSchedulesTree page esbjerg-karate.dk-traeningstider-2027.html 1`] = `
+[
+  {
+    "ageRange": {
+      "max": 12,
+      "min": 6,
+    },
+    "breaksGiven": true,
+    "className": "Børnehold (fra 6 år)",
+    "instructors": [
+      "Kim",
+      "Josefine",
+    ],
+    "keepsSchoolHolidays": true,
+    "nextEnd": 2026-12-01T17:00:00.000Z,
+    "nextStart": 2026-12-01T16:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "breaksGiven": true,
+    "className": "Basis-hold",
+    "instructors": [
+      "Bardur",
+      "Jonas",
+      "Jesper",
+    ],
+    "keepsSchoolHolidays": true,
+    "nextEnd": 2026-12-01T18:30:00.000Z,
+    "nextStart": 2026-12-01T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "breaksGiven": true,
+    "className": "Avanceret (fra violet bælte)",
+    "instructors": [
+      "Bardur",
+      "Jonas",
+    ],
+    "keepsSchoolHolidays": true,
+    "nextEnd": 2026-12-01T19:30:00.000Z,
+    "nextStart": 2026-12-01T18:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": 12,
+      "min": 6,
+    },
+    "breaksGiven": true,
+    "className": "Børnehold (fra 6 år)",
+    "instructors": [
+      "Kim",
+      "Fabian",
+    ],
+    "keepsSchoolHolidays": true,
+    "nextEnd": 2026-12-03T17:00:00.000Z,
+    "nextStart": 2026-12-03T16:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "breaksGiven": true,
+    "className": "Basis-hold",
+    "instructors": [
+      "Jesper",
+      "Kim",
+    ],
+    "keepsSchoolHolidays": true,
+    "nextEnd": 2026-12-03T18:30:00.000Z,
+    "nextStart": 2026-12-03T17:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "breaksGiven": true,
+    "className": "Fritræning for alle",
+    "instructors": [
+      "Jesper",
+      "Kim",
+    ],
+    "keepsSchoolHolidays": true,
+    "nextEnd": 2026-12-03T19:30:00.000Z,
+    "nextStart": 2026-12-03T18:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
   },
 ]
 `;

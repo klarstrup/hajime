@@ -1430,7 +1430,6 @@ function headedTable([header, ...rows]: TableRows): TextTree | null {
   const time = column(/^(?:tid|tidspunkt|kl\.?)$/i);
   const team = column(/^(?:hold|holdnavn|træning)$/i);
   if (time < 0 || team < 0) return null;
-  if (!rows.some((row) => (row[team]?.length ?? 0) > 1)) return null;
   const day = column(/^dag$/i);
   // A day named once for its rows, "TIRSDAG" and empty cells under it for
   // the rest of Tuesday's: read as they are
@@ -1438,6 +1437,11 @@ function headedTable([header, ...rows]: TableRows): TextTree | null {
   const instructors = header?.findIndex((cell) =>
     instructorsHeadingRE.test(cell.join(" ")),
   );
+  const assistants = column(/^(?:assistent(?:er)?|hjælpere?)$/i);
+  // Read here when a team spans lines, or the instructors have a column:
+  // a <thead> apart from the rows in <tbody> doesn't head them otherwise
+  if (!rows.some((row) => (row[team]?.length ?? 0) > 1) && instructors < 0)
+    return null;
   const lines = rows
     .map((row): TextTree => {
       const [, days = "", weeks] =
@@ -1454,9 +1458,13 @@ function headedTable([header, ...rows]: TableRows): TextTree | null {
       ]
         .filter(Boolean)
         .join(" ");
-      // Under the column's own label: "Instruktør: Kassander/Mellisa"
-      const names = row[instructors]?.join(" ");
-      return line && names
+      // Under the column's own label: "Instruktør: Kassander/Mellisa", with
+      // the assistants beside them: "Sensei Henrik Larsen, Sensei Liselotte"
+      const names = [row[instructors], row[assistants]]
+        .map((cell) => cell?.join(" "))
+        .filter(Boolean)
+        .join(", ");
+      return line && names && instructors >= 0
         ? [line, `${header[instructors].join(" ")}: ${names}`]
         : line;
     })
@@ -1769,8 +1777,13 @@ const parseInstructors = (line: string): string[] | null => {
   // A title before a capitalised name ("Senpai hold" is a class), or
   // "Forskellige instruktører", but not a heading: "Vores andre instruktører"
   const initial = new RegExp(`^(?:${titles})\\s+(\\S)`, "i").exec(line)?.[1];
+  // …nor a sentence about them: "Sensei Bardur er klubbens chefinstruktør."
+  const sentence = new RegExp(
+    `(?:^|\\s)(?!(?:${titles}|og|eller|and|or|von|van|der|den|del)\\b)\\p{Ll}{3,}`,
+    "u",
+  ).test(line);
   return labeled ||
-    (initial && initial !== initial.toLowerCase()) ||
+    (initial && initial !== initial.toLowerCase() && !sentence) ||
     /^(?:forskellige|skiftende)\s+instruktører$/i.test(line)
     ? splitInstructors(labeled ?? line)
     : null;
@@ -3302,7 +3315,23 @@ function tidyClasses(
       );
     }
   }
-  return finish([...kept.values()], options);
+  // …or once more with a note in brackets, which says more: "Børnehold" and
+  // "Børnehold (fra 6 år)" at the same times. The noted one is kept, with the
+  // other's instructors if it has none
+  const finished = finish([...kept.values()], options);
+  const noted = (parsed: ParsedClass) =>
+    finished.find(
+      (other) =>
+        other.weekday === parsed.weekday &&
+        +other.nextStart === +parsed.nextStart &&
+        +other.nextEnd === +parsed.nextEnd &&
+        other.className.startsWith(`${parsed.className} (`),
+    );
+  for (const parsed of finished) {
+    const other = noted(parsed);
+    if (other && !other.instructors) other.instructors = parsed.instructors;
+  }
+  return finished.filter((parsed) => !noted(parsed));
 }
 
 // A class in even or odd weeks only, as its name says: "Kobudo (lige

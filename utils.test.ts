@@ -309,6 +309,13 @@ describe("parseClassesSchedulesTree", async () => {
     // Titled instructors after a bar: "Tirsdag 17:00-18:00 | Shusenshi Kim/
     // Shusenshi Josephine"
     ["esbjerg-karate.dk-traeningstider.html"],
+    // A table's header in <thead>, over its rows in <tbody>, a sentence about
+    // the head instructor below it, and the times again in the footer:
+    // "Børnehold: tirsdag og torsdag kl. 17.00–18.00"
+    [
+      "esbjerg-karate.dk-traeningstider-2027.html",
+      { ages: { børn: { min: 6, max: 12 } } },
+    ],
     // A price, a season and the instructor's role beside the time: "500
     // kr./halvårligt", "10 august 2026 til medio juni 2027", "Chefinstruktør"
     ["bujutsukan.dk-holstebro.html"],
@@ -959,6 +966,80 @@ describe("renderClasses", () => {
       ["Konditionstræning, Sydkystens Karate Klub", "SA"],
       ["Powertraining, Sydkystens Karate Klub", "TU"],
       ["Powertraining, Sydkystens Karate Klub", "TH"],
+    ]);
+  });
+  it("should give a class its focus from its name", () => {
+    const html = `
+      <p>Mandag 17.00-18.00 Kata</p><p>Tirsdag 17.00-18.00 Kumite</p>
+      <p>Fredag 18.00-19.30 Friday Fight</p><p>Lørdag 10.00-12.00 FIGHTCLUB</p>
+      <p>Søndag 10.00-12.00 Konkurrencehold</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, type }) => [className, type],
+      ),
+    ).toEqual([
+      ["Kata", "kata"],
+      ["Kumite", "kamp"],
+      // Enso People Karate's, which aren't fighting classes
+      ["Friday Fight", null],
+      ["FIGHTCLUB", null],
+      ["Konkurrencehold", "stævne"],
+    ]);
+  });
+  it("should read a table's instructors under its header in <thead>", () => {
+    const html = `
+      <table>
+        <thead><tr><th>Dag</th><th>Tid</th><th>Hold</th><th>Instruktører</th></tr></thead>
+        <tbody>
+          <tr><th>Tirsdag</th><td>kl. 17.00–18.00</td><td>Børnehold (fra 6 år)</td><td>Kim og Josefine</td></tr>
+          <tr><th>Tirsdag</th><td>kl. 18.00–19.30</td><td>Basis-hold</td><td>Bardur, Jonas og Jesper</td></tr>
+        </tbody>
+      </table>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday, instructors }) => [
+          className,
+          weekday,
+          instructors,
+        ],
+      ),
+    ).toEqual([
+      ["Børnehold (fra 6 år)", "TU", ["Kim", "Josefine"]],
+      ["Basis-hold", "TU", ["Bardur", "Jonas", "Jesper"]],
+    ]);
+  });
+  it("should leave a sentence about an instructor out of the instructors", () => {
+    const html = `
+      <p>Sensei Bardur er klubbens chefinstruktør.</p>
+      <p>Tirsdag 17:00-18:00 Børnehold</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, instructors }) => [className, instructors],
+      ),
+    ).toEqual([["Børnehold", undefined]]);
+  });
+  it("should keep a class shown again with a note in brackets once, with the note", () => {
+    const html = `
+      <table>
+        <thead><tr><th>Dag</th><th>Tid</th><th>Hold</th><th>Instruktører</th></tr></thead>
+        <tbody>
+          <tr><td>Tirsdag</td><td>17:00-18:00</td><td>Børnehold (fra 6 år)</td><td>Kim og Josefine</td></tr>
+          <tr><td>Torsdag</td><td>17:00-18:00</td><td>Børnehold (fra 6 år)</td><td>Kim og Fabian</td></tr>
+        </tbody>
+      </table>
+      <h3>Børnehold</h3>
+      <p>Tirsdag og torsdag 17:00-18:00</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday, instructors }) => [
+          className,
+          weekday,
+          instructors,
+        ],
+      ),
+    ).toEqual([
+      ["Børnehold (fra 6 år)", "TU", ["Kim", "Josefine"]],
+      ["Børnehold (fra 6 år)", "TH", ["Kim", "Fabian"]],
     ]);
   });
   it("should take a range ending in minutes before a grade as a time", () => {
