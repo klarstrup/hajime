@@ -435,9 +435,15 @@ export const eventsSources = (
       zip: "2100", // Idrætshuset, Gunnar Nu Hansens Plads, Østerbro
       type: "club",
       // Kyokushin, "independent of the organisations within Kyokushin", as
-      // Nordhavn Avis quotes it in October 2026. Its site is on Simply.com,
-      // whose firewall turns us away, so linked only
+      // Nordhavn Avis quotes it in October 2026
       websiteUrl: "https://danish-kyokushin.dk/",
+      classesUrl: "https://danish-kyokushin.dk/",
+      // One time, beside its address: "Træningstid. Søndag kl. 14.30 -
+      // 16.30", for its one team, "Senpaiholdet"
+      loadClasses: ({ now }: { now: Date }) =>
+        fetchClasses("https://danish-kyokushin.dk/", now, {
+          unnamed: "Senpaiholdet",
+        }),
     },
     {
       sourceId: "roskilde-karatecenter",

@@ -1018,6 +1018,17 @@ describe("renderClasses", () => {
       ),
     ).toEqual([["Børnehold", undefined]]);
   });
+  it("should not name a class after a contact", () => {
+    const html = `
+      <div><p>Adresse</p><p>Idrætshuset</p></div>
+      <div><p>Formand Anders And</p><p>1234 5678</p></div>
+      <div><p>Træningstid.</p><p>Søndag kl. 14.30 - 16.30</p></div>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now, {
+        unnamed: "Senpaiholdet",
+      }).map(({ className, weekday }) => [className, weekday]),
+    ).toEqual([["Senpaiholdet", "SU"]]);
+  });
   it("should keep a class shown again with a note in brackets once, with the note", () => {
     const html = `
       <table>

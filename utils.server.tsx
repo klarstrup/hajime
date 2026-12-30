@@ -2121,6 +2121,18 @@ function readLine(entry: string, now: Date) {
   ) {
     return { team, ignored: true };
   }
+  // …nor a contact: a role in the club before a name, "Formand René Madsen",
+  // or a phone number on its own, "4975 0255", "Tlf. +45 12 34 56 78"
+  if (
+    /^(?:(?:næst|bestyrelses)?formand|kasserer|sekretær|bestyrelsesmedlem|kontaktperson)\b:?\s+\p{Lu}/iu.test(
+      line,
+    ) ||
+    /^(?:(?:tlf|telefon|mobil)\.?:?\s*)?(?:\+45\s*)?\d{2}\s?\d{2}\s?\d{2}\s?\d{2}$/i.test(
+      line,
+    )
+  ) {
+    return { team, ignored: true };
+  }
 
   // "Fight class with Senpai Kristoffer"
   const withMatch = /\s+(?:with|med)\s+(.+)$/i.exec(line);
