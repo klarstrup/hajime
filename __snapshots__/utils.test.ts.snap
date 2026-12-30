@@ -24568,6 +24568,9 @@ exports[`parseClassesSchedulesTree page kofukan.dk-hold_tider.html 1`] = `
       "min": null,
     },
     "className": "Konkurrence hold, Boble Kumite",
+    "instructors": [
+      "Sempai Marcus",
+    ],
     "nextEnd": 2026-12-05T11:15:00.000Z,
     "nextStart": 2026-12-05T10:15:00.000Z,
     "rankRange": {
@@ -26970,6 +26973,9 @@ exports[`parseClassesSchedulesTree page ringkobingkarate.webnode.dk-om-klubben.h
       "min": 3,
     },
     "className": "Ninja kids 3-5 år",
+    "instructors": [
+      "Sempai Alessia Boicu",
+    ],
     "nextEnd": 2026-12-01T18:00:00.000Z,
     "nextStart": 2026-12-01T17:00:00.000Z,
     "rankRange": {
@@ -26985,6 +26991,9 @@ exports[`parseClassesSchedulesTree page ringkobingkarate.webnode.dk-om-klubben.h
       "min": 3,
     },
     "className": "Ninja kids 3-5 år",
+    "instructors": [
+      "Sempai Alessia Boicu",
+    ],
     "nextEnd": 2026-12-03T18:00:00.000Z,
     "nextStart": 2026-12-03T17:00:00.000Z,
     "rankRange": {
@@ -27000,6 +27009,10 @@ exports[`parseClassesSchedulesTree page ringkobingkarate.webnode.dk-om-klubben.h
       "min": 6,
     },
     "className": "Børnehold 6-11 år",
+    "instructors": [
+      "Sempai Dan Faurskov Poulsen",
+      "Sempai Frederikke Nielsen",
+    ],
     "nextEnd": 2026-12-01T18:00:00.000Z,
     "nextStart": 2026-12-01T17:00:00.000Z,
     "rankRange": {
@@ -27015,6 +27028,10 @@ exports[`parseClassesSchedulesTree page ringkobingkarate.webnode.dk-om-klubben.h
       "min": 6,
     },
     "className": "Børnehold 6-11 år",
+    "instructors": [
+      "Sempai Dan Faurskov Poulsen",
+      "Sempai Frederikke Nielsen",
+    ],
     "nextEnd": 2026-12-03T18:00:00.000Z,
     "nextStart": 2026-12-03T17:00:00.000Z,
     "rankRange": {
@@ -27030,6 +27047,9 @@ exports[`parseClassesSchedulesTree page ringkobingkarate.webnode.dk-om-klubben.h
       "min": 12,
     },
     "className": "Junior- voksenhold 12+ år",
+    "instructors": [
+      "Sensei Elias Uhrskov Rosenbæk",
+    ],
     "nextEnd": 2026-12-01T19:30:00.000Z,
     "nextStart": 2026-12-01T18:00:00.000Z,
     "rankRange": {
@@ -27045,6 +27065,9 @@ exports[`parseClassesSchedulesTree page ringkobingkarate.webnode.dk-om-klubben.h
       "min": 12,
     },
     "className": "Junior- voksenhold 12+ år",
+    "instructors": [
+      "Sensei Elias Uhrskov Rosenbæk",
+    ],
     "nextEnd": 2026-12-03T19:30:00.000Z,
     "nextStart": 2026-12-03T18:00:00.000Z,
     "rankRange": {
@@ -27060,6 +27083,9 @@ exports[`parseClassesSchedulesTree page ringkobingkarate.webnode.dk-om-klubben.h
       "min": null,
     },
     "className": "Fælleshold",
+    "instructors": [
+      "Sensei Elias Uhrskov Rosenbæk",
+    ],
     "nextEnd": 2026-12-07T17:30:00.000Z,
     "nextStart": 2026-12-07T16:00:00.000Z,
     "rankRange": {
@@ -27075,6 +27101,9 @@ exports[`parseClassesSchedulesTree page ringkobingkarate.webnode.dk-om-klubben.h
       "min": null,
     },
     "className": "Fælleshold",
+    "instructors": [
+      "Sensei Elias Uhrskov Rosenbæk",
+    ],
     "nextEnd": 2026-12-02T17:30:00.000Z,
     "nextStart": 2026-12-02T16:00:00.000Z,
     "rankRange": {
@@ -27090,6 +27119,10 @@ exports[`parseClassesSchedulesTree page ringkobingkarate.webnode.dk-om-klubben.h
       "min": null,
     },
     "className": "Fælleshold",
+    "instructors": [
+      "Sensei Elias Uhrskov Rosenbæk",
+      "Sempai Karsten Rubin",
+    ],
     "nextEnd": 2026-12-01T17:30:00.000Z,
     "nextStart": 2026-12-01T16:00:00.000Z,
     "rankRange": {
@@ -27105,6 +27138,10 @@ exports[`parseClassesSchedulesTree page ringkobingkarate.webnode.dk-om-klubben.h
       "min": null,
     },
     "className": "Fælleshold",
+    "instructors": [
+      "Sensei Elias Uhrskov Rosenbæk",
+      "Sempai Karsten Rubin",
+    ],
     "nextEnd": 2026-12-04T17:30:00.000Z,
     "nextStart": 2026-12-04T16:00:00.000Z,
     "rankRange": {
@@ -27120,6 +27157,10 @@ exports[`parseClassesSchedulesTree page ringkobingkarate.webnode.dk-om-klubben.h
       "min": 5,
     },
     "className": "Børnehold 5-11 år",
+    "instructors": [
+      "Sempai Niklas Jørgensen",
+      "Sempai Sejer Veng Kousgaard",
+    ],
     "nextEnd": 2026-12-07T18:30:00.000Z,
     "nextStart": 2026-12-07T17:00:00.000Z,
     "rankRange": {
@@ -27135,6 +27176,10 @@ exports[`parseClassesSchedulesTree page ringkobingkarate.webnode.dk-om-klubben.h
       "min": 5,
     },
     "className": "Børnehold 5-11 år",
+    "instructors": [
+      "Sempai Niklas Jørgensen",
+      "Sempai Sejer Veng Kousgaard",
+    ],
     "nextEnd": 2026-12-02T18:30:00.000Z,
     "nextStart": 2026-12-02T17:00:00.000Z,
     "rankRange": {
@@ -27150,6 +27195,9 @@ exports[`parseClassesSchedulesTree page ringkobingkarate.webnode.dk-om-klubben.h
       "min": 12,
     },
     "className": "Junior- og voksenhold 12 år+",
+    "instructors": [
+      "Sensei Elias Uhrskov Rosenbæk",
+    ],
     "nextEnd": 2026-12-07T20:00:00.000Z,
     "nextStart": 2026-12-07T18:45:00.000Z,
     "rankRange": {
@@ -27165,6 +27213,9 @@ exports[`parseClassesSchedulesTree page ringkobingkarate.webnode.dk-om-klubben.h
       "min": 12,
     },
     "className": "Junior- og voksenhold 12 år+",
+    "instructors": [
+      "Sensei Elias Uhrskov Rosenbæk",
+    ],
     "nextEnd": 2026-12-02T20:00:00.000Z,
     "nextStart": 2026-12-02T18:45:00.000Z,
     "rankRange": {

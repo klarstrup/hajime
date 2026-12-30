@@ -1728,6 +1728,8 @@ const isGenericHeading = (text: string) =>
   /^sæson(?:en)?\s+\d/i.test(text) ||
   // A page's greeting: "Velkommen til Herning Karate Klub"
   /^velkommen\b/i.test(text) ||
+  // The word for instructors alone, over a list of them: "Trænere"
+  instructorsHeadingRE.test(text.replace(/[.:]+$/, "")) ||
   // …or with a year: "EFTERÅR 2026"
   /^(?:forår|efterår|sommer|vinter)\s+\d{4}\b/i.test(text) ||
   genericHeadings.has(
@@ -2056,6 +2058,17 @@ function readLine(entry: string, now: Date) {
     return { team, ignored: true };
   }
   if (onlyInstructors) return { team, onlyInstructors };
+  // …or listed with the team they teach: "- Sempai Dan Faurskov Poulsen -
+  // Børnehold", "- Sensei Elias Uhrskov Rosenbæk"
+  const listed = /^[-–•*]\s+(.+?)(?:\s+[-–]\s+(\p{Lu}.*))?$/u.exec(item);
+  const listedInstructors = listed && parseInstructors(listed[1]);
+  if (listedInstructors?.length) {
+    return {
+      team,
+      onlyInstructors: listedInstructors,
+      instructorsTeam: listed![2],
+    };
+  }
 
   // A page's title run into its author and the time it was posted says
   // nothing, neither a name nor ages: "Træningstideradmin
@@ -2895,6 +2908,9 @@ export function parseClassesSchedulesTree(
     const start = classes.length;
     // The classes the line before made, for instructors and details after
     let justMade: ParsedClass[] = [];
+    // The classes above a list of instructors under their own heading, which
+    // it is for: "Trænere" > "- Sempai Dan Faurskov Poulsen - Børnehold"
+    let listing: ParsedClass[] | undefined;
     // The last line of instructors, which the next adds to: "Ansvarlig
     // træner: Michelle Holmkjær", "Hjælpetrænere: Van Skov-Hansen"
     let instructorsAt = -1;
@@ -3026,6 +3042,22 @@ export function parseClassesSchedulesTree(
       }
       // Instructors after a class are its own, before one they're for what
       // follows
+      if (line.onlyInstructors && listing) {
+        const { onlyInstructors, instructorsTeam } = line;
+        for (const parsed of listing) {
+          if (
+            !instructorsTeam ||
+            keyName(parsed.className).startsWith(keyName(instructorsTeam))
+          ) {
+            parsed.instructors = [
+              ...(parsed.instructors ?? []),
+              ...onlyInstructors,
+            ];
+          }
+        }
+        continue;
+      }
+      listing = undefined;
       if (line.onlyInstructors) {
         const { onlyInstructors } = line;
         const add = (had?: string[]) =>
@@ -3058,6 +3090,11 @@ export function parseClassesSchedulesTree(
       // "Børn (6–14 år)" > "Træningstider". Those then only name the times
       // that don't name themselves
       if (line.heading) {
+        if (instructorsHeadingRE.test(entry.replace(/[.:]+$/, ""))) {
+          listing = classes
+            .slice(start)
+            .filter((parsed) => !parsed.instructors);
+        }
         // …or "Træningstider" plain, under a team's own name: "Børn (6–14
         // år)" > "Træningstider", not a page's "Om holdet"
         const teamTimes =

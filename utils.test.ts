@@ -1053,6 +1053,26 @@ describe("renderClasses", () => {
       ["TH", ["Sempai Mickey", "Sempai Fedtmule"]],
     ]);
   });
+  it("should give the instructors listed under their heading the teams they name", () => {
+    const html = `
+      <p>Hold.:</p>
+      <p>- Børnehold 6-11 år. Tirsdag og Torsdag 18:00 - 19:00</p>
+      <p>- Voksenhold 12+ år. Tirsdag og Torsdag 19:00 - 20:30</p>
+      <p>Trænere</p>
+      <p>- Sensei Anders And - Voksenhold</p>
+      <p>- Sempai Mickey Mouse - Børnehold</p>
+      <p>- Sempai Fedtmule</p>
+      <p>Kontingent.:</p>
+      <p>- 700kr</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now)
+        .filter(({ weekday }) => weekday === "TU")
+        .map(({ className, instructors }) => [className, instructors]),
+    ).toEqual([
+      ["Børnehold 6-11 år", ["Sempai Mickey Mouse", "Sempai Fedtmule"]],
+      ["Voksenhold 12+ år", ["Sensei Anders And", "Sempai Fedtmule"]],
+    ]);
+  });
   it("should give the instructors ending a block all of its classes", () => {
     const html = `
       <p>Træning åben for børn og voksne:</p>
