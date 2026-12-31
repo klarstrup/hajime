@@ -2089,10 +2089,16 @@ function readLine(entry: string, now: Date) {
   )?.[1];
   // So is a notice: "Begyndere (10. kyu/hvidt bælte) OBS! Kræver ikke
   // tilmelding", "OBS! Lukket for flere tilmeldinger!"
+  // …and the team a class is shared with, which lists it too: "Kata træning
+  // fælles med voksenholdet" on the children's team, and "… fælles med
+  // børneholdet" on the adults'
   // A label of times before the schedule names nothing: "Træningstid: mandag
   // og fredag kl. 17.15-20.15 i Minihallen"
   const item = withRanges
-    .replace(/\s+pt\.\s.*$|\s*\bOBS!.*$/i, "")
+    .replace(
+      /\s+pt\.\s.*$|\s*\bOBS!.*$|\s+fælles med [^\s(]+(?=\s*(?:\(|$))/i,
+      "",
+    )
     .replace(/^træningstid(?:er)?\s*:\s*(?=\p{L}+dag|kl\b|\d)/iu, "");
 
   // "Børn 1 - 5+6år" (where "1 - 5" isn't a time)
@@ -3472,6 +3478,28 @@ function tidyClasses(
     if (ages.every(isBounded)) parsed.ageRange = union(ages);
   }
 
+  // A class for the rest is for the grades above the day's classes for the
+  // lowest: "Træning for 10-8 kyu" > "Træning for øvrige" is from 7 kyu
+  for (const parsed of classes) {
+    if (
+      !/(?<!\p{L})øvrige$/iu.test(parsed.className) ||
+      !anyGrade(parsed.rankRange)
+    ) {
+      continue;
+    }
+    const lowest = classes
+      .filter(
+        (other) =>
+          other.weekday === parsed.weekday &&
+          other.rankRange.max !== null &&
+          (other.rankRange.min === null || other.rankRange.min <= -10),
+      )
+      .map((other) => other.rankRange.max!);
+    if (lowest.length) {
+      parsed.rankRange = { min: Math.max(...lowest) + 1, max: null };
+    }
+  }
+
   // Teams training with another for now get its times, on the days given
   for (const { team, partner, weekdays } of sharing) {
     // "voksne øvede" is "Voksne øvede"; "begyndere" is any begyndere team
@@ -3915,8 +3943,9 @@ export type AgeGroups = Partial<
 >;
 const ageGroupREs: Record<keyof AgeGroups, RegExp> = {
   mini: /\bmini/i,
-  // A club's "Kids" team, named apart from its children: "TOKON Kids"
-  kids: /\bkids\b/i,
+  // A club's "Kids" team, named apart from its children: "TOKON Kids",
+  // "NinjaKidz"
+  kids: /kid(?:s|zz?)\b/i,
   // "Minibørn" are the minis. …and Klubmodul's team codes: "Fri træning VOK"
   børn: /(?<!mini[- ]?)børn|\bbør\b|\bbarn\b/i,
   junior: /junior/i,
@@ -5834,7 +5863,8 @@ export const allDayEnd = (start: Date, end: Date) =>
 const tierRE = /(?<![a-zæøå])(?:kyu|mon|dan)(?![a-zæøå])/;
 
 // Kids' classes: "Børnehold", "Mini-budo (5 - 7 år)", "Minibudo"
-const kidsRE = /børn|\bmini-?budo\b|\bminibudo\b/i;
+// …also a "kids" team named in one word: "NinjaKidz", "ShotoKids"
+const kidsRE = /børn|\bmini-?budo\b|\bminibudo\b|\Bkid(?:s|zz?)\b/i;
 
 export function getAgeAndRankFromClassName(
   className: string,

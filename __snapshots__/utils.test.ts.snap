@@ -2616,7 +2616,7 @@ exports[`parseClassesSchedulesTree page kalundborgkarate.mento.club.html 1`] = `
     "nextEnd": 2026-12-07T16:45:00.000Z,
     "nextStart": 2026-12-07T16:00:00.000Z,
     "rankRange": {
-      "max": null,
+      "max": -11,
       "min": null,
     },
     "type": null,
@@ -4922,7 +4922,7 @@ exports[`parseClassesSchedulesTree page ashihara-sonderborg.dk.html 1`] = `
       "max": null,
       "min": null,
     },
-    "className": "Sparring/kamp/pudetræning fælles med voksenholdet",
+    "className": "Sparring/kamp/pudetræning",
     "nextEnd": 2026-12-04T15:45:00.000Z,
     "nextStart": 2026-12-04T15:00:00.000Z,
     "rankRange": {
@@ -4937,7 +4937,7 @@ exports[`parseClassesSchedulesTree page ashihara-sonderborg.dk.html 1`] = `
       "max": null,
       "min": null,
     },
-    "className": "Kata træning fælles med voksenholdet",
+    "className": "Kata træning",
     "nextEnd": 2026-12-04T17:00:00.000Z,
     "nextStart": 2026-12-04T16:00:00.000Z,
     "rankRange": {
@@ -5006,36 +5006,6 @@ exports[`parseClassesSchedulesTree page ashihara-sonderborg.dk.html 1`] = `
     },
     "type": "kamp",
     "weekday": "TH",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Sparring/kamp/pudetræning fælles med børneholdet",
-    "nextEnd": 2026-12-04T15:45:00.000Z,
-    "nextStart": 2026-12-04T15:00:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": "kamp",
-    "weekday": "FR",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Kata træning fælles med børneholdet",
-    "nextEnd": 2026-12-04T17:00:00.000Z,
-    "nextStart": 2026-12-04T16:00:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": "kata",
-    "weekday": "FR",
   },
   {
     "ageRange": {
@@ -6369,7 +6339,7 @@ exports[`parseClassesSchedulesTree page horsholmkarate.dk.html 1`] = `
     "nextEnd": 2026-12-01T17:00:00.000Z,
     "nextStart": 2026-12-01T16:15:00.000Z,
     "rankRange": {
-      "max": null,
+      "max": -11,
       "min": null,
     },
     "type": null,
@@ -6534,7 +6504,7 @@ exports[`parseClassesSchedulesTree page horsholmkarate.dk.html 1`] = `
     "nextEnd": 2026-12-05T08:45:00.000Z,
     "nextStart": 2026-12-05T08:15:00.000Z,
     "rankRange": {
-      "max": null,
+      "max": -11,
       "min": null,
     },
     "type": null,
@@ -6549,8 +6519,8 @@ exports[`parseClassesSchedulesTree page horsholmkarate.dk.html 1`] = `
     "nextEnd": 2026-12-05T10:00:00.000Z,
     "nextStart": 2026-12-05T09:00:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": -10.5,
+      "max": -11,
+      "min": null,
     },
     "type": null,
     "weekday": "SA",
@@ -15155,8 +15125,8 @@ exports[`parseClassesSchedulesTree Holdsport activities skanderborgkarateakademi
     "nextEnd": 2026-12-02T16:45:00.000Z,
     "nextStart": 2026-12-02T16:00:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": -10.5,
+      "max": -11,
+      "min": null,
     },
     "type": null,
     "weekday": "WE",
@@ -18614,7 +18584,7 @@ exports[`parseClassesSchedulesTree mento.club trainings kalundborgkarate.mento.c
     "nextEnd": 2026-12-07T16:45:00.000Z,
     "nextStart": 2026-12-07T16:00:00.000Z,
     "rankRange": {
-      "max": null,
+      "max": -11,
       "min": null,
     },
     "type": null,
@@ -20712,7 +20682,7 @@ exports[`parseClassesSchedulesTree page stevnskarateklub.dk.html 1`] = `
     "nextStart": 2026-12-03T18:00:00.000Z,
     "rankRange": {
       "max": null,
-      "min": -10.5,
+      "min": -7,
     },
     "type": null,
     "weekday": "TH",

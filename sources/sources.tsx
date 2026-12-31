@@ -179,18 +179,10 @@ export const eventsSources = (
         },
       ],
       classesUrl: "https://stevnskarateklub.dk/?page_id=54",
-      // "Træning for øvrige" on Thursdays follows the class for 10-8 kyu, so
-      // it's for 7 kyu and up
       loadClasses: ({ now }: { now: Date }) =>
         fetchClasses("https://stevnskarateklub.dk/?page_id=54", now, {
           federation: "ogkk",
-        }).then((classes) =>
-          classes.map((c) =>
-            c.className === "Træning for øvrige"
-              ? { ...c, rankRange: { min: -7, max: null } }
-              : c,
-          ),
-        ),
+        }),
     },
     {
       sourceId: "faxe-karate-klub",
@@ -336,8 +328,6 @@ export const eventsSources = (
       type: "club",
       federation: ["dao"],
       classesUrl: "https://www.ashihara-sonderborg.dk/teams",
-      // Friday's classes are shared, listed under both teams: "Kata træning
-      // fælles med voksenholdet", "Kata træning fælles med børneholdet"
       loadClasses: ({ now }: { now: Date }) =>
         fetchClasses("https://www.ashihara-sonderborg.dk/teams", now, {
           // Its teams: children "mellem 10 og 14 år", adults "fra 15 år og op"
@@ -345,22 +335,7 @@ export const eventsSources = (
             børn: { min: 10, max: 14 },
             voksne: { min: 15, max: null },
           },
-        }).then((classes) =>
-          classes
-            .map((c) => ({
-              ...c,
-              className: c.className.replace(/\s*fælles med \S+$/i, ""),
-            }))
-            .filter(
-              (c, i, all) =>
-                all.findIndex(
-                  (o) =>
-                    o.className === c.className &&
-                    o.weekday === c.weekday &&
-                    o.nextStart.getTime() === c.nextStart.getTime(),
-                ) === i,
-            ),
-        ),
+        }),
       calendars: [
         {
           calendarUrl: "https://www.ashihara-sonderborg.dk/",
@@ -973,18 +948,11 @@ export const eventsSources = (
       websiteUrl: "https://www.skanderborgkarateakademi.dk/",
       classesUrl:
         "https://www.skanderborgkarateakademi.dk/klub/skanderborg-karate-akademi/holdtilmelding",
-      // NinjaKidz is for 5-7 year olds, which its name doesn't say
       loadClasses: ({ now }: { now: Date }) =>
-        fetchHoldsportClasses(
-          "https://www.skanderborgkarateakademi.dk/",
-          now,
-        ).then((classes) =>
-          classes.map((c) =>
-            c.className === "NinjaKidz"
-              ? { ...c, ...getAgeAndRankFromClassName("NinjaKidz 5-7 år") }
-              : c,
-          ),
-        ),
+        fetchHoldsportClasses("https://www.skanderborgkarateakademi.dk/", now, {
+          // NinjaKidz is for 5-7 year olds, which its name doesn't say
+          ages: { kids: { min: 5, max: 7 } },
+        }),
       calendars: [
         {
           calendarUrl: "https://www.skanderborgkarateakademi.dk/",
