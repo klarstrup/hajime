@@ -399,6 +399,8 @@ export const iogkfSources = [
     zip: "4030",
     type: "club",
     federation: ["iogkf"],
+    // The sports association's site asks a browser to prove itself first
+    // (Anubis), so linked only
     websiteUrl: "https://tune-if.dk/afdelinger/karate/indhold/forside/",
   },
   {

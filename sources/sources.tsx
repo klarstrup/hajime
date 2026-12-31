@@ -1141,6 +1141,7 @@ export const eventsSources = (
       zip: "8500",
       type: "club",
       federation: ["dao"],
+      // Its site tells of the style and sells its gear, without times
       websiteUrl: "https://www.ashiharakarategrenaa.dk/",
       calendars: [
         facebookCalendar(
