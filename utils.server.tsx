@@ -218,11 +218,13 @@ const abroadRE = wordsRE([
 // Precamp EM", "Talentcenter Øst - Kata", "Aspirantsamling", "DKarF
 // dommerkursus", "Licensinstruktørkursus DKarF", "DAN kollegie i Saiko"
 const forMembersPhrases = phrases`
-  trænerweekend, aspirantsamling, talent, precamp, dommerkursus,
-  dommertræning, dommerseminar, instruktørkursus, kollegie
+  trænerweekend, aspirantsamling, talent, precamp, instruktørkursus, kollegie
 `;
 
 const forMembersREs = [
+  // Referees' and officials' courses: "Dommer kursus Viborg", "DKarF
+  // dommerkursus", "Dommer og official stævne"
+  /dommer(?:\s*og\s*official)?\s*(?:kursus|træning|seminar|stævne)/u,
   /instruktør\s*samling/u,
   // The union's talent centres and national team: "TC Vest - Ålborg",
   // "Landholdssamling (alle)", "Kumite landshold - samling", "JKA:
@@ -279,7 +281,7 @@ const notForListingPhrases = [
   // they're for everyone rather than karateka: "Kulturnat", "Gladsaxe dagen"
   ...phrases`
     opstart, sæsonstart, sæson start, nye hold, nyt hold, introhold,
-    nye medlemmer, optager nye, åbent for nye, modtager ny, start til karate,
+    nye medlemmer, nye elever, optager nye, åbent for nye, modtager ny, start til karate,
     gymnasie-besøg, aftensalg, lotteri, loppemarked, bestilling, mundbind,
     keyhanger, brodering, tshirt, entrebillet, gi-salg, indkøb af gi, årsmærker
   `,
@@ -334,6 +336,9 @@ const notForListingREs = [
   // klargøring til opvisning"
   /^(?:(?:børn|voksne?)\s*[(/]|mini[-_ ]?karate|lynhold|kidzz \(|begynderhold|for tilmeldte:|test )/u,
   /video\s*aften|fælles\s*foto|tilbage i\s/u,
+  // For the club's own teams: "Kata dag for børneholdene", "Fællestræning
+  // for kl. 18+19+20-holdene"
+  /(?<![\p{L}])for\s[^,]*holdene(?![\p{L}])/u,
   // Meetings: "Udviklingsmøde", "best.møde", but not "møder 17.30"
   /møde(?![\p{L}])/u,
   // The club's own: "Dan ceremoni", where it hands out the new black belts'
