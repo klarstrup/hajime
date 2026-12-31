@@ -1521,15 +1521,6 @@ export const eventsSources = (
         fetchClasses(
           "http://randerskarateskole.dk/om-rks/traeningstider/",
           now,
-          {
-            // "Børn- og juniorhold er fra 8 - 14 år", "Voksenhold er fra 15 år
-            // og op"
-            ages: {
-              børn: { min: 8, max: 14 },
-              junior: { min: 8, max: 14 },
-              voksne: { min: 15, max: null },
-            },
-          },
         ),
       calendars: [
         facebookCalendar("https://www.facebook.com/randerskarateskole"),

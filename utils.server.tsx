@@ -3428,7 +3428,10 @@ export function parseClassesSchedulesTree(
     })
     .filter((pause) => pause !== undefined);
   const schoolHolidays = lines.some(keepsSchoolHolidays);
-  return tidyClasses(classes, teamKey, sharing, options).map((parsed) =>
+  return tidyClasses(classes, teamKey, sharing, {
+    ...options,
+    ages: { ...ageGroupsFromLines(lines), ...options.ages },
+  }).map((parsed) =>
     pastBreaks(
       {
         ...parsed,
@@ -3955,7 +3958,8 @@ export type AgeGroups = Partial<
   >
 >;
 const ageGroupREs: Record<keyof AgeGroups, RegExp> = {
-  mini: /\bmini/i,
+  // …and the toddlers: "Tumlingehold"
+  mini: /\bmini|tumling/i,
   // A club's "Kids" team, named apart from its children: "TOKON Kids",
   // "NinjaKidz"
   kids: /kid(?:s|zz?)\b/i,
@@ -3998,6 +4002,38 @@ export function ageFromAgeGroups(
     max: ageRange.max ?? (fits(ageRange.min, group.max) ? group.max : null),
   };
 }
+// The club's age groups, from short sentences on its page that say who a
+// team is for, for its classes named only by their group: "Børn- og
+// juniorhold er fra 8 - 14 år", "Aldersgruppen på børneholdene er Ca. 7-11
+// år". Not the ages beside a team's name, which can be a part of the group:
+// "Børn 6-8 år" beside "Børnehold øvet 9-14 år". A sentence naming one group
+// is believed over one naming several
+function ageGroupsFromLines(lines: string[]): AgeGroups {
+  const told = lines
+    .flatMap((line) => line.split(/(?<=\.)\s+(?=\p{Lu})/u))
+    .filter(
+      (line) =>
+        /\ber (?:for \S+ )?fra\b|\baldersgruppen\b/i.test(line) &&
+        line.split(/\s+/).length <= 12 &&
+        !/famili|forældre|\+\s*barn/i.test(line),
+    )
+    .map((line) => ({
+      groups: (Object.keys(ageGroupREs) as (keyof AgeGroups)[]).filter(
+        (group) => ageGroupREs[group].test(line),
+      ),
+      ageRange: getAgeAndRankFromClassName(line).ageRange,
+    }))
+    .filter(({ groups, ageRange }) => groups.length && isBounded(ageRange));
+  const ageGroups: AgeGroups = {};
+  for (const group of Object.keys(ageGroupREs) as (keyof AgeGroups)[]) {
+    const naming = told.filter(({ groups }) => groups.includes(group));
+    const alone = naming.filter(({ groups }) => groups.length === 1);
+    const ranges = (alone.length ? alone : naming).map((t) => t.ageRange);
+    if (ranges.length) ageGroups[group] = union(ranges);
+  }
+  return ageGroups;
+}
+
 // …for each of a parse's classes
 const withAgeGroups =
   ({ ages }: ParseClassesOptions) =>

@@ -10007,8 +10007,8 @@ exports[`parseClassesSchedulesTree page randerskarateskole.dk.html 1`] = `
 [
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 7,
+      "min": 4,
     },
     "className": "Tumlingehold",
     "nextEnd": 2026-12-05T08:45:00.000Z,
@@ -10037,8 +10037,8 @@ exports[`parseClassesSchedulesTree page randerskarateskole.dk.html 1`] = `
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 14,
+      "min": 8,
     },
     "className": "Børn/junior begynder",
     "nextEnd": 2026-12-01T17:00:00.000Z,
@@ -10052,8 +10052,8 @@ exports[`parseClassesSchedulesTree page randerskarateskole.dk.html 1`] = `
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 14,
+      "min": 8,
     },
     "className": "Børn/junior begynder",
     "nextEnd": 2026-12-03T17:00:00.000Z,
@@ -10067,8 +10067,8 @@ exports[`parseClassesSchedulesTree page randerskarateskole.dk.html 1`] = `
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 14,
+      "min": 8,
     },
     "className": "Børn/junior let øvet",
     "nextEnd": 2026-12-07T17:00:00.000Z,
@@ -10082,8 +10082,8 @@ exports[`parseClassesSchedulesTree page randerskarateskole.dk.html 1`] = `
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 14,
+      "min": 8,
     },
     "className": "Børn/junior let øvet",
     "nextEnd": 2026-12-02T17:00:00.000Z,
@@ -10097,8 +10097,8 @@ exports[`parseClassesSchedulesTree page randerskarateskole.dk.html 1`] = `
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 14,
+      "min": 8,
     },
     "className": "Børn/junior mellem",
     "nextEnd": 2026-12-07T17:00:00.000Z,
@@ -10112,8 +10112,8 @@ exports[`parseClassesSchedulesTree page randerskarateskole.dk.html 1`] = `
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 14,
+      "min": 8,
     },
     "className": "Børn/junior mellem",
     "nextEnd": 2026-12-02T17:00:00.000Z,
@@ -10127,8 +10127,8 @@ exports[`parseClassesSchedulesTree page randerskarateskole.dk.html 1`] = `
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 14,
+      "min": 8,
     },
     "className": "Børn/junior avanceret",
     "nextEnd": 2026-12-07T17:30:00.000Z,
@@ -10142,8 +10142,8 @@ exports[`parseClassesSchedulesTree page randerskarateskole.dk.html 1`] = `
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 14,
+      "min": 8,
     },
     "className": "Børn/junior avanceret",
     "nextEnd": 2026-12-02T17:00:00.000Z,
@@ -10158,7 +10158,7 @@ exports[`parseClassesSchedulesTree page randerskarateskole.dk.html 1`] = `
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 15,
     },
     "className": "Voksen begynder",
     "nextEnd": 2026-12-01T18:00:00.000Z,
@@ -10173,7 +10173,7 @@ exports[`parseClassesSchedulesTree page randerskarateskole.dk.html 1`] = `
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 15,
     },
     "className": "Voksen begynder",
     "nextEnd": 2026-12-03T18:00:00.000Z,
@@ -10188,7 +10188,7 @@ exports[`parseClassesSchedulesTree page randerskarateskole.dk.html 1`] = `
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 15,
     },
     "className": "Voksen mellem",
     "nextEnd": 2026-12-07T18:30:00.000Z,
@@ -10203,7 +10203,7 @@ exports[`parseClassesSchedulesTree page randerskarateskole.dk.html 1`] = `
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 15,
     },
     "className": "Voksen mellem",
     "nextEnd": 2026-12-02T20:00:00.000Z,
@@ -10218,7 +10218,7 @@ exports[`parseClassesSchedulesTree page randerskarateskole.dk.html 1`] = `
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 15,
     },
     "className": "Voksen avanceret",
     "nextEnd": 2026-12-07T20:00:00.000Z,
@@ -10233,7 +10233,7 @@ exports[`parseClassesSchedulesTree page randerskarateskole.dk.html 1`] = `
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 15,
     },
     "className": "Voksen avanceret",
     "nextEnd": 2026-12-02T18:30:00.000Z,

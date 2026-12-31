@@ -880,6 +880,22 @@ describe("parseClassesSchedulesTree", async () => {
 });
 
 describe("renderClasses", () => {
+  it("should give classes named by their group the ages the page tells for it", () => {
+    const html = `
+      <p>Mandag 17:00 - 18:00 Børn/junior begynder</p>
+      <p>Mandag 18:00 - 19:30 Voksen begynder</p>
+      <p>Tirsdag 17:00 - 18:00 Tumlingehold</p>
+      <p>Tumlingehold er fra 4 - 7 år. Børn- og juniorhold er fra 8 - 14 år. Voksenhold er fra 15 år og op.</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, ageRange }) => [className, ageRange],
+      ),
+    ).toEqual([
+      ["Børn/junior begynder", { min: 8, max: 14 }],
+      ["Voksen begynder", { min: 15, max: null }],
+      ["Tumlingehold", { min: 4, max: 7 }],
+    ]);
+  });
   it("should read weekdays shortened before a time, but not before ages", () => {
     const html = `
       <h3>Børn/Juniorer</h3><ul><li>man+ons 17-18</li><li>lør 10-11</li></ul>
