@@ -1109,9 +1109,9 @@ describe("renderClasses", () => {
         ({ className, weekday }) => [className, weekday],
       ),
     ).toEqual([
-      ["Konditionstræning, Sydkystens Karate Klub", "SA"],
-      ["Powertraining, Sydkystens Karate Klub", "TU"],
-      ["Powertraining, Sydkystens Karate Klub", "TH"],
+      ["Konditionstræning", "SA"],
+      ["Powertraining", "TU"],
+      ["Powertraining", "TH"],
     ]);
   });
   it("should give a class its focus from its name", () => {

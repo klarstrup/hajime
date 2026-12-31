@@ -1995,6 +1995,10 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
       line,
     ) ||
       /^(?:[^\s\d()]+\s+){7}[^\d()]*[a-zæøå]\.$/.test(line)),
+  // …and who a team is for, in a clause without its full stop: "For alle der
+  // fyldt 18 år"
+  (_, line, timed) =>
+    !timed && /^for (?:alle|voksne|børn|unge|kids),? (?:der|som)\b/i.test(line),
   // A card's number: "01", "02"
   (_, line) => /^\d{1,2}$/.test(line),
   // Notes: "(opvarming fra 19:00)"
@@ -2618,6 +2622,20 @@ function normalize(node: TextTree[]): TextTree[] {
         /\d\s*år/i.test(next)
       ) {
         items.push(`${item} ${node[++i]}`);
+      } else if (
+        // …and a sentence broken by a link, which runs on into it:
+        // "Konditionstræning er inkluderet i kontingentet, hvis man går til
+        // karate hos" > "Sydkystens Karate Klub". Not a team's name, nor its
+        // times: "I nogle perioder kan der være træning på" > "Mandage", nor
+        // a note: "Kata træning (kom 15 min før til" > "selv opvarmning)"
+        /\s(?:på|ved|hos|til|med|i)$/.test(item) &&
+        !/\([^)]*$/.test(item) &&
+        item.split(/\s+/).length >= 6 &&
+        typeof next === "string" &&
+        !/\d/.test(next) &&
+        !danishWeekDayRE.test(next)
+      ) {
+        items.push(`${item} ${node[++i]}`.replace(/[^.!?:]$/, "$&."));
       } else if (placeLabelRE.test(item) && typeof next === "string") {
         // …and a place under its: "Dojo.:" > "- Vesterhavshallen, Ringkøbing"
         items.push(`${item} ${node[++i]}`);
