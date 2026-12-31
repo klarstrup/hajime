@@ -205,7 +205,8 @@ const abroadRE = wordsRE([
     baltiska hallen, arawaza cup, hradec, stockholm, london, düsseldorf,
     düsseldorff, miami, florida, gøteborg, matsuyama, lisboa, lisbon, budapest,
     rusland, russia, venedig, venice, guadalajara, santiago, scottish,
-    youth league, serie a, series a, istanbul, german, banzai cup, horst-korber
+    youth league, serie a, series a, istanbul, german, banzai cup, horst-korber,
+    prag, prague, praha
   `,
   // Luxembourg's cup, also run together ("LionCup"), and a competition named
   // in German: "SprottenWettkampf"
@@ -426,9 +427,12 @@ export const isForListing = (
     // Hillerød's "Shihankai træning", a meeting of its instructors, or
     // Holbæk's monthly "Dangradueringstræning Sensei Tonny N."
     // The national team's and the talent centres' trainings are their
-    // gatherings: "JKA: Landsholdstræning", "Talentcenter træning- Kastrup"
+    // gatherings: "JKA: Landsholdstræning", "Talentcenter træning- Kastrup".
+    // A training camp or a seminar is an event too: "Weekend træningslejr -
+    // Birkedal", "DKKO Seminar - Kamptræning v. Dennis Truelsen"
     (!title.includes("træning") ||
       membersOnly ||
+      /lejr|seminar|camp|gasshuku/u.test(title) ||
       (/(?<![\p{L}])(?:sensei|shihan)(?![\p{L}])/u.test(title) &&
         !title.includes("graduering"))) &&
     // Not "Vinterlejr 2017 med t-shirt", the camp

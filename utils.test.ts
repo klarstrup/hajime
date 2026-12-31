@@ -5650,6 +5650,7 @@ describe("isForListing", () => {
         "I.S.A Martial Arts Conference",
         "Shurite Martial Arts International Conference",
         "All-Japan",
+        "Gasshuku, Prag (Alm. træning for alle andre)",
       ],
     ],
   ])("should leave out %s", (_, titles) => {
@@ -5715,6 +5716,16 @@ describe("isForListing", () => {
         "Shihan Murakami 8. dan - Træning",
         "Træning med Takumi Shihan",
         "Nytårtræning med Bura Sensei",
+      ],
+    ],
+    [
+      "training camps and seminars",
+      [
+        "Weekend træningslejr - Birkedal",
+        "Træningslejr for begynder børn",
+        "JKA Træningslejr og Dangraduering",
+        "JKA Kata seminar og træning",
+        "DKKO Seminar - Kamptræning v. Dennis Truelsen",
       ],
     ],
     [
