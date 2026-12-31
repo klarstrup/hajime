@@ -494,7 +494,14 @@ describe("parseClassesSchedulesTree", async () => {
     // The adults' times, and the children's on a page of their own, named
     // by level: "Nye", "Øvede"
     ["frederikshavnbudoklub.dk-karate.html", { federation: "skif" }],
-    ["frederikshavnbudoklub.dk-boernehold.html", { federation: "skif" }],
+    [
+      "frederikshavnbudoklub.dk-boernehold.html",
+      {
+        federation: "skif",
+        team: "Børnehold",
+        ages: { børn: { min: 7, max: 13 } },
+      },
+    ],
   ])("page %s", (name, options = {}) => {
     expect(renderClasses(fixture(name), now, options)).toMatchSnapshot();
   });

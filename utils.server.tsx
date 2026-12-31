@@ -5887,8 +5887,12 @@ export function getAgeAndRankFromClassName(
   if (belts) return upToDan({ ...named, rankRange: belts });
   // Dan candidates are the kyu grades preparing for it: those with the last
   // kyu's belt in the club's belts, or else 1. kyu. "Dan kandidater",
-  // "Dan-gradueringsforberedelse"
-  if (/\bdan[- ]?(?:kandidat|graduerings?forberedelse)/i.test(className)) {
+  // "Dan-gradueringsforberedelse", "Holdet for dem der træner mod sort bælte"
+  if (
+    /\bdan[- ]?(?:kandidat|graduerings?forberedelse)|\bmod (?:sort(?:e)? bælte|dan)/i.test(
+      className,
+    )
+  ) {
     // The kyu grades, not children's (mon, IOGKF's ho kyu) or "ho dan"
     const kyus = options.federation
       ? ranksByFederation[options.federation].filter(
@@ -5903,7 +5907,8 @@ export function getAgeAndRankFromClassName(
       ...named,
       rankRange: {
         min: Math.min(-1, ...candidates.map((rank) => rank.index)),
-        max: -1,
+        // …and the dan grades with them: "mod sort bælte eller Dan-grader"
+        max: /\b(?:eller|og)\s+dan/i.test(className) ? null : -1,
       },
     };
   }

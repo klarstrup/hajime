@@ -4637,7 +4637,7 @@ exports[`parseClassesSchedulesTree page hkk.dk.html 1`] = `
     "nextStart": 2026-12-07T15:00:00.000Z,
     "rankRange": {
       "max": null,
-      "min": 0,
+      "min": -3,
     },
     "type": null,
     "weekday": "MO",
@@ -27591,10 +27591,10 @@ exports[`parseClassesSchedulesTree page frederikshavnbudoklub.dk-boernehold.html
 [
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 13,
+      "min": 7,
     },
-    "className": "Nye",
+    "className": "Børnehold, Nye",
     "instructors": [
       "Ole Nielsen",
       "Jens Christensen",
@@ -27603,18 +27603,18 @@ exports[`parseClassesSchedulesTree page frederikshavnbudoklub.dk-boernehold.html
     "nextEnd": 2026-12-01T17:00:00.000Z,
     "nextStart": 2026-12-01T16:00:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": -10.5,
+      "max": -11,
+      "min": null,
     },
     "type": null,
     "weekday": "TU",
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 13,
+      "min": 7,
     },
-    "className": "Øvede",
+    "className": "Børnehold, Øvede",
     "instructors": [
       "Ole Nielsen",
       "Jens Christensen",
@@ -27623,8 +27623,8 @@ exports[`parseClassesSchedulesTree page frederikshavnbudoklub.dk-boernehold.html
     "nextEnd": 2026-12-03T17:00:00.000Z,
     "nextStart": 2026-12-03T16:00:00.000Z,
     "rankRange": {
-      "max": null,
-      "min": -10,
+      "max": -11,
+      "min": -20,
     },
     "type": null,
     "weekday": "TH",

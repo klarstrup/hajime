@@ -409,8 +409,6 @@ export const dkarfSources = [
     federation: ["ijka", "jks"],
     websiteUrl: "https://hkk.dk/da/",
     classesUrl: "https://hkk.dk/da/?page_id=53",
-    // ShoNi's name only says it trains towards black belt; the page says it's
-    // from 3. kyu
     loadClasses: ({ now }: { now: Date }) =>
       fetchClasses("https://hkk.dk/da/?page_id=53", now, {
         monGrades: false,
@@ -422,13 +420,7 @@ export const dkarfSources = [
           børn: { min: 8, max: 15 },
           voksne: { min: 16, max: null },
         },
-      }).then((classes) =>
-        classes.map((c) =>
-          c.className.startsWith("ShoNi")
-            ? { ...c, rankRange: { min: -3, max: null } }
-            : c,
-        ),
-      ),
+      }),
   },
   {
     sourceId: "gentofte-shotokan-karate-do-kai",
@@ -1438,13 +1430,11 @@ export const dkarfSources = [
         fetchClasses(
           "https://frederikshavnbudoklub.dk/b%25c3%25b8rnehold.html",
           now,
-          { federation: "skif" },
-        ).then((classes) =>
-          classes.map((c) => ({
-            ...c,
-            className: `Børnehold, ${c.className}`,
-            ageRange: { min: 7, max: 13 },
-          })),
+          {
+            federation: "skif",
+            team: "Børnehold",
+            ages: { børn: { min: 7, max: 13 } },
+          },
         ),
       ]).then((pages) => pages.flat()),
   },
