@@ -22,7 +22,10 @@ export default async function FederationEvents({
   params,
 }: PageProps<"/[federationSlug]">) {
   const federationSlug = (await params).federationSlug;
-  const events = await getSortedEvents({ cotemporality: "future" });
+  const events = await getSortedEvents({
+    cotemporality: "future",
+    federationSlug,
+  });
 
   return (
     <EventList

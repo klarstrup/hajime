@@ -1565,8 +1565,12 @@ const toListedEvent = (e: LoadedEvent) => {
 
 export const getSortedEvents = async ({
   cotemporality,
+  federationSlug,
 }: {
   cotemporality: "past" | "future";
+  // A federation's page, which also has what its own sources list for its
+  // members: "Aspirantsamling"
+  federationSlug?: string;
 }) => {
   "use cache";
   if (cotemporality === "past") cacheLife(pastEventsLife);
@@ -1623,7 +1627,15 @@ export const getSortedEvents = async ({
       },
     )
     .map((e) => ({ ...e, title: withoutOwnDate(e.title, e.start, e.end) }))
-    .filter(isForListing)
+    .filter((e) =>
+      isForListing(e, {
+        forMembers:
+          federationSlug !== undefined &&
+          "federation" in e &&
+          Array.isArray(e.federation) &&
+          e.federation.includes(federationSlug),
+      }),
+    )
     // By title, with the longest of one title first
     .sort(
       (a, b) =>

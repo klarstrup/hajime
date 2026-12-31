@@ -212,15 +212,36 @@ const abroadRE = wordsRE([
   "conference",
 ]);
 
+// What the title of an event for a federation's members contains: those it
+// picks, its coaches and its instructors. These are listed only on the
+// federation's page, and only from its own sources: "Senior Precamp EM",
+// "Talentcenter Øst - Kata", "Aspirantsamling"
+const forMembersPhrases = phrases`
+  trænerweekend, aspirantsamling, talent, precamp
+`;
+
+const forMembersREs = [
+  /instruktør\s*samling/u,
+  // The union's talent centres and national team: "TC Vest - Ålborg",
+  // "Landholdssamling (alle)", "Kumite landshold - samling", "JKA:
+  // Landsholdstræning"
+  /lands?holds?(?:samling|træning)/u,
+  /(?<![\p{L}])(?:kata|kumite)\s+landshold(?![\p{L}])|(?<![\p{L}])landshold\s+(?:kata|kumite)(?![\p{L}])/u,
+  wordsRE(["tc"]),
+  // The union's courses for coaches, and a style's licences for them: "Dansk
+  // Karate Forbund - Træner 2B", "Skif C-licens", "B-licenskursus"
+  /(?<![\p{L}])træner\s*(?:1|2a|2b|3)(?![\p{L}\p{N}])/u,
+  /(?<![\p{L}])[a-d]-?licens/u,
+];
+
 // What the title of an event not to list contains
 const notForListingPhrases = [
-  // The club's sign-ups, trials, meetings and admin, and what's only for those
-  // picked: "Generald forsamling", "Senior Precamp EM"
+  // The club's sign-ups, trials, meetings and admin, and paying for a talent
+  // centre: "Generald forsamling", "Talentcenterlicens forår 2025"
   ...phrases`
     tilmelding, prøvetime, lukket, bestyrelsesmøde, bestyrelsemøde,
     instruktørmøde, assistentmøde, fællesmøde, åben dojo, udviklingsgruppe,
-    trænerweekend, aspirantsamling, talent, precamp, assistenttræner,
-    bestyrelsen, administration, general forsamling, informationsaften,
+    centerlicens, assistenttræner, bestyrelsen, administration, general forsamling, informationsaften,
     info-aften, website seminar, klub-modul, prøve-dangraduering,
     gradueringsudtagelse, indstilling, instilling, kategorier til,
     gæsteinstruktør, førstehjælpskursus, indskrivning, betalingsfrist,
@@ -290,19 +311,10 @@ const notForListingTitles = new Set(phrases`
 const notForListingREs = [
   // Also misspelt: "Generald forsamling Præstø"
   /general\p{L}*\s*forsamling/u,
-  /instruktør\s*samling/u,
-  // The union's talent centres and national team, for those picked: "TC Vest -
-  // Ålborg", "Landholdssamling (alle)", "Kumite landshold - samling"
-  /lands?holds?samling/u,
-  /(?<![\p{L}])(?:kata|kumite)\s+landshold(?![\p{L}])|(?<![\p{L}])landshold\s+(?:kata|kumite)(?![\p{L}])/u,
-  // The union's courses for coaches, and a style's licences for them: "Dansk
-  // Karate Forbund - Træner 2B", "Skif C-licens", "B-licenskursus"
-  /(?<![\p{L}])træner\s*(?:1|2a|2b|3)(?![\p{L}\p{N}])/u,
-  /(?<![\p{L}])[a-d]-?licens/u,
-  // A talent centre, a general assembly, a school's after-school club and a
-  // visit to teach: "LH og TC samling", "SKIF GF", "Rolfkrake skolen's SFO",
-  // "Undervise elever på Præstemoseskolen", and parties
-  wordsRE(["tc", "gf", "sfo", "undervise", "fest"]),
+  // A general assembly, a school's after-school club and a visit to teach:
+  // "SKIF GF", "Rolfkrake skolen's SFO", "Undervise elever på
+  // Præstemoseskolen", and parties
+  wordsRE(["gf", "sfo", "undervise", "fest"]),
   // A new team: "NYT STÆVNEHOLD! - GRATIS FOR MEDLEMMER"
   /(?<![\p{L}])nyt\s+\p{L}*hold(?![\p{L}])/u,
   // Chores at the club: "Arbejdsdag", "Arbejdsweekend med køkkenbyggeri"
@@ -332,10 +344,18 @@ const notForListingREs = [
 
 // Whether an event is one to list: roughly, not the trainings and the club's
 // own events its calendar also has, nor what isn't an event. What's open to
-// the public stays, though it's for everyone rather than karateka
-export const isForListing = (event: { title: string; location?: string }) => {
+// the public stays, though it's for everyone rather than karateka. What's for
+// a federation's members stays too, on its page: forMembers
+export const isForListing = (
+  event: { title: string; location?: string },
+  { forMembers = false }: { forMembers?: boolean } = {},
+) => {
   const title = event.title.toLowerCase();
   const location = (event.location || "").toLowerCase();
+  const membersOnly =
+    forMembersPhrases.some((phrase) => title.includes(phrase)) ||
+    forMembersREs.some((re) => re.test(title));
+  if (membersOnly && !forMembers) return false;
   // A demonstration or an open house is for the public, whatever else goes
   // on there: "Åbent hus og loppemarked i RCYN", "Opvisning ved
   // Grundtvigskirkens sommerfest". Not when it's cancelled or a practice for
@@ -361,7 +381,10 @@ export const isForListing = (event: { title: string; location?: string }) => {
     // Kagawa Shihan", "Shihan Murakami 8. dan - Træning". Not
     // Hillerød's "Shihankai træning", a meeting of its instructors, or
     // Holbæk's monthly "Dangradueringstræning Sensei Tonny N."
+    // The national team's and the talent centres' trainings are their
+    // gatherings: "JKA: Landsholdstræning", "Talentcenter træning- Kastrup"
     (!title.includes("træning") ||
+      membersOnly ||
       (/(?<![\p{L}])(?:sensei|shihan)(?![\p{L}])/u.test(title) &&
         !title.includes("graduering"))) &&
     // Not "Vinterlejr 2017 med t-shirt", the camp

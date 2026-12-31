@@ -5666,6 +5666,31 @@ describe("isForListing", () => {
     ).toBe(true);
     expect(isForListing({ title: "Karate Cup" })).toBe(true);
   });
+
+  it("should list what's for a federation's members only for them", () => {
+    const titles = [
+      "Aspirantsamling",
+      "Talentcenter Øst - Kata",
+      "JKA: Landsholdstræning",
+      "Landsholdssamling - Kata (Odense)",
+      "Instruktør samling",
+      "Dansk Karate Forbund - Træner 2B",
+      "Senior Precamp EM",
+    ];
+    const forMembers = (title: string) =>
+      isForListing({ title }, { forMembers: true });
+    expect(listed(titles)).toEqual([]);
+    expect(titles.filter(forMembers)).toEqual(titles);
+    // Not what's closed, paid for or a club's own, even for its members
+    expect(
+      [
+        "Dkarf talent-center - lukket arrangement",
+        "Talentcenterlicens forår 2025",
+        "Bestyrelsesmøde",
+        "Træning",
+      ].filter(forMembers),
+    ).toEqual([]);
+  });
 });
 
 describe("LiveView", () => {
