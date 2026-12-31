@@ -1793,10 +1793,24 @@ export const dkarfSources = [
     name: "Nordsjællands Karate Akademi",
     zip: "3480", // Endrupvej 32, Fredensborg
     type: "club",
-    // Shotokan, as Karate Nord with Helsingborg's club. Its site is on
-    // Simply.com, whose firewall turns us away, so linked only
+    // Shotokan, as Karate Nord with Helsingborg's club
     federation: ["dkarf"],
     websiteUrl: "https://www.karatenord.dk/",
+    classesUrl: "https://www.karatenord.dk/549/karate-traeningen",
+    // The week's days are headed columns in one section of the page, each
+    // time with its team under it: "Mandag" > "18:30 til 19:30" > "Voksne"
+    loadClasses: async ({ now }: { now: Date }) => {
+      const $ = await fetch$("https://www.karatenord.dk/549/karate-traeningen");
+      return renderClasses(
+        $(".is-container").filter((_, container) =>
+          $(container)
+            .find("h4")
+            .toArray()
+            .some((heading) => /^mandag$/i.test($(heading).text().trim())),
+        ),
+        now,
+      );
+    },
   },
   {
     sourceId: "tenshinkan-karate-do-osted",

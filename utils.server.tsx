@@ -2366,8 +2366,17 @@ function readLine(entry: string, now: Date) {
     introduces: item.endsWith(":"),
     age: age && isBounded(age) ? age : undefined,
     labeledAge: /^alder\b/i.test(item),
-    // The grades of the class above, labelled: "Grad: Begyndere - 4. kyu"
-    grades: /^grad(?:er)?:\s*(.+)$/i.exec(item)?.[1],
+    // The grades of the class above, labelled: "Grad: Begyndere - 4. kyu",
+    // or as a sentence of their own, ending in a full stop, unlike a team's
+    // name: "Teknisk Udvalgstræning" > "Sortbælter (3. dan +)."
+    grades:
+      /^grad(?:er)?:\s*(.+)$/i.exec(item)?.[1] ??
+      (!time &&
+      /\.$/.test(item) &&
+      /\d\.?\s*(?:kyu|dan)\b/i.test(item) &&
+      item.split(/\s+/).length <= 5
+        ? item
+        : undefined),
     // The name came after the time and a full stop, giving the level of the
     // team named above: "Kl. 16.00 – 16.45. Begynder (Dojo 2)"
     levelAfterTime: !!afterStop && !trailing,

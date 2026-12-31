@@ -390,10 +390,9 @@ export const iogkfSources = [
         classes.filter((c) => !/^forældre/i.test(c.className)),
       ),
   },
-  // Three of IOGKF's dojos (its "Find din dojo" map) with nothing to read:
-  // Tune's site is behind a bot check (Anubis), Vestfyns has no site, so
-  // IOGKF's page of dojos, and Thors' is on Simply.com, whose firewall we
-  // keep off
+  // Two of IOGKF's dojos (its "Find din dojo" map) with nothing to read:
+  // Tune's site is behind a bot check (Anubis), and Vestfyns has no site, so
+  // IOGKF's page of dojos
   {
     sourceId: "tune-if-karate",
     name: "Tune IF Karate",
@@ -416,7 +415,15 @@ export const iogkfSources = [
     zip: "8410",
     type: "club",
     federation: ["iogkf"],
-    websiteUrl: "https://thorskarate.eu/",
+    websiteUrl: "https://thorskarate.dk/",
+    classesUrl: "https://thorskarate.dk/traening/",
+    // Children and adults train together, at times given without names or
+    // ends: "Mandag kl. 17.00"
+    loadClasses: ({ now }: { now: Date }) =>
+      fetchClasses("https://thorskarate.dk/traening/", now, {
+        unnamed: "Træning",
+        federation: "iogkf",
+      }),
   },
   {
     sourceId: "international-okinawan-goju-ryu-karate-do-federation-danmark",

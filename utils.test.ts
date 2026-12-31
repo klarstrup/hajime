@@ -292,6 +292,12 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ],
     ["karateskole.dk.html", { federation: "iogkf" }],
+    // Times without names or ends, for children and adults together:
+    // "Mandag kl. 17.00"
+    [
+      "thorskarate.dk-traening.html",
+      { unnamed: "Træning", federation: "iogkf" },
+    ],
     ["gojuryu.dk.html", { federation: "iogkf" }],
     ["karateklub.dk-voksne.html", { federation: "iogkf" }],
     ["karateklub.dk-boern.html", { federation: "iogkf" }],
@@ -336,6 +342,9 @@ describe("parseClassesSchedulesTree", async () => {
       },
     ],
     ["hkks.dk.html", { federation: "skif" }],
+    // A team's grades in a sentence under its name: "Teknisk
+    // Udvalgstræning" > "Sortbælter (3. dan +)."
+    ["karatenord.dk-traeningen.html"],
     // A note after the time: "(9-14 år): lørdag kl. 09:30–11:00 (ulige uger)"
     ["tokugawa-karate.dk.html", { federation: "skif" }],
     ["shinto.dk-teams.html", { federation: "skif" }],
