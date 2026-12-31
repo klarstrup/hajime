@@ -3169,6 +3169,10 @@ export function parseClassesSchedulesTree(
       ) {
         blockName = blockAge = undefined;
       }
+      // …though ages given after the block are the team's, not the block's:
+      // ["Kids/Børn 1", "…også i 0 klasse."] > "Aldersgruppen på Kids/Børnehold
+      // er fra 5-7 år" > ["Træning:", "Mandag 17.00-17.45"]
+      if (line.age) blockAge = undefined;
 
       // A card's labelled grades are its class's, and its instructors are
       // still to come: ["Grad", "2. dan - 5. dan"], ["Instruktør", …], also
