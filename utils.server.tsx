@@ -204,7 +204,7 @@ const abroadRE = wordsRE([
     baltiska hallen, arawaza cup, hradec, stockholm, london, düsseldorf,
     düsseldorff, miami, florida, gøteborg, matsuyama, lisboa, lisbon, budapest,
     rusland, russia, venedig, venice, guadalajara, santiago, scottish,
-    youth league, serie a, series a
+    youth league, serie a, series a, istanbul, german
   `,
   // Luxembourg's cup, also run together ("LionCup"), and a competition named
   // in German: "SprottenWettkampf"
@@ -276,7 +276,8 @@ const notForListingPhrases = [
     gadeløb, skovløb, -løb, mtb, tour de france, bakkentur,
     overnatning i skoven, svømning, håndbold, triatlon, trille-trolde,
     katten af tønden, tekken, yoga, konditest, kettelbell, kettlebell, bjj,
-    brazilian jiu, paintball, julekalender, sommerløb, virtuelt run, klubaften,
+    brazilian jiu, paintball, juleafslutnig, julefroksot, forårsfest, sommersjov,
+    evaluering, bruger hallen, julekalender, sommerløb, virtuelt run, klubaften,
     verdensrekord, ungeråd, vægtklub, teen aften, klubturnering, klub stævne,
     klubstævne, klubmesterskab, klublejr, miniput, afslutning, aflsutning
   `,
@@ -366,8 +367,11 @@ const notForListingREs = [
   // for kl. 18+19+20-holdene", "Kobudo (sai+bo) - kun junior/voksenhold"
   /(?<![\p{L}])for\s[^,]*holdene(?![\p{L}])/u,
   // …and one of them: "Karate turnering for PANTER holdet", "Gladsaxe Karate
-  // Cup for Panterholdet"
-  /(?<![\p{L}])for\s+(?:\p{L}+\s?)?holdet(?![\p{L}])/u,
+  // Cup for Panterholdet", "Gæstetræner til voksenholdet, kl. 13,00"
+  /(?<![\p{L}])(?:for|til)\s+(?:\p{L}+\s?)?holdet(?![\p{L}])/u,
+  // …or all of them: "Turtels dag for børnehold I & II", "Turtel-aften for
+  // alle hold"
+  /(?<![\p{L}])for\s+(?:alle\s+hold|børnehold)(?![\p{L}])/u,
   /(?<![\p{L}])kun\s+(?:for\s+)?[\p{L}/+-]*hold(?![\p{L}])/u,
   // A grading's rehearsal, also misspelt: "For-Gradueirng til Sortbælte"
   /(?<![\p{L}])for-?grad[eu]/u,
