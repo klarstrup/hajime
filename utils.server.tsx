@@ -4408,8 +4408,21 @@ export function parseKlubmodulTeamPlan(
       c.type,
     ]);
   const givesGrades = (c: ParsedClass) => !anyGrade(c.rankRange);
+  // A team to sign up to for a trial, or to join later, during other teams'
+  // classes is theirs: Sportskarate's "Prøvetræning" across its children's
+  // teams, Haslev's "NY ELEV i JANUAR" at its Børnehold's times
+  const signUp = (c: ParsedClass) =>
+    /^(?:prøve(?:træning|time)|ny(?:e)? elev(?:er)?)\b/i.test(c.className) &&
+    classes.some(
+      (other) =>
+        other !== c &&
+        other.weekday === c.weekday &&
+        other.nextStart < c.nextEnd &&
+        other.nextEnd > c.nextStart,
+    );
   const kept = classes.filter(
     (c, i) =>
+      !signUp(c) &&
       !classes.some(
         (other, j) =>
           sameClass(other) === sameClass(c) &&

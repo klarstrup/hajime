@@ -368,11 +368,8 @@ export const dkarfSources = [
     type: "club",
     federation: ["dkarf"],
     classesUrl: "https://sportskarate.dk/cms/TeamOverviewplan.aspx#schematic",
-    // Trial bookings ("Prøvetræning") run alongside the regular classes
     loadClasses: ({ now }: { now: Date }) =>
-      fetchKlubmodulClasses("https://sportskarate.dk/cms/", now).then(
-        (classes) => classes.filter((c) => c.className !== "Prøvetræning"),
-      ),
+      fetchKlubmodulClasses("https://sportskarate.dk/cms/", now),
     calendars: [
       {
         calendarUrl: "https://sportskarate.dk/cms/Activity.aspx",
