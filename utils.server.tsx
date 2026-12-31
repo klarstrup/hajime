@@ -195,7 +195,8 @@ const abroadRE = wordsRE([
   // Cities, also misspelt ("Sabaki Cup" > "Warzawa, Polen"), and halls and
   // tournaments by their names: Malmö's "Baltiska hallen", Koblenz's
   // "Sporthalle Oberwerth", "All-Japan Sabaki tournament". "Arawaza Cup" is in
-  // Belgium. Lund only with its cup, as it's a Danish name too
+  // Belgium, and "Banzai Cup" in Berlin's "Horst-Korber-Sportzentrum". Lund
+  // only with its cup, as it's a Danish name too
   ...phrases`
     barcelona, montesilvano, tokyo, amsterdam, bergen, halmstad, helsingborg,
     malmø, malmö, lund cup, sävsjö, gothenburg, göteborg, hamborg, hamburg,
@@ -204,7 +205,7 @@ const abroadRE = wordsRE([
     baltiska hallen, arawaza cup, hradec, stockholm, london, düsseldorf,
     düsseldorff, miami, florida, gøteborg, matsuyama, lisboa, lisbon, budapest,
     rusland, russia, venedig, venice, guadalajara, santiago, scottish,
-    youth league, serie a, series a, istanbul, german
+    youth league, serie a, series a, istanbul, german, banzai cup, horst-korber
   `,
   // Luxembourg's cup, also run together ("LionCup"), and a competition named
   // in German: "SprottenWettkampf"
