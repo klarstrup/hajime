@@ -201,7 +201,8 @@ const abroadRE = wordsRE([
     malmø, malmö, lund cup, sävsjö, gothenburg, göteborg, hamborg, hamburg,
     berlin, erfurt, erfuhrt, frankfurt, paris, salzburg, coruna, coruña, liege,
     liège, dublin, tashkent, warszawa, warzawa, warsaw, all-japan, oberwerth,
-    baltiska hallen, arawaza cup, hradec
+    baltiska hallen, arawaza cup, hradec, stockholm, london, düsseldorf,
+    düsseldorff, miami, florida
   `,
   // Luxembourg's cup, also run together ("LionCup"), and a competition named
   // in German: "SprottenWettkampf"
@@ -225,6 +226,12 @@ const forMembersREs = [
   // Referees' and officials' courses: "Dommer kursus Viborg", "DKarF
   // dommerkursus", "Dommer og official stævne"
   /dommer(?:\s*og\s*official)?\s*(?:kursus|træning|seminar|stævne)/u,
+  // Courses for referees, coaches and their assistants: "Dommeruddannelse i
+  // Shobu Ippon Danmark", "DKF træner assistent uddannelse"
+  /(?:dommer|træner|instruktør|assistent)[\s-]*uddannelse/u,
+  // The union's courses for coaches by their modules: "Dkarf kursus: kata 2",
+  // "DkarF. Kumite 1", "Dansk Karate Forbund - Kata 1"
+  /(?:dkarf|forbund|kursus)\b.*(?<![\p{L}])(?:kata|kumite)\s*[123](?![\p{L}\p{N}])/u,
   /instruktør\s*samling/u,
   // The union's talent centres and national team: "TC Vest - Ålborg",
   // "Landholdssamling (alle)", "Kumite landshold - samling", "JKA:
@@ -246,7 +253,7 @@ const notForListingPhrases = [
     tilmelding, prøvetime, lukket, bestyrelsesmøde, bestyrelsemøde,
     instruktørmøde, assistentmøde, fællesmøde, åben dojo, udviklingsgruppe,
     centerlicens, assistenttræner, bestyrelsen, administration, general forsamling, informationsaften,
-    info-aften, website seminar, klub-modul, prøve-dangraduering,
+    info-aften, infoaften, website seminar, klub-modul, prøve-dangraduering,
     gradueringsudtagelse, indstilling, instilling, kategorier til,
     gæsteinstruktør, førstehjælpskursus, indskrivning, betalingsfrist,
     sidste frist, årsrapport, opsparingskonto
@@ -273,7 +280,7 @@ const notForListingPhrases = [
   // Chores and helping out: "OPSTILLING Shoshincha Cuup", "Hjælp med stander
   // til Aarhus Festuge", "Osōji 2026 - klargøring af klubbens lokaler"
   ...phrases`
-    rengøring, maledag, opsætning, opstilling, kæmper/coach, frivillig,
+    rengøring, maledag, opsætning, opstilling, kæmper/coach, frivillig, hjælper,
     hjælpe til, hjælp med, renovering, oprydning, klargøring af, køre fra,
     vedligeholdelsesdag, erstatningslokaler, fraflytning
   `,
@@ -283,7 +290,7 @@ const notForListingPhrases = [
     opstart, sæsonstart, sæson start, nye hold, nyt hold, introhold,
     nye medlemmer, nye elever, optager nye, åbent for nye, modtager ny, start til karate,
     gymnasie-besøg, aftensalg, lotteri, loppemarked, bestilling, mundbind,
-    keyhanger, brodering, tshirt, entrebillet, gi-salg, indkøb af gi, årsmærker
+    gratis i en måned, keyhanger, brodering, tshirt, entrebillet, gi-salg, indkøb af gi, årsmærker
   `,
   // Notices about the club's halls, hours and members: "Træning flyttet til
   // Kildeskovshallen", "Al voksentræning SLÅET SAMMEN kl.18-19", "Klubben
@@ -309,7 +316,7 @@ const notForListingPhrases = [
 // What the whole title of an event not to list is: days off, placeholders a
 // calendar was left with ("Busy", "Dæk"), and a weekly class
 const notForListingTitles = new Set(phrases`
-  påske, pinse, 1. maj, fridag, busy, dæk, læge, test, jujitsu, kihon
+  påske, pinse, 1. maj, fridag, busy, dæk, læge, test, jujitsu, kihon, slet
 `);
 
 const notForListingREs = [
@@ -336,9 +343,17 @@ const notForListingREs = [
   // klargøring til opvisning"
   /^(?:(?:børn|voksne?)\s*[(/]|mini[-_ ]?karate|lynhold|kidzz \(|begynderhold|for tilmeldte:|test )/u,
   /video\s*aften|fælles\s*foto|tilbage i\s/u,
+  // Not at a place: "Verdensmesterskaberne livestream!", "Online IOGKF World
+  // Gasshuku"
+  wordsRE(["livestream", "online"]),
+  // The weights club, also apart: "VÆGT klub (+18år)"
+  /vægt\s+klub/u,
   // For the club's own teams: "Kata dag for børneholdene", "Fællestræning
-  // for kl. 18+19+20-holdene"
+  // for kl. 18+19+20-holdene", "Kobudo (sai+bo) - kun junior/voksenhold"
   /(?<![\p{L}])for\s[^,]*holdene(?![\p{L}])/u,
+  /(?<![\p{L}])kun\s+(?:for\s+)?[\p{L}/+-]*hold(?![\p{L}])/u,
+  // A grading's rehearsal, also misspelt: "For-Gradueirng til Sortbælte"
+  /(?<![\p{L}])for-?grad[eu]/u,
   // Meetings: "Udviklingsmøde", "best.møde", but not "møder 17.30"
   /møde(?![\p{L}])/u,
   // The club's own: "Dan ceremoni", where it hands out the new black belts'
