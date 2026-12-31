@@ -202,7 +202,9 @@ const abroadRE = wordsRE([
     berlin, erfurt, erfuhrt, frankfurt, paris, salzburg, coruna, coruña, liege,
     liège, dublin, tashkent, warszawa, warzawa, warsaw, all-japan, oberwerth,
     baltiska hallen, arawaza cup, hradec, stockholm, london, düsseldorf,
-    düsseldorff, miami, florida, gøteborg, matsuyama, lisboa, lisbon
+    düsseldorff, miami, florida, gøteborg, matsuyama, lisboa, lisbon, budapest,
+    rusland, russia, venedig, venice, guadalajara, santiago, scottish,
+    youth league, serie a, series a
   `,
   // Luxembourg's cup, also run together ("LionCup"), and a competition named
   // in German: "SprottenWettkampf"
@@ -252,7 +254,7 @@ const notForListingPhrases = [
   ...phrases`
     tilmelding, prøvetime, lukket, bestyrelsesmøde, bestyrelsemøde,
     instruktørmøde, assistentmøde, fællesmøde, åben dojo, udviklingsgruppe,
-    centerlicens, assistenttræner, bestyrelsen, administration, general forsamling, informationsaften,
+    centerlicens, assistenttræner, bestyrelsen, bestyrelsesdag, administration, general forsamling, informationsaften,
     info-aften, infoaften, website seminar, klub-modul, prøve-dangraduering,
     gradueringsudtagelse, indstilling, instilling, kategorier til,
     gæsteinstruktør, førstehjælpskursus, indskrivning, betalingsfrist,
@@ -274,7 +276,8 @@ const notForListingPhrases = [
     gadeløb, skovløb, -løb, mtb, tour de france, bakkentur,
     overnatning i skoven, svømning, håndbold, triatlon, trille-trolde,
     katten af tønden, tekken, yoga, konditest, kettelbell, kettlebell, bjj,
-    brazilian jiu, ungeråd, vægtklub, teen aften, klubturnering, klub stævne,
+    brazilian jiu, paintball, julekalender, sommerløb, virtuelt run, klubaften,
+    verdensrekord, ungeråd, vægtklub, teen aften, klubturnering, klub stævne,
     klubstævne, klubmesterskab, klublejr, miniput, afslutning, aflsutning
   `,
   // Chores and helping out: "OPSTILLING Shoshincha Cuup", "Hjælp med stander
@@ -297,7 +300,7 @@ const notForListingPhrases = [
   // Kildeskovshallen", "Al voksentræning SLÅET SAMMEN kl.18-19", "Klubben
   // udlånt til Klaus", "Danser har den store Sal", "INFO: cykelløb i Hillerød"
   ...phrases`
-    lokaleændring, holdændring, utilgængelig, flyttet til, slået sammen, træner samlet,
+    lokaleændring, holdændring, utilgængelig, træner sammen, plads til flere, flyttet til, slået sammen, træner samlet,
     afholdte hold, flytteweekend, flyttedag, udlånt, danser har, bus til,
     cykelløb, ferie, tandlæge, hudlæge
   `,
@@ -342,8 +345,18 @@ const notForListingREs = [
   // Classes: "Børn (Hvid/blå bælter)", "Mini_karate 2", "Lynhold", "Kidzz (5-6
   // år)", and those who signed up for something else: "for tilmeldte:
   // klargøring til opvisning"
-  /^(?:(?:børn|voksne?)\s*[(/]|mini[-_ ]?karate|lynhold|kidzz \(|begynderhold|for tilmeldte:|test )/u,
+  /^(?:(?:børn|voksne?)\s*[(/]|(?:børn|voksne?), \d+ år|mini[-_ ]?karate|lynhold|kidzz \(|begynderhold|for tilmeldte:|test )/u,
   /video\s*aften|fælles\s*foto|tilbage i\s/u,
+  // The club's walks and Friday treats: "Gå-Fællesskabs tur", "Fredags Cafe
+  // for Greve karates børnehold", "FredagsSjov for KIDS"
+  /gå[\s-]*fællesskab|fredags\s*(?:cafe|sjov)/u,
+  // A class every other week, and a team's times: "Elite - Hpld 2 (lige
+  // uge)", "Børneholdet træner fra 18:00-19:00"
+  /\((?:u?lige) uger?\)|holdet træner\b/u,
+  // Notices: "Sort og brun bælter se her", "Start af den nye Karatesæson",
+  // "Start Kata/Kumite hold", "Zoom Test meeting"
+  /(?<![\p{L}])se her(?![\p{L}])|\bnye?\s+\p{L}*sæson|^start\b.*\bhold$/u,
+  wordsRE(["zoom"]),
   // Not at a place: "Verdensmesterskaberne livestream!", "Online IOGKF World
   // Gasshuku"
   wordsRE(["livestream", "online"]),
@@ -352,6 +365,9 @@ const notForListingREs = [
   // For the club's own teams: "Kata dag for børneholdene", "Fællestræning
   // for kl. 18+19+20-holdene", "Kobudo (sai+bo) - kun junior/voksenhold"
   /(?<![\p{L}])for\s[^,]*holdene(?![\p{L}])/u,
+  // …and one of them: "Karate turnering for PANTER holdet", "Gladsaxe Karate
+  // Cup for Panterholdet"
+  /(?<![\p{L}])for\s+(?:\p{L}+\s?)?holdet(?![\p{L}])/u,
   /(?<![\p{L}])kun\s+(?:for\s+)?[\p{L}/+-]*hold(?![\p{L}])/u,
   // A grading's rehearsal, also misspelt: "For-Gradueirng til Sortbælte"
   /(?<![\p{L}])for-?grad[eu]/u,
@@ -431,9 +447,12 @@ export const isForListing = (
     ) &&
     !abroadRE.test(location) &&
     // A grading, except for black belts: "Shodan graduering". Also without
-    // its last letter: "KYU graduerin"
+    // its last letter, or otherwise misspelt: "KYU graduerin", "Grrauering
+    // PANTER holdet", "Gradiering juni", "Forgarduering kodomo"
     !(
-      (title.includes("graduerin") || title.includes("gradering")) &&
+      (title.includes("graduerin") ||
+        title.includes("gradering") ||
+        /grr?auering|gradiering|garduering/u.test(title)) &&
       !title.includes("dangraduerin") &&
       !title.includes("sortbæltegraduerin") &&
       !/dan[ -]graduerin/u.test(title)
