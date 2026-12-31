@@ -11334,7 +11334,7 @@ exports[`parseClassesSchedulesTree page lystrup-shotokan.dk.html 1`] = `
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 9,
     },
     "className": "Kumite",
     "nextEnd": 2026-12-04T16:30:00.000Z,
@@ -24928,8 +24928,8 @@ exports[`parseClassesSchedulesTree page sgrkarate.dk-traeningstider.html 1`] = `
 [
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 10,
+      "min": 4,
     },
     "className": "Børnehold",
     "nextEnd": 2026-12-05T10:30:00.000Z,
@@ -24943,8 +24943,8 @@ exports[`parseClassesSchedulesTree page sgrkarate.dk-traeningstider.html 1`] = `
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 10,
+      "min": 6,
     },
     "className": "Børnehold",
     "nextEnd": 2026-12-05T09:30:00.000Z,
@@ -24958,8 +24958,8 @@ exports[`parseClassesSchedulesTree page sgrkarate.dk-traeningstider.html 1`] = `
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 14,
+      "min": 10,
     },
     "className": "Juniorhold",
     "nextEnd": 2026-12-01T18:00:00.000Z,
@@ -24973,8 +24973,8 @@ exports[`parseClassesSchedulesTree page sgrkarate.dk-traeningstider.html 1`] = `
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 14,
+      "min": 10,
     },
     "className": "Juniorhold",
     "nextEnd": 2026-12-03T18:00:00.000Z,
@@ -24989,7 +24989,7 @@ exports[`parseClassesSchedulesTree page sgrkarate.dk-traeningstider.html 1`] = `
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 15,
     },
     "className": "Voksenhold",
     "nextEnd": 2026-12-01T19:30:00.000Z,
@@ -25004,7 +25004,7 @@ exports[`parseClassesSchedulesTree page sgrkarate.dk-traeningstider.html 1`] = `
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 15,
     },
     "className": "Voksenhold",
     "nextEnd": 2026-12-03T19:30:00.000Z,
@@ -25019,7 +25019,7 @@ exports[`parseClassesSchedulesTree page sgrkarate.dk-traeningstider.html 1`] = `
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 10,
     },
     "className": "Kamphold",
     "nextEnd": 2026-12-05T11:00:00.000Z,
@@ -25034,7 +25034,7 @@ exports[`parseClassesSchedulesTree page sgrkarate.dk-traeningstider.html 1`] = `
   {
     "ageRange": {
       "max": null,
-      "min": null,
+      "min": 15,
     },
     "className": "Konkurrence hold",
     "nextEnd": 2026-12-03T18:00:00.000Z,

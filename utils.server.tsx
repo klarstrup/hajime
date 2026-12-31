@@ -2642,6 +2642,9 @@ interface Beside {
   // A name the node left unused, for times right after it: [["brun-sort",
   // "(fra 8/10 år)"], "mandag+onsdag 19:30-21:00"]
   unusedName?: string;
+  // …and the ages it gave with it: [["Børnehold", "4 - 10år", "Begynder"],
+  // "Lørdag: 10:30 - 11:30"]
+  unusedAge?: Range;
 }
 
 // A team's name, by its ages or the people it's for: "Børn (6–14 år)",
@@ -3029,6 +3032,8 @@ export function parseClassesSchedulesTree(
     let introducing: string | undefined;
     // The unused name of the block just before
     let blockName: string | undefined;
+    // …and the ages that block gave with it
+    let blockAge: Range | undefined;
     // The name of the line before, which gave its own time, for times after
     // it that name nothing: "Kata: onsdag 18.00-19.00" > "Fredag 18.00-20.00"
     let timedName: string | undefined;
@@ -3070,6 +3075,13 @@ export function parseClassesSchedulesTree(
         const given = walk(entry, {
           ...scope,
           blockName: named,
+          // …with the ages it gave: [["Juniorhold", "10 - 14 år"],
+          // ["Tirsdag: 18:00 - 19:00", "Torsdag: 18:00 - 19:00"]]
+          ...(named !== undefined &&
+            named === blockName &&
+            blockAge && {
+              ageRange: blockAge,
+            }),
           card,
           // …and the one timed block inside a record is the record too:
           // [["Pandaerne | 1", "Kl. 17:00 - 18:00", "6 - 13 år"], "Tilmeld"]
@@ -3091,10 +3103,11 @@ export function parseClassesSchedulesTree(
         if (classes.length > before) {
           justMade = classes.slice(before);
           scope.used = true;
-          unused = blockName = undefined;
+          unused = blockName = blockAge = undefined;
           continue;
         }
         blockName = given.unusedName;
+        blockAge = given.unusedAge;
         // Instructors right after a class are its own: ["18.30 - 19.45 |
         // Voksen, 1.-2. dan", ["Dojo 2", "Instruktører: Sensei Casper"]]
         if (given.instructors && previous.length && !hasTimes(entry)) {
@@ -3119,6 +3132,7 @@ export function parseClassesSchedulesTree(
       // The unnamed times right after a block take its unused name
       const fromBlock =
         line.timeRange && !line.name && !line.level ? blockName : undefined;
+      const fromBlockAge = fromBlock && blockAge;
       // …past a line giving only the team's ages, or who it's for: "For Kids
       // som har trænet før, og allerede indmeldt."
       if (
@@ -3127,7 +3141,7 @@ export function parseClassesSchedulesTree(
         line.weekdays ||
         !(line.age || /^for\s/i.test(entry))
       ) {
-        blockName = undefined;
+        blockName = blockAge = undefined;
       }
 
       // A card's labelled grades are its class's, and its instructors are
@@ -3364,7 +3378,14 @@ export function parseClassesSchedulesTree(
         options.team;
       scope.pending = className ? undefined : at;
       if (!className) continue;
-      const made = make(className, at, scope, line.instructors);
+      const made = make(
+        className,
+        at,
+        className === fromBlock && fromBlockAge
+          ? { ...scope, ageRange: fromBlockAge }
+          : scope,
+        line.instructors,
+      );
       // A line of several schedules makes one team's classes: "Træning:
       // Tirsdag 17:15-17:45 & Lørdag 09:30-10:00"
       justMade = previous.every((parsed) => parsed.className === className)
@@ -3397,6 +3418,15 @@ export function parseClassesSchedulesTree(
         ? blockName
         : unused.split(/\s+/).length <= 5 && bulletNames < 2
           ? unused
+          : undefined;
+    beside.unusedAge =
+      unused === undefined
+        ? blockAge
+        : beside.unusedName !== undefined &&
+            scope.ageRange !== inherited.ageRange &&
+            scope.ageRange &&
+            isBounded(scope.ageRange)
+          ? scope.ageRange
           : undefined;
     return beside;
   }

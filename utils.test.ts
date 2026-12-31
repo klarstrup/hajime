@@ -896,6 +896,20 @@ describe("renderClasses", () => {
       ["Tumlingehold", { min: 4, max: 7 }],
     ]);
   });
+  it("should give the times after a team's own block the ages it gave", () => {
+    const html = `
+      <div><div><p>Børnehold</p><p>4 - 10år</p></div><p>Lørdag: 10:30 - 11:30</p></div>
+      <div><div><p>Juniorhold</p><p>10 - 14 år</p></div><div><p>Tirsdag: 18:00 - 19:00</p><p>Torsdag: 18:00 - 19:00</p></div></div>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday, ageRange }) => [className, weekday, ageRange],
+      ),
+    ).toEqual([
+      ["Børnehold", "SA", { min: 4, max: 10 }],
+      ["Juniorhold", "TU", { min: 10, max: 14 }],
+      ["Juniorhold", "TH", { min: 10, max: 14 }],
+    ]);
+  });
   it("should read weekdays shortened before a time, but not before ages", () => {
     const html = `
       <h3>Børn/Juniorer</h3><ul><li>man+ons 17-18</li><li>lør 10-11</li></ul>
