@@ -5232,6 +5232,7 @@ describe("isForListing", () => {
       [
         "Graduering for børn",
         "Kyu graduering",
+        "KYU graduerin",
         "Gradering",
         "Junior Dangraduering",
         "Junior Shodan graduering",
@@ -5365,6 +5366,10 @@ describe("isForListing", () => {
         "Prøv karate gratis i en måned",
         "Kobudo (sai+bo) - kun junior/voksenhold",
         "For-Gradueirng til Sortbælte",
+        "Dojo utilgængelig pga DKU Børne- og Juniorsamling",
+        "Gratis prøver time for ny karate hold",
+        "Klub Kumite",
+        "Brochure uddeling - Kom og hjælp",
       ],
     ],
     [
@@ -5547,6 +5552,9 @@ describe("isForListing", () => {
         "WIKF vinterlejr i Sverige",
         "Karatelejr i Stockholm 16+",
         "Kofukan Cup 2025 London",
+        "WM Matsuyama",
+        "Lisboa Open",
+        "NM (Gøteborg)",
         "Gasshuku i Düsseldorff med Sensei Torben",
         "'Chojun Miyagi Festival', Carnival Cruise from Miami, Florida",
         "I.S.A Martial Arts Conference",

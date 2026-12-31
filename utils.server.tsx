@@ -202,7 +202,7 @@ const abroadRE = wordsRE([
     berlin, erfurt, erfuhrt, frankfurt, paris, salzburg, coruna, coruña, liege,
     liège, dublin, tashkent, warszawa, warzawa, warsaw, all-japan, oberwerth,
     baltiska hallen, arawaza cup, hradec, stockholm, london, düsseldorf,
-    düsseldorff, miami, florida
+    düsseldorff, miami, florida, gøteborg, matsuyama, lisboa, lisbon
   `,
   // Luxembourg's cup, also run together ("LionCup"), and a competition named
   // in German: "SprottenWettkampf"
@@ -281,6 +281,7 @@ const notForListingPhrases = [
   // til Aarhus Festuge", "Osōji 2026 - klargøring af klubbens lokaler"
   ...phrases`
     rengøring, maledag, opsætning, opstilling, kæmper/coach, frivillig, hjælper,
+    kom og hjælp,
     hjælpe til, hjælp med, renovering, oprydning, klargøring af, køre fra,
     vedligeholdelsesdag, erstatningslokaler, fraflytning
   `,
@@ -288,7 +289,7 @@ const notForListingPhrases = [
   // they're for everyone rather than karateka: "Kulturnat", "Gladsaxe dagen"
   ...phrases`
     opstart, sæsonstart, sæson start, nye hold, nyt hold, introhold,
-    nye medlemmer, nye elever, optager nye, åbent for nye, modtager ny, start til karate,
+    nye medlemmer, nye elever, prøver time, klub kumite, optager nye, åbent for nye, modtager ny, start til karate,
     gymnasie-besøg, aftensalg, lotteri, loppemarked, bestilling, mundbind,
     gratis i en måned, keyhanger, brodering, tshirt, entrebillet, gi-salg, indkøb af gi, årsmærker
   `,
@@ -296,7 +297,7 @@ const notForListingPhrases = [
   // Kildeskovshallen", "Al voksentræning SLÅET SAMMEN kl.18-19", "Klubben
   // udlånt til Klaus", "Danser har den store Sal", "INFO: cykelløb i Hillerød"
   ...phrases`
-    lokaleændring, holdændring, flyttet til, slået sammen, træner samlet,
+    lokaleændring, holdændring, utilgængelig, flyttet til, slået sammen, træner samlet,
     afholdte hold, flytteweekend, flyttedag, udlånt, danser har, bus til,
     cykelløb, ferie, tandlæge, hudlæge
   `,
@@ -429,12 +430,13 @@ export const isForListing = (
       title.replace(/\d+\.\s*dan(?:\s+[a-z]{2,5})?\s+\p{L}+/gu, ""),
     ) &&
     !abroadRE.test(location) &&
-    // A grading, except for black belts: "Shodan graduering"
+    // A grading, except for black belts: "Shodan graduering". Also without
+    // its last letter: "KYU graduerin"
     !(
-      (title.includes("graduering") || title.includes("gradering")) &&
-      !title.includes("dangraduering") &&
-      !title.includes("sortbæltegraduering") &&
-      !/dan[ -]graduering/u.test(title)
+      (title.includes("graduerin") || title.includes("gradering")) &&
+      !title.includes("dangraduerin") &&
+      !title.includes("sortbæltegraduerin") &&
+      !/dan[ -]graduerin/u.test(title)
     ) &&
     !(title.includes("graduering") && title.includes("junior")) &&
     !location.includes("zoom")
