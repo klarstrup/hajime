@@ -238,8 +238,8 @@ export const iogkfSources = [
       },
     ],
     // Only the full schedule after "ØVRIGE TRÆNINGSTIDER"; the newcomers'
-    // summary above it repeats parts of it under other names. Closed teams
-    // ("lukket hold") aren't open to join
+    // summary above it repeats parts of it under other names. Kobudo is the
+    // club's weapons training, not karate
     loadClasses: ({ now }: { now: Date }) =>
       fetch$("https://jutsu.dk/tider").then(($) =>
         renderClasses(
@@ -256,10 +256,7 @@ export const iogkfSources = [
               voksne: { min: 14, max: null },
             },
           },
-        ).filter(
-          (c) =>
-            !/lukket hold/i.test(c.className) && !/kobudo/i.test(c.className),
-        ),
+        ).filter((c) => !/kobudo/i.test(c.className)),
       ),
   },
   {

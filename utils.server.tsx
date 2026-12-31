@@ -3569,7 +3569,11 @@ function tidyClasses(
     const other = noted(parsed);
     if (other && !other.instructors) other.instructors = parsed.instructors;
   }
-  return finished.filter((parsed) => !noted(parsed));
+  // A team closed to new members isn't one to join: "Special træning,
+  // lukket hold"
+  return finished.filter(
+    (parsed) => !noted(parsed) && !/\blukket hold\b/i.test(parsed.className),
+  );
 }
 
 // A team's instructors on the days they teach it: "Sempai Nikolaj (tors)",

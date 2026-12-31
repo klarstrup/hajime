@@ -19362,21 +19362,6 @@ exports[`parseClassesSchedulesTree should handle jutsu.dk HTML structure 1`] = `
       "max": null,
       "min": null,
     },
-    "className": "Special træning, lukket hold",
-    "nextEnd": 2026-12-07T16:00:00.000Z,
-    "nextStart": 2026-12-07T15:00:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "MO",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
     "className": "Karate, katatræning",
     "nextEnd": 2026-12-07T17:00:00.000Z,
     "nextStart": 2026-12-07T16:00:00.000Z,
@@ -19431,36 +19416,6 @@ exports[`parseClassesSchedulesTree should handle jutsu.dk HTML structure 1`] = `
     },
     "type": "kata",
     "weekday": "TU",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Special træning, lukket hold",
-    "nextEnd": 2026-12-01T20:00:00.000Z,
-    "nextStart": 2026-12-01T18:00:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "TU",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Special træning, lukket hold",
-    "nextEnd": 2026-12-02T16:00:00.000Z,
-    "nextStart": 2026-12-02T15:00:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "WE",
   },
   {
     "ageRange": {
@@ -19539,21 +19494,6 @@ exports[`parseClassesSchedulesTree should handle jutsu.dk HTML structure 1`] = `
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Special træning, lukket hold",
-    "nextEnd": 2026-12-03T19:15:00.000Z,
-    "nextStart": 2026-12-03T18:00:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "TH",
-  },
-  {
-    "ageRange": {
       "max": 7,
       "min": 5,
     },
@@ -19605,21 +19545,6 @@ exports[`parseClassesSchedulesTree should handle jutsu.dk HTML structure 1`] = `
     "className": "Karate, Voksen (14-99 år) – alle grader",
     "nextEnd": 2026-12-06T11:00:00.000Z,
     "nextStart": 2026-12-06T10:00:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "SU",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Special træning, lukket hold",
-    "nextEnd": 2026-12-06T12:00:00.000Z,
-    "nextStart": 2026-12-06T11:00:00.000Z,
     "rankRange": {
       "max": null,
       "min": -10.5,
