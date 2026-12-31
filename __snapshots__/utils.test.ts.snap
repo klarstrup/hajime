@@ -8394,7 +8394,7 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-boernehold-8-14-aar.html 
 [
   {
     "ageRange": {
-      "max": 14,
+      "max": 9,
       "min": 8,
     },
     "className": "Børnehold 8-14 år, Begyndere under 10 år (B1)",
@@ -8402,14 +8402,14 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-boernehold-8-14-aar.html 
     "nextStart": 2026-12-07T15:30:00.000Z,
     "rankRange": {
       "max": null,
-      "min": -10.5,
+      "min": null,
     },
     "type": null,
     "weekday": "MO",
   },
   {
     "ageRange": {
-      "max": 14,
+      "max": 9,
       "min": 8,
     },
     "className": "Børnehold 8-14 år, Begyndere under 10 år (B1)",
@@ -8417,7 +8417,7 @@ exports[`parseClassesSchedulesTree page saikoodense.dk-boernehold-8-14-aar.html 
     "nextStart": 2026-12-02T15:30:00.000Z,
     "rankRange": {
       "max": null,
-      "min": -10.5,
+      "min": null,
     },
     "type": null,
     "weekday": "WE",
@@ -9407,7 +9407,7 @@ exports[`parseClassesSchedulesTree page bushi.dk.html 1`] = `
   },
   {
     "ageRange": {
-      "max": 8,
+      "max": 7,
       "min": 4,
     },
     "className": "Shotokids / Minikarate 4-7 år (hold for børn under 8 år)",

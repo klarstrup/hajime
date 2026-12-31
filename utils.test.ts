@@ -2043,6 +2043,10 @@ describe("getAgeAndRankFromClassName", () => {
       rankRange: { min: null, max: null },
       ageRange: { min: 3, max: 5 },
     },
+    "Shotokids / Minikarate 4-7 år (hold for børn under 8 år)": {
+      rankRange: { min: null, max: -21 },
+      ageRange: { min: 4, max: 7 },
+    },
     "Børn og unge (til og med 14 år og min. 10. kyu)": {
       rankRange: { min: -10, max: null },
       ageRange: { min: null, max: 14 },

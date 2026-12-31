@@ -6048,6 +6048,11 @@ function getAgeAndRankFromGrades(
     ageRange.min = Math.min(...ages);
     ageRange.max = Math.max(...ages);
   }
+  // "Under 8 år" still bounds the ages above it, which counted its 8:
+  // "Shotokids / Minikarate 4-7 år (hold for børn under 8 år)"
+  if (under && ageRange.max != null && ageRange.max >= Number(under)) {
+    ageRange.max = Number(under) - 1;
+  }
   // One age, for children of that age: "Kobra (5 årige)", "Mini (5 år)". Not
   // after a word that makes it a bound, "under 16 år", nor an adult's age,
   // which is where they start: "Voksne (18 år)"
