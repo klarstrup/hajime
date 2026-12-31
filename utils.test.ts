@@ -3714,7 +3714,11 @@ describe("internationalChampionship", () => {
     ["WM Matsuyama", "VM"],
     ["JKA Verdensmesterskaberne", "VM"],
     ["World Championship 2025", "VM"],
+    ["Nordic Championship", "NM"],
+    ["Nordiske mesterskaber i Ålborg", "NM"],
+    ["NM (Gøteborg)", "NM"],
     ["Danmarksmesterskaberne", undefined],
+    ["Nordic Open", undefined],
     ["Karate seminar", undefined],
     ["Central Europe Open 2022", undefined],
     // Only the letters as a word, in capitals
@@ -4245,6 +4249,50 @@ describe("groupEvents", () => {
       expectOne(
         event("kenzoku", "EKO EM", "2026-05-09/2026-05-10"),
         event("roskilde", "EM for voksne og U18", "2026-05-09"),
+      );
+    });
+    it("should join an NM by its Danish and its English name", () => {
+      expectOne(
+        event("setonline", "Nordic Championship", "2025-04-11/2025-04-12", {
+          location: "Aalborg Stadionhallen, Harald Jensens Vej",
+        }),
+        event(
+          "gladsaxe",
+          "Nordiske mesterskaber i Ålborg",
+          "2025-04-11/2025-04-12",
+        ),
+      );
+    });
+    it("should join a style's international championships with its VM on the same days", () => {
+      expectOne(
+        event(
+          "setonline",
+          "Itosu-ryu International Championships",
+          "2022-08-04/2022-08-07",
+          {
+            location: "Ambolten 2, 6000 Kolding",
+          },
+        ),
+        event(
+          "bosatsu",
+          "Stilarts Verdensmesterskaberne",
+          "2022-08-04/2022-08-07",
+          {
+            location: "Kolding",
+          },
+        ),
+      );
+      expectApart(
+        event(
+          "setonline",
+          "Itosu-ryu International Championships",
+          "2022-08-04/2022-08-07",
+        ),
+        event(
+          "bosatsu",
+          "Stilarts Verdensmesterskaberne",
+          "2022-08-05/2022-08-07",
+        ),
       );
     });
     it("should keep apart two federations', and an EM and a VM", () => {

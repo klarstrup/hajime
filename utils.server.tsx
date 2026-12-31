@@ -515,8 +515,9 @@ export const mostUsedTitle = <T extends { title: string; sourceId: string }>(
 };
 
 // Which championship beyond Denmark an event is, if it's one: "EKO EM",
-// "Europamesterskaberne" and "European Championship" are all "EM". Their
-// titles tell one federation's EM from another's no better than that
+// "Europamesterskaberne" and "European Championship" are all "EM", and "Nordic
+// Championship" and "Nordiske mesterskaber i Ålborg" are "NM". Their titles
+// tell one federation's EM from another's no better than that
 export const internationalChampionship = (title: string) =>
   /(?<![\p{L}\p{N}])EM(?![\p{L}\p{N}])/u.test(title) ||
   /europamesterskab|european\s+champion/iu.test(title)
@@ -524,7 +525,14 @@ export const internationalChampionship = (title: string) =>
     : /(?<![\p{L}\p{N}])[VW]M(?![\p{L}\p{N}])/u.test(title) ||
         /verdensmesterskab|world\s+champion/iu.test(title)
       ? "VM"
-      : undefined;
+      : /(?<![\p{L}\p{N}])NM(?![\p{L}\p{N}])/u.test(title) ||
+          /nordiske?\s+mesterskab|nordic\s+champion/iu.test(title)
+        ? "NM"
+        : undefined;
+
+// A style's championship by its English name, which doesn't say how far it
+// reaches: "Itosu-ryu International Championships"
+const internationalChampionshipsRE = /international\s+championship/iu;
 
 // Whether two titles can be one camp's. Not when only one is for children: a
 // federation can hold its "Børnelejr" and its "Sommerlejr" on the same days
@@ -903,6 +911,18 @@ const isSameEvent = (aListing: Listing, bListing: Listing) => {
     // is another
     const championship = internationalChampionship(a.title);
     if (championship && championship === internationalChampionship(b.title)) {
+      return true;
+    }
+    // …and a style's "International Championships" on the very same days as
+    // one: SET Online's "Itosu-ryu International Championships" is Itosu-Kai
+    // Dragør's "Stilarts Verdensmesterskaberne", both in Kolding
+    if (
+      areOnSameSeveralDays &&
+      ((internationalChampionshipsRE.test(a.title) &&
+        internationalChampionship(b.title)) ||
+        (internationalChampionshipsRE.test(b.title) &&
+          internationalChampionship(a.title)))
+    ) {
       return true;
     }
     // A camp on the very same days, whatever each club calls it: BS Karate's
