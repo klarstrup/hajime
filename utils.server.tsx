@@ -1826,7 +1826,7 @@ const parseInstructors = (line: string): string[] | null => {
 // Names split by commas and the like, or by a title starting the next one:
 // "Sensei Henrik Sensei Liselotte"
 const instructorSplitRE = new RegExp(
-  `\\s*[,/|]\\s*|\\s+(?:og|eller|and|or)\\s+|\\s+(?=(?:${titles}|${titles.replace(
+  `\\s*[,/|]\\s*|\\s+(?:og|eller|and|or|&)\\s+|\\s+(?=(?:${titles}|${titles.replace(
     /(^|\|)(\w)/g,
     (_, bar: string, letter: string) => bar + letter.toUpperCase(),
   )})\\s+\\p{Lu})`,
@@ -1841,7 +1841,23 @@ const splitInstructors = (names: string) =>
     // …and not the word for them: "Børneholdinstruktører", "Instruktørteam"
     .filter(
       (name) => name && !/^\p{L}*(?:instruktør|træner)\p{L}*$/iu.test(name),
-    );
+    )
+    // A plural title is each name's it covers: "Sempais Mette & JC" are
+    // "Sempai Mette" and "Sempai JC"
+    .map((name, i, names) => {
+      const plural = names
+        .slice(0, i + 1)
+        .findLast((other) => titledRE.test(other));
+      const title = plural && /^(\p{L}+)s\s/u.exec(plural)?.[1];
+      if (!title || !/^(?:sensei|senpai|senpei|sempai)$/i.test(title)) {
+        return name;
+      }
+      return titledRE.test(name)
+        ? name.replace(/^(\p{L}+)s(?=\s)/u, "$1")
+        : `${title} ${name}`;
+    });
+// A name with its title: "Sensei Morten", "Sempais Mette"
+const titledRE = new RegExp(`^(?:${titles})\\s`, "iu");
 
 // A price or fees: "500 kr./halvårligt", "Kontingent pr. sæson (Januar-Juni
 // 2027): 900,- kr.", "I alt: 1100,- kr."

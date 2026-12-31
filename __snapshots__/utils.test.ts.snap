@@ -7293,7 +7293,8 @@ exports[`parseClassesSchedulesTree page akd.dk.html 1`] = `
     },
     "className": "Mini hvid (begynder)",
     "instructors": [
-      "Kim & Mariam",
+      "Kim",
+      "Mariam",
       "Vincent",
     ],
     "nextEnd": 2026-12-05T08:45:00.000Z,
@@ -7312,7 +7313,8 @@ exports[`parseClassesSchedulesTree page akd.dk.html 1`] = `
     },
     "className": "Mini Gul/orange",
     "instructors": [
-      "Kim & Mariam",
+      "Kim",
+      "Mariam",
       "Vincent",
     ],
     "nextEnd": 2026-12-05T09:30:00.000Z,
@@ -21692,8 +21694,8 @@ exports[`parseClassesSchedulesTree page karateklub.dk-voksne.html 1`] = `
     "className": "Kumite åben + 14år",
     "instructors": [
       "Sensei Jesper Petersen",
-      "Senseis Martin",
-      "Jan",
+      "Sensei Martin",
+      "Sensei Jan",
     ],
     "nextEnd": 2026-12-01T18:45:00.000Z,
     "nextStart": 2026-12-01T17:00:00.000Z,
@@ -22103,7 +22105,8 @@ exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
     "className": "Junior, 10 - 11 år, 7. - 4. Kyu",
     "instructors": [
       "Sensei Morten",
-      "Sempais Mette & JC",
+      "Sempai Mette",
+      "Sempai JC",
     ],
     "nextEnd": 2026-12-02T17:00:00.000Z,
     "nextStart": 2026-12-02T16:00:00.000Z,
@@ -22223,9 +22226,9 @@ exports[`parseClassesSchedulesTree page karateklub.dk-boern.html 1`] = `
     "className": "Løver, 7. kyu, 7 - 9 år",
     "instructors": [
       "Sensei Karina",
-      "Sempais Line",
-      "Hjalte",
-      "Sofia",
+      "Sempai Line",
+      "Sempai Hjalte",
+      "Sempai Sofia",
     ],
     "nextEnd": 2026-12-05T09:00:00.000Z,
     "nextStart": 2026-12-05T08:00:00.000Z,

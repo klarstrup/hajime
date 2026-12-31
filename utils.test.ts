@@ -1099,6 +1099,21 @@ describe("renderClasses", () => {
       ["Basis-hold", "TU", ["Bardur", "Jonas", "Jesper"]],
     ]);
   });
+  it("should split instructors on an ampersand and give each the plural title before them", () => {
+    const html = `
+      <p>Tirsdag 17:00-18:00 Børnehold</p>
+      <p>Instruktør: Sensei Morten, Sempais Mette &amp; JC</p>
+      <p>Torsdag 17:00-18:00 Minihold</p>
+      <p>Instruktør: Kim &amp; Mariam</p>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, instructors }) => [className, instructors],
+      ),
+    ).toEqual([
+      ["Børnehold", ["Sensei Morten", "Sempai Mette", "Sempai JC"]],
+      ["Minihold", ["Kim", "Mariam"]],
+    ]);
+  });
   it("should leave a sentence about an instructor out of the instructors", () => {
     const html = `
       <p>Sensei Bardur er klubbens chefinstruktør.</p>
