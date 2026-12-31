@@ -2,10 +2,8 @@ import { TZDate } from "@date-fns/tz";
 import * as cheerio from "cheerio";
 import { omit } from "next/dist/shared/lib/router/utils/omit";
 import {
-  ageFromAgeGroups,
   danishTime,
   fillEmbeds,
-  getAgeAndRankFromClassName,
   parseOrganizationSchedule,
   parseViborgKampsportEvents,
   renderClasses,
@@ -144,26 +142,16 @@ export const eventsSources = (
       // age or level ("Fra 8 år", "Øvede"), and its days and times
       loadClasses: ({ now }: { now: Date }) =>
         fetch$("https://skovbokarate.dk/").then(($) =>
-          $(".schedule-row")
-            .toArray()
-            .flatMap((row) => {
-              const name = $(row).find("h3").text().trim();
-              const label = $(row).find(".schedule-name > p").text().trim();
-              const { ageRange, rankRange } = getAgeAndRankFromClassName(label);
-              return renderClasses($(row).find(".schedule-times"), now, {
-                className: name,
-              }).map((c) => ({
-                ...c,
-                // "Børneholdet er for børn og unge i alderen 8–12 år"; the
-                // other team is "unge & voksne"
-                ageRange: ageFromAgeGroups(name, ageRange, {
-                  børn: { min: 8, max: 12 },
-                  ungdom: { min: 13, max: 17 },
-                  voksne: { min: 18, max: null },
-                }),
-                rankRange,
-              }));
-            }),
+          renderClasses($(".schedule-row"), now, {
+            federation: "ogkk",
+            // "Børneholdet er for børn og unge i alderen 8–12 år"; the
+            // other team is "unge & voksne"
+            ages: {
+              børn: { min: 8, max: 12 },
+              ungdom: { min: 13, max: 17 },
+              voksne: { min: 18, max: null },
+            },
+          }),
         ),
       calendars: [facebookCalendar("https://www.facebook.com/SkovboKarate")],
     },

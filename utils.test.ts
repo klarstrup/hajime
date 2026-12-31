@@ -829,20 +829,11 @@ describe("parseClassesSchedulesTree", async () => {
     expect(renderClasses($("#karate"), now)).toMatchSnapshot();
   });
   it("should handle skovbokarate.dk schedule cards", async () => {
-    // As Skovbo's loadClasses reads them, before its age groups: the heading
-    // names the team, and the label above it gives the age or level
+    // Each card has its number, the age or level above the team's name, and a
+    // level with its own time under it: "Begyndere onsdag 18.00—19.00"
     const $ = cheerio.load(fixture("skovbokarate.dk.html"));
     expect(
-      $(".schedule-row")
-        .toArray()
-        .flatMap((row) => {
-          const name = $(row).find("h3").text().trim();
-          const label = $(row).find(".schedule-name > p").text().trim();
-          const { ageRange, rankRange } = getAgeAndRankFromClassName(label);
-          return renderClasses($(row).find(".schedule-times"), now, {
-            className: name,
-          }).map((c) => ({ ...c, ageRange, rankRange }));
-        }),
+      renderClasses($(".schedule-row"), now, { federation: "ogkk" }),
     ).toMatchSnapshot();
   });
   it("should handle budo-city.dk HTML structure", async () => {
@@ -939,6 +930,25 @@ describe("renderClasses", () => {
       ["Gradueringstræning", "SA", null, ["Jesper sensei"]],
       ["Karate Fit, Mobilitet", "SA", null, undefined],
       ["Karate Fit, Styrke", "SU", null, undefined],
+    ]);
+  });
+  it("should give a team its levels with their own times, and its own times after", () => {
+    // The card's number goes, and the level before a name is the team's
+    const html = `
+      <div><div><p>01</p><p>Fra 8 år</p><h3>Børnehold</h3><p>Begyndere onsdag 18.00—19.00</p></div><p>Onsdag 18.00—20.00</p></div>
+      <div><div><p>03</p><p>Øvede</p><h3>Ichiban</h3></div><p>Mandag 18.45—20.30</p></div>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday, ageRange }) => [
+          className,
+          weekday,
+          ageRange.min,
+        ],
+      ),
+    ).toEqual([
+      ["Børnehold, Begyndere", "WE", 8],
+      ["Børnehold", "WE", 8],
+      ["Ichiban, Øvede", "MO", null],
     ]);
   });
   it("should name a team by the level under its name", () => {

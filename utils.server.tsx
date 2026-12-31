@@ -1970,6 +1970,8 @@ const notNames: ((rest: string, line: string, timed: boolean) => boolean)[] = [
       line,
     ) ||
       /^(?:[^\s\d()]+\s+){7}[^\d()]*[a-zæøå]\.$/.test(line)),
+  // A card's number: "01", "02"
+  (_, line) => /^\d{1,2}$/.test(line),
   // Notes: "(opvarming fra 19:00)"
   (rest) => isNote(rest),
   // Notes for new members: "Nye medlemmer starter også på Ungdom 1"
@@ -2692,6 +2694,10 @@ interface Beside {
   // Whether it only describes, naming nothing and giving no times: a team's
   // description and belts between its name and its times
   describesOnly?: boolean;
+  // Whether its classes were only levels of the team it left unused, whose
+  // own times come after it: ["Fra 8 år", "Børnehold", "Begyndere onsdag
+  // 18.00—19.00"], "Onsdag 18.00—20.00"
+  levelsOnly?: boolean;
 }
 
 // A team's name, by its ages or the people it's for: "Børn (6–14 år)",
@@ -3106,6 +3112,8 @@ export function parseClassesSchedulesTree(
     // – 9 år opdelt i 2 hold:", "Karatetræningen bliver på dette hold mere
     // intens …"
     let prose = false;
+    // How many of its classes are levels of its team, under its name
+    let levelClasses = 0;
     // Whether its lines only describe a team, in sentences or by its grades
     let describing = true;
     // How many of its lines are bulleted names
@@ -3167,7 +3175,9 @@ export function parseClassesSchedulesTree(
         if (classes.length > before) {
           justMade = classes.slice(before);
           scope.used = true;
-          unused = blockName = blockAge = undefined;
+          unused = undefined;
+          blockName = given.levelsOnly ? given.unusedName : undefined;
+          blockAge = given.levelsOnly ? given.unusedAge : undefined;
           continue;
         }
         // A block describing the team named before it leaves it the name:
@@ -3371,6 +3381,8 @@ export function parseClassesSchedulesTree(
             unused !== undefined &&
             !line.introduces &&
             !isOnlyAge(unused) &&
+            !isLevel(unused) &&
+            !/^alle (?:niveauer|grader)$/i.test(unused) &&
             !(
               /^(?:voksne?|børn|junior|senior|unge)\b/i.test(name) &&
               name.replace(/\s*\([^)]*\)/g, "").split(/\s+/).length <= 3
@@ -3417,12 +3429,18 @@ export function parseClassesSchedulesTree(
                 : undefined,
             name,
           );
+          // …and the level before it too, its label: "Øvede" > "Ichiban" is
+          // "Ichiban, Øvede", and "Alle niveauer" > "Ung / voksen" just the
+          // team
+          const levelBefore =
+            unused !== undefined && isLevel(unused) ? unused : undefined;
+          if (levelBefore) scope.name = `${scope.name}, ${levelBefore}`;
           scope.used = false;
           namedHere = true;
           nameWeekdays = scope.weekdays;
           introducing =
             line.introduces && !line.weekdays ? scope.name : undefined;
-          unused = name;
+          unused = levelBefore ? `${name}, ${levelBefore}` : name;
           agesAtName = scope.ageRange;
         } else if (line.age) {
           // A line of ages applies to its class: "Alder: Fra 13 år"
@@ -3455,10 +3473,26 @@ export function parseClassesSchedulesTree(
         !line.levelOf && (line.level || (line.levelAfterTime && namedHere))
           ? (levelTeam ?? scope.name)
           : undefined;
+      // A level with its own times under a team's name, before the team's
+      // times: "Børnehold" > "Begyndere onsdag 18.00—19.00" is "Børnehold,
+      // Begyndere"
+      const teamOfLevel =
+        name &&
+        !leveled &&
+        isLevel(name) &&
+        namedHere &&
+        !scope.used &&
+        unused !== undefined
+          ? scope.name
+          : undefined;
       const className =
         options.className ??
         (name &&
-          (leveled ? `${leveled}, ${name}` : qualify(introducing, name))) ??
+          (leveled
+            ? `${leveled}, ${name}`
+            : teamOfLevel
+              ? `${teamOfLevel}, ${name}`
+              : qualify(introducing, name))) ??
         fromBlock ??
         // The block's own name, given it from before, comes before a team
         // named further up whose times came already: "KIDS 2" > "Træning:
@@ -3499,6 +3533,12 @@ export function parseClassesSchedulesTree(
           ? className
           : undefined;
       timedAge = timedName === undefined ? undefined : blockAgeHere;
+      // …which leaves the team its name, for its own times
+      if (teamOfLevel) {
+        timedName = undefined;
+        levelClasses += made.length;
+        continue;
+      }
       scope.used = true;
       unused = undefined;
     }
@@ -3519,6 +3559,10 @@ export function parseClassesSchedulesTree(
         : unused.split(/\s+/).length <= 5 && bulletNames < 2
           ? unused
           : undefined;
+    beside.levelsOnly =
+      levelClasses > 0 &&
+      classes.length - start === levelClasses &&
+      unused !== undefined;
     beside.describesOnly =
       describing &&
       classes.length === start &&
@@ -3530,7 +3574,7 @@ export function parseClassesSchedulesTree(
       unused === undefined
         ? blockAge
         : beside.unusedName !== undefined &&
-            scope.ageRange !== agesAtName &&
+            (beside.levelsOnly || scope.ageRange !== agesAtName) &&
             scope.ageRange &&
             isBounded(scope.ageRange)
           ? scope.ageRange
@@ -4103,7 +4147,8 @@ const ageGroupREs: Record<keyof AgeGroups, RegExp> = {
   // "Minibørn" are the minis. …and Klubmodul's team codes: "Fri træning VOK"
   børn: /(?<!mini[- ]?)børn|\bbør\b|\bbarn\b/i,
   junior: /junior/i,
-  ungdom: /\bung(?:e|dom)\b|ungdoms/i,
+  // …and "Ung / voksen"
+  ungdom: /\bung(?:e|dom)?\b|ungdoms/i,
   voksne: /voks(?:e)?n|\bvok\b|senior/i,
   master: /master|veteran/i,
 };
