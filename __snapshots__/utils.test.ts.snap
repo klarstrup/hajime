@@ -24490,7 +24490,7 @@ exports[`parseClassesSchedulesTree page kofukan.dk-hold_tider.html 1`] = `
       "max": null,
       "min": null,
     },
-    "className": "Konkurrence hold, Boble Kumite",
+    "className": "Konkurrence hold, Boble Kumite, Begynder",
     "instructors": [
       "Sempai Marcus",
     ],
@@ -24508,7 +24508,7 @@ exports[`parseClassesSchedulesTree page kofukan.dk-hold_tider.html 1`] = `
       "max": null,
       "min": null,
     },
-    "className": "Konkurrence hold, Kumite",
+    "className": "Konkurrence hold, Kumite, Øvede",
     "instructors": [
       "Sensei",
       "Sempai Rene",
@@ -24517,7 +24517,7 @@ exports[`parseClassesSchedulesTree page kofukan.dk-hold_tider.html 1`] = `
     "nextStart": 2026-12-01T18:00:00.000Z,
     "rankRange": {
       "max": null,
-      "min": -10.5,
+      "min": -10,
     },
     "type": "kamp",
     "weekday": "TU",
@@ -24931,7 +24931,7 @@ exports[`parseClassesSchedulesTree page sgrkarate.dk-traeningstider.html 1`] = `
       "max": 10,
       "min": 4,
     },
-    "className": "Børnehold",
+    "className": "Børnehold, Begynder",
     "nextEnd": 2026-12-05T10:30:00.000Z,
     "nextStart": 2026-12-05T09:30:00.000Z,
     "rankRange": {
@@ -24946,12 +24946,12 @@ exports[`parseClassesSchedulesTree page sgrkarate.dk-traeningstider.html 1`] = `
       "max": 10,
       "min": 6,
     },
-    "className": "Børnehold",
+    "className": "Børnehold, Øvede",
     "nextEnd": 2026-12-05T09:30:00.000Z,
     "nextStart": 2026-12-05T08:30:00.000Z,
     "rankRange": {
       "max": -11,
-      "min": null,
+      "min": -20,
     },
     "type": null,
     "weekday": "SA",

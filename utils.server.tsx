@@ -2636,6 +2636,12 @@ function normalize(node: TextTree[]): TextTree[] {
   return items;
 }
 
+// A team's level, on a line of its own: "Begynder", "Let øvede", "Øvet"
+const isLevel = (name: string) =>
+  /^(?:(?:ny)?begyndere?|(?:let[\s-]?)?øve(?:de|t)|mellem|avancerede?)$/i.test(
+    name,
+  );
+
 // Details a node gives for the classes beside it, not just inside it,
 // like a team named in a block of its own: [["Børneholdet", […]],
 // ["Tirsdag 17:45 till 19:00"]]
@@ -3292,6 +3298,13 @@ export function parseClassesSchedulesTree(
             !line.introduces &&
             !isOnlyAge(unused) &&
             !/^(?:voksne?|børn|junior|senior|unge)\b/i.test(name));
+        // …but a level under the name is the team's: ["Børnehold", "4 -
+        // 10år", "Begynder"] is "Børnehold, Begynder"
+        if (subtitle && !describes && scope.name && isLevel(name)) {
+          scope.name = `${scope.name}, ${name}`;
+          unused = `${unused}, ${name}`;
+          continue;
+        }
         // A description gives its class the ages its name doesn't
         for (const parsed of describes && line.age ? described : []) {
           if (!isBounded(parsed.ageRange)) parsed.ageRange = line.age!;

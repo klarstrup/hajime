@@ -896,6 +896,19 @@ describe("renderClasses", () => {
       ["Tumlingehold", { min: 4, max: 7 }],
     ]);
   });
+  it("should name a team by the level under its name", () => {
+    const html = `
+      <div><div><p>Børnehold</p><p>4 - 10år</p><p>Begynder</p></div><p>Lørdag: 10:30 - 11:30</p></div>
+      <div><div><p>Børnehold</p><p>6 - 10 år</p><p>Øvede</p></div><p>Lørdag 9:30 - 10:30</p></div>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, ageRange }) => [className, ageRange],
+      ),
+    ).toEqual([
+      ["Børnehold, Begynder", { min: 4, max: 10 }],
+      ["Børnehold, Øvede", { min: 6, max: 10 }],
+    ]);
+  });
   it("should give the times after a team's own block the ages it gave", () => {
     const html = `
       <div><div><p>Børnehold</p><p>4 - 10år</p></div><p>Lørdag: 10:30 - 11:30</p></div>
