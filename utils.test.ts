@@ -926,12 +926,13 @@ describe("renderClasses", () => {
       ["Voksne", "TH"],
     ]);
   });
-  it("should read weekdays through to another, but a dash between two days as those two", () => {
+  it("should read weekdays through to another, but a dash between two close days as those two", () => {
     const html = `
       <p>Børn: mandag til torsdag kl. 17-18</p>
       <p>Man- til onsdag: 19.00 - 20.00 Voksne</p>
       <p>Tirsdag - Torsdag 16.30 - 17.30 Juniorer</p>
-      <p>Kata man-tors 20-21</p>`;
+      <p>Kata man-tors 20-21</p>
+      <p>Mini Budo Mandag-fredag 16.15-16.45</p>`;
     expect(
       renderClasses(cheerio.load(html)("body"), now).map(
         ({ className, weekday }) => [className, weekday],
@@ -947,7 +948,14 @@ describe("renderClasses", () => {
       ["Juniorer", "TU"],
       ["Juniorer", "TH"],
       ["Kata", "MO"],
+      ["Kata", "TU"],
+      ["Kata", "WE"],
       ["Kata", "TH"],
+      ["Mini Budo", "MO"],
+      ["Mini Budo", "TU"],
+      ["Mini Budo", "WE"],
+      ["Mini Budo", "TH"],
+      ["Mini Budo", "FR"],
     ]);
   });
   it("should read a weekend before its time as Saturday and Sunday, not as the day above", () => {

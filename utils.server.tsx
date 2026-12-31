@@ -1197,17 +1197,21 @@ const withFullWeekdays = (text: string) =>
   text.replace(shortDaysRE, (_, day: string) => weekdayNames[dayIndex(day)]);
 
 // Weekdays through to another, each written out: "mandag til torsdag" and
-// "Man- til torsdag" are "mandag, tirsdag, onsdag og torsdag". Not a dash
-// between two days, which as often joins just those two: "Tirsdag - Torsdag"
+// "Man- til torsdag" are "mandag, tirsdag, onsdag og torsdag", as is a dash
+// between days three or more apart: "Mandag-torsdag", "Mandag-fredag". A
+// dash between closer days joins just those two, the days a club trains
+// twice a week: "Tirsdag - Torsdag". Nor days in a list of dashes: "Mandag
+// - Onsdag - Fredag"
 const dayRangeRE = new RegExp(
-  `(?<!\\p{L})(${weekdayNames.join("|")}|${shortDays})e?\\.?\\s*-?\\s+til\\s+(${weekdayNames.join("|")}|${shortDays})e?\\.?(?!\\p{L})`,
+  `(?<!\\p{L}|(?:${weekdayNames.join("|")}|${shortDays})e?\\.?\\s*[-–]\\s*)(${weekdayNames.join("|")}|${shortDays})e?\\.?(\\s*-?\\s+til\\s+|\\s*[-–]\\s*)(${weekdayNames.join("|")}|${shortDays})e?\\.?(?!\\p{L}|\\s*[-–]\\s*(?:${weekdayNames.join("|")}|${shortDays}))`,
   "giu",
 );
 const withDayRanges = (text: string) =>
   text
-    .replace(dayRangeRE, (whole, from: string, to: string) => {
+    .replace(dayRangeRE, (whole, from: string, joint: string, to: string) => {
       const [first, last] = [dayIndex(from), dayIndex(to)];
       if (first < 0 || last <= first) return whole;
+      if (!/til/i.test(joint) && last - first < 3) return whole;
       const days = weekdayNames.slice(first, last + 1);
       return `${days.slice(0, -1).join(", ")} og ${days.at(-1)}`;
     })
