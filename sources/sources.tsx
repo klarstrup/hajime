@@ -894,39 +894,13 @@ export const eventsSources = (
       federation: ["jka"],
       websiteUrl: "https://budo-city.dk/",
       classesUrl: "https://budo-city.dk/hold-og-tider/",
-      // The week's plan names the teams without their ages. Each team's card
-      // below it has the ages, grades or instructor under its name: "Fun
-      // Fight" is "Fra 10 år", "Kata for børn" is "Fra 7. kyu" and
-      // "Gradueringstræning" is "Med Jesper sensei"
-      loadClasses: async ({ now }: { now: Date }) => {
-        const $ = await fetch$("https://budo-city.dk/hold-og-tider/");
-        const cards = new Map(
-          $("article.hold")
-            .toArray()
-            .map((card) => [
-              $(card).find("h3").first().text().trim(),
-              $(card).find("p.graa").first().text().trim(),
-            ]),
-        );
-        return renderClasses($(".uge"), now).map((c) => {
-          const line = cards.get(c.className);
-          if (!line) return c;
-          // The name and the line together, as "Kata for børn" makes "Fra 7.
-          // kyu" a children's grade
-          const { ageRange, rankRange } = getAgeAndRankFromClassName(
-            `${c.className} ${line}`,
-          );
-          const instructor = line.match(/^Med (.+)$/)?.[1];
-          return {
-            ...c,
-            ...((ageRange.min !== null || ageRange.max !== null) && {
-              ageRange,
-            }),
-            rankRange,
-            ...(instructor && { instructors: [instructor] }),
-          };
-        });
-      },
+      // Each team's card under the week's plan gives its name, ages, belts,
+      // instructor and times: "Nye Mini Budo", "5-7 år", "Bælte: Hvid og hvid
+      // med 1 snip", "Mandag-fredag 16.15-16.45"
+      loadClasses: ({ now }: { now: Date }) =>
+        fetch$("https://budo-city.dk/hold-og-tider/").then(($) =>
+          renderClasses($("article.hold"), now),
+        ),
       // Its members' sign-up site has its seminars and camps
       calendars: [
         {

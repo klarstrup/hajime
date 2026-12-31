@@ -855,10 +855,12 @@ describe("parseClassesSchedulesTree", async () => {
     ).toMatchSnapshot();
   });
   it("should handle budo-city.dk-hold-og-tider HTML structure", async () => {
-    // The week's plan, without the team cards below it
+    // The team cards under the week's plan
     expect(
       renderClasses(
-        cheerio.load(fixture("budo-city.dk-hold-og-tider.html"))(".uge"),
+        cheerio.load(fixture("budo-city.dk-hold-og-tider.html"))(
+          "article.hold",
+        ),
         now,
       ),
     ).toMatchSnapshot();
@@ -906,6 +908,38 @@ describe("renderClasses", () => {
         ({ className, ageRange }) => [className, ageRange],
       ),
     ).toEqual([["Kids/Børn 1", { min: 5, max: 7 }]]);
+  });
+  it("should read a team's card past its description and belts to its times", () => {
+    const html = `
+      <article><div><h3>Nye Børn</h3><p>Fra 8 år</p></div>
+        <div><p>For nybegyndere. Børnene lærer slag, spark og stillinger.</p><p>Bælte: Hvid og hvid med gul</p></div>
+        <p>Mandag-fredag 16.15-16.45 Mandag og onsdag 16.45-17.30</p></article>
+      <article><div><h3>Gradueringstræning</h3><p>Med Jesper sensei</p></div>
+        <p>Forberedelse til næste bælte. Du skal være tilmeldt for at være med.</p>
+        <p>Lørdag 09.00-12.00</p></article>
+      <article><h3>Karate Fit</h3><p>Fysisk træning, der gør dig bedre på måtten.</p>
+        <p>Lørdag 09.30-10.30, mobilitet Søndag 09.30-10.15, styrke</p></article>`;
+    expect(
+      renderClasses(cheerio.load(html)("body"), now).map(
+        ({ className, weekday, ageRange, instructors }) => [
+          className,
+          weekday,
+          ageRange.min,
+          instructors,
+        ],
+      ),
+    ).toEqual([
+      ["Nye Børn", "MO", 8, undefined],
+      ["Nye Børn", "TU", 8, undefined],
+      ["Nye Børn", "WE", 8, undefined],
+      ["Nye Børn", "TH", 8, undefined],
+      ["Nye Børn", "FR", 8, undefined],
+      ["Nye Børn", "MO", 8, undefined],
+      ["Nye Børn", "WE", 8, undefined],
+      ["Gradueringstræning", "SA", null, ["Jesper sensei"]],
+      ["Karate Fit, Mobilitet", "SA", null, undefined],
+      ["Karate Fit, Styrke", "SU", null, undefined],
+    ]);
   });
   it("should name a team by the level under its name", () => {
     const html = `

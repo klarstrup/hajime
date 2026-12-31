@@ -1788,6 +1788,14 @@ const parseInstructors = (line: string): string[] | null => {
       .split(/\s*(?:&|,|\bog\b)\s*/)
       .map((name) => `${name} ${titledAfter[2]}`);
   }
+  // …or the one a class is with, titled: "Med Jesper sensei", "Med Sensei
+  // Thor"
+  const titled = `(?:${titles}|${titles.replace(/(^|\|)(\w)/g, (_, bar: string, letter: string) => bar + letter.toUpperCase())})`;
+  const withOne = new RegExp(
+    `^[Mm]ed\\s+(\\p{Lu}[\\p{L}-]*\\s+${titled}|${titled}\\s+\\p{Lu}[\\p{L}-]*(?:\\s+\\p{Lu}[\\p{L}-]*)?)$`,
+    "u",
+  ).exec(line)?.[1];
+  if (withOne) return [withOne];
   // …or names said to teach: "Morten Beck er træner", "Morten Beck og Dan
   // Kaa er trænere"
   const said = new RegExp(
@@ -2167,6 +2175,9 @@ function readLine(entry: string, now: Date) {
   // Josephine", but not "17.30 - 18.30 | Ungdomsholdet"
   const afterStop = time && /^\.\s+(\S.*)$/.exec(item.slice(time.end))?.[1];
   const afterBar = time && /^\s*\|\s+(\S.*)$/.exec(item.slice(time.end))?.[1];
+  // A word after the time and a comma, in lower case, is what the class of
+  // the team above does then: "Lørdag 09.30-10.30, mobilitet"
+  const afterComma = time && /^,\s*\p{Ll}+$/u.test(item.slice(time.end).trim());
   const trailing =
     afterStop &&
     (parseInstructors(afterStop) ||
@@ -2387,10 +2398,10 @@ function readLine(entry: string, now: Date) {
     age: age && isBounded(age) ? age : undefined,
     labeledAge: /^alder\b/i.test(item),
     // The grades of the class above, labelled: "Grad: Begyndere - 4. kyu",
-    // or as a sentence of their own, ending in a full stop, unlike a team's
+    // "Bælte: Hvid med 2 snip til gul", or as a sentence of their own, ending in a full stop, unlike a team's
     // name: "Teknisk Udvalgstræning" > "Sortbælter (3. dan +)."
     grades:
-      /^grad(?:er)?:\s*(.+)$/i.exec(item)?.[1] ??
+      /^(?:grad(?:er)?|bælter?):\s*(.+)$/i.exec(item)?.[1] ??
       (!time &&
       /\.$/.test(item) &&
       /\d\.?\s*(?:kyu|dan)\b/i.test(item) &&
@@ -2399,7 +2410,7 @@ function readLine(entry: string, now: Date) {
         : undefined),
     // The name came after the time and a full stop, giving the level of the
     // team named above: "Kl. 16.00 – 16.45. Begynder (Dojo 2)"
-    levelAfterTime: !!afterStop && !trailing,
+    levelAfterTime: (!!afterStop && !trailing) || !!afterComma,
     level,
     levelOf,
   };
@@ -2408,10 +2419,12 @@ function readLine(entry: string, now: Date) {
 // Between schedules on one line: "Mandag 18-19, onsdag 17-18", "Mandag
 // 18.45—20.30 Onsdag 18.00—20.00", "mandage 17:00 - 18:00 og torsdag 17.00
 // - 17.50", "Tirsdag 17:15-17:45 & Lørdag 09:30-10:00", "Mandag kl. 17.30 – 18.30 + Sortbæltetræning Torsdag kl. 17.30 –
-// 18.30", "man. 17.30-18.30 samt ons. 18.30-19.30"
+// 18.30", "man. 17.30-18.30 samt ons. 18.30-19.30". Only after a time, not
+// in a list of days: "mandag, tirsdag og fredag 16.15-16.45 Mandag og onsdag
+// 16.45-17.30"
 const scheduleSeparatorRE = new RegExp(
-  `(?<=\\d)\\s+\\+\\s+(?=[^+]*${danishWeekDayRE.source})|\\s*[,;/]\\s*(?=${danishWeekDayRE.source})|(?<=\\d)\\s+(?:(?:og|samt|&)\\s+)?(?=${danishWeekDayRE.source})`,
-  "i",
+  `(?<=\\d)\\s+\\+\\s+(?=[^+]*${danishWeekDayRE.source})|(?<=\\d\\.?)\\s*[,;/]\\s*(?=${danishWeekDayRE.source})|(?<=\\d,\\s*\\p{Ll}+)\\s+(?=${danishWeekDayRE.source})|(?<=\\d)\\s+(?:(?:og|samt|&)\\s+)?(?=${danishWeekDayRE.source})`,
+  "iu",
 );
 
 // A line's schedules, one per weekday and time: "Mandag 17:00 - 18:30,
@@ -2652,6 +2665,11 @@ function normalize(node: TextTree[]): TextTree[] {
   return items;
 }
 
+// A description of a team in sentences, ending in a full stop: "Ren kumite.
+// Her træner du afstand, timing og taktik, …"
+const isDescription = (text: string) =>
+  /[^.]\.$/.test(text) && text.split(/\s+/).length >= 6;
+
 // A team's level, on a line of its own: "Begynder", "Let øvede", "Øvet"
 const isLevel = (name: string) =>
   /^(?:(?:ny)?begyndere?|(?:let[\s-]?)?øve(?:de|t)|mellem|avancerede?)$/i.test(
@@ -2671,6 +2689,9 @@ interface Beside {
   // …and the ages it gave with it: [["Børnehold", "4 - 10år", "Begynder"],
   // "Lørdag: 10:30 - 11:30"]
   unusedAge?: Range;
+  // Whether it only describes, naming nothing and giving no times: a team's
+  // description and belts between its name and its times
+  describesOnly?: boolean;
 }
 
 // A team's name, by its ages or the people it's for: "Børn (6–14 år)",
@@ -2748,17 +2769,28 @@ function weeklyClass(
   given: { ageRange?: Range; rankRange?: Range; instructors?: string[] } = {},
 ): ParsedClass {
   const named = getAgeAndRankFromClassName(className, options);
+  const ageRange = isBounded(named.ageRange)
+    ? named.ageRange
+    : (given.ageRange ?? named.ageRange);
+  const rankRange = anyGrade(named.rankRange)
+    ? (given.rankRange ?? named.rankRange)
+    : named.rankRange;
   return {
     className,
     weekday: weekday.toString() as WeekdayStr,
     ...times,
-    ageRange: isBounded(named.ageRange)
-      ? named.ageRange
-      : (given.ageRange ?? named.ageRange),
+    ageRange,
     type: classType(className),
-    rankRange: anyGrade(named.rankRange)
-      ? (given.rankRange ?? named.rankRange)
-      : named.rankRange,
+    // Children of any grade have no lower bound on their grades, also with
+    // the ages given beside the name, as with them in it: "Nye Mini Budo" >
+    // "5-7 år"
+    rankRange:
+      !isBounded(named.ageRange) &&
+      ageRange.max !== null &&
+      ageRange.max < 13 &&
+      rankRange.min === -10.5
+        ? { ...rankRange, min: null }
+        : rankRange,
     ...(given.instructors?.length && { instructors: given.instructors }),
   };
 }
@@ -3048,6 +3080,8 @@ export function parseClassesSchedulesTree(
     let instructorsAt = -1;
     // A name this block gave that no times used
     let unused: string | undefined;
+    // The ages in effect when it did, before those given for it
+    let agesAtName: Range | undefined;
     // Whether this block has named a team itself
     let namedHere = false;
     // The weekdays in effect when it did
@@ -3063,6 +3097,8 @@ export function parseClassesSchedulesTree(
     // The name of the line before, which gave its own time, for times after
     // it that name nothing: "Kata: onsdag 18.00-19.00" > "Fredag 18.00-20.00"
     let timedName: string | undefined;
+    // …and the ages its block gave it, for the rest of its line
+    let timedAge: Range | undefined;
     // The classes a card's name made with the card's time, which the names
     // after it describe: ["Karate Tweens II", "Børn (11 – 15 år.)"]
     let described: ParsedClass[] = [];
@@ -3070,6 +3106,8 @@ export function parseClassesSchedulesTree(
     // – 9 år opdelt i 2 hold:", "Karatetræningen bliver på dette hold mere
     // intens …"
     let prose = false;
+    // Whether its lines only describe a team, in sentences or by its grades
+    let describing = true;
     // How many of its lines are bulleted names
     let bulletNames = 0;
     // The team a line gave its level: "Juniorer træner Onsdag kl.
@@ -3132,8 +3170,15 @@ export function parseClassesSchedulesTree(
           unused = blockName = blockAge = undefined;
           continue;
         }
-        blockName = given.unusedName;
-        blockAge = given.unusedAge;
+        // A block describing the team named before it leaves it the name:
+        // [["Nye Mini Budo", "5-7 år"], ["For børn, der er helt nye til
+        // karate. …", "Bælte: Hvid og hvid med 1 snip"], "Mandag-fredag
+        // 16.15-16.45"]
+        if (!given.describesOnly) {
+          blockName = given.unusedName;
+          blockAge = given.unusedAge;
+          describing = false;
+        }
         // Instructors right after a class are its own: ["18.30 - 19.45 |
         // Voksen, 1.-2. dan", ["Dojo 2", "Instruktører: Sensei Casper"]]
         if (given.instructors && previous.length && !hasTimes(entry)) {
@@ -3150,6 +3195,7 @@ export function parseClassesSchedulesTree(
       }
 
       const line = readLine(entry, now);
+      if (!line.grades && !isDescription(entry)) describing = false;
       // A line saying nothing about classes, a price or a season, doesn't
       // part a class from its instructors: "Tirsdage kl.17.00-17.40" > "kr.
       // 450,-" > "Uge 34 til 1 juni" > "Instruktør: Kresten Hillgaard"
@@ -3158,14 +3204,21 @@ export function parseClassesSchedulesTree(
       // The unnamed times right after a block take its unused name
       const fromBlock =
         line.timeRange && !line.name && !line.level ? blockName : undefined;
-      const fromBlockAge = fromBlock && blockAge;
+      const fromBlockAge = fromBlock ? blockAge : undefined;
       // …past a line giving only the team's ages, or who it's for: "For Kids
-      // som har trænet før, og allerede indmeldt."
+      // som har trænet før, og allerede indmeldt.", its grades: "Bælte: Hvid
+      // og hvid med 1 snip", or a description in sentences: "Ren kumite. Her
+      // træner du afstand, timing og taktik, …"
       if (
         line.name ||
         line.timeRange ||
         line.weekdays ||
-        !(line.age || /^for\s/i.test(entry))
+        !(
+          line.age ||
+          line.grades ||
+          /^for\s/i.test(entry) ||
+          isDescription(entry)
+        )
       ) {
         blockName = blockAge = undefined;
       }
@@ -3308,7 +3361,8 @@ export function parseClassesSchedulesTree(
         // A name line right after an unused name is a subtitle, venue or the
         // like: ["Nybegynder", "Idrætslokale 1", "Mandag kl. 18-19.30"],
         // unless it introduces what follows, "Karate 6–9 år:", or names a
-        // team of its own: "Voksne begyndere". Its ages still count:
+        // team of its own: "Voksne begyndere", though not who a team is for:
+        // "Ninja-Karate" > "Børn med særlige behov". Its ages still count:
         // "Børn- og juniorhold er fra 8 - 14 år." > "Voksenhold er fra 15 år
         // og op."
         const subtitle =
@@ -3317,7 +3371,10 @@ export function parseClassesSchedulesTree(
             unused !== undefined &&
             !line.introduces &&
             !isOnlyAge(unused) &&
-            !/^(?:voksne?|børn|junior|senior|unge)\b/i.test(name));
+            !(
+              /^(?:voksne?|børn|junior|senior|unge)\b/i.test(name) &&
+              name.replace(/\s*\([^)]*\)/g, "").split(/\s+/).length <= 3
+            ));
         // …but a level under the name is the team's: ["Børnehold", "4 -
         // 10år", "Begynder"] is "Børnehold, Begynder"
         if (subtitle && !describes && scope.name && isLevel(name)) {
@@ -3366,6 +3423,7 @@ export function parseClassesSchedulesTree(
           introducing =
             line.introduces && !line.weekdays ? scope.name : undefined;
           unused = name;
+          agesAtName = scope.ageRange;
         } else if (line.age) {
           // A line of ages applies to its class: "Alder: Fra 13 år"
           scope.ageRange = line.age;
@@ -3415,12 +3473,16 @@ export function parseClassesSchedulesTree(
         options.team;
       scope.pending = className ? undefined : at;
       if (!className) continue;
+      const blockAgeHere =
+        className === fromBlock
+          ? fromBlockAge
+          : className === timedName
+            ? timedAge
+            : undefined;
       const made = make(
         className,
         at,
-        className === fromBlock && fromBlockAge
-          ? { ...scope, ageRange: fromBlockAge }
-          : scope,
+        blockAgeHere ? { ...scope, ageRange: blockAgeHere } : scope,
         line.instructors,
       );
       // A line of several schedules makes one team's classes: "Træning:
@@ -3436,6 +3498,7 @@ export function parseClassesSchedulesTree(
         (name && !line.level) || (!name && className === fromBlock)
           ? className
           : undefined;
+      timedAge = timedName === undefined ? undefined : blockAgeHere;
       scope.used = true;
       unused = undefined;
     }
@@ -3456,11 +3519,18 @@ export function parseClassesSchedulesTree(
         : unused.split(/\s+/).length <= 5 && bulletNames < 2
           ? unused
           : undefined;
+    beside.describesOnly =
+      describing &&
+      classes.length === start &&
+      !namedHere &&
+      beside.unusedName === undefined &&
+      !beside.className &&
+      !node.some(hasTimes);
     beside.unusedAge =
       unused === undefined
         ? blockAge
         : beside.unusedName !== undefined &&
-            scope.ageRange !== inherited.ageRange &&
+            scope.ageRange !== agesAtName &&
             scope.ageRange &&
             isBounded(scope.ageRange)
           ? scope.ageRange

@@ -2662,7 +2662,7 @@ exports[`parseClassesSchedulesTree page kalundborgkarate.mento.club.html 1`] = `
     "nextStart": 2026-12-05T09:00:00.000Z,
     "rankRange": {
       "max": null,
-      "min": -10.5,
+      "min": null,
     },
     "type": "kamp",
     "weekday": "SA",
@@ -13122,7 +13122,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan itosukaidragoer.dk-teamov
     "nextStart": 2026-12-07T16:00:00.000Z,
     "rankRange": {
       "max": null,
-      "min": -10.5,
+      "min": null,
     },
     "type": null,
     "weekday": "MO",
@@ -13556,7 +13556,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan nbudo.klub-modul.dk-teamo
     "nextStart": 2026-12-05T09:15:00.000Z,
     "rankRange": {
       "max": null,
-      "min": -10.5,
+      "min": null,
     },
     "type": null,
     "weekday": "SA",
@@ -13919,7 +13919,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan sportskarate.dk-teamoverv
     "nextStart": 2026-12-01T15:30:00.000Z,
     "rankRange": {
       "max": null,
-      "min": -10.5,
+      "min": null,
     },
     "type": null,
     "weekday": "TU",
@@ -14159,7 +14159,7 @@ exports[`parseClassesSchedulesTree Klubmodul team plan sportskarate.dk-teamoverv
     "nextStart": 2026-12-03T15:30:00.000Z,
     "rankRange": {
       "max": null,
-      "min": -10.5,
+      "min": null,
     },
     "type": null,
     "weekday": "TH",
@@ -24289,7 +24289,7 @@ exports[`parseClassesSchedulesTree page kofukan.dk-hold_tider.html 1`] = `
     "nextStart": 2026-12-05T09:00:00.000Z,
     "rankRange": {
       "max": null,
-      "min": -10.5,
+      "min": null,
     },
     "type": null,
     "weekday": "SA",
@@ -28733,38 +28733,83 @@ exports[`parseClassesSchedulesTree should handle budo-city.dk-hold-og-tider HTML
 [
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 7,
+      "min": 5,
     },
     "className": "Nye Mini Budo",
     "nextEnd": 2026-12-07T15:45:00.000Z,
     "nextStart": 2026-12-07T15:15:00.000Z,
     "rankRange": {
       "max": null,
-      "min": -10.5,
+      "min": null,
     },
     "type": null,
     "weekday": "MO",
   },
   {
     "ageRange": {
-      "max": null,
-      "min": null,
+      "max": 7,
+      "min": 5,
     },
-    "className": "Nye Børn",
-    "nextEnd": 2026-12-07T15:45:00.000Z,
-    "nextStart": 2026-12-07T15:15:00.000Z,
+    "className": "Nye Mini Budo",
+    "nextEnd": 2026-12-01T15:45:00.000Z,
+    "nextStart": 2026-12-01T15:15:00.000Z,
     "rankRange": {
-      "max": -11,
+      "max": null,
       "min": null,
     },
     "type": null,
-    "weekday": "MO",
+    "weekday": "TU",
   },
   {
     "ageRange": {
+      "max": 7,
+      "min": 5,
+    },
+    "className": "Nye Mini Budo",
+    "nextEnd": 2026-12-02T15:45:00.000Z,
+    "nextStart": 2026-12-02T15:15:00.000Z,
+    "rankRange": {
       "max": null,
       "min": null,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": 7,
+      "min": 5,
+    },
+    "className": "Nye Mini Budo",
+    "nextEnd": 2026-12-03T15:45:00.000Z,
+    "nextStart": 2026-12-03T15:15:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": 7,
+      "min": 5,
+    },
+    "className": "Nye Mini Budo",
+    "nextEnd": 2026-12-04T15:45:00.000Z,
+    "nextStart": 2026-12-04T15:15:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "FR",
+  },
+  {
+    "ageRange": {
+      "max": 7,
+      "min": 5,
     },
     "className": "Øvede Mini Budo",
     "nextEnd": 2026-12-07T16:30:00.000Z,
@@ -28778,8 +28823,128 @@ exports[`parseClassesSchedulesTree should handle budo-city.dk-hold-og-tider HTML
   },
   {
     "ageRange": {
+      "max": 7,
+      "min": 5,
+    },
+    "className": "Øvede Mini Budo",
+    "nextEnd": 2026-12-01T16:30:00.000Z,
+    "nextStart": 2026-12-01T15:45:00.000Z,
+    "rankRange": {
       "max": null,
+      "min": -10,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": 7,
+      "min": 5,
+    },
+    "className": "Øvede Mini Budo",
+    "nextEnd": 2026-12-02T16:30:00.000Z,
+    "nextStart": 2026-12-02T15:45:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": 7,
+      "min": 5,
+    },
+    "className": "Øvede Mini Budo",
+    "nextEnd": 2026-12-03T16:30:00.000Z,
+    "nextStart": 2026-12-03T15:45:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 8,
+    },
+    "className": "Nye Børn",
+    "nextEnd": 2026-12-07T15:45:00.000Z,
+    "nextStart": 2026-12-07T15:15:00.000Z,
+    "rankRange": {
+      "max": -11,
       "min": null,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 8,
+    },
+    "className": "Nye Børn",
+    "nextEnd": 2026-12-01T15:45:00.000Z,
+    "nextStart": 2026-12-01T15:15:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 8,
+    },
+    "className": "Nye Børn",
+    "nextEnd": 2026-12-02T15:45:00.000Z,
+    "nextStart": 2026-12-02T15:15:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 8,
+    },
+    "className": "Nye Børn",
+    "nextEnd": 2026-12-03T15:45:00.000Z,
+    "nextStart": 2026-12-03T15:15:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 8,
+    },
+    "className": "Nye Børn",
+    "nextEnd": 2026-12-04T15:45:00.000Z,
+    "nextStart": 2026-12-04T15:15:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "FR",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 8,
     },
     "className": "Nye Børn",
     "nextEnd": 2026-12-07T16:30:00.000Z,
@@ -28794,7 +28959,22 @@ exports[`parseClassesSchedulesTree should handle budo-city.dk-hold-og-tider HTML
   {
     "ageRange": {
       "max": null,
+      "min": 8,
+    },
+    "className": "Nye Børn",
+    "nextEnd": 2026-12-02T16:30:00.000Z,
+    "nextStart": 2026-12-02T15:45:00.000Z,
+    "rankRange": {
+      "max": -11,
       "min": null,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 8,
     },
     "className": "Børn",
     "nextEnd": 2026-12-07T16:30:00.000Z,
@@ -28809,7 +28989,52 @@ exports[`parseClassesSchedulesTree should handle budo-city.dk-hold-og-tider HTML
   {
     "ageRange": {
       "max": null,
+      "min": 8,
+    },
+    "className": "Børn",
+    "nextEnd": 2026-12-01T16:30:00.000Z,
+    "nextStart": 2026-12-01T15:45:00.000Z,
+    "rankRange": {
+      "max": -11,
       "min": null,
+    },
+    "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 8,
+    },
+    "className": "Børn",
+    "nextEnd": 2026-12-02T16:30:00.000Z,
+    "nextStart": 2026-12-02T15:45:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 8,
+    },
+    "className": "Børn",
+    "nextEnd": 2026-12-03T16:30:00.000Z,
+    "nextStart": 2026-12-03T15:45:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 8,
     },
     "className": "Let øvede børn",
     "nextEnd": 2026-12-07T17:15:00.000Z,
@@ -28824,127 +29049,7 @@ exports[`parseClassesSchedulesTree should handle budo-city.dk-hold-og-tider HTML
   {
     "ageRange": {
       "max": null,
-      "min": null,
-    },
-    "className": "Øvede unge og voksne",
-    "nextEnd": 2026-12-07T18:30:00.000Z,
-    "nextStart": 2026-12-07T17:15:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10,
-    },
-    "type": null,
-    "weekday": "MO",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Øvede børn",
-    "nextEnd": 2026-12-07T18:30:00.000Z,
-    "nextStart": 2026-12-07T17:30:00.000Z,
-    "rankRange": {
-      "max": -11,
-      "min": -20,
-    },
-    "type": null,
-    "weekday": "MO",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Unge og voksne begyndere",
-    "nextEnd": 2026-12-07T20:00:00.000Z,
-    "nextStart": 2026-12-07T18:45:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "MO",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Unge og voksne let øvede",
-    "nextEnd": 2026-12-07T20:00:00.000Z,
-    "nextStart": 2026-12-07T18:45:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10,
-    },
-    "type": null,
-    "weekday": "MO",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Nye Mini Budo",
-    "nextEnd": 2026-12-01T15:45:00.000Z,
-    "nextStart": 2026-12-01T15:15:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "TU",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Nye Børn",
-    "nextEnd": 2026-12-01T15:45:00.000Z,
-    "nextStart": 2026-12-01T15:15:00.000Z,
-    "rankRange": {
-      "max": -11,
-      "min": null,
-    },
-    "type": null,
-    "weekday": "TU",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Øvede Mini Budo",
-    "nextEnd": 2026-12-01T16:30:00.000Z,
-    "nextStart": 2026-12-01T15:45:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10,
-    },
-    "type": null,
-    "weekday": "TU",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Børn",
-    "nextEnd": 2026-12-01T16:30:00.000Z,
-    "nextStart": 2026-12-01T15:45:00.000Z,
-    "rankRange": {
-      "max": -11,
-      "min": null,
-    },
-    "type": null,
-    "weekday": "TU",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
+      "min": 8,
     },
     "className": "Let øvede børn",
     "nextEnd": 2026-12-01T17:15:00.000Z,
@@ -28959,22 +29064,172 @@ exports[`parseClassesSchedulesTree should handle budo-city.dk-hold-og-tider HTML
   {
     "ageRange": {
       "max": null,
+      "min": 8,
+    },
+    "className": "Let øvede børn",
+    "nextEnd": 2026-12-02T17:15:00.000Z,
+    "nextStart": 2026-12-02T16:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": -20,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 8,
+    },
+    "className": "Let øvede børn",
+    "nextEnd": 2026-12-03T17:15:00.000Z,
+    "nextStart": 2026-12-03T16:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": -20,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 8,
+    },
+    "className": "Øvede børn",
+    "nextEnd": 2026-12-07T18:30:00.000Z,
+    "nextStart": 2026-12-07T17:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": -20,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 8,
+    },
+    "className": "Øvede børn",
+    "nextEnd": 2026-12-02T18:30:00.000Z,
+    "nextStart": 2026-12-02T17:30:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": -20,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 8,
+    },
+    "className": "Øvede børn",
+    "nextEnd": 2026-12-04T18:30:00.000Z,
+    "nextStart": 2026-12-04T17:15:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": -20,
+    },
+    "type": null,
+    "weekday": "FR",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 5,
+    },
+    "className": "Alle børn",
+    "nextEnd": 2026-12-04T16:30:00.000Z,
+    "nextStart": 2026-12-04T15:45:00.000Z,
+    "rankRange": {
+      "max": -11,
       "min": null,
     },
-    "className": "Kata og kumite",
-    "nextEnd": 2026-12-01T18:45:00.000Z,
-    "nextStart": 2026-12-01T17:30:00.000Z,
-    "rankRange": {
+    "type": null,
+    "weekday": "FR",
+  },
+  {
+    "ageRange": {
       "max": null,
-      "min": -10.5,
+      "min": 5,
     },
-    "type": "kata",
-    "weekday": "TU",
+    "className": "Alle børn",
+    "nextEnd": 2026-12-06T12:45:00.000Z,
+    "nextStart": 2026-12-06T12:00:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": null,
+    "weekday": "SU",
   },
   {
     "ageRange": {
       "max": null,
       "min": null,
+    },
+    "className": "Kata for børn",
+    "nextEnd": 2026-12-04T16:30:00.000Z,
+    "nextStart": 2026-12-04T15:45:00.000Z,
+    "rankRange": {
+      "max": -11,
+      "min": null,
+    },
+    "type": "kata",
+    "weekday": "FR",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 10,
+    },
+    "className": "Fun Fight",
+    "nextEnd": 2026-12-04T17:15:00.000Z,
+    "nextStart": 2026-12-04T16:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "FR",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 10,
+    },
+    "className": "Fun Fight",
+    "nextEnd": 2026-12-06T14:00:00.000Z,
+    "nextStart": 2026-12-06T13:00:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "SU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 13,
+    },
+    "className": "Unge og voksne begyndere",
+    "nextEnd": 2026-12-07T20:00:00.000Z,
+    "nextStart": 2026-12-07T18:45:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 13,
     },
     "className": "Unge og voksne begyndere",
     "nextEnd": 2026-12-01T20:00:00.000Z,
@@ -28984,6 +29239,186 @@ exports[`parseClassesSchedulesTree should handle budo-city.dk-hold-og-tider HTML
       "min": -10.5,
     },
     "type": null,
+    "weekday": "TU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 13,
+    },
+    "className": "Unge og voksne begyndere",
+    "nextEnd": 2026-12-02T20:00:00.000Z,
+    "nextStart": 2026-12-02T18:45:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 13,
+    },
+    "className": "Unge og voksne begyndere",
+    "nextEnd": 2026-12-03T20:00:00.000Z,
+    "nextStart": 2026-12-03T18:45:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 13,
+    },
+    "className": "Unge og voksne let øvede",
+    "nextEnd": 2026-12-07T20:00:00.000Z,
+    "nextStart": 2026-12-07T18:45:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 13,
+    },
+    "className": "Unge og voksne let øvede",
+    "nextEnd": 2026-12-03T20:00:00.000Z,
+    "nextStart": 2026-12-03T18:45:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 13,
+    },
+    "className": "Øvede unge og voksne",
+    "nextEnd": 2026-12-07T18:30:00.000Z,
+    "nextStart": 2026-12-07T17:15:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10,
+    },
+    "type": null,
+    "weekday": "MO",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 13,
+    },
+    "className": "Øvede unge og voksne",
+    "nextEnd": 2026-12-02T18:30:00.000Z,
+    "nextStart": 2026-12-02T17:15:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10,
+    },
+    "type": null,
+    "weekday": "WE",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Karate fællestræning",
+    "nextEnd": 2026-12-04T18:30:00.000Z,
+    "nextStart": 2026-12-04T17:15:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "FR",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Kata for voksne",
+    "nextEnd": 2026-12-06T10:30:00.000Z,
+    "nextStart": 2026-12-06T09:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kata",
+    "weekday": "SU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 3,
+    },
+    "className": "Familiehold",
+    "nextEnd": 2026-12-06T11:30:00.000Z,
+    "nextStart": 2026-12-06T10:45:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "SU",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Ninja-Karate",
+    "nextEnd": 2026-12-03T17:15:00.000Z,
+    "nextStart": 2026-12-03T16:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 11,
+    },
+    "className": "Kamphold",
+    "nextEnd": 2026-12-03T18:45:00.000Z,
+    "nextStart": 2026-12-03T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kamp",
+    "weekday": "TH",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": 11,
+    },
+    "className": "Kata og kumite",
+    "nextEnd": 2026-12-01T18:45:00.000Z,
+    "nextStart": 2026-12-01T17:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": "kata",
     "weekday": "TU",
   },
   {
@@ -29006,426 +29441,6 @@ exports[`parseClassesSchedulesTree should handle budo-city.dk-hold-og-tider HTML
       "max": null,
       "min": null,
     },
-    "className": "Nye Mini Budo",
-    "nextEnd": 2026-12-02T15:45:00.000Z,
-    "nextStart": 2026-12-02T15:15:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "WE",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Nye Børn",
-    "nextEnd": 2026-12-02T15:45:00.000Z,
-    "nextStart": 2026-12-02T15:15:00.000Z,
-    "rankRange": {
-      "max": -11,
-      "min": null,
-    },
-    "type": null,
-    "weekday": "WE",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Øvede Mini Budo",
-    "nextEnd": 2026-12-02T16:30:00.000Z,
-    "nextStart": 2026-12-02T15:45:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10,
-    },
-    "type": null,
-    "weekday": "WE",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Nye Børn",
-    "nextEnd": 2026-12-02T16:30:00.000Z,
-    "nextStart": 2026-12-02T15:45:00.000Z,
-    "rankRange": {
-      "max": -11,
-      "min": null,
-    },
-    "type": null,
-    "weekday": "WE",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Børn",
-    "nextEnd": 2026-12-02T16:30:00.000Z,
-    "nextStart": 2026-12-02T15:45:00.000Z,
-    "rankRange": {
-      "max": -11,
-      "min": null,
-    },
-    "type": null,
-    "weekday": "WE",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Let øvede børn",
-    "nextEnd": 2026-12-02T17:15:00.000Z,
-    "nextStart": 2026-12-02T16:30:00.000Z,
-    "rankRange": {
-      "max": -11,
-      "min": -20,
-    },
-    "type": null,
-    "weekday": "WE",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Øvede unge og voksne",
-    "nextEnd": 2026-12-02T18:30:00.000Z,
-    "nextStart": 2026-12-02T17:15:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10,
-    },
-    "type": null,
-    "weekday": "WE",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Øvede børn",
-    "nextEnd": 2026-12-02T18:30:00.000Z,
-    "nextStart": 2026-12-02T17:30:00.000Z,
-    "rankRange": {
-      "max": -11,
-      "min": -20,
-    },
-    "type": null,
-    "weekday": "WE",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Unge og voksne begyndere",
-    "nextEnd": 2026-12-02T20:00:00.000Z,
-    "nextStart": 2026-12-02T18:45:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "WE",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Nye Mini Budo",
-    "nextEnd": 2026-12-03T15:45:00.000Z,
-    "nextStart": 2026-12-03T15:15:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "TH",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Nye Børn",
-    "nextEnd": 2026-12-03T15:45:00.000Z,
-    "nextStart": 2026-12-03T15:15:00.000Z,
-    "rankRange": {
-      "max": -11,
-      "min": null,
-    },
-    "type": null,
-    "weekday": "TH",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Øvede Mini Budo",
-    "nextEnd": 2026-12-03T16:30:00.000Z,
-    "nextStart": 2026-12-03T15:45:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10,
-    },
-    "type": null,
-    "weekday": "TH",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Børn",
-    "nextEnd": 2026-12-03T16:30:00.000Z,
-    "nextStart": 2026-12-03T15:45:00.000Z,
-    "rankRange": {
-      "max": -11,
-      "min": null,
-    },
-    "type": null,
-    "weekday": "TH",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Let øvede børn",
-    "nextEnd": 2026-12-03T17:15:00.000Z,
-    "nextStart": 2026-12-03T16:30:00.000Z,
-    "rankRange": {
-      "max": -11,
-      "min": -20,
-    },
-    "type": null,
-    "weekday": "TH",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Ninja-Karate",
-    "nextEnd": 2026-12-03T17:15:00.000Z,
-    "nextStart": 2026-12-03T16:30:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "TH",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Kamphold",
-    "nextEnd": 2026-12-03T18:45:00.000Z,
-    "nextStart": 2026-12-03T17:30:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": "kamp",
-    "weekday": "TH",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Unge og voksne begyndere",
-    "nextEnd": 2026-12-03T20:00:00.000Z,
-    "nextStart": 2026-12-03T18:45:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "TH",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Unge og voksne let øvede",
-    "nextEnd": 2026-12-03T20:00:00.000Z,
-    "nextStart": 2026-12-03T18:45:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10,
-    },
-    "type": null,
-    "weekday": "TH",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Nye Mini Budo",
-    "nextEnd": 2026-12-04T15:45:00.000Z,
-    "nextStart": 2026-12-04T15:15:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "FR",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Nye Børn",
-    "nextEnd": 2026-12-04T15:45:00.000Z,
-    "nextStart": 2026-12-04T15:15:00.000Z,
-    "rankRange": {
-      "max": -11,
-      "min": null,
-    },
-    "type": null,
-    "weekday": "FR",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Alle børn",
-    "nextEnd": 2026-12-04T16:30:00.000Z,
-    "nextStart": 2026-12-04T15:45:00.000Z,
-    "rankRange": {
-      "max": -11,
-      "min": null,
-    },
-    "type": null,
-    "weekday": "FR",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Kata for børn",
-    "nextEnd": 2026-12-04T16:30:00.000Z,
-    "nextStart": 2026-12-04T15:45:00.000Z,
-    "rankRange": {
-      "max": -11,
-      "min": null,
-    },
-    "type": "kata",
-    "weekday": "FR",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Fun Fight",
-    "nextEnd": 2026-12-04T17:15:00.000Z,
-    "nextStart": 2026-12-04T16:30:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "FR",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Øvede børn",
-    "nextEnd": 2026-12-04T18:30:00.000Z,
-    "nextStart": 2026-12-04T17:15:00.000Z,
-    "rankRange": {
-      "max": -11,
-      "min": -20,
-    },
-    "type": null,
-    "weekday": "FR",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Karate fællestræning",
-    "nextEnd": 2026-12-04T18:30:00.000Z,
-    "nextStart": 2026-12-04T17:15:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "FR",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Gradueringstræning",
-    "nextEnd": 2026-12-05T11:00:00.000Z,
-    "nextStart": 2026-12-05T08:00:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "SA",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Karate Fit, mobilitet",
-    "nextEnd": 2026-12-05T09:30:00.000Z,
-    "nextStart": 2026-12-05T08:30:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "SA",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Selvforsvar og teknik",
-    "nextEnd": 2026-12-05T11:00:00.000Z,
-    "nextStart": 2026-12-05T09:30:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "SA",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
     "className": "Begynderkumite",
     "nextEnd": 2026-12-05T12:30:00.000Z,
     "nextStart": 2026-12-05T11:15:00.000Z,
@@ -29441,9 +29456,9 @@ exports[`parseClassesSchedulesTree should handle budo-city.dk-hold-og-tider HTML
       "max": null,
       "min": null,
     },
-    "className": "Specialtræning",
-    "nextEnd": 2026-12-05T14:00:00.000Z,
-    "nextStart": 2026-12-05T13:00:00.000Z,
+    "className": "Selvforsvar og karateteknik",
+    "nextEnd": 2026-12-05T11:00:00.000Z,
+    "nextStart": 2026-12-05T09:30:00.000Z,
     "rankRange": {
       "max": null,
       "min": -10.5,
@@ -29456,7 +29471,22 @@ exports[`parseClassesSchedulesTree should handle budo-city.dk-hold-og-tider HTML
       "max": null,
       "min": null,
     },
-    "className": "Karate Fit, styrke",
+    "className": "Karate Fit, Mobilitet",
+    "nextEnd": 2026-12-05T09:30:00.000Z,
+    "nextStart": 2026-12-05T08:30:00.000Z,
+    "rankRange": {
+      "max": null,
+      "min": -10.5,
+    },
+    "type": null,
+    "weekday": "SA",
+  },
+  {
+    "ageRange": {
+      "max": null,
+      "min": null,
+    },
+    "className": "Karate Fit, Styrke",
     "nextEnd": 2026-12-06T09:15:00.000Z,
     "nextStart": 2026-12-06T08:30:00.000Z,
     "rankRange": {
@@ -29471,60 +29501,36 @@ exports[`parseClassesSchedulesTree should handle budo-city.dk-hold-og-tider HTML
       "max": null,
       "min": null,
     },
-    "className": "Kata for voksne",
-    "nextEnd": 2026-12-06T10:30:00.000Z,
-    "nextStart": 2026-12-06T09:30:00.000Z,
+    "className": "Gradueringstræning",
+    "instructors": [
+      "Jesper sensei",
+    ],
+    "nextEnd": 2026-12-05T11:00:00.000Z,
+    "nextStart": 2026-12-05T08:00:00.000Z,
     "rankRange": {
       "max": null,
       "min": -10.5,
     },
-    "type": "kata",
-    "weekday": "SU",
+    "type": null,
+    "weekday": "SA",
   },
   {
     "ageRange": {
       "max": null,
       "min": null,
     },
-    "className": "Familiehold",
-    "nextEnd": 2026-12-06T11:30:00.000Z,
-    "nextStart": 2026-12-06T10:45:00.000Z,
+    "className": "Specialtræning",
+    "instructors": [
+      "Thor sensei",
+    ],
+    "nextEnd": 2026-12-05T14:00:00.000Z,
+    "nextStart": 2026-12-05T13:00:00.000Z,
     "rankRange": {
       "max": null,
       "min": -10.5,
     },
     "type": null,
-    "weekday": "SU",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Alle børn",
-    "nextEnd": 2026-12-06T12:45:00.000Z,
-    "nextStart": 2026-12-06T12:00:00.000Z,
-    "rankRange": {
-      "max": -11,
-      "min": null,
-    },
-    "type": null,
-    "weekday": "SU",
-  },
-  {
-    "ageRange": {
-      "max": null,
-      "min": null,
-    },
-    "className": "Fun Fight",
-    "nextEnd": 2026-12-06T14:00:00.000Z,
-    "nextStart": 2026-12-06T13:00:00.000Z,
-    "rankRange": {
-      "max": null,
-      "min": -10.5,
-    },
-    "type": null,
-    "weekday": "SU",
+    "weekday": "SA",
   },
 ]
 `;
