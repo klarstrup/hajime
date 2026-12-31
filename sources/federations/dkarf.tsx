@@ -1181,6 +1181,9 @@ export const dkarfSources = [
     type: "club",
     federation: ["skif", "dkarf"],
     websiteUrl: "https://horsens-shotokan.dk/",
+    // The front page links the half-year's timetable, a PDF of a grid under
+    // a new name each time: "Traeningsplan-1-2027-18.12.26.pdf"
+    classesUrl: "https://horsens-shotokan.dk/",
   },
   {
     sourceId: "karatecenter-horsens",
