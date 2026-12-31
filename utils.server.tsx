@@ -213,11 +213,13 @@ const abroadRE = wordsRE([
 ]);
 
 // What the title of an event for a federation's members contains: those it
-// picks, its coaches and its instructors. These are listed only on the
-// federation's page, and only from its own sources: "Senior Precamp EM",
-// "Talentcenter Øst - Kata", "Aspirantsamling"
+// picks, its coaches, referees, instructors and black belts. These are listed
+// only on the federation's page, and only from its own sources: "Senior
+// Precamp EM", "Talentcenter Øst - Kata", "Aspirantsamling", "DKarF
+// dommerkursus", "Licensinstruktørkursus DKarF", "DAN kollegie i Saiko"
 const forMembersPhrases = phrases`
-  trænerweekend, aspirantsamling, talent, precamp
+  trænerweekend, aspirantsamling, talent, precamp, dommerkursus,
+  dommertræning, dommerseminar, instruktørkursus, kollegie
 `;
 
 const forMembersREs = [

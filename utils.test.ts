@@ -5580,8 +5580,6 @@ describe("isForListing", () => {
         "Udtagelsesstævne",
         "Hillerød Cup",
         "DKU Kampsamling",
-        "Dommerkursus",
-        "Instruktørkursus",
         "Vinterlejr 2017 med t-shirt",
         "Børne- og juniorlejr",
         "Gennembrydningskursus for voksne - både hold 1 og hold 2 møder 17.30",
@@ -5676,6 +5674,10 @@ describe("isForListing", () => {
       "Instruktør samling",
       "Dansk Karate Forbund - Træner 2B",
       "Senior Precamp EM",
+      "Dommerkursus",
+      "Instruktørkursus",
+      "Licensinstruktørkursus DKarF",
+      "DAN kollegie i Saiko , Odense",
     ];
     const forMembers = (title: string) =>
       isForListing({ title }, { forMembers: true });
