@@ -491,7 +491,8 @@ export const isPlainTitle = (title: string) => {
 };
 
 // The event whose title to show for several that are one: of the plain
-// titles, the one most sources use, or the first of those used equally. One
+// titles, the one most sources use, or of those used equally the first with
+// a Danish ordinal, or else the first. One
 // club's "Shobu ippon stævne for stævnehold" is its note to its own team about
 // what the others call "8. Shobu Ippon Tournament". Titles that differ by the
 // year, the punctuation or a federation count as one, so "DKU Kataseminar"
@@ -518,11 +519,20 @@ export const mostUsedTitle = <T extends { title: string; sourceId: string }>(
     events
       .filter((e) => isPlainTitle(e.title))
       .reduce<T | undefined>(
-        (a, b) => (a && uses(a) >= uses(b) ? a : b),
+        (a, b) =>
+          a &&
+          (uses(a) > uses(b) ||
+            (uses(a) === uses(b) &&
+              (ordinalRE.test(a.title) || !ordinalRE.test(b.title))))
+            ? a
+            : b,
         undefined,
       ) ?? events[0]
   );
 };
+// An ordinal written the Danish way, with a full stop: "9. Shobu Ippon
+// Tournament", which is the one to show of it and "9 Shobu Ippon Tournament"
+const ordinalRE = /(?<![\p{N}.])\p{N}+\.\s+\p{L}/u;
 
 // Which championship beyond Denmark an event is, if it's one: "EKO EM",
 // "Europamesterskaberne" and "European Championship" are all "EM", and "Nordic

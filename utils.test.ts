@@ -3637,6 +3637,14 @@ describe("mostUsedTitle", () => {
       ),
     ).toBe("8. Shobu Ippon Tournament");
   });
+  it("should write an ordinal with its full stop, whichever comes first", () => {
+    expect(
+      titleOf(
+        ["shobu-ippon", "9 Shobu Ippon Tournament"],
+        ["karatestaevner", "9. Shobu Ippon Tournament"],
+      ),
+    ).toBe("9. Shobu Ippon Tournament");
+  });
   it("should count a title with its year as the one without", () => {
     expect(
       titleOf(
