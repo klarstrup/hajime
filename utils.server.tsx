@@ -340,8 +340,10 @@ const notForListingREs = [
   // A class named by its age group and level, which a calendar may list only
   // once ahead: "Børn, begyndere", "Begynder børn". Not "Begynderstævne"
   classNameRE,
-  // A team's weekly class: "Ungdomshold/voksenhold", "Børnehold (fra 7 år)"
-  /^(?:(?:børne|ungdoms|voksen|junior|senior|mini|familie)hold(?:et)?(?:\s*[/&+]\s*|\s+og\s+|$|\s*(?=\()))+(?:\([^)]*\))?$/u,
+  // A team's weekly class: "Ungdomshold/voksenhold", "Børnehold (fra 7 år)",
+  // and teams named together with "hold" only once: "Børne/ungdomshold
+  // (begyndere/øvede)", "Børne- og ungdomshold"
+  /^(?:(?:børne|ungdoms|voksen|junior|senior|mini|familie)(?:hold(?:et)?)?(?:\s*[/&+]\s*|-?\s+og\s+|-))*(?:børne|ungdoms|voksen|junior|senior|mini|familie)hold(?:et)?\s*(?:\([^)]*\))?$/u,
   // A discipline's weekly class, perhaps with a note: "Kobudo (bemærk ændret
   // tidspunkt)", "Kata". Not "Kata Seminar"
   /^(?:kobudo|kata|kumite|kihon|sparring|randori)(?:\s*\((?![^)]*(?:seminar|stævne|cup|lejr))[^)]*\)|\s+[-–]\s+(?:bemærk|ændret|flyttet|ny tid)\b.*)?$/u,
@@ -6187,23 +6189,40 @@ export function facebookNextPage(text: string) {
 // feeds leave out the end or VALUE=DATE ("DTSTART:20270424"). A repeating
 // entry is left out, as it's a class, a holiday or an anniversary, not an
 // event: Roskilde's weekly "Børn, begyndere", Sønderborg's yearly "Klubben
-// Blev Grundlagt" of 1972
-export const parseIcsEvents = (text: string) =>
-  (
+// Blev Grundlagt" of 1972. So is a single entry with the title of a weekly
+// or daily one, a class's session moved or added by hand: Jundokan
+// København's "Børne/ungdomshold (begyndere/øvede)" on the first Monday after
+// Christmas, beside the Mondays' repeating entry
+export const parseIcsEvents = (text: string) => {
+  const events =
     convertIcsCalendar(
       undefined,
       text.replace(/^(DTSTART|DTEND):(\d{8})(?=\r?$)/gm, "$1;VALUE=DATE:$2"),
-    ).events?.filter((e) => !e.recurrenceRule) ?? []
-  ).map((e) => {
-    const end = !e.end
-      ? endOfDay(e.start.date, { in: tz("Europe/Copenhagen") })
-      : e.end.type === "DATE"
-        ? allDayEnd(e.start.date, e.end.date)
-        : isEqual(e.end.date, e.start.date)
-          ? endOfDay(e.start.date, { in: tz("Europe/Copenhagen") })
-          : e.end.date;
-    return { ...e, end: { ...(e.end ?? e.start), date: end } };
-  });
+    ).events ?? [];
+  const classTitle = (event: (typeof events)[number]) =>
+    event.summary?.toLowerCase().replace(/\s+/g, " ").trim();
+  const classTitles = new Set(
+    events
+      .filter(
+        (e) =>
+          e.recurrenceRule?.frequency === "WEEKLY" ||
+          e.recurrenceRule?.frequency === "DAILY",
+      )
+      .map(classTitle),
+  );
+  return events
+    .filter((e) => !e.recurrenceRule && !classTitles.has(classTitle(e)))
+    .map((e) => {
+      const end = !e.end
+        ? endOfDay(e.start.date, { in: tz("Europe/Copenhagen") })
+        : e.end.type === "DATE"
+          ? allDayEnd(e.start.date, e.end.date)
+          : isEqual(e.end.date, e.start.date)
+            ? endOfDay(e.start.date, { in: tz("Europe/Copenhagen") })
+            : e.end.date;
+      return { ...e, end: { ...(e.end ?? e.start), date: end } };
+    });
+};
 
 // The end of an all-day event's last day, in Danish time, from an end that's
 // the day after it, as iCalendar, FullCalendar and mento.club give it: the

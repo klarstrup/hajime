@@ -3564,6 +3564,48 @@ describe("parseIcsEvents", () => {
       ),
     ).toEqual([]);
   });
+  // Jundokan København's Mondays, and the first Monday after Christmas added
+  // by hand. An entry repeating every year doesn't make its title a class's
+  it("should leave out a single entry with a weekly entry's title", () => {
+    const entry = (uid: string, summary: string, ...lines: string[]) => [
+      "BEGIN:VEVENT",
+      `UID:${uid}`,
+      "DTSTAMP:20260101T000000Z",
+      `SUMMARY:${summary}`,
+      ...lines,
+      "END:VEVENT",
+    ];
+    const calendar = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:test",
+      ...entry(
+        "mondays",
+        "Børne/ungdomshold (begyndere/øvede)",
+        "DTSTART:20260907T153000Z",
+        "DTEND:20260907T163000Z",
+        "RRULE:FREQ=WEEKLY;UNTIL=20270531T215959Z;BYDAY=MO",
+      ),
+      ...entry(
+        "added",
+        "Børne/ungdomshold (begyndere/øvede) ",
+        "DTSTART:20270104T163000Z",
+        "DTEND:20270104T173000Z",
+      ),
+      ...entry(
+        "yearly",
+        "Sommerlejr",
+        "DTSTART;VALUE=DATE:20250705",
+        "RRULE:FREQ=YEARLY",
+      ),
+      ...entry("camp", "Sommerlejr", "DTSTART;VALUE=DATE:20270703"),
+      "END:VCALENDAR",
+      "",
+    ].join("\r\n");
+    expect(parseIcsEvents(calendar).map((e) => e.summary)).toEqual([
+      "Sommerlejr",
+    ]);
+  });
 });
 
 describe("danishYearAndMonth", () => {
@@ -5275,6 +5317,10 @@ describe("isForListing", () => {
         "Lørdags kamphold",
         "Kidzz (6-7 år)",
         "Vægtklubben starter",
+        "Ungdomshold/voksenhold",
+        "Børnehold (fra 7 år)",
+        "Børne/ungdomshold (begyndere/øvede)",
+        "Børne- og ungdomshold",
       ],
     ],
     [
