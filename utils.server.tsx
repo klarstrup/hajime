@@ -6244,12 +6244,16 @@ export function getAgeAndRankFromClassName(
   if (belts) return upToDan({ ...named, rankRange: belts });
   // Dan candidates are the kyu grades preparing for it: those with the last
   // kyu's belt in the club's belts, or else 1. kyu. "Dan kandidater",
-  // "Dan-gradueringsforberedelse", "Holdet for dem der træner mod sort bælte"
+  // "Dan-gradueringsforberedelse", "Holdet for dem der træner mod sort bælte",
+  // "Dangradueringstræning", "Træning til dan-graduering". A kyu grade the
+  // name gives is where they start: "For 1.Kyu Børn Træning til
+  // dan-graduering"
   if (
-    /\bdan[- ]?(?:kandidat|graduerings?forberedelse)|\bmod (?:sort(?:e)? bælte|dan)/i.test(
+    /\bdan[- ]?(?:kandidat|graduerings?\s*(?:forberedelse|træning))|\btil dan[- ]?graduering|\bmod (?:sort(?:e)? bælte|dan)/i.test(
       className,
     )
   ) {
+    const namedKyu = /(10|[1-9])\.?\s*kyu\b/i.exec(className)?.[1];
     // The kyu grades, not children's (mon, IOGKF's ho kyu) or "ho dan"
     const kyus = options.federation
       ? ranksByFederation[options.federation].filter(
@@ -6263,9 +6267,12 @@ export function getAgeAndRankFromClassName(
     return {
       ...named,
       rankRange: {
-        min: Math.min(-1, ...candidates.map((rank) => rank.index)),
-        // …and the dan grades with them: "mod sort bælte eller Dan-grader"
-        max: /\b(?:eller|og)\s+dan/i.test(className) ? null : -1,
+        min: namedKyu
+          ? -Number(namedKyu)
+          : Math.min(-1, ...candidates.map((rank) => rank.index)),
+        // …and the dan grades with them: "mod sort bælte eller Dan-grader",
+        // "1.Kyu Voksne + Sortbælte"
+        max: /\b(?:eller|og)\s+dan|\+\s*sort/i.test(className) ? null : -1,
       },
     };
   }

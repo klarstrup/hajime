@@ -306,13 +306,10 @@ export const iogkfSources = [
         },
       ).then((classes) =>
         classes.map((c) =>
-          // "For 1.Kyu Børn Træning til dan-graduering"
+          // "For 1.Kyu Børn Træning til dan-graduering" is for 1. kyu children
+          // of any age, not the children's team
           /^for 1\.\s*kyu børn/i.test(c.className)
-            ? {
-                ...c,
-                ageRange: { min: null, max: null },
-                rankRange: { min: -1, max: -1 },
-              }
+            ? { ...c, ageRange: { min: null, max: null } }
             : c,
         ),
       ),

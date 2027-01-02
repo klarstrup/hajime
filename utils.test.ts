@@ -200,6 +200,29 @@ describe("dan candidates", () => {
       max: -1,
     });
   });
+  it("training for the grading", () => {
+    expect(
+      getAgeAndRankFromClassName("Dangradueringstræning", {
+        federation: "skif",
+      }).rankRange,
+    ).toEqual({ min: -3, max: -1 });
+  });
+  // A kyu grade named, and the dan grades with it
+  it.each([
+    ["For 1.Kyu Børn Træning til dan-graduering", { min: -1, max: -1 }],
+    [
+      "For 1.Kyu Voksne + Sortbælte Voksne Træning til dan-graduering",
+      { min: -1, max: null },
+    ],
+    [
+      "Dangradueringstræning for 1. kyu og dangrader – kun lige uger",
+      { min: -1, max: null },
+    ],
+  ])("%s", (className, expected) => {
+    expect(
+      getAgeAndRankFromClassName(className, { federation: "iogkf" }).rankRange,
+    ).toEqual(expected);
+  });
 });
 
 describe("getRankRangeFromBeltColors with IOGKF belts", () => {
