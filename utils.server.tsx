@@ -158,8 +158,10 @@ export const tidyTitle = (title: string) =>
     .replace(/^-/, "")
     .trim();
 
+// A class named by its age group and level, also with "børn" missing its
+// last letter: "Begynder bør"
 const classNameRE =
-  /^(?:hold\s+)?(?:(?:børn|voksne|voksen|unge|junior|ungdom)[\s,]*(?:nybegyndere|begyndere|begynder|let\s*øvede|øvede)|(?:nybegyndere|begyndere|begynder|let\s*øvede|øvede)\s*(?:børn|voksne|voksen|unge|junior|ungdom))(?![\p{L}])/u;
+  /^(?:hold\s+)?(?:(?:børn?|voksne|voksen|unge|junior|ungdom)[\s,]*(?:nybegyndere|begyndere|begynder|let\s*øvede|øvede)|(?:nybegyndere|begyndere|begynder|let\s*øvede|øvede)\s*(?:børn?|voksne|voksen|unge|junior|ungdom))(?![\p{L}])/u;
 
 // The phrases in a comma-separated list, for lists of words written as text
 const phrases = ([text]: TemplateStringsArray) =>
@@ -344,6 +346,8 @@ const notForListingREs = [
   // and teams named together with "hold" only once: "Børne/ungdomshold
   // (begyndere/øvede)", "Børne- og ungdomshold"
   /^(?:(?:børne|ungdoms|voksen|junior|senior|mini|familie)(?:hold(?:et)?)?(?:\s*[/&+]\s*|-?\s+og\s+|-))*(?:børne|ungdoms|voksen|junior|senior|mini|familie)hold(?:et)?\s*(?:\([^)]*\))?$/u,
+  // …and a club's: "Greve Karates voksenhold"
+  /^[\p{L} -]+s\s+(?:børne|ungdoms|voksen|junior|senior|mini|familie)hold(?:et)?$/u,
   // A discipline's weekly class, perhaps with a note: "Kobudo (bemærk ændret
   // tidspunkt)", "Kata". Not "Kata Seminar"
   /^(?:kobudo|kata|kumite|kihon|sparring|randori)(?:\s*\((?![^)]*(?:seminar|stævne|cup|lejr))[^)]*\)|\s+[-–]\s+(?:bemærk|ændret|flyttet|ny tid)\b.*)?$/u,

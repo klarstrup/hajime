@@ -5321,6 +5321,8 @@ describe("isForListing", () => {
         "Børnehold (fra 7 år)",
         "Børne/ungdomshold (begyndere/øvede)",
         "Børne- og ungdomshold",
+        "Greve Karates voksenhold",
+        "Begynder bør",
       ],
     ],
     [
